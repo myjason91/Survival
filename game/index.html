@@ -9483,8 +9483,12 @@ const HAS3D=(()=>{try{const c=document.createElement('canvas');return !!(c.getCo
 const R3={r:null,ok:false,fail:false,
   init(){if(this.r||this.fail)return this.r;if(!HAS3D){this.fail=true;return null}
     try{const r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap||1/* v12.0: 묶음에 상수가 없어 기본(계단 그림자)으로 돌던 것 — PCF=1 */;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputColorSpace=T.SRGBColorSpace;r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.domElement.className='b3d';this.r=r;this.ok=true}catch(e){this.fail=true}return this.r},
-  /* 장면을 그림 파일(dataURL)로 — 허브 초상·도감·전장 미리보기 */
-  snap(scene,cam,w,h,pr){const r=this.init();if(!r)return '';r.setPixelRatio(pr||Math.min(window.devicePixelRatio||1,2));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();r.setScissorTest(false);r.autoClear=true;r.render(scene,cam);const u=r.domElement.toDataURL('image/png');r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));return u}
+  /* 장면을 그림 파일(dataURL)로 — 허브 초상·도감·전장 미리보기 · 대화창 얼굴 사진
+     v20.2.1: 게임 화면과 같은 렌더러(같은 캔버스)를 빌려 찍으므로, 찍은 뒤 크기·배율·화면 영역·가위·그릴 대상·자동 지우기를 찍기 전 그대로 돌려놓는다.
+     전에는 배율만 기기 기본값으로 되돌려, 3D 화면을 보는 중에 찍으면(황혼회 첫 대화 · 집회 얼굴) 그리기 버퍼가 사진 크기(132×168)로 줄어든 채 화면 전체로 늘어나 뿌옇게 보였다 */
+  snap(scene,cam,w,h,pr){const r=this.init();if(!r)return '';const pr0=r.getPixelRatio(),s0=r.getSize(new T.Vector2()),vp0=r.getViewport(new T.Vector4()),sc0=r.getScissor(new T.Vector4()),st0=r.getScissorTest(),rt0=r.getRenderTarget(),ac0=r.autoClear;let u='';
+    try{r.setRenderTarget(null);r.setPixelRatio(pr||Math.min(window.devicePixelRatio||1,2));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();r.setScissorTest(false);r.autoClear=true;r.render(scene,cam);u=r.domElement.toDataURL('image/png')}
+    finally{try{r.setPixelRatio(pr0);if(s0.x>0&&s0.y>0)r.setSize(s0.x,s0.y,false);r.setViewport(vp0);r.setScissor(sc0);r.setScissorTest(st0);r.setRenderTarget(rt0);r.autoClear=ac0;this.snapN=(this.snapN||0)+1}catch(e){}}return u}
 };
 const rng3=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 /* 정적 메시 병합: 같은 재질·같은 속성 구성의 메시를 100m 격자 단위로 하나로 합쳐 드로우콜을 줄인다(거리·대피소 배경용).
@@ -14407,7 +14411,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.2';
+const APP_VER='20.2.1';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -17244,7 +17248,7 @@ function pcEsc(){const sg=$('#pcGuide');if(sg){sg.remove();return true}
   if(SV3.el){const b=SV3.el.querySelector('[data-a=menu]');if(b){pcPress(b);return true}}
   return false}
 window.addEventListener('keydown',e=>{const c=e.code;if(!c)return;
-  /* 자동 감지에서 꺼진 채 걷기 키를 누르면(키보드 달린 태블릿 등) PC 조작을 켠다 */if(!pcOn()){if(pcPref()==='auto'&&PC_MOVE[c]&&!pcInField(e)&&(SV3.el||pcBF())){PC.kb=true;pcApply();toast('키보드를 감지했다 — PC 조작을 켠다 (설정·정보 → PC 조작에서 끌 수 있다)',3400)}else return}
+  /* 자동 감지에서 꺼진 채 걷기 키를 누르면(키보드 달린 태블릿 등) PC 조작을 켠다 — v20.2.1: 휴대폰(208 fx21Phone)에서는 켜지 않는다(휴대폰 화면에 PC용 마우스 안내가 뜨던 문제) */if(!pcOn()){if(pcPref()==='auto'&&PC_MOVE[c]&&!pcInField(e)&&(SV3.el||pcBF())&&!(typeof fx21Phone==='function'&&fx21Phone())){PC.kb=true;pcApply();toast('키보드를 감지했다 — PC 조작을 켠다 (설정·정보 → PC 조작에서 끌 수 있다)',3400)}else return}
   if(pcInField(e))return;PC.keys[c]=1;if(e.repeat){if(PC_MOVE[c]||c==='Space')e.preventDefault();return}
   if(c==='Escape'){if(document.pointerLockElement)return;/* 잠긴 채면 브라우저가 먼저 푼다 */if(pcEsc())e.preventDefault();return}
   if(c==='F1'||(c==='Slash'&&e.shiftKey)){e.preventDefault();pcGuide(!$('#pcGuide'));return}
@@ -31492,6 +31496,27 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){dr2Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dr2')return;try{store.set('sg.dr2',b.dataset.v==='1');toast(b.dataset.v==='1'?'🛸 드론 2.0: 켬 (다음 비행부터)':'🛸 드론 2.0: 끔 (예전 드론)',1800)}catch(x){dr2Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🛸 드론 2.0(v20.2)','띄우면 발 앞에서 모터가 돌고 떠오르는 것을 어깨 너머로 본 뒤 영상이 연결된다. 정찰·공격 드론은 디지털 짐벌 카메라(🌡 열상 — 사람은 하얗게, 감염체는 잿빛 · 🔍 줌 1~8배 · 나침반 띠 · 고도·거리·속도·바람 · 거리계), 자폭 드론은 아날로그 FPV(인공 수평선 · 전압 · 스로틀 · 집 방향). 바람이 기체와 투하탄을 민다(붉은 원이 그것까지 따진다 · ▼ 낙하 초). 건물에 가리거나 멀어지면 영상이 깨지고, 배터리 8%면 스스로 돌아온다. 복귀하면 조종은 바로 돌아오고 기체가 날아와 내려앉는다. 권역에서는 정찰·폭탄 드론도 짐벌 카메라(오른쪽 끌기 위아래 = 짐벌 각), 자폭 드론은 1인칭 — [돌입]은 화면 가운데 땅으로. 설정 → 드론 2.0에서 끌 수 있다.']);
+
+/* ===================== 208 · v20.2.1 긴급 수정 — 3D 화면이 뿌예지는 문제 · 휴대폰에 PC용 안내가 뜨는 문제 ===================== */
+/* 사용자 지적(2026-11-29 13:07 "탕정역에서 황혼회 멤버에게 말거니깐 화면이 뿌예진다")
+   ① 원인: 대화창 얼굴 사진(206 twMug → 12d snapTake → 12 R3.snap)을 게임 화면과 같은 렌더러로 찍은 뒤 크기를 돌려놓지 않아,
+      3D 화면의 그리기 버퍼가 사진 크기(132×168)로 줄어든 채 화면 전체로 늘어났다(인물마다 첫 대화 때 · 집회 얼굴 사진도 같은 길).
+      → 12 R3.snap이 찍기 전 상태(크기·배율·화면 영역·가위·그릴 대상·자동 지우기)를 그대로 돌려놓는다(배율도 동적 해상도 값 그대로).
+   ② 안전장치: 3D 화면을 그리는 매 프레임, 렌더러 크기가 화면 크기(SV3.vw×vh)와 다르면(무엇이 렌더러를 빌려 쓰고 안 돌려놓았을 때) 그 자리에서 sv3Resize로 되돌린다.
+   ③ 휴대폰: 스크린샷 아래에 PC용 '화면을 클릭하면 마우스로 조준 · 좌클릭 사격…' 안내가 떠 있었다 = 휴대폰에서 PC 조작이 켜진 상태.
+      휴대폰(안드로이드·아이폰 · 화면 짧은 변 600 미만)에서는 키 입력 감지로 PC 조작을 자동으로 켜지 않고(61 keydown),
+      이미 자동으로 켜진 PC 조작(설정이 '자동'일 때)은 화면을 손가락으로 누르면 끈다. 설정에서 'PC 조작: 켬'을 직접 고른 경우는 그대로 둔다.
+      PC 조작이 꺼지면 남아 있던 PC 안내(#pcLock)도 숨긴다(61 pcFrame은 PC 조작이 꺼지면 안내를 건드리지 않고 돌아가 안내가 남을 수 있었다). */
+const FX2021={fix:0,pcOff:0,err:0};
+function fx21Err(e){if(FX2021.err<5){FX2021.err++;try{console.error('[208]',e)}catch(x){}}}
+function fx21Phone(){try{if(typeof window.__phoneTest==='boolean')return window.__phoneTest;const ua=navigator.userAgent||'';if(!/Android|iPhone|iPod/i.test(ua))return false;const s=window.screen;return !s||Math.min(s.width||0,s.height||0)<600}catch(e){return false}}
+/* ② 3D 화면 크기 지킴이 */
+(function(){const b=window.sv3Loop;if(typeof b!=='function')return;const v=new T.Vector2();window.sv3Loop=function(now){try{const r=R3.r;if(r&&SV3.el&&SV3.scene&&SV3.vw>0&&SV3.vh>0&&SV3.el.contains(r.domElement)){r.getSize(v);if(Math.abs(v.x-SV3.vw)>.5||Math.abs(v.y-SV3.vh)>.5){sv3Resize();FX2021.fix++}}}catch(e){fx21Err(e)}return b.apply(this,arguments)}})();
+/* ③ 휴대폰: 손가락으로 누르면 자동으로 켜진 PC 조작을 끈다 */
+function fx21PcHide(){try{const h=document.getElementById('pcLock');if(h&&!h.hidden)h.hidden=true}catch(e){}}
+function fx21Touch(e){try{if(!e||e.pointerType!=='touch'||!fx21Phone()||typeof PC==='undefined')return;if(PC.kb&&typeof pcPref==='function'&&pcPref()==='auto'){PC.kb=false;PC.keys=Object.create(null);if(PC.drove){try{FP3.mv.x=FP3.mv.y=0}catch(x){}PC.drove=false}if(typeof pcUnlock==='function'&&PC.locked)try{pcUnlock()}catch(x){}pcApply();FX2021.pcOff++}if(!pcOn())fx21PcHide()}catch(x){fx21Err(x)}}
+window.addEventListener('pointerdown',fx21Touch,true);
+(function(){const b=window.pcApply;if(typeof b!=='function')return;window.pcApply=function(){const r=b.apply(this,arguments);try{if(!PC.on)fx21PcHide()}catch(e){}return r}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
