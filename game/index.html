@@ -2311,6 +2311,8 @@ canvas.im-shk{animation:im-shk .18s linear}
 .dr2-osd.term>*:not(.q2-big){visibility:hidden}.b-fpv-ov.dr2:has(.dr2-osd.term) .fpv-msg{visibility:hidden}
 .b-fpv-ov.dr2-lite .fn,.b-fpv-ov.dr2-lite .fs{display:none}
 .dr2-deb{display:block;margin-top:3px;font:700 11px var(--mono,ui-monospace,monospace);color:#cfe7cf;opacity:.95}
+/* v20.2.2 — '화면을 클릭하면 …' PC 안내창 · PC 키 안내 삭제(PC 버전 삭제) */
+#pcLock,.pc-lock,#pcGuide,.pc-guide,.pc-tag{display:none!important}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -10324,49 +10326,56 @@ const FX3={scene:null,items:[],lights:[],li:0,tmpV:null,shakeFn:null,
     this.debrisM=[mat('#3a352e',{r:.95}),mat('#5a5048',{r:.9}),mat('#2a2622',{r:.95}),mat('#6a6a66',{r:.8,m:.3})];this.glassM=new T.MeshStandardMaterial({color:'#cfe4f2',roughness:.1,metalness:.2,transparent:true,opacity:.55});
     this.debrisG=[GG.box(.14,.1,.12),GG.box(.22,.06,.1),new T.TetrahedronGeometry(.1),GG.box(.08,.08,.26)]},
   add(el,life,step,kill){const it={el,t:0,life,step,kill};if(el&&!el.parent&&this.scene)this.scene.add(el);this.items.push(it);return it},
-  step(dt){if(!this.items.length)return;const keep=[];for(const it of this.items){it.t+=dt;const u=Math.min(1,it.t/it.life);let alive=true;if(it.step)alive=it.step(u,it,dt)!==false;if(u>=1||!alive){if(it.kill)it.kill(it);if(it.el){it.el.removeFromParent();if(it.el.material&&it.el.material._own)it.el.material.dispose()}}else keep.push(it)}this.items=keep},
-  sprite(tex,col,s,o){o=o||{};const m=new T.SpriteMaterial({map:tex,color:col||'#fff',transparent:true,opacity:o.op==null?1:o.op,blending:o.add?T.AdditiveBlending:T.NormalBlending,depthWrite:false,fog:o.fog!==false,rotation:Math.random()*6.28});m._own=true;const sp=new T.Sprite(m);sp.scale.set(s,s,1);return sp},
+  step(dt){if(!this.items.length)return;const keep=[];for(const it of this.items){it.t+=dt;const u=Math.min(1,it.t/it.life);let alive=true;if(it.step)alive=it.step(u,it,dt)!==false;if(u>=1||!alive){if(it.kill)it.kill(it);if(it.el){it.el.removeFromParent();const m=it.el.material;if(m&&m._pk)this.poolPut(m);else if(m&&m._own)m.dispose()}}else keep.push(it)}this.items=keep},
+  /* v20.2.2: 효과 스프라이트 재질 묶음 — 같은 질감·섞기·안개 조합끼리 돌려 쓴다(종류마다 최대 96개 보관) */
+  poolPut(m){const P=this.mpool||(this.mpool={});const L=P[m._pk]||(P[m._pk]=[]);if(L.length<96&&L.indexOf(m)<0)L.push(m);else if(L.indexOf(m)<0)m.dispose()},
+  sprite(tex,col,s,o){o=o||{};let m=null;if(o.pool){const pk=(tex&&tex.uuid||'-')+'|'+(o.add?1:0)+'|'+(o.fog!==false?1:0);const L=(this.mpool||(this.mpool={}))[pk];const N=this.n||(this.n={reuse:0,newM:0,lod0:0,lod1:0,lod2:0,scorchCut:0});if(L&&L.length){m=L.pop();m.color.set(col||'#fff');m.opacity=o.op==null?1:o.op;m.rotation=Math.random()*6.28;N.reuse++}else{m=new T.SpriteMaterial({map:tex,color:col||'#fff',transparent:true,opacity:o.op==null?1:o.op,blending:o.add?T.AdditiveBlending:T.NormalBlending,depthWrite:false,fog:o.fog!==false,rotation:Math.random()*6.28});m._pk=pk;N.newM++}}
+    else{m=new T.SpriteMaterial({map:tex,color:col||'#fff',transparent:true,opacity:o.op==null?1:o.op,blending:o.add?T.AdditiveBlending:T.NormalBlending,depthWrite:false,fog:o.fog!==false,rotation:Math.random()*6.28});m._own=true}const sp=new T.Sprite(m);sp.scale.set(s,s,1);return sp},
   /* v10.9: keepVis(바깥 장면)면 조명을 켜고 끄지 않고 세기만 바꾼다 — 보이는 조명 개수가 바뀌면 모든 재질의 셰이더를 다시 고르거나 컴파일해 멈칫했다 */
   /* v10.9: 공용 조명 고르기 — 지속 화염이 잡아 둔 것(fireRes)은 건너뛴다(총구 섬광이 불빛을 빼앗지 않게) */
   pick(){const L=this.lights,n=L.length;if(!n)return null;for(let k=0;k<n;k++){const l=L[this.li++%n];if(!l.userData.fireRes)return l}return L[this.li++%n]},
   light(p,col,inten,dist,life){const l=this.pick();if(!l)return;l.color.set(col);l.position.copy(p);l.distance=dist;l.intensity=inten;if(!this.keepVis)l.visible=true;this.add(null,life,u=>{l.intensity=inten*(1-u)*(1-u)},()=>{if(!this.keepVis)l.visible=false;l.intensity=0})},
   /* 폭발: r=피해 반경(m) 기준 크기. kind: 'he'(고폭) 'frag'(수류탄) 'fuel'(차량·연료) 'far'(원거리 폭격, 크고 느림) 'small'(유탄) */
+  /* 폭발: r=피해 반경(m) 기준 크기. kind: 'he'(고폭) 'frag'(수류탄) 'fuel'(차량·연료) 'far'(원거리 폭격, 크고 느림) 'small'(유탄)
+     v20.2.2: lodFn(설정한 장면만 — 209가 권역에서 켬)이 거리·살아 있는 효과 수로 단계를 고른다 — 0 그대로 · 1 중간(불덩이 5 · 파편 6 · 불티 6 · 연기 절반 · 먼지 벽 없음) · 2 먼 곳(섬광 · 불덩이 3~4 · 연기 2~3)
+     불꽃·연기·불티 스프라이트 재질은 묶음(mpool)에서 빌려 쓰고 돌려준다(폭발마다 새 재질 수십 개 → 첫 그리기 준비 비용·쓰레기 수거 멈칫) · 링·먼지 벽·그을음 지오메트리는 공유(전엔 폭발마다 새로 만들고 안 버렸다) */
   explode(p,o){o=o||{};if(!this.scene)return;const r=o.r||4,kind=o.kind||'he';const P=new T.Vector3(p.x,p.y,p.z);const big=kind==='far'||kind==='fuel';const sc=kind==='small'?.6:kind==='frag'?.8:big?1.5:1;
-    const gy=o.ground==null?this.ground:o.ground;const onG=P.y-gy<1.2;
+    const gy=o.ground==null?this.ground:o.ground;const onG=P.y-gy<1.2;let LV=0;try{if(this.lodFn)LV=this.lodFn(P,o)|0}catch(e){LV=0}const N=this.n||(this.n={reuse:0,newM:0,lod0:0,lod1:0,lod2:0,scorchCut:0});N['lod'+LV]=(N['lod'+LV]||0)+1;
     /* 섬광 */
-    const lite=!!o.lite;const fs=r*1.4*sc*(lite?.45:1);const fl=this.sprite(flashTex(),'#fffbe8',fs,{add:1});fl.position.copy(P);this.add(fl,.12,(u,it)=>{it.el.material.opacity=(lite?.7:1)*(1-u);it.el.scale.setScalar(fs*(1+u*1.5))});
+    const lite=!!o.lite;const fs=r*1.4*sc*(lite?.45:1);const fl=this.sprite(flashTex(),'#fffbe8',fs,{add:1,pool:1});fl.position.copy(P);this.add(fl,.12,(u,it)=>{it.el.material.opacity=(lite?.7:1)*(1-u);it.el.scale.setScalar(fs*(1+u*1.5))});
     this.light(P,kind==='fuel'?'#ff9a40':'#ffc070',90*r*sc*(lite?.25:1),r*10,big?.6:.35);
     /* 화구: 안쪽 밝은 덩어리 + 바깥 주황 덩어리, 위로 말려 올라간다 */
-    const nF=lite?6:big?12:8;for(let i=0;i<nF;i++){const inner=i<nF/2;const s0=r*(inner?.35:.55)*sc*(.7+Math.random()*.6);const sp=this.sprite(fireTex(),inner?'#fff2c8':'#ff9a3a',s0,{add:1,op:lite?.55:1});
+    let nF=lite?6:big?12:8;if(LV===1)nF=Math.min(nF,5);else if(LV===2)nF=Math.min(nF,big?4:3);for(let i=0;i<nF;i++){const inner=i<nF/2;const s0=r*(inner?.35:.55)*sc*(.7+Math.random()*.6);const sp=this.sprite(fireTex(),inner?'#fff2c8':'#ff9a3a',s0,{add:1,op:lite?.55:1,pool:1});
       const off=new T.Vector3((Math.random()-.5)*r*.5,Math.random()*r*.35,(Math.random()-.5)*r*.5);sp.position.copy(P).add(off);const rise=.8+Math.random()*1.4,spin=(Math.random()-.5)*2;
       this.add(sp,(inner?.45:.75)*(big?1.6:1)+Math.random()*.2,(u,it,d)=>{it.el.position.y+=rise*d*(.5+u);it.el.material.rotation+=spin*d;it.el.material.opacity=(lite?.55:1)*(inner?(1-u)*(1-u):Math.sin(Math.min(1,u*1.2)*Math.PI)*.95);it.el.scale.setScalar(s0*(1+u*(inner?2.2:3.2)))})}
     /* 충격파: 지면 링 + 먼지 벽 */
-    if((onG||kind==='far')&&!o.lite){const ring=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:ringTex(),color:'#ffe8c8',transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ring.material._own=true;ring.rotation.x=-Math.PI/2;ring.position.set(P.x,gy+.06,P.z);
+    if((onG||kind==='far')&&!o.lite&&LV<2){const qG=this.quadG||(this.quadG=new T.PlaneGeometry(1,1));const ring=new T.Mesh(qG,new T.MeshBasicMaterial({map:ringTex(),color:'#ffe8c8',transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ring.material._own=true;ring.rotation.x=-Math.PI/2;ring.position.set(P.x,gy+.06,P.z);
       this.add(ring,.5*sc+.2,(u,it)=>{const s=r*(.6+u*5.5)*sc;it.el.scale.set(s,s,1);it.el.material.opacity=.9*(1-u)});
-      const dust=new T.Mesh(new T.CylinderGeometry(1,1.15,.9,28,1,true),new T.MeshBasicMaterial({map:smokeTex(),color:kind==='fuel'?'#3a3028':'#9a8a72',transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));dust.material._own=true;dust.position.set(P.x,gy+.45,P.z);
-      this.add(dust,1.1*sc+.3,(u,it)=>{const s=r*(.4+u*3.5)*sc;it.el.scale.set(s,1+u*2.2,s);it.el.material.opacity=.55*(1-u)*(1-u*.3)});
-      /* 그을음 */
-      if(o.scorch!==false){const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:scorchTex(),transparent:true,opacity:.85,depthWrite:false}));sh.material._own=true;sh.rotation.x=-Math.PI/2;sh.rotation.z=Math.random()*6;sh.position.set(P.x,gy+.02,P.z);sh.scale.set(r*1.6*sc,r*1.6*sc,1);this.add(sh,90,(u,it)=>{if(u>.9)it.el.material.opacity=.85*(1-u)/.1})}}
+      if(LV===0){const dG=this.dustG||(this.dustG=new T.CylinderGeometry(1,1.15,.9,28,1,true));const dust=new T.Mesh(dG,new T.MeshBasicMaterial({map:smokeTex(),color:kind==='fuel'?'#3a3028':'#9a8a72',transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));dust.material._own=true;dust.position.set(P.x,gy+.45,P.z);
+      this.add(dust,1.1*sc+.3,(u,it)=>{const s=r*(.4+u*3.5)*sc;it.el.scale.set(s,1+u*2.2,s);it.el.material.opacity=.55*(1-u)*(1-u*.3)})}
+      /* 그을음 — scorchCap이 있으면(권역) 오래된 것부터 걷어 개수를 지킨다 */
+      if(o.scorch!==false){const sh=new T.Mesh(qG,new T.MeshBasicMaterial({map:scorchTex(),transparent:true,opacity:.85,depthWrite:false}));sh.material._own=true;sh.rotation.x=-Math.PI/2;sh.rotation.z=Math.random()*6;sh.position.set(P.x,gy+.02,P.z);sh.scale.set(r*1.6*sc,r*1.6*sc,1);const si=this.add(sh,90,(u,it)=>{if(u>.9)it.el.material.opacity=.85*(1-u)/.1});
+        if(this.scorchCap>0){const SL=this.scorchL||(this.scorchL=[]);SL.push(si);while(SL.length>this.scorchCap){const old=SL.shift();if(old&&old.t<old.life){old.t=old.life;N.scorchCut++}}}}}
     /* 파편: 포물선 + 회전 + 바닥 튕김 */
-    const nD=o.lite?0:big?32:kind==='small'?10:20;for(let i=0;i<nD;i++){const m=new T.Mesh(this.debrisG[i%this.debrisG.length],this.debrisM[i%this.debrisM.length]);m.castShadow=false;const s=.5+Math.random()*1.2*sc;m.scale.setScalar(s);m.position.copy(P);
+    let nD=o.lite?0:big?32:kind==='small'?10:20;if(LV===1)nD=Math.min(nD,6);else if(LV===2)nD=0;for(let i=0;i<nD;i++){const m=new T.Mesh(this.debrisG[i%this.debrisG.length],this.debrisM[i%this.debrisM.length]);m.castShadow=false;const s=.5+Math.random()*1.2*sc;m.scale.setScalar(s);m.position.copy(P);
       const a=Math.random()*6.28,sp=r*(1.2+Math.random()*2.4),up=r*(1.5+Math.random()*3);const v=new T.Vector3(Math.cos(a)*sp,up,Math.sin(a)*sp);const w=new T.Vector3(Math.random()*8,Math.random()*8,Math.random()*8);let rest=false;
       this.add(m,2.6+Math.random()*1.5,(u,it,d)=>{if(rest){if(u>.8)it.el.scale.setScalar(s*(1-u)/.2);return}v.y-=9.8*1.3*d;it.el.position.addScaledVector(v,d);it.el.rotation.x+=w.x*d;it.el.rotation.y+=w.y*d;it.el.rotation.z+=w.z*d;
         if(it.el.position.y<gy+.05){it.el.position.y=gy+.05;if(Math.abs(v.y)<1.2){rest=true;w.set(0,0,0)}else{v.y=-v.y*.32;v.x*=.6;v.z*=.6}}})}
     /* 불티: 빠르고 짧게 */
-    const nS=o.lite?6:big?30:16;for(let i=0;i<nS;i++){const sp=this.sprite(sparkTex(),'#ffe9b0',.12+Math.random()*.16,{add:1});sp.position.copy(P);const a=Math.random()*6.28,el=Math.random()*1.2,sv=r*(2+Math.random()*4);const v=new T.Vector3(Math.cos(a)*Math.cos(el)*sv,Math.sin(el)*sv+2,Math.sin(a)*Math.cos(el)*sv);
+    let nS=o.lite?6:big?30:16;if(LV===1)nS=Math.min(nS,6);else if(LV===2)nS=0;for(let i=0;i<nS;i++){const sp=this.sprite(sparkTex(),'#ffe9b0',.12+Math.random()*.16,{add:1,pool:1});sp.position.copy(P);const a=Math.random()*6.28,el=Math.random()*1.2,sv=r*(2+Math.random()*4);const v=new T.Vector3(Math.cos(a)*Math.cos(el)*sv,Math.sin(el)*sv+2,Math.sin(a)*Math.cos(el)*sv);
       this.add(sp,.35+Math.random()*.4,(u,it,d)=>{v.y-=9.8*d;it.el.position.addScaledVector(v,d);it.el.material.opacity=1-u;it.el.scale.set(.12,.12+Math.min(.5,v.length()*.04),1)})}
     /* 연기: 검은 덩어리가 솟아 회색으로 흩어진다 */
-    const nK=big?12:kind==='small'?4:7;for(let i=0;i<nK;i++){const s0=r*(.5+Math.random()*.5)*sc;const dark=kind==='fuel'||kind==='far';const sp=this.sprite(smokeTex(),dark?'#1d1b19':'#4a4440',s0,{op:.85});sp.position.copy(P).add(new T.Vector3((Math.random()-.5)*r*.6,Math.random()*r*.4,(Math.random()-.5)*r*.6));
-      const rise=.9+Math.random()*1.2,dx=(Math.random()-.5)*.6,dz=(Math.random()-.5)*.6,spin=(Math.random()-.5)*.8,life=(big?4.5:2.8)+Math.random()*1.5,c0=new T.Color(dark?'#1d1b19':'#4a4440'),c1=new T.Color(dark?'#55504c':'#9a948c');
+    let nK=big?12:kind==='small'?4:7;if(LV===1)nK=Math.ceil(nK/2);else if(LV===2)nK=big?3:2;const kl=LV===2?.7:1;for(let i=0;i<nK;i++){const s0=r*(.5+Math.random()*.5)*sc;const dark=kind==='fuel'||kind==='far';const sp=this.sprite(smokeTex(),dark?'#1d1b19':'#4a4440',s0,{op:.85,pool:1});sp.position.copy(P).add(new T.Vector3((Math.random()-.5)*r*.6,Math.random()*r*.4,(Math.random()-.5)*r*.6));
+      const rise=.9+Math.random()*1.2,dx=(Math.random()-.5)*.6,dz=(Math.random()-.5)*.6,spin=(Math.random()-.5)*.8,life=((big?4.5:2.8)+Math.random()*1.5)*kl,c0=new T.Color(dark?'#1d1b19':'#4a4440'),c1=new T.Color(dark?'#55504c':'#9a948c');
       this.add(sp,life,(u,it,d)=>{it.el.position.y+=rise*d*(1-u*.6);it.el.position.x+=dx*d;it.el.position.z+=dz*d;it.el.material.rotation+=spin*d;it.el.material.opacity=.85*(1-u)*(u<.1?u/.1:1);it.el.scale.setScalar(s0*(1+u*3.5));it.el.material.color.copy(c0).lerp(c1,u)})}
     if(kind==='fuel')this.fire(P,{sec:o.sec||18,r:r*.35});
     if(this.shakeFn)this.shakeFn(P,r);
   },
   /* 지속 화염(차량·잔해): 흔들리는 불꽃 3장 + 깜빡이는 빛 + 연기 기둥 */
   fire(p,o){o=o||{};if(!this.scene)return;const P=new T.Vector3(p.x,p.y,p.z),r=o.r||1,sec=o.sec||15;const fls=[];for(let i=0;i<3;i++){const sp=this.sprite(fireTex(),i?'#ff8a2a':'#ffd070',r*(1.2+i*.3),{add:1});sp.position.copy(P).add(new T.Vector3((Math.random()-.5)*r*.4,r*.5+i*.25*r,(Math.random()-.5)*r*.4));this.scene.add(sp);fls.push(sp)}
-    /* v10.9: keepVis면 새 조명을 만들지 않고 공용 조명을 빌린다(개수 고정) */const pooled=!!(this.keepVis&&this.lights.length);const l=pooled?this.pick():new T.PointLight('#ff9a40',40*r*(window.__calm?.35:1),r*14,2);if(pooled){l.userData.fireRes=(l.userData.fireRes||0)+1;l.color.set('#ff9a40');l.distance=r*14;l.intensity=40*r*(window.__calm?.35:1)}l.position.copy(P).add(new T.Vector3(0,r,0));if(!pooled)this.scene.add(l);let acc=0;
+    /* v10.9: keepVis면 새 조명을 만들지 않고 공용 조명을 빌린다(개수 고정) */const pooled=!!(this.keepVis&&this.lights.length);const l=pooled?this.pick():new T.PointLight('#ff9a40',40*r*(window.__calm?.35:1),r*14,2);if(pooled){l.userData.fireRes=(l.userData.fireRes||0)+1;l.color.set('#ff9a40');l.distance=r*14;l.intensity=40*r*(window.__calm?.35:1)}l.position.copy(P).add(new T.Vector3(0,r,0));if(!pooled)this.scene.add(l);let acc=0;let iv=.22;try{if(this.lodFn&&this.lodFn(P,{fire:1})>=1)iv=.45}catch(e){}
     const it=this.add(null,sec,(u,it2,d)=>{const fade=u>.85?(1-u)/.15:1;fls.forEach((s,i)=>{const t=performance.now()*.001;s.scale.setScalar(r*(1.1+i*.3)*(1+Math.sin(t*9+i*2)*.12)*fade);s.material.opacity=fade*(.8+Math.sin(t*13+i)*.2);s.position.y=P.y+r*.5+i*.25*r+Math.sin(t*5+i)*.06*r;s.material.rotation+=d*(i%2?.8:-.6)});l.intensity=40*r*fade*(.8+Math.sin(performance.now()*.02)*.2);if(pooled){l.position.set(P.x,P.y+r,P.z);l.color.set('#ff9a40');l.distance=r*14}
-      acc+=d;if(acc>.22){acc=0;const s0=r*.8;const sp=this.sprite(smokeTex(),'#201e1c',s0,{op:.7});sp.position.copy(P).add(new T.Vector3((Math.random()-.5)*r*.5,r*1.2,(Math.random()-.5)*r*.5));const rise=1+Math.random()*.8,dx=(Math.random()-.5)*.4;
+      acc+=d;if(acc>iv){acc=0;const s0=r*.8;const sp=this.sprite(smokeTex(),'#201e1c',s0,{op:.7,pool:1});sp.position.copy(P).add(new T.Vector3((Math.random()-.5)*r*.5,r*1.2,(Math.random()-.5)*r*.5));const rise=1+Math.random()*.8,dx=(Math.random()-.5)*.4;
         this.add(sp,3.2+Math.random(),(u2,it3,d2)=>{it3.el.position.y+=rise*d2;it3.el.position.x+=dx*d2;it3.el.material.opacity=.7*(1-u2)*(u2<.1?u2/.1:1);it3.el.scale.setScalar(s0*(1+u2*3));it3.el.material.color.lerp(new T.Color('#6a6560'),d2*.4)})}},
       ()=>{fls.forEach(s=>{s.removeFromParent();s.material.dispose()});if(pooled){l.userData.fireRes=Math.max(0,(l.userData.fireRes||1)-1);if(!l.userData.fireRes)l.intensity=0}else l.removeFromParent()});return it},
   /* 유리 파편: 창문 위치에서 안쪽(n 방향)으로 흩어진다 */
@@ -14411,7 +14420,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.2.1';
+const APP_VER='20.2.2';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -31517,6 +31526,48 @@ function fx21PcHide(){try{const h=document.getElementById('pcLock');if(h&&!h.hid
 function fx21Touch(e){try{if(!e||e.pointerType!=='touch'||!fx21Phone()||typeof PC==='undefined')return;if(PC.kb&&typeof pcPref==='function'&&pcPref()==='auto'){PC.kb=false;PC.keys=Object.create(null);if(PC.drove){try{FP3.mv.x=FP3.mv.y=0}catch(x){}PC.drove=false}if(typeof pcUnlock==='function'&&PC.locked)try{pcUnlock()}catch(x){}pcApply();FX2021.pcOff++}if(!pcOn())fx21PcHide()}catch(x){fx21Err(x)}}
 window.addEventListener('pointerdown',fx21Touch,true);
 (function(){const b=window.pcApply;if(typeof b!=='function')return;window.pcApply=function(){const r=b.apply(this,arguments);try{if(!PC.on)fx21PcHide()}catch(e){}return r}})();
+
+/* ===================== 209 · v20.2.2 좀비 방어 끊김 개선 · '화면을 클릭하면' 안내창 삭제 · PC 버전 삭제 ===================== */
+/* 사용자 요청(2026-11-29 13:19 "좀비 방어 과정에서 재밋는데 게임이 끊깁니다ㅠㅠ" · "무엇보다 게임끊김현상 개선이 시급합니다"
+   · 13:37 "'화면을 클릭하면~' 이런 문구창 삭제해 주세요" · 13:38 "본 게임 pc버젼은 삭제바랍니다. 사용하지 않을거에요")
+   실측(탕정역 방어 1파 · 좀비 22~32 · 폰 화면 832×384 · 중간 화질, 점검기 소프트웨어 GPU)으로 찾은 원인과 처방:
+   ① 권역엔 바깥 마을(98)의 '조명 수 고정'이 없었다 — 효과 조명 3개가 총구 섬광·폭발마다 켜졌다 꺼져 보이는 조명 수가 2~5로 바뀌고,
+      바뀔 때마다 모든 재질(약 700)의 셰이더를 다시 고르고, 처음 보는 조합이면 40여 개를 새로 컴파일했다(점검기 1.5~1.6초 멈춤).
+      → 권역에선 효과 조명 3개를 늘 켜 두고 세기만 바꾼다(FX3.keepVis) · 권역에 들어갈 때 첫 그리기 전에 맞춰 둔다 · 처음 한 번 장면 전체를 미리 컴파일·업로드(35 perfWarm — 효과 재질 포함)
+   ② 폭발 한 번 = 스프라이트·조각 약 55개(섬광 1 · 불덩이 8 · 링 · 먼지 벽 · 그을음 · 파편 20 · 불티 16 · 연기 7), 스프라이트마다 새 재질 · 링·먼지 벽 지오메트리를 폭발마다 새로 만들고 버리지 않았다.
+      방어 중 살아 있는 효과 260~560개 · 화면 반투명 조각 약 180장 = 그리기 횟수의 1/3
+      → 12e: 거리·효과 수에 따른 단계(lodFn — 이 모듈이 권역에서만 켬): 40m 안 그대로 / 40~85m 또는 효과 180개 넘으면 중간 / 85m 밖 또는 320개 넘으면 먼 곳용
+         · 스프라이트 재질 묶음에서 돌려 쓰기 · 링·먼지 벽·그을음 지오메트리 공유 · 그을음은 권역에서 14개까지(오래된 것부터 걷음) · 먼 불길의 연기는 반만
+   ③ 사람 모형 약 90명의 뼈 7,300개를 매 프레임 전부 계산(three.js updateMatrixWorld는 안 보이는 것도 계산한다)
+      → 권역에서: 숨겨진 사람(visible=false)은 계산하지 않고 · 화면 밖 사람은 4프레임에 한 번만(보이는 사람·4m 안은 매 프레임). 위치를 쓰는 코드는 getWorldPosition으로 따로 갱신되므로 판정은 그대로
+   ④ 안내창: PC용 '화면을 클릭하면 마우스로 조준 …'(#pcLock) — 어떤 기기에서도 띄우지 않는다
+   ⑤ PC 버전 삭제: PC 조작이 어떤 기기에서도 켜지지 않는다(설정 sg.pc는 '끔'으로 고정 · 자동 감지·키보드 감지 끔) · 설정의 'PC 조작' 칸 6줄 · 도움말의 'PC 키보드·마우스' · F1 키 안내 · 멈춤 메뉴·첫 화면의 PC 단추를 지운다.
+      코드(61)는 30여 개 모듈이 참조해 남기되 모든 입구를 막는다(입력 처리기는 모두 pcOn()이 거짓이면 바로 돌아간다) */
+const FX22={zf:false,warmed:0,err:0,n:{keep:0,warm:0,skipInv:0,skipOff:0,inst:0,strip:0}};
+function fx22Err(e){if(FX22.err<6){FX22.err++;try{console.error('[209]',e)}catch(x){}}}
+function fx22Zone(){try{return typeof ANX!=='undefined'&&ANX.on&&!!ANX.W&&SV3.scene===ANX.W.sc}catch(e){return false}}
+/* ---------- ② 폭발 단계 ---------- */
+function fx22Lod(P,o){if(!FX22.zf)return 0;const c=SV3.cam;if(!c)return 0;const d=Math.hypot(P.x-c.position.x,P.z-c.position.z);const n=FX3.items.length;if(d>85||n>320)return 2;if(d>40||n>180)return 1;return 0}
+/* ---------- ① 조명 수 고정 ---------- */
+function fx22Keep(){if(!FX22.zf)return;try{if(FX3.scene!==SV3.scene||!FX3.lights||!FX3.lights.length)return;if(!FX3.keepVis){FX3.keepVis=true;for(const l of FX3.lights){if(!l.visible){l.visible=true;l.intensity=0}l.userData.fxPool=1}FX22.n.keep++}FX3.lodFn=fx22Lod;FX3.scorchCap=14}catch(e){fx22Err(e)}}
+function fx22Off(){try{if(FX3.lodFn===fx22Lod)FX3.lodFn=null;FX3.scorchCap=0}catch(e){}}
+/* ---------- ③ 뼈 계산 줄이기 ---------- */
+const _fx22MW=T.Object3D.prototype.updateMatrixWorld;
+function fx22Umw(force){if(FX22.zf){const h=this.userData.rbxH;if(h){if(!this.visible){FX22.n.skipInv++;return}if(h.vis===false&&h.dist>4){const f=RBX.fid|0,g=h.fx22f|0;if(f>=g&&f-g<4){FX22.n.skipOff++;return}h.fx22f=f}}}return _fx22MW.call(this,force)}
+function fx22Inst(){try{if(typeof RBX==='undefined'||!RBX.live)return;for(const h of RBX.live){const r=h&&h.root;if(r&&r.updateMatrixWorld!==fx22Umw&&r.userData&&r.userData.rbxH===h){r.updateMatrixWorld=fx22Umw;FX22.n.inst++}}}catch(e){fx22Err(e)}}
+/* 프레임마다: 권역 여부 → 조명·폭발 단계·뼈 계산 설정 */
+function fx22Frame(){const z=fx22Zone();if(z!==FX22.zf){FX22.zf=z;if(!z)fx22Off()}if(z){fx22Keep();fx22Inst()}}
+(function(){const b=window.sv3Loop;if(typeof b!=='function')return;window.sv3Loop=function(now){try{fx22Frame()}catch(e){fx22Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){try{if(!FX22.zf)fx22Frame()}catch(e){fx22Err(e)}return b.apply(this,arguments)}})();
+/* 권역에 들어갈 때: 첫 그리기 전에 조명을 맞추고 · 그 장면을 처음 보면 한 번 미리 컴파일(효과 재질은 단계 없이 다 만들어 본다) */
+(function(){const b=window.vAnx3;if(typeof b!=='function')return;window.vAnx3=function(){const r=b.apply(this,arguments);try{fx22Frame();const W=ANX.W;if(W&&!W.fx22warm&&typeof perfWarm==='function'){W.fx22warm=1;const lf=FX3.lodFn;FX3.lodFn=null;let n=0;try{const Z=typeof anxZ==='function'?anxZ():null;const b2=Z&&Z.box;const cx=b2?(b2[0]+b2[2])/2:FP3.pos.x,cz=b2?(b2[1]+b2[3])/2:FP3.pos.z;const R=b2?Math.max(b2[2]-b2[0],b2[3]-b2[1])*.6+40:600;n=perfWarm(W.sc,SV3.cam,{cx,cz,R})}finally{FX3.lodFn=lf}if(n)FX22.n.warm++;FX22.warmed=n}}catch(e){fx22Err(e)}return r}})();
+/* ---------- ④ 안내창 삭제 · ⑤ PC 버전 삭제 ---------- */
+(function(){try{window.pcPref=function(){return 'off'};window.pcDetect=function(){return false};if(typeof PC!=='undefined'){PC.kb=false;PC.on=null}
+  window.pcHint=function(){const h=document.getElementById('pcLock');if(h)h.remove()};window.pcGuide=function(){const o=document.getElementById('pcGuide');if(o)o.remove()};
+  try{if(store.get('sg.pc','auto')!=='off')store.set('sg.pc','off')}catch(e){}try{if(typeof pcApply==='function')pcApply()}catch(e){}}catch(e){fx22Err(e)}})();
+function fx22StripPc(h){if(typeof h!=='string')return h;let out=h;const a=out.indexOf('<div class="s4-sec">PC 조작 ');if(a>=0){const e=out.indexOf('<div class="s4-sec">점검·정보</div>',a);if(e>a){out=out.slice(0,a)+out.slice(e);FX22.n.strip++}}
+  const c=out.indexOf('<div class="s4-sec">PC 키보드·마우스');if(c>=0){const e=out.indexOf('</p>',c);if(e>c){out=out.slice(0,c)+out.slice(e+4);FX22.n.strip++}}return out}
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){const h=b.apply(this,arguments);try{return fx22StripPc(h)}catch(e){fx22Err(e);return h}}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
