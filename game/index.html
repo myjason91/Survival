@@ -2324,6 +2324,15 @@ canvas.im-shk{animation:im-shk .18s linear}
 .dsb-vx .dsb-vxl li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.05)}
 .dsb-vx .dsb-vxl li small{grid-column:1;color:#9fb0bd;font-size:11px}.dsb-vx .dsb-vxl li span{grid-column:1;font-size:11px;color:#c9d3da}
 .dsb-vx .dsb-vxl li button,.dsb-vx .dsb-vxl li em{grid-column:2;grid-row:1/span 3}.dsb-vx .dsb-vxl li.done{opacity:.7}.dsb-vx .dsb-vxl li.done em{color:#2ccf7c;font-style:normal}.dsb-vx .dsb-vxl li.lock em{color:#7b8790;font-style:normal}
+
+/* v20.4.1 전환 가림막(212) */
+.smo-cover{position:fixed;inset:0;z-index:2147483000;background:#05070a;opacity:0;pointer-events:none;transition:opacity .22s ease;display:flex;align-items:center;justify-content:center}
+.smo-cover.on{opacity:1;pointer-events:auto;transition:opacity .1s ease}
+.smo-box{display:flex;flex-direction:column;align-items:center;gap:10px;color:#cfd8e0;font:700 13px/1.2 system-ui,sans-serif;letter-spacing:.02em}
+.smo-cover.rot .smo-box{transform:rotate(90deg)}
+.smo-spin{display:block;width:26px;height:26px;border-radius:50%;border:3px solid rgba(207,216,224,.22);border-top-color:#ffb224;animation:smoSpin .8s linear infinite}
+@keyframes smoSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.smo-spin{animation:none}}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -14431,7 +14440,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.4';
+const APP_VER='20.4.1';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -31930,6 +31939,154 @@ function dsbHatch(W){if(!W||W.dsbHatch)return W&&W.dsbHatch;try{const L=zdLine()
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="dsb"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('dsb','새벽별 지하 아지트','빨래방 지하 계단 · 탕정역 관계자 통로로 내려가는 3D 지하 공간 — 끄면 아지트 판만',[[1,'켬'],[0,'끔']],store.get('sg.dsb',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){dsbErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dsb')return;try{store.set('sg.dsb',b.dataset.v==='1');toast(b.dataset.v==='1'?'새벽별 지하 아지트 켬':'새벽별 지하 아지트 끔 — 빨래방에서 아지트 판만',2400)}catch(x){}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🏚 새벽별 지하 아지트(v20.4)','시내 빨래방(🏚)이나 탕정역 광장의 관계자 통로(🚪)로 내려가면 지하 B1이다. 복도 북쪽에 상황실·감청실·취조실·감금실, 남쪽에 드론 제작실(총기 조립대)·좀비백신연구소·훈련소(권총 사격장). 방마다 표식에서 아지트 판의 그 방이 열린다. 사격장은 30초 동안 4사로 표적을 쏘아 점수·등급을 매긴다(권총이 없으면 교관이 빌려준다). 백신연구소는 감염체 처치로 모은 시료로 세 단계 가상 연구를 해 감염체에게 받는 피해를 줄인다. 요원들은 모두 가상 인물이고 쏠 수 없다. 설정 → 새벽별 지하 아지트에서 끌 수 있다.']);
+
+/* ===================== 212 · v20.4.1 끊김 없는 진행 — 예열 바로잡기 · 전환 가림막 · 효과 단계 · 시내 사람 뼈 계산 · 감염체 모습 ===================== */
+/* 사용자 요청(2026-11-29 15:47): "검증하시어 플레이를 스무쓰하면서 자연스레 끊김없이 진행되도록 다시금 attention 부탁드립니다"
+   실측(폰 화면 832×384 · 중간 화질 · 실기기처럼 시각 시스템을 켜고 · 그리기 명령만 비워 메인 스레드 시간만 잼 · 점검 서버 CPU 기준, 폰은 2~4배 추정)
+   시내 → 탕정역 → 권역 → 4면 방어(사격·포탄) → 탈것 → 지하 아지트 → 사격장 → 시내 한 바퀴에서 찾은 원인과 처방:
+   ① 예열(35 perfWarm)이 셰이더를 '다른 출력'용으로 만들고 있었다 — 32×32 렌더 타깃에 그리면 three.js는 톤 매핑 없음·선형 출력 셰이더를 고르는데
+      본 화면은 캔버스에 바로 그린다(후처리 합성 없음 · SV3.useComp 꺼짐) → 예열한 셰이더를 못 쓰고 탕정역 첫 화면 38개 · 권역을 걷다가 8개 · 방어 중 7개 ·
+      지하 아지트 첫 화면 11+3개 · 시내로 돌아와 4~5개를 플레이 도중에 컴파일(서버 1개 20~60ms) — 탕정역 첫 화면 한 프레임이 1.1초(서버)
+      → 예열을 화면 출력 그대로: renderer.compile(장면·카메라 — 숨은 것까지 모든 재질) + 위에서 내려다보는 카메라로 화면에 1×1 그리기(지오메트리·질감 업로드)
+        + 장면의 질감을 미리 올림 + 방어전에서 나중에 나오는 것(감염체 모습 전부 · 수비대)을 잠깐 넣어 함께 준비 · 지하 아지트도 처음 들어갈 때 같은 예열
+   ② 탕정역 첫 진입: 권역 만들기가 한 번에 1.7초(서버) 돌아 시내 화면이 멈춘 채였다(어두워지는 막도 그 뒤에야 칠해짐)
+      → '불러오는 중' 가림막을 먼저 칠한 뒤 만들기·예열 → 새 화면이 두 번 그려진 뒤 걷는다(빠른 이동 · 입구 · 아산역) · 지하 아지트 오르내림은 막을 같은 방식으로 늦게 걷는다
+   ③ 효과: 방어 중 그리기의 절반이 폭발 조각(스프라이트 166 · 조각 70여) → 효과 수에 따른 단계를 더 일찍(180 → 140 · 320 → 240) ·
+      시내의 먼 폭발(120~280m)도 거리 단계를 쓴다(209는 권역만)
+   ④ 시내: 사람 뼈 계산이 프레임의 1/4(사람 136명 · 서버 5ms) → 권역(209)처럼 화면 밖 사람은 4프레임에 한 번 · 숨은 사람은 안 함(위치를 쓰는 코드는 getWorldPosition으로 따로 갱신)
+   ⑤ 감염체 모습: 주민 모습 목록에 가족·팀 모습(m_10 · f_5 · m_12)이 섞여 감염체로도 나왔고 정예 감염체는 내 얼굴과 같은 군복 아바타(military_m_2) →
+      감염체는 가족·팀 모습을 쓰지 않는다(정예는 다른 군복 아바타 military_m_1)
+   ⑥ 1인칭 총: 부품 39조각을 같은 재질끼리 합쳐 11 안팎(그리기 −28/프레임) — 탄창·총구·펌프·조준경·화염 판은 그대로 움직인다 · 장착할 때 총구 화염 셰이더까지 준비
+   ⑦ 가비지 정리 멈춤: three.js는 '반투명 + 양면' 재질을 두 번 그리며 그때마다 재질을 '바뀜'으로 표시해 매 프레임 셰이더 선택을 다시 했다(방어 중 초당 15MB · 서버 40~50ms 멈춤이 20초에 두 번)
+      → 조명 없는 효과 재질(MeshBasic)은 한 번에 그린다 · 얼굴 표정 계산(12f)의 매 프레임 배열·문자열 생성을 없애고 14m 밖은 쉰다
+   설정 '끊김 방지'(기본 켬 — 끄면 ①~④·⑥·⑦ 예전 그대로) · 자동 점검(webdriver)은 __smoTest일 때만(⑤는 늘) */
+const SMO={err:0,busy:0,inDefer:0,tz:false,warmed:new WeakSet(),last:null,n:{warm:0,prog:0,tex:0,geo:0,ms:0,maxMs:0,cover:0,proto:0,skipOff:0,skipInv:0,inst:0,defer:0,fade:0,compile:0,zbLook:0,zbElite:0}};
+function smoErr(e){if(SMO.err<6){SMO.err++;try{console.error('[212]',e)}catch(x){}}}
+function smoOn(){try{return store.get('sg.smooth',true)!==false&&!(navigator.webdriver&&!window.__smoTest)}catch(e){return false}}
+/* ---------- ① 예열 ---------- */
+const SMO_TP=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap','bumpMap','lightMap','displacementMap','specularMap','gradientMap','clearcoatMap','clearcoatNormalMap','clearcoatRoughnessMap','sheenColorMap','sheenRoughnessMap','transmissionMap','thicknessMap','iridescenceMap','iridescenceThicknessMap','anisotropyMap','specularIntensityMap','specularColorMap','matcap'];
+function smoTexOf(m,S){if(!m)return;for(const k of SMO_TP){const t=m[k];if(t&&t.isTexture)S.add(t)}const U=m.uniforms;if(U)for(const k in U){const v=U[k]&&U[k].value;if(v&&v.isTexture)S.add(v)}}
+function smoTexOk(t){if(!t||t.isRenderTargetTexture||t.isVideoTexture||t.isCubeTexture||t.isCompressedTexture)return false;const im=t.image;if(!im)return false;if(t.isDataTexture)return !!im.data;if(im.complete===false)return false;if(!((im.width|0)>0&&(im.height|0)>0))return false;return true}
+/* 장면 전체: 셰이더(화면 출력) · 질감 · 지오메트리. o.proto()가 돌려준 물체는 예열 동안만 장면에 둔다 */
+function smoWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam)return null;const t0=performance.now();const P=r.info.programs;const p0=P?P.length:0,tx0=r.info.memory.textures,g0=r.info.memory.geometries;let added=[];
+  try{if(o.proto)added=o.proto()||[]}catch(e){smoErr(e)}smoPmrem();
+  /* 113의 먼 사람 대역·접지 그림자 묶음은 장면마다 나중에 붙는다 → 지금 붙여(숨긴 채) 같이 준비 */try{if(typeof pxImpInit==='function'&&typeof pxLodOn==='function'&&pxLodOn())pxImpInit(sc)}catch(e){}try{if(typeof pxBlobInit==='function'&&typeof pxBlobOn==='function'&&pxBlobOn())pxBlobInit(sc)}catch(e){}
+  /* 조명 수는 그리기 직전 상태로(권역 209 · 시내 98) */try{if(typeof fx22Frame==='function')fx22Frame()}catch(e){}try{if(typeof STAB!=='undefined'&&STAB.lsc===sc&&typeof stabEnforce==='function')stabEnforce(sc)}catch(e){}
+  const rt=r.getRenderTarget();let ntex=0;
+  try{r.setRenderTarget(null);const ms=r.compile(sc,cam);SMO.n.compile++;if(ms&&ms.forEach){const W=SMO.wm||(SMO.wm=new WeakSet());ms.forEach(m=>W.add(m))}}catch(e){smoErr(e)}
+  try{if(typeof GUN!=='undefined'&&GUN.vm&&GUN.vm.S&&GUN.vm.C)r.compile(GUN.vm.S,GUN.vm.C)}catch(e){}
+  try{const S=new Set();sc.traverse(c=>{const m=c.material;if(!m)return;if(Array.isArray(m))m.forEach(x=>smoTexOf(x,S));else smoTexOf(m,S)});for(const t of S){if(smoTexOk(t)){try{r.initTexture(t);ntex++}catch(e){}}}}catch(e){smoErr(e)}
+  if(o.top!==false)try{const R=o.R||400;const cx=o.cx!=null?o.cx:cam.position.x,cz=o.cz!=null?o.cz:cam.position.z;const oc=new T.OrthographicCamera(-R,R,R,-R,1,4000);oc.position.set(cx,2000,cz);oc.up.set(0,0,-1);oc.lookAt(cx,0,cz);oc.layers.mask=cam.layers.mask;oc.updateMatrixWorld(true);oc.updateProjectionMatrix();
+    const vp=r.getViewport(new T.Vector4()),sci=r.getScissor(new T.Vector4()),st=r.getScissorTest(),ac=r.autoClear;r.setViewport(0,0,1,1);r.setScissor(0,0,1,1);r.setScissorTest(true);r.autoClear=true;try{if(r.shadowMap&&r.shadowMap.enabled)r.shadowMap.needsUpdate=true}catch(e){}
+    try{r.render(sc,oc)}finally{r.setViewport(vp);r.setScissor(sci);r.setScissorTest(st);r.autoClear=ac}}catch(e){smoErr(e)}
+  try{r.setRenderTarget(rt)}catch(e){}
+  for(const a of added){try{a.removeFromParent()}catch(e){}}
+  const res={ms:Math.round(performance.now()-t0),prog:(P?P.length:0)-p0,tex:r.info.memory.textures-tx0,geo:r.info.memory.geometries-g0,init:ntex,proto:added.length};
+  SMO.n.warm++;SMO.n.prog+=res.prog;SMO.n.tex+=res.tex;SMO.n.geo+=res.geo;SMO.n.ms+=res.ms;SMO.n.maxMs=Math.max(SMO.n.maxMs,res.ms);SMO.n.proto+=res.proto;SMO.last=res;SMO.warmed.add(sc);return res}
+/* 예열용으로 일으킨 먼 효과는 곧바로 거둔다(남겨 두면 몇 초 동안 그리기만 늘린다) */
+function smoFxClear(n0){try{if(typeof FX3==='undefined'||!FX3.items)return;const L=FX3.items;for(let i=Math.max(0,n0|0);i<L.length;i++){const it=L[i];if(it&&it.life!=null)it.t=it.life}FX3.step(0)}catch(e){smoErr(e)}}
+/* 1인칭 총의 반사 환경(110 gxEnv)은 처음 그릴 때 PMREM 변환 셰이더 3개를 컴파일했다(권역 첫 사격 직전 0.1초+) → 첫 예열 때 한 번 미리 */
+function smoPmrem(){if(SMO.pm||typeof gxEnv!=='function')return;SMO.pm=1;try{const r=R3.r;const s=new T.Scene();s.environment=gxEnv((typeof OUT!=='undefined'&&OUT.tod)||'day');const m=new T.Mesh(new T.BoxGeometry(.1,.1,.1),new T.MeshStandardMaterial());s.add(m);r.compile(s,new T.PerspectiveCamera());m.geometry.dispose();m.material.dispose()}catch(e){smoErr(e)}}
+/* 다시 들어온 장면: 새로 생긴 재질만 준비(가볍다) */
+function smoCompile(sc){const r=R3.r;if(!r||!sc||!SV3.cam)return;try{const rt=r.getRenderTarget();r.setRenderTarget(null);r.compile(sc,SV3.cam);r.setRenderTarget(rt);SMO.n.compile++}catch(e){smoErr(e)}}
+function smoWarmScene(sc,o){if(!sc)return null;if(SMO.warmed.has(sc)){smoCompile(sc);return null}return smoWarm(sc,SV3.cam,o)}
+/* 권역(탕정역): 방어전에서 나중에 나오는 감염체 모습 전부 · 수비대 하나 — 멀리 잠깐 */
+function smoZoneProto(W){const out=[];try{if(!W||!W.R||typeof zbMake!=='function'||typeof RBX==='undefined'||!RBX.ok)return out;const p=FP3.pos;let i=0;
+    const put=h=>{if(!h||!h.root)return;h.root.position.set(p.x+1800+i*2.5,0,p.z+1800);W.R.add(h.root);out.push(h.root);try{RBX.live.delete(h)}catch(e){}i++};
+    const nCiv=smoSafeCiv().length;for(let s=0;s<nCiv;s++)put(zbMake('civ',s));put(zbMake('sol',1));put(zbMake('elite',2));
+    try{put(civHuman(240,'aim','rok'))}catch(e){}
+    /* 쓰러진 뒤의 핏자국(177) 재질도 — 첫 사살 때 멈칫하던 것 */try{if(typeof dthInit==='function'&&typeof dthDecal==='function'){dthInit();for(const k of Object.keys((typeof DTH!=='undefined'&&DTH.mats)||{})){const m=dthDecal(W.R,p.x+1800,0,p.z+1810+out.length,1,k);if(m)out.push(m)}}}catch(e){}}catch(e){smoErr(e)}return out}
+/* 35 perfWarm 대신: 같은 자리(시내 만들 때 25 · 교전 13 · 권역 209)에서 불린다 */
+(function(){const b=window.perfWarm;if(typeof b!=='function')return;window.perfWarm=function(sc,cam,o){/* 교전(13)은 후처리 합성(렌더 타깃)으로 그리므로 예전 방식이 맞다 */const battle=typeof BS!=='undefined'&&!!BS&&!!BS.W&&sc===BS.W.scene;if(!smoOn()||battle||(SV3.comp&&sc===SV3.scene))return b.apply(this,arguments);o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRender)return 0;if(navigator.webdriver&&!window.__warmTest)return 0;
+  const t0=performance.now();const nFx0=typeof FX3!=='undefined'&&FX3.items?FX3.items.length:0;
+  try{if(o.fx!==false&&typeof FX3!=='undefined'&&FX3.scene===sc){const far=new T.Vector3((o.cx||0)+1400,30,(o.cz||0)+1400);try{FX3.explode(far,{r:3,kind:'far',ground:0})}catch(e){}try{FX3.fire&&FX3.fire(far,{r:2})}catch(e){}try{if(typeof raidPuff==='function'&&typeof RAID!=='undefined'&&RAID.pool)raidPuff(far,{life:.1})}catch(e){}}}catch(e){}
+  const zone=typeof ANX!=='undefined'&&!!ANX.W&&sc===ANX.W.sc&&(ANX.zk||'A')==='A';
+  const res=smoWarm(sc,cam,{R:Math.min(o.R||1300,1300),cx:o.cx,cz:o.cz,proto:zone?()=>smoZoneProto(ANX.W):null});smoFxClear(nFx0);
+  /* 인물 질감(아직 화면에 없는 아바타): 장면에 있는 것은 위에서 다 올렸다 — 남은 것은 0.15초에 한 장씩(예전: 프레임마다 4장 → 들어온 직후 몇 초가 버벅였다) · 방어 중엔 쉰다 */
+  try{const seen=new Set();const Q=[];const mem=r.properties;if(typeof RBX!=='undefined'&&RBX.tex)for(const k in RBX.tex){const t=RBX.tex[k];if(t&&t.image&&t.image.complete&&!seen.has(t)){seen.add(t);let up=false;try{up=!!(mem&&mem.get(t).__webglTexture)}catch(e){}if(!up)Q.push(t)}}SMO.texQ=Q.length;
+    const step=()=>{if(!Q.length)return;const busy=typeof ZB!=='undefined'&&ZB.D&&ZB.D.on;if(!busy){const t=Q.shift();try{r.initTexture(t)}catch(e){}SMO.texQ=Q.length}setTimeout(step,busy?600:150)};if(Q.length)setTimeout(step,400)}catch(e){}
+  try{PERF84.warm={ms:Math.round(performance.now()-t0),n:res?res.prog+res.init:0,smo:res}}catch(e){}return res?Math.max(1,res.prog+res.init):0}})();
+/* 권역 화면: 155의 화면 표(SV3.views.anx)에는 원래 함수가 들어 있어 209(예열)·210(방벽)이 감싼 것이 전환 때 돌지 않았다(210은 첫 걸음에서 따로 만들어 왔다)
+   → 표를 바꾸고, 안쪽 예열(209)은 쉬게 한 뒤 방벽·초소·탈것까지 다 만든 다음 한 번에 예열한다 */
+function smoZoneWarm(W){if(!W||SMO.warmed.has(W.sc)||W.sc!==SV3.scene||window.__noRender||(navigator.webdriver&&!window.__warmTest))return null;W.fx22warm=1;const Z=typeof anxZ==='function'?anxZ():null;const b2=Z&&Z.box;
+  const cx=b2?(b2[0]+b2[2])/2:FP3.pos.x,cz=b2?(b2[1]+b2[3])/2:FP3.pos.z;const R=b2?Math.max(b2[2]-b2[0],b2[3]-b2[1])*.6+40:600;const lf=typeof FX3!=='undefined'?FX3.lodFn:null;const n0=typeof FX3!=='undefined'?FX3.items.length:0;
+  try{if(typeof FX3!=='undefined'&&FX3.scene===W.sc){FX3.lodFn=null;const far=new T.Vector3(cx+1400,30,cz+1400);try{FX3.explode(far,{r:3,kind:'far',ground:0})}catch(e){}try{FX3.explode(far.clone().setX(far.x+40),{r:3.5,kind:'he'})}catch(e){}try{FX3.fire&&FX3.fire(far,{r:2})}catch(e){}}}catch(e){}
+  /* 행동 표식(주황 원) 스프라이트도 미리 */try{if(typeof anxUI==='function'&&ANX.spots)anxUI()}catch(e){}
+  let res=null;try{res=smoWarm(W.sc,SV3.cam,{R,cx,cz,proto:(ANX.zk||'A')==='A'?()=>smoZoneProto(W):null})}finally{try{if(typeof FX3!=='undefined')FX3.lodFn=lf}catch(e){}smoFxClear(n0)}return res}
+(function(){const b=window.vAnx3;if(typeof b!=='function')return;window.vAnx3=function(){if(!smoOn())return b.apply(this,arguments);const pw=window.perfWarm;window.perfWarm=function(){return 0};let r;try{r=b.apply(this,arguments)}finally{window.perfWarm=pw}
+  try{if(typeof wl4On==='function'&&wl4On()&&typeof wl4ZoneA==='function'&&wl4ZoneA()&&ANX.W&&!ANX.W.sq)wl4Build(ANX.W)}catch(e){smoErr(e)}try{smoZoneWarm(ANX.W)}catch(e){smoErr(e)}return r};try{if(SV3.views&&SV3.views.anx)SV3.views.anx=window.vAnx3}catch(e){}})();
+/* 지하 아지트: 처음 들어갈 때 */
+(function(){const b=window.vDsb3;if(typeof b!=='function')return;window.vDsb3=function(){const r=b.apply(this,arguments);try{if(smoOn()&&!window.__noRender&&typeof DSB!=='undefined'&&DSB.W&&DSB.W.sc===SV3.scene&&!SMO.warmed.has(DSB.W.sc))smoWarm(DSB.W.sc,SV3.cam,{R:32,cx:16,cz:10})}catch(e){smoErr(e)}return r};try{if(SV3.views&&SV3.views.dsb)SV3.views.dsb=window.vDsb3}catch(e){}})();
+/* ---------- ② 전환 가림막 ---------- */
+function smoCover(on,txt){let c=document.getElementById('smoCover');if(on){if(!c){c=document.createElement('div');c.id='smoCover';c.className='smo-cover';c.innerHTML='<div class="smo-box"><i class="smo-spin"></i><b class="smo-t"></b></div>';document.body.appendChild(c)}
+    const t=c.querySelector('.smo-t');if(t)t.textContent=txt||'불러오는 중';c.classList.toggle('rot',!!SV3.rot);c.classList.remove('out');c.classList.add('on');SMO.n.cover++}else if(c){c.classList.remove('on');c.classList.add('out')}}
+/* 가림막이 실제로 칠해진 뒤(화면 갱신 두 번) 실행 — 탭이 백그라운드여도 0.3초 뒤엔 실행 */
+function smoNext(fn){let done=false;const go=()=>{if(done)return;done=true;try{fn()}catch(e){smoErr(e)}};try{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go,0)))}catch(e){}setTimeout(go,300)}
+/* 새 화면이 n번 그려지면(또는 최대 ms) */
+function smoWaitDrawn(n,max,cb){const d0=SV3.drawn||0,t0=performance.now();const chk=()=>{if((SV3.drawn||0)>=d0+n||performance.now()-t0>max){try{cb()}catch(e){smoErr(e)}return}setTimeout(chk,30)};setTimeout(chk,30)}
+function smoBuilt(zk){try{return !!(ANX.Wz&&ANX.Wz[zk||'A'])}catch(e){return true}}
+function smoDefer(txt,fn){SMO.busy=1;SMO.n.defer++;smoCover(true,txt);smoNext(()=>{let ok=true;SMO.inDefer=1;try{ok=fn()!==false}catch(e){smoErr(e)}finally{SMO.inDefer=0}if(!ok){SMO.busy=0;smoCover(false);return}smoWaitDrawn(2,2600,()=>{SMO.busy=0;smoCover(false)})})}
+/* 빠른 이동(170): 권역을 처음 만들 때만 가림막 → 만들기 */
+(function(){const b=window.alkTp;if(typeof b!=='function')return;window.alkTp=function(){if(!smoOn()||SMO.inDefer)return b.apply(this,arguments);if(SMO.busy)return false;let can=false;try{can=alkCan()&&anxOn()&&!!anxEdge()&&!smoBuilt('A')}catch(e){}if(!can)return b.apply(this,arguments);
+  const self=this,args=arguments;smoDefer('탕정역으로 이동 중',()=>b.apply(self,args));return true}})();
+/* 입구(155 '들어간다' 단추): 155보다 먼저(창 단계) 받는다 */
+window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-g3=anxgo]');if(!b||b.dataset.v!=='go'||!smoOn())return;if(SMO.busy){e.preventDefault();e.stopImmediatePropagation();return}if(smoBuilt(ANX.zk||'A'))return;
+  e.preventDefault();e.stopImmediatePropagation();const el=$('#oEnc');if(el){el.hidden=true;el.innerHTML=''}OUT.enc=null;FP3.lock=false;smoDefer('탕정역 권역으로 들어가는 중',()=>anxEnter())},true);
+/* 아산역(167) */
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='anxB'&&smoOn()&&!SMO.inDefer&&!OUT.busy&&!OUT.enc&&!smoBuilt('B')){if(SMO.busy)return;const self=this;smoDefer('아산역으로 들어가는 중',()=>{b.call(self,c);return !!(typeof ANX!=='undefined'&&ANX.on)});return}return b.apply(this,arguments)}})();
+/* 시내로 돌아오면 새 재질만 준비 */
+(function(){const b=window.anxLeave;if(typeof b!=='function')return;window.anxLeave=function(){const r=b.apply(this,arguments);try{if(smoOn())setTimeout(()=>{try{if(SV3.scene&&!(typeof ANX!=='undefined'&&ANX.on))smoCompile(SV3.scene)}catch(e){smoErr(e)}},0)}catch(e){}return r}})();
+/* 지하 아지트 오르내림(178 ajtFade): 새 장면을 준비하고 두 번 그린 뒤 막을 걷는다(예전: 80ms 뒤 바로) */
+(function(){const b=window.ajtFade;if(typeof b!=='function')return;window.ajtFade=function(fn){if(!smoOn())return b.apply(this,arguments);let f=document.getElementById('ajtFade');if(!f){f=document.createElement('div');f.id='ajtFade';f.className='hq-fade';document.body.appendChild(f)}f.classList.add('on');SMO.n.fade++;
+  setTimeout(()=>{const sc0=SV3.scene;try{fn()}catch(e){try{ajtErr(e)}catch(x){}}let ch=false;try{const sc=SV3.scene;ch=!!(sc&&sc!==sc0);if(ch){try{if(typeof DSB!=='undefined'&&DSB.on&&typeof dsbUI==='function')dsbUI()}catch(e){}smoWarmScene(sc,{R:32,cx:16,cz:10})}}catch(e){smoErr(e)}const off=()=>{try{f.classList.remove('on')}catch(e){}};/* 장면이 바뀌지 않은 전환(아지트 판 열고 닫기)은 예전처럼 80ms 뒤 */if(ch)smoWaitDrawn(2,1800,off);else setTimeout(off,80)},360)}})();
+/* ---------- ③ 효과 단계 ---------- */
+function smoLod(P){const c=SV3.cam;if(!c||typeof FX3==='undefined')return 0;const d=Math.hypot(P.x-c.position.x,P.z-c.position.z);const n=FX3.items.length;if(d>85||n>240)return 2;if(d>40||n>140)return 1;return 0}
+(function(){const b=window.fx22Lod;if(typeof b!=='function')return;window.fx22Lod=function(P,o){if(!smoOn())return b.apply(this,arguments);if(!FX22.zf)return 0;return smoLod(P,o)}})();
+/* 시내(권역 밖): 효과 단계는 거리·수 그대로 쓰되 그을음 상한은 두지 않는다 */
+function smoTownLod(P,o){return smoLod(P,o)}
+/* ---------- ④ 시내 사람 뼈 계산 ---------- */
+const _smoMW=T.Object3D.prototype.updateMatrixWorld;
+function smoUmw(force){if(SMO.tz){const h=this.userData.rbxH;if(h){if(!this.visible){SMO.n.skipInv++;return}const ev=h.vis===false&&h.dist>4?4:h.dist>34&&!h.fam?2:1;if(ev>1){const f=RBX.fid|0,g=h.smof|0;if(f>=g&&f-g<ev){SMO.n.skipOff++;return}h.smof=f}}}return _smoMW.call(this,force)}
+function smoInst(){try{if(typeof RBX==='undefined'||!RBX.live)return;for(const h of RBX.live){const r=h&&h.root;if(r&&r.updateMatrixWorld!==smoUmw&&r.userData&&r.userData.rbxH===h){r.updateMatrixWorld=smoUmw;SMO.n.inst++}}}catch(e){smoErr(e)}}
+function smoFrame(){const on=smoOn();SMO.fsp=on;const zone=typeof FX22!=='undefined'&&FX22.zf;SMO.tz=on&&!zone;if(SMO.tz)smoInst();
+  try{if(typeof FX3!=='undefined'){if(on&&!zone){if(!FX3.lodFn)FX3.lodFn=smoTownLod}else if(FX3.lodFn===smoTownLod)FX3.lodFn=null}}catch(e){}}
+(function(){const b=window.sv3Loop;if(typeof b!=='function')return;window.sv3Loop=function(now){try{smoFrame()}catch(e){smoErr(e)}return b.apply(this,arguments)}})();
+/* ---------- ⑥ 1인칭 총: 같은 재질 부품을 한 메시로(그리기 34 → 10 안팎) — 움직이는 부품(탄창·총구·펌프·조준경·화염)과 숨긴 부품은 그대로 ---------- */
+function smoMatSig(m){if(!m)return '';if(!m.isMeshStandardMaterial)return m.uuid;const c=x=>x&&x.getHexString?x.getHexString():'';const t=x=>x&&x.uuid?x.uuid:'';
+  return ['S',c(m.color),c(m.emissive),(+m.emissiveIntensity||0).toFixed(3),(+m.roughness).toFixed(3),(+m.metalness).toFixed(3),t(m.map),t(m.normalMap),t(m.roughnessMap),t(m.metalnessMap),t(m.emissiveMap),t(m.aoMap),t(m.envMap),(+m.envMapIntensity||0).toFixed(2),m.side,m.flatShading?1:0,m.vertexColors?1:0,m.depthTest?1:0,m.depthWrite?1:0,m.alphaTest||0,m.fog?1:0,m.toneMapped?1:0].join('|')}
+function smoVmMerge(){const V=typeof GUN!=='undefined'?GUN.vm:null;if(!V||V.smoM||!V.hold||!T.mergeGeometries)return 0;V.smoM=1;const hold=V.hold;hold.updateMatrixWorld(true);const inv=new T.Matrix4().copy(hold.matrixWorld).invert();const by=new Map();
+  const skip=o=>{for(let x=o;x&&x!==hold;x=x.parent){if(!x.visible||x.name)return true;if(x===V.fl||x===V.mz||x===V.mag)return true}return false};
+  hold.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||m.children.length||Array.isArray(m.material)||!m.material||m.material.transparent||!m.geometry||!m.geometry.attributes||!m.geometry.attributes.position||m.geometry.morphAttributes&&Object.keys(m.geometry.morphAttributes).length||skip(m))return;
+    const k=smoMatSig(m.material)+'|'+(m.renderOrder|0)+'|'+(m.frustumCulled?1:0);let B=by.get(k);if(!B){B={m:m.material,list:[]};by.set(k,B)}B.list.push(m)});
+  let saved=0;const mtx=new T.Matrix4();
+  for(const B of by.values()){if(B.list.length<2)continue;let gs=null;try{gs=B.list.map(m=>{let ge=m.geometry.clone();ge.applyMatrix4(mtx.multiplyMatrices(inv,m.matrixWorld));if(ge.index)ge=ge.toNonIndexed();for(const an of Object.keys(ge.attributes))if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);if(!ge.attributes.normal)ge.computeVertexNormals();if(!ge.attributes.uv)ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(ge.attributes.position.count*2),2));return ge})}catch(e){smoErr(e);continue}
+    let mg=null;try{mg=T.mergeGeometries(gs,false)}catch(e){mg=null}gs.forEach(x=>{if(x!==mg)x.dispose()});if(!mg)continue;mg.computeBoundingSphere();const e=new T.Mesh(mg,B.m);e.castShadow=false;e.receiveShadow=false;e.renderOrder=B.list[0].renderOrder;e.frustumCulled=B.list[0].frustumCulled;e.userData.smoVm=1;hold.add(e);for(const m of B.list)m.visible=false;saved+=B.list.length-1}
+  SMO.n.vm=(SMO.n.vm|0)+saved;return saved}
+(function(){const b=window.gunVmBuild;if(typeof b!=='function')return;window.gunVmBuild=function(){const r=b.apply(this,arguments);try{if(smoOn()){smoVmMerge();/* 총구 화염·연기 판까지 장착할 때 준비(첫 사격 때 멈칫하지 않게) */const V=GUN.vm;if(V&&V.S&&V.C&&R3.r&&!window.__noRender){const rt=R3.r.getRenderTarget();R3.r.setRenderTarget(null);R3.r.compile(V.S,V.C);R3.r.setRenderTarget(rt)}}}catch(e){smoErr(e)}return r}})();
+/* ---------- ⑦ 반투명 양면 효과: three.js는 '투명 + 양면' 재질을 뒷면·앞면 두 번 그리며 그때마다 재질을 '바뀜'으로 표시한다
+   → 그 물체마다 매 프레임 셰이더 선택(매개변수 100여 개 객체 + 키 문자열)을 다시 해서 방어 중 초당 15MB를 버렸다(가비지 정리 멈춤의 주원인 · 효과 고리·먼지 벽·그을음·총구 화염 판)
+   → 조명이 없는 효과 재질(MeshBasic)은 한 번에 그린다(forceSinglePass — 납작한 판·얇은 원통이라 겉보기 차이 없음) ---------- */
+/* 그리는 함수를 감싸면 그리기마다 비용이 붙으므로(시내 프레임 +1ms) 재질 원형에 접근자를 둔다: 재질 생성자가 쓰는 값은 그대로 두고 읽을 때 '켬'이면 참 */
+(function(){try{const P=T.MeshBasicMaterial&&T.MeshBasicMaterial.prototype;if(!P||Object.prototype.hasOwnProperty.call(P,'forceSinglePass'))return;
+  Object.defineProperty(P,'forceSinglePass',{configurable:true,get(){return this.__fsp===true||SMO.fsp===true},set(v){this.__fsp=v}})}catch(e){smoErr(e)}})();
+/* ---------- ⑧ 얼굴 표정(12f rbxFace): 매 프레임 사람마다 배열·문자열·함수를 새로 만들었다 → 뼈를 한 번 찾아 두고 · 14m 밖은 표정을 쉰다(폰 화면에서 보이지 않는 크기) ---------- */
+const SMO_FK=['jaw','brow','sad','smile','wide','closed'],SMO_NOFACE={};
+(function(){const b=window.rbxFace;if(typeof b!=='function')return;window.rbxFace=function(h,dt){if(!smoOn())return b.apply(this,arguments);const F=h.face;if(!F||!h.bone)return b.apply(this,arguments);if(F.__smo&&h.dist>14&&RBX.camPos&&h.pose!=='dead')return;
+  const B=h.bone;const P=h.faceHold||RBX_FACE_POSE[h.pose]||SMO_NOFACE;const a=Math.min(1,dt*5);for(let i=0;i<6;i++){const k=SMO_FK[i];const t=P[k]||0;const c=F[k]==null?t:F[k];F[k]=c+(t-c)*a}F.__smo=1;
+  const j=B.Bip01_MJaw;if(j){if(!j.userData.q0)j.userData.q0=j.quaternion.clone();const tk=F.jaw>0?F.jaw*(.04+.1*Math.abs(Math.sin(h.t*11+h.seed))*(.55+.45*Math.sin(h.t*3.7+h.seed*2))):0;const open=h.pose==='dead'?.1:0;j.quaternion.copy(j.userData.q0);if(tk+open>.002)j.rotateZ(tk+open)}
+  let fb=h._smoFB;if(!fb){fb=h._smoFB=[];for(const sd of ['L','R'])fb.push(B['Bip01_'+sd+'InnerEyebrow']||null,B['Bip01_'+sd+'OuterEyebrow']||null,B['Bip01_'+sd+'MouthCorner']||null);h._smoK=h.g==='m'||h.g==='f'?(/^(mc|fc)/.test(h.key)?.72:1):1}
+  const k=h._smoK;const browUp=Math.max(0,F.brow)*.0045+F.sad*.0025+F.wide*.002,browDn=Math.max(0,-F.brow)*.0035;
+  for(let s2=0;s2<2;s2++){const sg=s2===0?1:-1;for(let q=0;q<3;q++){const bn=fb[s2*3+q];if(!bn)continue;const u=bn.userData;if(!u.p0)u.p0=bn.position.clone();bn.position.copy(u.p0);
+    if(q===0)bn.position.x+=(browUp-browDn)*k;else if(q===1)bn.position.x+=(browUp*.45-browDn*.6)*k;else{bn.position.x+=(F.smile*.0022-F.sad*.0028)*k;const dz=sg*F.smile*.003;if(dz)bn.position.z+=dz*k}}}}})();
+/* ---------- ⑤ 감염체 모습: 가족·팀 모습 제외 ---------- */
+const SMO_FAM=/^(m_10|f_5|m_12|mc_1|fc_1)$/;
+function smoSafeCiv(){const L=((typeof RBX_LOOK!=='undefined'&&RBX_LOOK.civ)||[]).filter(k=>!SMO_FAM.test(k));return L.length?L:['f_8','m_8','f_15','m_20','f_3','m_3','f_14']}
+(function(){const b=window.zbMake;if(typeof b!=='function')return;window.zbMake=function(type){if(typeof RBX_LOOK==='undefined')return b.apply(this,arguments);const civ=RBX_LOOK.civ,us=RBX_LOOK.us;
+  RBX_LOOK.civ=smoSafeCiv();if(type==='elite'){RBX_LOOK.us='military_m_1';SMO.n.zbElite++}try{const h=b.apply(this,arguments);if(h)SMO.n.zbLook++;return h}finally{RBX_LOOK.civ=civ;RBX_LOOK.us=us}}})();
+/* ---------- 설정·도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="smooth"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('smooth','끊김 방지','장면 예열(셰이더·질감) · 전환 가림막 · 폭발 효과 단계 · 화면 밖 사람 계산 줄이기 — 끄면 예전 방식',[[1,'켬'],[0,'끔']],store.get('sg.smooth',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){smoErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='smooth')return;try{store.set('sg.smooth',b.dataset.v==='1');toast(b.dataset.v==='1'?'끊김 방지 켬':'끊김 방지 끔 — 예전 방식',2200)}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🎞 끊김 방지(v20.4.1)','새 장면(탕정역 권역 · 아산역 · 지하 아지트)에 처음 들어갈 때 \'불러오는 중\' 가림막 뒤에서 셰이더·질감·지오메트리를 미리 준비한다 — 걷거나 방어하다가 새 것이 처음 보일 때 생기던 멈칫이 없어진다. 폭발이 많이 겹치면 조각 수를 일찍 줄이고, 시내에서 화면 밖 사람의 뼈 계산은 4프레임에 한 번만 한다. 설정 \'끊김 방지\'로 끌 수 있다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
