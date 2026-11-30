@@ -14468,7 +14468,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.9';
+const APP_VER='20.10';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -33343,6 +33343,173 @@ function k9Ui(off){const u=document.getElementById('zbHud');const D=ZB.D;const i
 (function(){const b=window.airdBlast;if(typeof b!=='function')return;window.airdBlast=function(P,r){const n=b.apply(this,arguments);try{if(P&&K9.tk.length){const s=K9.src;const src=s==='fpv'?'fpv':s==='bomb'?'bomb':s==='l38'?(r>=6?'air':r>=5?'rok':'mortar'):'boom';k9Blast(P,r||4,src,K9_DMG[src]||Math.max(10,(r||4)*6))}}catch(e){k9Err(e)}return n}})();
 (function(){const b=window.dfBoom;if(typeof b!=='function')return;window.dfBoom=function(p){const r=b.apply(this,arguments);try{if(p&&K9.tk.length)k9Blast(p,4,'dfm',K9_DMG.dfm)}catch(e){k9Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🪖 북한군 합동 공격 · 🛡 전차(v20.9)','탕정역 방어 2파부터 감염체 무리 사이로 북한군 분대(가상)가 온다 — 방벽 바깥 16~30m에 엎드려 설비·수비대·나를 쏜다(보급점 +10). 4·6·8·10파에는 북한군 전차(가상 \'흑철 기갑대\')가 동쪽 100m 밖에 멈춰 포를 쏜다 — 터렛·벙커·로봇과 동쪽 방벽(한 발 −55)이 부서진다. 총알은 튕긴다: 판저파우스트 −40 · RPG −34 · 유탄 −9 · 미사일 터렛 대전차 미사일 −22(6초마다 · 240m) · 자폭 드론 −42 · 드론 투하탄 −34 · 공습 −38 · 국군 전차 −24 · 박격포 −14. 전차가 오면 국군이 방벽 뒤에 대전차 보급 상자(판저파우스트3 + 로켓)를 내려 준다. 전차가 남아 있으면 파가 끝나지 않는다 — 격파하면 보급점 +60.']);
+
+/* ===================== 218 · v20.10 🎗 전사 · 🚑 후송 · 🏥 국군 야전병원 ===================== */
+/* 사용자 요청(2026-11-30 22:26): "아군 국군들이 교전 중에 사망하는 모습 모션도 표현해야 리얼리티가 살아날 것 같네요. 때로는 우리 팀 팀원들 중 드물게 교전 중 전사하는 것도 보여주시고 전사 시, 갖고있는 아이템들은 다 제게 이관되도록 해 주세요"
+            (22:27): "그리고 야전병원에서 입원.치료 중인 국군 모션들도 만들어 주시고, 때로는 우리팀 팀원이 구급차 호송 및 병원 갔으면 우리 팀 해당 팀원이 실제 입원/치료 받는 모션도 구현해 주세요."
+   사용자에게 알린 설계(22:30 · 바꿀 수 있다): 국군 전사 모션 · 팀원 전사 드물게(10% · 어려움 15% · 훈련 0% · 한 전투 최대 1명 · 설정에서 끔) · 소지품 전부 나에게 · 탕정역 천막 야전병원(녹색 십자) · 팀원 입원 모습
+   표현 수위는 예전 그대로다 — 쓰러지는 동작(humanDie → 177) · 출혈은 설정 '출혈 표현'(177)대로 · 시신 훼손 없음 · 붕대는 흰색. 가족(배우자·아이·반려동물)은 표적·전사·폭발에서 늘 빠진다.
+   ■ 국군 전사: 탕정역 방어의 초소·감시탑·검문소 병사(210)와 최후의 방벽 감시탑 저격수·기관총 진지 사수(201)가 북한군 사격(217)·전차 포격에 맞으면 쓰러진다(내구 3)
+       쓰러진 자리는 사격이 멈춘다 · 파가 끝나면 증원이 와서 빈자리를 채우고 쓰러진 병사는 후송된다(수비대 4명(192)도 함께 채운다)
+       아산역 작전(203)의 국군 분대원이 쓰러지면 열에 넷은 전사(쓰러지는 동작 · 30초 뒤 후송) · 나머지는 탕정역 야전병원으로 후송(병상 환자가 는다 · 최대 +4)
+   ■ 팀원 전사(드물게): 탕정역·아산역 교전에서 뒤로 빠질 만큼 다쳤을 때 10%(어려움 15% · 훈련 난이도 0%) · 한 전투(방어 한 번 · 작전 한 번)에 최대 1명 · 설정 '팀원 전사'로 끈다
+       쓰러지는 동작 · 🎗 추모(54 tmKia — 응급 Lv6 소생이 있으면 그쪽이 먼저) · 소지품은 모두 나에게(배낭이 넘쳐도 넘기고 알린다 — 99 taShare의 '전사' 갈래를 바꾼다)
+       살아남으면 위생병이 야전병원으로 옮긴다 — 병상에 누워 치료받다가(192·196 zbOut 동안) 다 나으면 병원 입구에서 일어나 돌아온다
+   ■ 🏥 국군 야전병원(탕정역 권역 · 방벽 안쪽 가게 뒤 빈터): 천막 두 동(A자 지붕 · 기둥 · 바닥 · 끝벽 · 걷어 올린 옆벽) · 병상 12(틀·캔버스·베개·담요) · 링거대 · 의료 탁자·약품장 · 발전기 · '국군 야전병원' 간판(녹색 십자 — 적십자 표장은 법으로 보호돼 쓰지 않는다)
+       입원 국군 8명(+아산역 후송): 누워 숨 쉬기 · 이따금 뒤척임 · 앉아서 치료받기 · 머리 붕대 — 위생병 2명·군의관 1명이 병상을 돌며 무릎 꿇고 살핀다(말풍선)
+       내 팀원: 구급차(88)로 후송돼 '다음 턴 복귀'인 팀원과 교전 중 후송된 팀원이 병상에 누워 치료받는다 — 이름표 · 위생병이 먼저 들른다
+       가까이(55m) 갈 때만 사람을 세운다(멀어지면 70m에서 치운다 — 방어 중 부담을 늘리지 않는다) · 입구 표식 '🏥 국군 야전병원' → 위문(턴마다 한 번 사기 +2) · 입원 명단
+   끄기: 설정 '팀원 전사' · localStorage sg.tmKia=false */
+const Q10={err:0,hosp:null,pat:[],med:[],tag:[],said:{},extra:0,on:false,visT:-1,n:{kia:0,kiaRoll:0,evac:0,inh:0,rokKia:0,reinf:0,pmKia:0,pmEvac:0,visit:0,spawn:0,treat:0,back:0,build:0,rice:0}};
+const Q10_SPAWN=55,Q10_DROP=70;
+const _q10=[new T.Vector3(),new T.Vector3(),new T.Vector3()],_q10d=new T.Vector3();
+function q10Err(e){if(Q10.err<6){Q10.err++;try{console.error('[218]',e)}catch(x){}}}
+function q10KiaOn(){try{if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.tmKia',true)!==false}catch(e){return true}}
+function q10KiaP(){if(window.__q10KiaP!=null)return +window.__q10KiaP;try{return G.diff==='train'?0:G.diff==='hard'?.15:.1}catch(e){return .1}}
+/* 지금 전투(한 전투에 팀원 전사 최대 1명) */
+function q10Battle(){try{if(typeof ANX!=='undefined'&&ANX.on){if(ZB.D&&ZB.D.on)return ZB.D;if(typeof OPB!=='undefined'&&OPB.on)return OPB;return ANX.W||null}if(typeof OWC!=='undefined'&&OWC.on)return OWC}catch(e){}return null}
+/* ---------- 🎒 유품: 전사한 팀원의 소지품은 모두 나에게 ---------- */
+function q10Nm(k){try{return ARMS[k]?ARMS[k].n:bagName(k)}catch(e){return k}}
+function q10Inherit(d){if(!d||typeof tbBag!=='function')return null;const bg=tbBag(d);const ks=Object.keys(bg.k).filter(k=>bg.k[k]>0);d.shared=1;if(!ks.length)return {got:{},mine:{},ground:{}};const mine={};let over=0;
+  for(const k of ks){const n=bg.k[k];let ok=false;try{ok=!!bagGive(k,n)}catch(e){}
+    if(!ok){try{if(ARMS[k])gunAdd(k,{force:true});else if(k.startsWith('ammo:'))gunAmmoAdd(k.slice(5),n);else if(['water','food','meds','power'].includes(k)){FX=[];res(k,n);OUT.fx.push(...FX)}else give(k,n);ok=true;over++}catch(e){q10Err(e)}}
+    if(ok)mine[k]=(mine[k]||0)+n}
+  bg.k={};Q10.n.inh++;const L=Object.keys(mine).map(k=>q10Nm(k)+(mine[k]>1?' '+mine[k]:''));
+  const html=`<b>🎒 ${d.nm} 씨의 유품이 내게 넘어왔다</b><div>${L.slice(0,5).join(' · ')}${L.length>5?` 외 ${L.length-5}가지`:''}${over?' — 배낭 칸이 넘쳤다(배낭에서 정리)':''}</div>`;
+  /* 추모 알림(6.4초)을 가리지 않게 조금 뒤에 */Q10.inhNote={html,t:6.6};try{setTimeout(()=>{try{if(Q10.inhNote&&Q10.inhNote.html===html){Q10.inhNote=null;outNote(html,5200)}}catch(e){}},6600)}catch(e){}
+  try{if(typeof BAG!=='undefined'&&BAG.open)bagRefresh()}catch(e){}return {got:{},mine,ground:{},over}}
+(function(){const b=window.taShare;if(typeof b!=='function')return;window.taShare=function(d,why){if(why==='kia'){try{return q10Inherit(d)}catch(e){q10Err(e)}}return b.apply(this,arguments)}})();
+/* ---------- 🎗 팀원 전사(드물게) · 🚑 후송 ---------- */
+function q10TeamKia(m,why){const d=m.d;if(!d||d.st==='kia')return false;m.why=why||'교전 중 전사';try{tmKia(m)}catch(e){d.st='kia'}if(d.st!=='kia')return false;/* 응급 Lv6 소생(111)이면 여기서 끝 */
+  Q10.n.kia++;try{m.zbOut=0;m.tfPost=null;m.q10h=null}catch(e){}try{if(typeof taDrop==='function'&&m.taG)taDrop(m)}catch(e){}try{q10Body(m)}catch(e){q10Err(e)}
+  try{if(!d.shared)q10Inherit(d)}catch(e){q10Err(e)}try{if(typeof imOn==='function'&&imOn())imBanner('🎗',`${d.nm} 전사`,why||'','big')}catch(e){}return true}
+/* 쓰러지는 몸: 팀원 원래 인물(팀 걸음·총·소품이 붙은)은 쓰러짐(177)과 어긋나 다리만 보이게 거꾸로 그려졌다(캡처로 찾음) — 같은 모습의 새 인물을 그 자리에 세워 쓰러뜨리고 원래 인물은 숨긴다 */
+function q10Body(m){const d=m.d,r0=m.h.root;let b=null;try{b=civHuman(d.li,'idle',d.lk||'civ')}catch(e){b=null}const L=Q10.deadTm||(Q10.deadTm=[]);
+  if(!b){r0.visible=true;humanDie(m.h,null);L.push(m.h);return m.h}
+  b.lookKeep=true;b.q10own=1;b.root.position.copy(r0.position);b.root.rotation.y=r0.rotation.y;(r0.parent||ANX.W.sc).add(b.root);try{b.update(0)}catch(e){}r0.visible=false;m.h.dead=true;m.q10body=b;humanDie(b,null);L.push(b);return b}
+function q10TmDown(m,why,say){if(!m||!m.d)return 'none';const d=m.d;const B=q10Battle();Q10.n.kiaRoll++;
+  if(q10KiaOn()&&B&&!B.q10kia&&Math.random()<q10KiaP()){B.q10kia=1;if(q10TeamKia(m,why))return 'kia'}
+  d.hp=Math.max(24,Math.min(d.hp,26));if(d.st==='ok')d.st='hurt';m.zbOut=22;try{bubSay(m.h,say||'다쳤어요 — 뒤로 빠집니다!',2.2,'')}catch(e){}try{tmTag(m)}catch(e){}q10Evac(m);return 'evac'}
+/* 196 hzTmHit 그대로 + 뒤로 빠질 때 전사·후송 */
+window.hzTmHit=function(m,a){if(!m||!m.d||m.zbOut>0||m.d.st==='kia')return;const dmg=a.dmg*.8*(m.d.vice?.65:1)*(m.d.role==='체력'?.75:1);
+  if(m.d.hp-dmg<=25){try{HRD.n.tmOut++}catch(e){}q10TmDown(m,a.why||'교전 중 전사 — 감염체에게 당했다',a.say||'물렸어요 — 뒤로 빠집니다!');return}try{tmHurt(m,a.dmg*.8,a.src||'감염체')}catch(e){q10Err(e)}};
+function q10Evac(m){Q10.n.evac++;const W=ANX&&ANX.on?ANX.W:null;const hosp=W&&W.q10h;if(!hosp)return;m.q10h={t:0,shown:0};if(!Q10.said.evac){Q10.said.evac=1;try{outNote(`<b>🚑 위생병이 ${m.d.nm} 씨를 야전병원으로 옮긴다</b><div>방벽 안쪽 국군 야전병원 병상에서 치료받고 돌아온다(약 20초 · 걸어서 복귀).</div>`,3600)}catch(e){}}}
+/* ---------- 🪖 국군 전사 · 증원 ---------- */
+function q10RokSet(){const S=[];try{if(typeof WL4!=='undefined'&&WL4.posts)for(const P of WL4.posts)for(const m of P.men){m.q10P=P;S.push(m)}}catch(e){}try{if(typeof L38!=='undefined'&&L38.W===ANX.W){for(const s of L38.tw||[])if(s.h){s.q10k='tw';S.push(s)}for(const s of L38.nest||[])if(s.h){s.q10k='nest';S.push(s)}}}catch(e){}
+  for(const s of S)if(!s.q10home&&s.h&&s.h.root){const r=s.h.root;s.q10home={x:r.position.x,y:r.position.y,z:r.position.z,ry:r.rotation.y,pose:s.h.pose||'aim'}}return S}
+function q10RokHit(s,n,why){if(!s||s.dead||!s.h)return false;s.hp=(s.hp==null?3:s.hp)-(n||1);if(s.hp>0){try{if(Math.random()<.5)bubSay(s.h,['맞았다 — 아직 쏠 수 있다!','엄폐해!','위생병!'][Math.floor(Math.random()*3)],1.6,'')}catch(e){}return false}
+  s.dead=1;s.t=1e9;Q10.n.rokKia++;try{humanDie(s.h,null)}catch(e){q10Err(e)}try{if(s.q10P){s.q10P.men=s.q10P.men.filter(x=>x!==s);(s.q10P.q10dead||(s.q10P.q10dead=[])).push(s)}}catch(e){}
+  (Q10.rokDead||(Q10.rokDead=[])).push(s);if(!Q10.said.rok){Q10.said.rok=1;try{outNote(`<b>🪖 국군 병사 전사</b><div>${why||'북한군 사격'}에 초소 병사가 쓰러졌다 — 그 자리는 사격이 멈춘다. 파가 끝나면 증원이 온다.</div>`,3200)}catch(e){}}return true}
+/* 초소에서 빠진 전사자는 아무도 움직여 주지 않으니 쓰러지는 동작을 여기서 끝까지 */
+function q10DeadStep(dt){const p=FP3.pos;const v=_q10d;const go=h=>{if(!h||!h.dead||h.q10fin)return;try{h.root.getWorldPosition(v);if(Math.hypot(v.x-p.x,v.z-p.z)<120)h.update(dt);else h.q10far=(h.q10far||0)+dt;
+    /* 쓰러짐(177)·피 웅덩이(9초)가 끝나면 손을 뗀다 — 멀리 있어서 못 움직였으면 누운 자세로 맞춰 둔다 */const t=(h.dth?h.dth.t:(h.deadT||0))+(h.q10far||0);if(t>10){if(h.dth&&!h.dth.cache)h.dth.t=Math.max(h.dth.t,h.dth.dur+.71);h.update(.001);h.q10fin=1}}catch(e){h.q10fin=1;q10Err(e)}};
+  /* 팀원 전사자: 팀 걸음(170)은 전사자를 빼고 움직인다 */for(const h of (Q10.deadTm||[]))go(h);for(const s of (Q10.rokDead||[]))if(s.q10P)go(s.h)}
+/* 파가 끝나면: 빈자리 증원 · 쓰러진 병사 후송 · 수비대 4명 채우기 */
+function q10Reinforce(){const D=ZB.D;if(!D||!D.on||!ANX.W)return 0;let n=0;const R=ANX.W.R;
+  for(const s of (Q10.rokDead||[])){try{const H=s.q10home;let h=null;try{h=typeof l38Rok==='function'?l38Rok(700+(Q10.n.reinf+n)*3,H?H.pose:'aim'):civHuman(700+n,'aim','rok')}catch(e){h=null}if(!h)continue;
+      if(H){h.root.position.set(H.x,H.y,H.z);h.root.rotation.y=H.ry}R.add(h.root);try{s.h.root.removeFromParent();RBX.live.delete(s.h)}catch(e){}s.h=h;s.dead=0;s.hp=3;s.t=.8+Math.random();if(s.q10P){s.q10P.men.push(s);s.q10P.q10dead=(s.q10P.q10dead||[]).filter(x=>x!==s)}n++}catch(e){q10Err(e)}}
+  Q10.rokDead=[];
+  try{const L=D.L;const want=[-27,-9,9,27];const have=D.al.map(s=>zdLoc(L,s.h.root.position.x,s.h.root.position.z).o);for(const o of want){if(have.some(x=>Math.abs(x-o)<4))continue;let h=null;try{h=civHuman(260+(Q10.n.reinf+n)%40,'aim','rok')}catch(e){h=null}if(!h)continue;const p=zdW(L,-2.6,o);h.root.position.set(p.x,0,p.z);h.root.rotation.y=Math.atan2(L.tx,L.tz);h.lookKeep=true;R.add(h.root);try{if(typeof mlBand==='function')mlBand(h)}catch(e){}D.al.push({h,t:1});n++}
+    if(D.alDead){for(const s of D.alDead)try{s.h.root.removeFromParent();RBX.live.delete(s.h)}catch(e){}D.alDead=[]}}catch(e){q10Err(e)}
+  if(n){Q10.n.reinf+=n;try{outNote(`<b>🪖 증원 — 국군 ${n}명이 빈자리를 채웠다</b><div>쓰러진 병사는 후송됐다. 다음 파를 함께 막는다.</div>`,3000)}catch(e){}}return n}
+/* 북한군 보병(217)이 초소·감시탑 병사도 노린다 · 전차 포탄 반경 안 병사 */
+(function(){const b=window.k9InfPick;if(typeof b!=='function')return;window.k9InfPick=function(a,P,p,D){const best=b.apply(this,arguments);try{const pos=tg=>tg.k==='me'?p:tg.k==='st'?tg.s.g.position:tg.k==='al'?tg.s.h.root.position:tg.m.h.root.position;const db=best?Math.hypot(pos(best).x-P.x,pos(best).z-P.z):1e9;
+    let rk=null,dr=140;for(const s of q10RokSet()){if(s.dead||!s.h)continue;const q=s.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<dr){dr=d;rk=s}}if(rk&&dr*.95<db)return {k:'rk',s:rk}}catch(e){q10Err(e)}return best}})();
+(function(){const b=window.k9TgOkI;if(typeof b!=='function')return;window.k9TgOkI=function(tg){if(tg&&tg.k==='rk')return !tg.s.dead&&!!tg.s.h;return b.apply(this,arguments)}})();
+(function(){const b=window.k9InfTPos;if(typeof b!=='function')return;window.k9InfTPos=function(tg,p,out){if(tg&&tg.k==='rk'){const q=tg.s.h.root.position;return out.set(q.x,q.y+1.2,q.z)}return b.apply(this,arguments)}})();
+(function(){const b=window.k9InfShoot;if(typeof b!=='function')return;window.k9InfShoot=function(a,tg,tp){if(!(tg&&tg.k==='rk'))return b.apply(this,arguments);try{const h=a.h;let mz;try{mz=owcMuz(h,_q10[0]).clone()}catch(e){mz=k9V(h.root.position.x,1.35,h.root.position.z)}try{if(typeof tfFlash==='function')tfFlash(mz)}catch(e){}
+    const tgt=k9V(tp.x,tp.y,tp.z);const hit=Math.random()<(a.mg?.24:.32);try{owcTracer(mz,hit?tgt:tgt.clone().add(new T.Vector3((Math.random()-.5)*1.6,(Math.random()-.2)*1.2,(Math.random()-.5)*1.6)),1)}catch(e){}try{SFX.shot(a.mg?'mg':'rifle',{d:SV3.cam.position.distanceTo(mz),az:0})}catch(e){}K9.n.shot++;if(hit)q10RokHit(tg.s,1,'북한군 사격')}catch(e){q10Err(e)}}})();
+(function(){const b=window.k9Impact;if(typeof b!=='function')return;window.k9Impact=function(x,y,z,tg){const r=b.apply(this,arguments);try{for(const s of q10RokSet()){if(s.dead||!s.h)continue;const q=s.h.root.position;if(Math.hypot(q.x-x,q.z-z)<3.6)q10RokHit(s,3,'전차 포격')}}catch(e){q10Err(e)}return r}})();
+/* 217 팀원 피격(북한군 사격·포격)도 같은 길로 */
+(function(){if(typeof k9TmHit!=='function')return;window.k9TmHit=function(m,dmg,say){try{if(!m||!m.d||m.zbOut>0||m.d.st==='kia')return;if(m.d.hp-dmg<=25){q10TmDown(m,/포탄/.test(say||'')?'교전 중 전사 — 전차 포격':'교전 중 전사 — 북한군 사격',say);return}tmHurt(m,dmg,'북한군')}catch(e){q10Err(e)}}})();
+/* 파 끝 감지 → 증원 */
+(function(){const b=window.zdStep;if(typeof b!=='function')return;window.zdStep=function(dt){const D=ZB.D;const w0=D?D.w:-1,r0=D?D.rest:0;const r=b.apply(this,arguments);try{const D2=ZB.D;if(D2&&D2.on&&D2===D&&(D2.w!==w0||(!(r0>0)&&D2.rest>0)))q10Reinforce()}catch(e){q10Err(e)}return r}})();
+/* ---------- 아산역 작전(203): 국군 분대원 — 열에 넷은 전사 · 나머지는 야전병원으로 ---------- */
+function q10OpStep(){if(typeof OPB==='undefined'||!OPB.pt)return;for(const m of OPB.pt){if(!m.down||m.q10d)continue;m.q10d=1;
+    if(m.f==='rok'&&Math.random()<(window.__q10PmP!=null?+window.__q10PmP:.4)){try{humanDie(m.h,null)}catch(e){q10Err(e)}m.down=-26;Q10.n.pmKia++;const left=OPB.pt.filter(x=>x.f==='rok'&&!x.down).length;if(!Q10.said.pm){Q10.said.pm=1;try{outNote(`<b>🪖 국군 분대원 전사</b><div>남은 국군 분대 ${left}명 — 시신은 작전이 끝나면 후송한다.</div>`,3000)}catch(e){}}}
+    else{Q10.n.pmEvac++;if(m.f==='rok')Q10.extra=Math.min(4,Q10.extra+1);if(!Q10.said.pme){Q10.said.pme=1;try{outNote('<b>🚑 후송 — 탕정역 국군 야전병원</b><div>다친 대원은 탕정역 야전병원으로 옮긴다 — 병상에서 치료받는다.</div>',2800)}catch(e){}}}}}
+/* ---------- 🏥 국군 야전병원 ---------- */
+function q10M(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o||{}))}
+function q10SignTex(){const c=document.createElement('canvas');c.width=512;c.height=168;const x=c.getContext('2d');x.fillStyle='#f3f1e8';x.fillRect(0,0,512,168);x.strokeStyle='#2f5d3a';x.lineWidth=10;x.strokeRect(5,5,502,158);
+  x.fillStyle='#1f8f4a';x.fillRect(42,46,30,76);x.fillRect(19,69,76,30);x.fillStyle='#1d2a20';x.font='900 58px system-ui,sans-serif';x.textBaseline='middle';x.fillText('국군 야전병원',118,72);x.font='700 26px system-ui,sans-serif';x.fillStyle='#4a5a4c';x.fillText('부상자 치료 · 후송 대기',122,126);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function q10Tri(a,b,c){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,.5,1],2));g.computeVertexNormals();return g}
+function q10Spot(W){const L=zdLine();for(const [u,o] of [[-66,39],[-66,-40],[-72,42],[-60,-44],[-78,38]]){let ok=true;for(let du=-14;du<=14&&ok;du+=2)for(let dd=-4.5;dd<=4.5;dd+=1.5){const w=zdW(L,u+du,o+dd);if(!anxFree(W.occG,w.x,w.z,.6)){ok=false;break}}if(ok)return {u,o,L}}return null}
+function q10Paint(O,x,z,hw,hd,yaw){try{const c=Math.cos(yaw),s=Math.sin(yaw);const R=Math.hypot(hw,hd)+1;for(let i=Math.floor(x-R-O.x0);i<=Math.ceil(x+R-O.x0);i++)for(let j=Math.floor(z-R-O.z0);j<=Math.ceil(z+R-O.z0);j++){if(i<0||j<0||i>=O.n||j>=O.n)continue;const px=i+O.x0+.5-x,pz=j+O.z0+.5-z;const lx=px*c-pz*s,lz=px*s+pz*c;if(Math.abs(lx)<=hw&&Math.abs(lz)<=hd)O.b[j*O.n+i]=1}}catch(e){q10Err(e)}}
+function q10Build(W){if(!W||W.q10h||(ANX.zk||'A')!=='A')return null;const sp=q10Spot(W);if(!sp){W.q10h={none:1};return null}const L=sp.L;const c=zdW(L,sp.u,sp.o);const yaw=Math.atan2(L.tx,L.tz);
+  const g=new T.Group();g.name='q10Hosp';g.position.set(c.x,0,c.z);g.rotation.y=yaw;W.R.add(g);
+  const B=(w,h,d)=>new T.BoxGeometry(w,h,d),C=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||10);const P=(geo,x,y,z,rx,ry,rz)=>{const q=geo.index?geo.toNonIndexed():geo;for(const k of Object.keys(q.attributes))if(k!=='position'&&k!=='normal'&&k!=='uv')q.deleteAttribute(k);if(!q.attributes.uv)q.setAttribute('uv',new T.BufferAttribute(new Float32Array(q.attributes.position.count*2),2));q.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(1,1,1)));return q};
+  const Lc=[],Lp=[],Lf=[],Lbed=[],Lmet=[],Lw=[],Lbl=[],Liv=[],Leq=[];
+  const cots=[];const H=3.25,E=2.05,HW=3.8,HL=6.3;
+  for(const tz of [7,-7]){/* 지붕 둘 · 끝벽(앞 문) · 걷어 올린 옆벽 · 기둥 · 바닥 */const a=Math.atan2(H-E,HW);const sl=Math.hypot(HW,H-E);
+    for(const sg of [1,-1])Lc.push(P(B(sl+.25,.05,HL*2+.3),sg*HW/2,(H+E)/2,tz,0,0,-sg*a));
+    for(const ez of [HL,-HL]){const door=ez>0&&tz>0||ez<0&&tz<0;if(door){Lc.push(P(B(2.7,E,.04),-HW+1.35,E/2,tz+ez));Lc.push(P(B(2.7,E,.04),HW-1.35,E/2,tz+ez))}else Lc.push(P(B(HW*2,E,.04),0,E/2,tz+ez));Lc.push(P(q10Tri([-HW,E,tz+ez],[HW,E,tz+ez],[0,H,tz+ez]),0,0,0));Lc.push(P(q10Tri([HW,E,tz+ez+.01],[-HW,E,tz+ez+.01],[0,H,tz+ez+.01]),0,0,0))}
+    for(const sg of [1,-1])Lc.push(P(C(.13,.13,HL*2-.2,8),sg*HW,E-.1,tz,Math.PI/2));
+    for(let k=-3;k<=3;k++)for(const sg of [1,-1])Lp.push(P(B(.07,E,.07),sg*(HW-.05),E/2,tz+k*2.05));for(const ez of [HL-.05,-HL+.05])Lp.push(P(B(.08,H,.08),0,H/2,tz+ez));Lp.push(P(B(.06,.06,HL*2),0,H-.04,tz));
+    Lf.push(P(B(HW*2-.2,.04,HL*2-.2),0,.02,tz));
+    /* 병상 3 × 2 줄: 머리는 천막 벽 쪽 */for(const sg of [1,-1])for(const k of [-4,0,4]){const cx=sg*2.25,cz=tz+k;cots.push({x:cx,z:cz,sg,tent:tz>0?0:1});
+      Lbed.push(P(B(1.95,.06,.72),cx,.47,cz));for(const lx of [-.9,.9])for(const lz of [-.32,.32])Lmet.push(P(B(.04,.44,.04),cx+lx,.22,cz+lz));for(const lz of [-.36,.36])Lmet.push(P(B(1.98,.04,.04),cx,.45,cz+lz));
+      Lw.push(P(B(.42,.1,.56),cx+sg*.72,.55,cz));Lbl.push(P(B(1.05,.07,.76),cx-sg*.42,.52,cz));
+      /* 링거대(병상 여섯에 다섯) */if(k!==0||sg>0){const ix=cx+sg*1.05,iz=cz+.55;Liv.push(P(C(.016,.016,1.85,6),ix,.93,iz));Liv.push(P(B(.42,.03,.05),ix,.02,iz));Liv.push(P(B(.05,.03,.42),ix,.02,iz));Liv.push(P(B(.22,.02,.02),ix,1.82,iz));Lw.push(P(B(.1,.17,.05),ix+.08,1.66,iz));
+        const ax=cx+sg*.25,az=cz+.3;const dx=ax-(ix+.08),dz=az-iz,dy=.62-1.56;const len=Math.hypot(dx,dy,dz);const tube=B(.008,.008,len);const m4=new T.Matrix4().lookAt(new T.Vector3(ix+.08,1.56,iz),new T.Vector3(ax,.62,az),new T.Vector3(0,1,0));const q=new T.Quaternion().setFromRotationMatrix(m4);const t=tube.toNonIndexed();t.applyMatrix4(new T.Matrix4().compose(new T.Vector3((ix+.08+ax)/2,(1.56+.62)/2,(iz+az)/2),q,new T.Vector3(1,1,1)));Lw.push(t)}}
+    /* 가운데 통로 끝: 의료 탁자 · 약품장 */const tbz=tz-(tz>0?4.9:-4.9);Leq.push(P(B(1.6,.08,.7),0,.86,tbz));for(const lx of [-.72,.72])for(const lz of [-.28,.28])Lmet.push(P(B(.04,.84,.04),lx,.42,tbz+lz));Lw.push(P(B(.3,.12,.22),-.4,.96,tbz));Lw.push(P(B(.22,.1,.3),.35,.95,tbz));
+    Leq.push(P(B(.9,1.7,.45),HW-.6,.85,tz-(tz>0?5.6:-5.6)))}
+  /* 발전기 · 상자 */Leq.push(P(B(1.3,.9,.8),HW+1.6,.45,0));Lmet.push(P(C(.06,.06,.9,6),HW+2.1,1.3,.2));for(const [x,z] of [[HW+1.3,-2.2],[HW+1.9,-2.4],[-HW-1.2,1.8]])Leq.push(P(B(.7,.5,.5),x,.25,z));
+  const merge=(Ls,mat,shadow)=>{if(!Ls.length)return null;const geo=T.mergeGeometries(Ls,false);if(!geo)return null;geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.castShadow=!!shadow;m.receiveShadow=true;g.add(m);return m};
+  const canvas=q10M('#5c6447',{side:T.DoubleSide,roughness:.97});merge(Lc,canvas,true);merge(Lp,q10M('#3d4233',{roughness:.7,metalness:.3}));merge(Lf,q10M('#4b5240'));merge(Lbed,q10M('#55603f'));merge(Lmet,q10M('#7d8288',{roughness:.5,metalness:.6}));merge(Lw,q10M('#eeeeea',{roughness:.8}));merge(Lbl,q10M('#6f7564'));merge(Liv,q10M('#a7adb2',{roughness:.4,metalness:.7}));merge(Leq,q10M('#59604c',{roughness:.8}),true);
+  /* 간판(녹색 십자) */try{const sg=new T.Mesh(new T.PlaneGeometry(2.5,.82),new T.MeshStandardMaterial({map:q10SignTex(),roughness:.85,side:T.DoubleSide}));sg.position.set(0,2.6,7+HL+1.6);sg.rotation.y=0;g.add(sg);const post=new T.Mesh(new T.BoxGeometry(.08,2.6,.08),q10M('#3d4233'));for(const x of [-1.1,1.1]){const p2=post.clone();p2.position.set(x,1.3,7+HL+1.6);g.add(p2)}}catch(e){q10Err(e)}
+  /* 천막 안 전구(빛 없이 밝은 점) */try{const bm=new T.MeshBasicMaterial({color:'#ffe7b0'});for(const tz of [7,-7])for(const k of [-3,3]){const b2=new T.Mesh(new T.SphereGeometry(.07,8,6),bm);b2.position.set(0,H-.3,tz+k);g.add(b2)}}catch(e){}
+  /* 통행: 병상·끝벽·탁자·약품장·발전기는 막는다(통로·문은 열어 둔다) */const O=W.occG;const wp=(x,z)=>{const v=new T.Vector3(x,0,z).applyAxisAngle(new T.Vector3(0,1,0),yaw);return {x:c.x+v.x,z:c.z+v.z}};
+  for(const k of cots){const w=wp(k.x,k.z);q10Paint(O,w.x,w.z,1.0,.42,yaw)}for(const tz of [7,-7]){for(const ez of [HL,-HL]){const door=ez>0&&tz>0||ez<0&&tz<0;if(door){for(const x of [-HW+1.35,HW-1.35]){const w=wp(x,tz+ez);q10Paint(O,w.x,w.z,1.35,.15,yaw)}}else{const w=wp(0,tz+ez);q10Paint(O,w.x,w.z,HW,.15,yaw)}}const w2=wp(0,tz-(tz>0?4.9:-4.9));q10Paint(O,w2.x,w2.z,.85,.4,yaw);const w3=wp(HW-.6,tz-(tz>0?5.6:-5.6));q10Paint(O,w3.x,w3.z,.5,.3,yaw)}{const w=wp(HW+1.6,0);q10Paint(O,w.x,w.z,.7,.5,yaw)}
+  const ent=wp(0,7+HL+2.6);const HS={g,c,yaw,sp,cots:cots.map(k=>Object.assign(k,{lx:k.x,lz:k.z},wp(k.x,k.z),{who:null})),ent,pat:[],med:[],tags:[],up:false,said:{}};W.q10h=HS;Q10.n.build++;return HS}
+function q10Wp(H,x,z){const v=_q10[1].set(x,0,z).applyAxisAngle(_q10[2].set(0,1,0),H.yaw);return {x:H.c.x+v.x,z:H.c.z+v.z}}
+/* 누운 사람: 바깥 틀(병상 방향 · 등을 대고 눕힘) 안에서 긴 축으로 뒤척인다 */
+function q10Lie(H,k,h){const w=new T.Group();const hx=k.sg;const head=q10Wp(H,k.lx+hx*.95,k.lz),foot=q10Wp(H,k.lx-hx*.85,k.lz);const dx=head.x-foot.x,dz=head.z-foot.z;const psi=Math.atan2(-dx,-dz);w.rotation.order='YXZ';w.rotation.set(-Math.PI/2,psi,0);w.position.set(foot.x,.62,foot.z);w.add(h.root);h.root.position.set(0,0,0);h.root.rotation.set(0,0,0);try{h.setPose('sleep',true)}catch(e){}return w}
+function q10Bandage(h){try{const bn=h.bone&&(h.bone['Bip01_Head']||h.bone.Bip01_Head);if(!bn)return;if(!Q10.bandM)Q10.bandM=new T.MeshStandardMaterial({color:'#f2f1ec',roughness:.9});const r=new T.Mesh(new T.CylinderGeometry(.112,.112,.075,14,1,true),Q10.bandM);r.material.side=T.DoubleSide;r.rotation.z=Math.PI/2;r.position.set(.1,0,0);bn.add(r)}catch(e){}}
+function q10TagMk(txt){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(18,30,22,.82)';const r=18;x.beginPath();x.moveTo(r,0);x.lineTo(512-r,0);x.quadraticCurveTo(512,0,512,r);x.lineTo(512,96-r);x.quadraticCurveTo(512,96,512-r,96);x.lineTo(r,96);x.quadraticCurveTo(0,96,0,96-r);x.lineTo(0,r);x.quadraticCurveTo(0,0,r,0);x.fill();
+  x.fillStyle='#bff0c8';let fs=40;x.font=`800 ${fs}px system-ui,sans-serif`;while(fs>20&&x.measureText(txt).width>480){fs-=2;x.font=`800 ${fs}px system-ui,sans-serif`}x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,50);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(1.75,.33,1);s.renderOrder=6;return s}
+function q10TeamIn(){const L=[];try{for(const d of (G.team||[]))if(d&&d.st==='away')L.push({d,why:'amb'})}catch(e){}try{for(const m of (typeof TEAM!=='undefined'?TEAM.list:[]))if(m.q10h&&m.zbOut>0&&m.d.st!=='kia')L.push({d:m.d,m,why:'evac'})}catch(e){}return L}
+function q10Spawn(H){if(H.up)return;H.up=true;Q10.n.spawn++;const R=ANX.W.R;const free=H.cots.slice();const take=pred=>{const i=free.findIndex(pred);return i<0?null:free.splice(i,1)[0]};
+  /* 내 팀원 먼저(앞 천막 입구 쪽) */for(const T0 of q10TeamIn()){const k=take(x=>x.tent===0)||take(()=>true);if(!k)break;let h=null;try{h=civHuman(T0.d.li,'sleep',T0.d.lk||'civ')}catch(e){h=null}if(!h)continue;const w=q10Lie(H,k,h);R.add(w);const tg=q10TagMk(`🏥 ${T0.d.nm} · 치료 중${T0.why==='amb'?' · 다음 턴 복귀':''}`);const tp=q10Wp(H,k.lx,k.lz);tg.position.set(tp.x,1.42,tp.z);R.add(tg);H.tags.push(tg);k.who={team:1,d:T0.d};H.pat.push({h,w,k,team:1,d:T0.d,m:T0.m,roll:0,rT:8+Math.random()*10})}
+  const n=Math.min(free.length,8+Q10.extra);for(let i=0;i<n;i++){const k=take(()=>true);if(!k)break;const sit=i===2||i===6;let h=null;try{h=civHuman(560+i*3,sit?'sit':'sleep','rok')}catch(e){h=null}if(!h)continue;h.lookKeep=true;let w;
+    if(sit){const p=q10Wp(H,k.lx-k.sg*.2,k.lz+.05);h.root.position.set(p.x,0,p.z);const face=q10Wp(H,k.lx-k.sg*2,k.lz);h.root.rotation.y=Math.atan2(face.x-p.x,face.z-p.z);R.add(h.root);try{h.setPose('sit',true)}catch(e){}w=null}else{w=q10Lie(H,k,h);R.add(w)}
+    if(i%3!==1)q10Bandage(h);k.who={rok:1};H.pat.push({h,w,k,team:0,roll:0,rT:6+Math.random()*16,sit})}
+  /* 위생병 둘 · 군의관 하나 */for(let i=0;i<3;i++){let h=null;try{h=civHuman(600+i*5,'walk','medic')}catch(e){h=null}if(!h)continue;h.lookKeep=true;const tent=i===1?1:0;const p=q10Wp(H,(i-1)*.4,tent?-7:(i===2?9:5));h.root.position.set(p.x,0,p.z);R.add(h.root);H.med.push({h,st:'pick',t:i*1.5,doc:i===2,tent,k:null})}}
+function q10Despawn(H){if(!H||!H.up)return;H.up=false;for(const P of H.pat){try{(P.w||P.h.root).removeFromParent();RBX.live.delete(P.h)}catch(e){}if(P.k)P.k.who=null}for(const M of H.med){try{M.h.root.removeFromParent();RBX.live.delete(M.h)}catch(e){}}for(const t of H.tags){try{t.removeFromParent();t.material.map.dispose();t.material.dispose()}catch(e){}}H.pat=[];H.med=[];H.tags=[]}
+const Q10_SAY=['맥박 괜찮습니다.','링거 갈아 드릴게요.','조금만 참으세요.','열 좀 볼게요.','붕대 새로 감겠습니다.','많이 좋아졌어요.'];
+function q10HospStep(H,dt){const p=FP3.pos;const dc=Math.hypot(p.x-H.c.x,p.z-H.c.z);const want=ANX.lvl==='g'||ANX.lvl==='p';
+  if(!H.up&&want&&dc<Q10_SPAWN)q10Spawn(H);else if(H.up&&(dc>Q10_DROP||!want))q10Despawn(H);
+  /* 팀원 명단이 바뀌면 다시 세운다 */const sig=q10TeamIn().map(x=>x.d.nm+x.why).join('|');if(H.up&&sig!==H.sig){q10Despawn(H);q10Spawn(H)}H.sig=sig;
+  if(!H.up)return;const near=dc<38;H.fr=(H.fr||0)+1;const upd=near||H.fr%4===0;const udt=near?dt:dt*4;
+  for(const P of H.pat){P.rT-=dt;if(P.w&&!P.sit){if(P.rT<=0){P.rT=10+Math.random()*18;P.roll=(Math.random()<.5?-1:1)*(.22+Math.random()*.2);Q10.n.rice++;if(Math.random()<.4)P.roll=0}const cur=P.h.root.rotation.y;P.h.root.rotation.y=cur+(P.roll-cur)*Math.min(1,dt*1.4)}if(upd)try{P.h.update(udt)}catch(e){}}
+  for(const M of H.med){M.t-=dt;const h=M.h,R0=h.root.position;
+    if(M.st==='pick'&&M.t<=0){/* 위생병은 자기 천막만 돈다(천막 벽을 뚫고 다니지 않게) · 내 팀원 병상을 먼저 */const pool=H.pat.filter(x=>x.k.tent===M.tent&&x.k!==M.k0&&!H.med.some(o=>o!==M&&o.k===x.k));const team=pool.filter(x=>x.team);const L2=team.length&&Math.random()<.6?team:pool;const P=L2[Math.floor(Math.random()*L2.length)]||null;if(!P){M.t=2;continue}M.k=P.k;M.k0=P.k;M.P=P;const side=q10Wp(H,P.k.lx-P.k.sg*1.25,P.k.lz+(M.doc?-.25:.25));M.tx=side.x;M.tz=side.z;M.st='go';try{h.setPose('walk')}catch(e){}}
+    if(M.st==='go'){const dx=M.tx-R0.x,dz=M.tz-R0.z,d=Math.hypot(dx,dz);if(d<.25){M.st='treat';M.t=4+Math.random()*3;const c2=q10Wp(H,M.k.lx,M.k.lz);h.root.rotation.y=Math.atan2(c2.x-R0.x,c2.z-R0.z);try{h.setPose(M.P&&M.P.sit?'talk':'kneel')}catch(e){}Q10.n.treat++;if(near&&Math.random()<.55)try{bubSay(h,M.P&&M.P.team?`${M.P.d.nm} 씨, ${Q10_SAY[Math.floor(Math.random()*Q10_SAY.length)]}`:Q10_SAY[Math.floor(Math.random()*Q10_SAY.length)],2.4,'')}catch(e){}}
+      else{const sp=Math.min(d,(M.doc?.9:1.15)*dt);R0.x+=dx/d*sp;R0.z+=dz/d*sp;h.root.rotation.y=Math.atan2(dx,dz)}}
+    else if(M.st==='treat'&&M.t<=0){M.st='pick';M.t=.6+Math.random()*1.2;M.k=null;M.P=null}
+    if(upd)try{h.update(udt)}catch(e){}}}
+/* 교전 중 후송된 팀원: 병원에 있는 동안 전장에서 빠졌다가, 다 나으면 병원 입구에서 일어나 돌아온다 */
+function q10TeamStep(){const W=ANX&&ANX.on?ANX.W:null;const H=W&&W.q10h&&!W.q10h.none?W.q10h:null;let L=[];try{L=TEAM.list}catch(e){return}
+  for(const m of L){if(!m.q10h)continue;if(m.d.st==='kia'){m.q10h=null;continue}
+    if(m.zbOut>0&&H){if(m.h&&m.h.root.visible){m.h.root.visible=false;m.q10h.shown=1}}
+    else{m.q10h=null;Q10.n.back++;try{if(m.h){m.h.root.visible=true;if(H){m.h.root.position.set(H.ent.x,0,H.ent.z)}}}catch(e){}try{bubSay(m.h,'치료 끝 — 다시 갑니다!',2,'')}catch(e){}}}}
+/* 위문 */
+function q10Visit(){const W=ANX.W;const H=W&&W.q10h;if(!H||H.none)return;const T0=q10TeamIn();const n=8+Q10.extra;const turn=G.turn|0;let fx='';if(Q10.visT!==turn){Q10.visT=turn;Q10.n.visit++;FX=[];mor(2);try{OUT.fx.push(...FX);outStat()}catch(e){}fx=' 사기 +2.'}
+  const tl=T0.length?T0.map(x=>`${x.d.nm} 씨(${x.why==='amb'?'구급차 후송 · 다음 턴 복귀':'교전 중 후송 · 치료 중'})`).join(' · '):'없음';
+  outNote(`<b>🏥 국군 야전병원 — 위문</b><div>입원 국군 ${n}명 · 내 팀원 ${tl}. 위생병과 군의관이 병상을 돈다.${fx}</div>`,4800)}
+(function(){const b=window.anxSpots;if(typeof b!=='function')return;window.anxSpots=function(W){const L=b.apply(this,arguments);try{if(W&&!W.q10h&&(ANX.zk||'A')==='A'&&W.R&&W.occG)q10Build(W)}catch(e){q10Err(e)}try{const H=W&&W.q10h;if(L&&H&&!H.none&&(ANX.zk||'A')==='A'){const T0=q10TeamIn();L.push({id:'q10h',k:'q10h',lv:'g',x:H.ent.x,z:H.ent.z,r:3.2,g:'🏥',n:'국군 야전병원',s:`입원 국군 ${8+Q10.extra}명${T0.length?` · 내 팀원 ${T0.map(x=>x.d.nm).join('·')}`:''} — 위문`,h:0})}}catch(e){q10Err(e)}return L}})();
+(function(){const b=window.anxDo;if(typeof b!=='function')return;window.anxDo=function(c){if(c&&c.k==='q10h'){try{q10Visit()}catch(e){q10Err(e)}return}return b.apply(this,arguments)}})();
+/* ---------- 엮기 ---------- */
+(function(){const b=window.vAnx3;if(typeof b!=='function')return;window.vAnx3=function(){const r=b.apply(this,arguments);try{if(ANX.on&&ANX.W&&(ANX.zk||'A')==='A'&&!ANX.W.q10h)q10Build(ANX.W)}catch(e){q10Err(e)}return r};try{if(SV3.views&&SV3.views.anx)SV3.views.anx=window.vAnx3}catch(e){}})();
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){const r=b.apply(this,arguments);try{if(ANX.on&&ANX.W){const W=ANX.W;if((ANX.zk||'A')==='A'&&!W.q10h)q10Build(W);const H=W.q10h;if(H&&!H.none)q10HospStep(H,dt||0);q10TeamStep();q10DeadStep(dt||0);if(ANX.zk==='B')q10OpStep()}}catch(e){q10Err(e)}return r}})();
+(function(){const b=window.anxLeave;if(typeof b!=='function')return;window.anxLeave=function(){try{const W=ANX.W;if(W&&W.q10h&&!W.q10h.none)q10Despawn(W.q10h);for(const m of (TEAM.list||[]))if(m.q10h){m.q10h=null;if(m.h)m.h.root.visible=true}/* 방어 밖에서 쓰러진 팀원 몸도 권역을 떠나면 수습 */for(const h of (Q10.deadTm||[]))try{if(h.q10own){h.root.removeFromParent();RBX.live.delete(h)}else h.root.visible=false}catch(e){}Q10.deadTm=[]}catch(e){q10Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.zdEnd;if(typeof b!=='function')return;window.zdEnd=function(){try{for(const s of (Q10.rokDead||[]))try{s.h.root.removeFromParent();RBX.live.delete(s.h)}catch(e){}Q10.rokDead=[];for(const h of (Q10.deadTm||[]))try{if(h.q10own){h.root.removeFromParent();RBX.live.delete(h)}else h.root.visible=false}catch(e){}Q10.deadTm=[]}catch(e){}const r=b.apply(this,arguments);Q10.said={};return r}})();
+/* 구급차(88): 병원 = 탕정역 국군 야전병원 */
+(function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h,ms){try{if(typeof h==='string'&&h.indexOf('구급차에 태워 보냈다')>=0)h=h.replace('병원에서 치료받고 다음 턴에 회복해 돌아온다.','탕정역 국군 야전병원에서 치료받고 다음 턴에 회복해 돌아온다 — 탕정역 권역에 가면 병상에서 치료받는 모습을 볼 수 있다.')}catch(e){}return b.apply(this,[h,ms].concat([].slice.call(arguments,2)))}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="tmkia"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('tmkia','팀원 전사(드물게)','교전에서 크게 다친 팀원이 드물게 전사한다(10% · 어려움 15% · 훈련 0% · 한 전투 최대 1명) — 소지품은 모두 나에게. 끄면 늘 후송',[[1,'켬'],[0,'끔']],store.get('sg.tmKia',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){q10Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='tmkia')return;try{store.set('sg.tmKia',b.dataset.v==='1');toast(b.dataset.v==='1'?'팀원 전사(드물게) 켬':'팀원 전사 끔 — 크게 다치면 늘 후송',2400)}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🎗 전사 · 🚑 후송 · 🏥 국군 야전병원(v20.10)','탕정역 초소·감시탑·검문소 병사와 최후의 방벽 저격수·기관총 사수도 북한군 사격·전차 포격에 쓰러진다(쓰러지는 동작 · 출혈 표현은 설정 \'출혈 표현\'대로) — 파가 끝나면 증원이 빈자리를 채운다. 아산역 작전의 국군 분대원은 쓰러지면 열에 넷은 전사, 나머지는 야전병원으로 후송된다. 교전에서 크게 다친 팀원은 드물게(10% · 어려움 15% · 훈련 0% · 한 전투 최대 1명) 전사한다 — 추모 명부에 남고 소지품은 모두 나에게 넘어온다(배낭이 넘쳐도). 살아남은 팀원은 위생병이 탕정역 국군 야전병원으로 옮겨 병상에서 치료받고 걸어서 돌아온다. 구급차로 보낸 팀원도 다음 턴까지 그 병원 병상에 누워 있다. 야전병원(방벽 안쪽 가게 뒤 천막 두 동)에선 입원한 국군이 숨 쉬고 뒤척이며 위생병·군의관이 병상을 돈다 — 입구에서 위문하면 턴마다 사기 +2. 설정 → 팀원 전사(드물게)로 끈다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
