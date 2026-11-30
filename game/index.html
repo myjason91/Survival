@@ -2364,6 +2364,10 @@ canvas.im-shk{animation:im-shk .18s linear}
 /* v20.11 방어 중 가까운 장소 단추: 오른쪽 위 방어 띠(zbHud) 밑에 깔렸다(v20.9부터) → 방어 중엔 왼쪽 계급 표시 아래(지도 오른쪽)로 */
 .sv3.zd-on .fr-acts,.sv3.zd-on.gun-on .fr-acts,.sv3.zd-on.gun-fp .fr-acts,.sv3.zd-on.has-punch .fr-acts{right:auto;left:136px;top:144px;bottom:auto;align-items:flex-start;max-width:min(264px,32vw)}/* 처치 보상 알약(204 · top 116)과 겹치지 않게 그 아래 */
 /* 방어 중엔 한 줄로(설명 줄은 숨김) — 화면 왼쪽 가운데를 덜 가린다 */.sv3.zd-on .fr-act{padding:5px 10px 5px 6px}.sv3.zd-on .fr-act b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:212px}.sv3.zd-on .fr-act small{display:none}
+
+/* v20.12 출동 열차 객차 안 대화 자막(220) — 아래쪽 주행 띠·알림과 겹치지 않게 화면 가운데 아래 */
+.q12-sub{position:absolute;left:50%;transform:translateX(-50%);bottom:148px;z-index:18;max-width:min(560px,70vw);padding:7px 14px;border-radius:12px;background:rgba(8,12,10,.82);border:1px solid rgba(160,200,140,.38);color:#eef5ea;font:600 13px/1.42 system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.q12-sub.on{opacity:1}.q12-sub b{color:#d7f0b8;margin-right:7px;font-weight:800}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -14471,7 +14475,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.11';
+const APP_VER='20.12';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -20545,7 +20549,7 @@ if(typeof HELP84!=='undefined')HELP84.push(['공습경보(v10.5.2)','밖에서 �
    · 자리 계산은 3D 화면 안쪽 좌표 — 세로로 든 폰에서 3D 화면 전체가 90° 돌아가 있어도 같다 */
 const DOCK={T:0};
 const DOCK_SEL=['#rcWarn','.pc-lock','#oWarn','.chf-hud','#txHud','#adHud','#mxHud','#misHud','#campPanel','#evAlert','#oNote','#frNote','#gunHelp','#tip84'];
-const DOCK_OBS='button,.fpd-spd,.fr-acts,.tj-attr,.sv3-hint,[class*=ammo]';
+const DOCK_OBS='button,.fpd-spd,.fr-acts,.tj-attr,.sv3-hint,[class*=ammo],.tri-bar';/* v20.12: 객차 안 상태 띠(달리는 동안 단추 없이 글자만)도 피한다 — 출발 알림이 띠를 덮던 것 */
 /* 3D 화면 안쪽 좌표의 상자(offset 합 + 이동 변환) — 안 보이면 null */
 function dockBox(el,host){if(!el||el.hidden)return null;const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return null;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')return null;
   let x=0,y=0,e=el;while(e&&e!==host){x+=e.offsetLeft;y+=e.offsetTop;const t=getComputedStyle(e).transform;if(t&&t!=='none'){const m=t.match(/^matrix\(([^)]+)\)$/);if(m){const v=m[1].split(',').map(Number);x+=v[4]||0;y+=v[5]||0}}e=e.offsetParent}
@@ -33735,6 +33739,119 @@ function q11City(sc){if(!q11On()||!sc||typeof anxEdge!=='function'||typeof anxOn
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="q11"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('q11','경계 연출(정찰대·초소·표지)','탕정역 방벽 바깥 정찰대 · 시내–탕정역 경계 검문소 · 위험/통행금지 표지 · 점멸등 — 끄면 다음에 장면을 만들 때부터 빠진다(가벼워진다)',[[1,'켬'],[0,'끔']],store.get('sg.q11',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){q11Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='q11')return;try{store.set('sg.q11',b.dataset.v==='1');toast(b.dataset.v==='1'?'경계 연출 켬 — 다음에 장면을 만들 때부터':'경계 연출 끔 — 다음에 장면을 만들 때부터',2400)}catch(x){}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🔭 정찰대 · 🛂 경계 초소 · ⚠ 통행금지 표지(v20.11)','탕정역 4면 방벽 바깥을 국군 정찰 1조(북)·2조(남)가 3명씩 순찰한다 — 멈춰서 조장은 무전, 둘은 무릎 쏴 자세로 바깥을 겨눈다. 동쪽 철조망·지뢰 지대 너머엔 전방 관측반 둘. 방어가 시작되면 모두 방벽 안으로 철수하고, 끝나고 12초 뒤 다시 나온다. 📻 무전 보고가 80~130초마다 들어온다 — 다음 방어에 전차가 섞이면 엔진 소리를 먼저 알린다. 파 사이엔 감시탑이 다음 파의 북한군·전차 수를 알린다. 시내에서 들어오는 권역 입구와 시내 쪽 \'🚉 탕정역 방면\' 앞 큰길엔 경계 검문소(모래주머니 진지 · 경비 부스 · 감시탑 탐조등 · 투광등 · 방호벽 지그재그 — 가운데 통로로 지나간다). 방벽 바깥 · 지뢰 지대 둘레 · 권역 큰길가 · 권역 가장자리 길 끝 봉쇄에 \'위험 — 통행금지\' · \'군 작전 지역\' · \'감염 위험\' · \'야간 통행금지\' · \'경고\' 표지와 점멸 적색등. 설정 → 경계 연출로 끈다.']);
+
+/* ===================== 220 · v20.12 🚆 아산역 출동 군용 열차 — 분대와 함께 2층 승강장에서 탑승 · 객차 안 대화 · 아산역에 내려 작전 시작 ===================== */
+/* 사용자 요청(2026-11-30 19:52 — 사용자에게 알린 진행 계획 '아산역 출동 군용 열차 합동 이동·대화' · 22:47 순서 조정으로 v20.12)
+   전: '🚩 섬멸 작전 — 파티 모집'(203)의 [출동]은 군용 트럭 30분 — 화면이 바로 아산역 권역으로 바뀌고 분대가 집결지에 서 있었다(가는 길이 없다)
+   ■ 🚆 출동 열차(가상 · 국군 수송 '출동 302' — 실존 운영사·부대 도색·표식 없음): [출동]을 누르면 탕정역 아산 방면 선로로 올리브색 4량이 들어와 선다(약 20초)
+       피란 열차(156)와 같은 차체·문·객차 안(179 걸어서 타기 · 좌석 · 창밖) — 들어와 서 있는 동안 다른 피란 열차는 오지 않는다 · 반대 선로 화물 열차는 그대로 지나간다
+       열차는 내가 탈 때까지 문을 열고 기다린다(약 3분 — 안 타면 떠나고 작전은 취소 · 다시 모집할 수 있다)
+   ■ 🪖 분대(국군 6 + 분대장 — 모두 military_m_1 · 가족·팀·내 얼굴 아바타 안 씀): 2층 승강장(아산 방면)에 줄지어 서 있다가 열차가 서면 한 명씩 가까운 문으로 걸어 들어간다 · 분대장은 문 앞에서 나를 기다린다(말풍선)
+   ■ 탑승: 2호차 문 '🚆 출동 열차 탑승' — 걸어서 들어가 좌석에 앉는다(179) · 내 팀은 같은 칸에(185) · 객차엔 민간 승객 대신 국군 분대가 앉아 있고 분대장은 문 옆에 서서 브리핑한다
+       내가 타면 6초 뒤 문이 닫히고 떠난다(남은 시간 20분 — 아산역 도착 10분을 더해 트럭과 같은 30분)
+   ■ 💬 객차 안 대화(가상 · 자막 + 말풍선): 분대장 · 통신병(📻 작전 통제) · 내 팀원(이름) — 출발 → 창밖 감염체 → 신호탑·배양 탱크 → 시제 0호 → 아산역 접근(도착 때)
+       창밖 폭발(179)이 나면 '포격이다 — 창에서 떨어져!' · 팀원이 없으면 병사가 그 말을 한다
+   ■ 🚩 아산역: 구역 끝에서 어두워졌다가(179) 아산역으로 들어오는 같은 열차 안에서 이어진다 → 서면 내린다(종착 — 179가 내려 준다) → 1초 뒤 역 광장으로 내려가 작전이 시작된다(203 opStart — 분대·전차·연합이 곁에 집결)
+   ■ 파티 모집 창: [🚆 출동 — 군용 열차] · [🚛 트럭으로 바로(30분)](예전 그대로) · 설정 '출동 열차'를 끄면 늘 트럭
+   끄기: 설정 '출동 열차' · 열차(156)·걸어서 타기(179)가 꺼져 있으면 트럭 · 자동 점검(webdriver)은 __q12Test일 때만 */
+const Q12={err:0,st:null,T:null,pend:null,squad:[],lead:null,inLead:null,radio:null,t:0,wait:0,hintT:0,dl:0,di:0,landT:-1,startT:-1,sg:1,said:{},truck:0,M:null,arr:0,
+  n:{umw:0,tfix:0,call:0,board:0,ride:0,line:0,arrive:0,start:0,cancel:0,skin:0,pax:0,boom:0,sq:0,hold:0,truck:0}};
+function q12Err(e){if(Q12.err<6){Q12.err++;try{console.error('[220]',e)}catch(x){}}}
+function q12On(){try{if(navigator.webdriver&&!window.__q12Test)return false;return store.get('sg.q12',true)!==false&&typeof trnOn==='function'&&trnOn()&&typeof triOn==='function'&&triOn()}catch(e){return false}}
+/* ---------- 도색: 올리브색 · 창 띠 · 노란 가는 선 · 흰 글씨(가상) ---------- */
+function q12Mats(){if(Q12.M)return Q12.M;const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');
+  x.fillStyle='#4f5a3a';x.fillRect(0,0,1024,128);x.fillStyle='#1c2116';x.fillRect(0,28,1024,34);for(let i=0;i<14;i++){const u=24+i*72;x.fillStyle='#2c3324';x.fillRect(u,31,56,28);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(u+3,33,18,6)}
+  x.fillStyle='#2f3622';x.fillRect(0,66,1024,12);x.fillStyle='#c9b04a';x.fillRect(0,81,1024,3);x.fillStyle='#363b2e';x.fillRect(0,108,1024,20);
+  for(const u of [.17,.39,.61,.83]){const X=Math.round(u*1024);x.fillStyle='#5d6650';x.fillRect(X-34,20,68,88);x.strokeStyle='#272c20';x.lineWidth=3;x.strokeRect(X-34,20,68,88);x.beginPath();x.moveTo(X,20);x.lineTo(X,108);x.stroke();x.fillStyle='#2c3324';x.fillRect(X-28,30,22,30);x.fillRect(X+6,30,22,30)}
+  x.fillStyle='#ece6cc';x.font='800 15px system-ui,"Noto Sans KR",sans-serif';x.fillText('국군 수송 · 출동 302',838,100);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+  return Q12.M={side:new T.MeshStandardMaterial({map:t,roughness:.72,metalness:.12}),end:new T.MeshStandardMaterial({color:'#4f5a3a',roughness:.72}),door:new T.MeshStandardMaterial({color:'#5d6650',roughness:.7}),stripe:new T.MeshStandardMaterial({color:'#2f3622',roughness:.8})}}
+function q12Skin(T0){if(!T0||T0.q12skin)return T0;const M=q12Mats(),B=TRN.mat||trnMats();for(const c of T0.cars)c.g.traverse(o=>{if(!o.isMesh||!o.material)return;if(Array.isArray(o.material)){o.material=o.material.map(m=>m===B.side?M.side:m===B.end?M.end:m)}else if(o.material===B.end)o.material=M.end;else if(o.material===B.door)o.material=M.door;else if(o.material.color&&o.material.color.getHexString()==='14808a')o.material=M.stripe});T0.op=1;T0.q12skin=1;Q12.n.skin++;return T0}
+/* ---------- 호출: [출동] → 출동 열차 ---------- */
+function q12At(s,o){const a=anxAt(s);return {x:a.x+a.nx*o,z:a.z+a.nz*o,a}}
+function q12SquadClear(){for(const m of Q12.squad)try{m.h.root.removeFromParent();RBX.live.delete(m.h)}catch(e){}Q12.squad=[];if(Q12.lead){try{Q12.lead.h.root.removeFromParent();RBX.live.delete(Q12.lead.h)}catch(e){}Q12.lead=null}}
+function q12Squad(T0){q12SquadClear();const W=ANX.W;const Z=anxZ();const G=Z.gap/2;const sg=trnSide(T0.dir);const rs=Z.rs;
+  for(let i=0;i<6;i++){const s=rs+2+i*2.3;const p=q12At(s,sg*(G+3.1));let h=null;try{h=l38Rok(970+i,'idle')}catch(e){}if(!h)continue;h.root.position.set(p.x,ANX_LV,p.z);h.root.rotation.y=Math.atan2(-p.a.nx*sg,-p.a.nz*sg);h.lookKeep=true;W.R.add(h.root);Q12.squad.push({h,s,st:'wait',go:0,door:null});Q12.n.sq++}
+  {const p=q12At(rs+17.6,sg*(G+3.8));let h=null;try{h=l38Rok(980,'talk')}catch(e){}if(h){h.root.position.set(p.x,ANX_LV,p.z);h.root.rotation.y=Math.atan2(-p.a.tx,-p.a.tz);h.lookKeep=true;W.R.add(h.root);Q12.lead={h,st:'wait'};Q12.n.sq++}}}
+function q12Call(P){const W=ANX.W;if(!W)return false;
+  /* 역에 서 있던 피란 열차는 비운다(내가 탄 열차는 빼고) — 출동 열차가 그 자리로 */for(const T0 of TRN.list.slice()){if(T0.kind==='evac'&&!(TRI.on&&TRI.T===T0)&&!(TRN.ride&&TRN.ride.T===T0)){try{T0.g.removeFromParent()}catch(e){}TRN.list=TRN.list.filter(q=>q!==T0)}}try{trnSpotOff()}catch(e){}
+  const T0=trnSpawn('evac',1);if(!T0)return false;q12Skin(T0);T0.s=T0.stop-260;T0.v=15;trnPlace(T0);
+  Q12.T=T0;Q12.pend=P;Q12.st='call';Q12.log=[];Q12.t=0;Q12.wait=0;Q12.hintT=24;Q12.said={};Q12.dl=0;Q12.di=0;Q12.landT=-1;Q12.startT=-1;Q12.n.call++;try{OPB.n.go++}catch(e){}
+  q12Squad(T0);try{outNote('<b>🚆 출동 열차 호출 — 탕정역 2층 승강장(아산 방면)</b><div>국군 분대가 승강장에서 기다린다. 계단(⬆)으로 올라가 2호차 문으로 탄다 — 열차는 내가 탈 때까지 문을 열어 둔다.</div>',5600)}catch(e){}return true}
+function q12Cancel(why){q12SubOff();const T0=Q12.T;if(T0){T0.q12cancel=1;T0.keep=0}q12SquadClear();Q12.st=null;Q12.T=null;Q12.pend=null;Q12.n.cancel++;if(why==='wait')try{outNote('<b>🚆 출동 열차가 떠났다</b><div>타지 않아 섬멸 작전은 취소됐다 — 파티 모집에서 다시 부를 수 있다.</div>',4200)}catch(e){}}
+(function(){const b=window.opGo;if(typeof b!=='function')return;window.opGo=function(){
+  if(Q12.truck||!q12On()||!(typeof ANX!=='undefined'&&ANX.on&&(ANX.zk||'A')==='A')){/* 열차를 불러 둔 채 트럭을 고르면 열차는 조용히 보낸다(취소 알림·이중 출동 없게) */if(Q12.truck&&(Q12.st==='call'||Q12.st==='board'))try{q12Cancel('truck')}catch(e){q12Err(e)}
+    const inA=typeof ANX!=='undefined'&&ANX.on&&(ANX.zk||'A')==='A';const h0=OUT.h;const r=b.apply(this,arguments);
+    /* 203 트럭: 출동 30분(.5)에 155 anxLeave의 '탕정역 → 시내' 20분까지 붙어 실제론 50분이었다 — 아산역으로 바로 가므로 말한 대로 30분만 */try{if(r&&inA&&OUT.timed&&OUT.h<h0-.5){OUT.h=Math.max(0,h0-.5);Q12.n.tfix++}}catch(e){q12Err(e)}return r}
+  if(Q12.st){try{outNote('<b>🚆 출동 열차가 이미 기다린다</b><div>2층 승강장(아산 방면) 2호차 문 — 계단(⬆)으로 올라가 탄다.</div>',2600)}catch(e){}return false}if(!opOn()||OPB.on||OPB.pend)return false;if(ZB.D&&ZB.D.on){outNote('<b>방어 중에는 출동할 수 없다</b>',1800);return false}if(OUT.timed&&OUT.h<1){outNote('<b>남은 시간이 모자란다</b><div>왕복과 작전에 1시간은 있어야 한다.</div>',2200);return false}
+  try{opPanel(false)}catch(e){}const rv=typeof rvOn==='function'&&rvOn();const P={hawk:rv&&OPB.want.hawk?1:0,pine:rv&&OPB.want.pine?1:0};return q12Call(P)}})();
+/* 파티 모집 창: 열차 단추 + 트럭으로 바로 */
+(function(){const b=window.opPanel;if(typeof b!=='function')return;window.opPanel=function(open){const r=b.apply(this,arguments);try{if(open&&q12On()&&(ANX.zk||'A')==='A'){const p=document.getElementById('opPanel');if(p&&!p.querySelector('[data-g3=q12truck]')){const L=[...p.querySelectorAll('[data-g3=opgo]')];L.forEach((x,i)=>{x.textContent=i===L.length-1?'🚆 출동 — 군용 열차(2층 승강장 · 분대와 함께 탑승)':'🚆 출동'});const last=L[L.length-1];if(last){const t=document.createElement('button');t.className='btn sm';t.dataset.g3='q12truck';t.textContent='🚛 트럭으로 바로(30분)';t.style.marginTop='6px';last.after(t)}}}}catch(e){q12Err(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-g3=q12truck]');if(!b)return;e.preventDefault();e.stopPropagation();Q12.truck=1;Q12.n.truck++;try{opGo()}catch(x){q12Err(x)}finally{Q12.truck=0}},true);
+/* ---------- 열차: 내가 탈 때까지 기다리고, 타면 6초 뒤 떠난다 ---------- */
+(function(){const b=window.trnStep;if(typeof b!=='function')return;window.trnStep=function(dt){try{const T0=Q12.T;if(T0&&T0.op&&!T0.q12cancel&&T0.st==='dwell'){const inT=TRI.on&&TRI.T===T0;if(!inT){if(T0.q12go)T0.q12go=0;/* 탔다가 내리면 다시 기다린다 */if(T0.t>20){T0.t=20;Q12.n.hold++}Q12.wait+=(dt||0);if(Q12.wait>170&&Q12.st==='call')q12Cancel('wait')}else if(!T0.q12go){T0.q12go=1;T0.t=Math.max(T0.t,22.5)}}}catch(e){q12Err(e)}return b.apply(this,arguments)}})();
+/* 탑승 표식: 빠른 이동('피란 열차 타기')은 빼고 걸어서 타기만 — 이름을 바꾼다 */
+(function(){const b=window.trnBoardSpot;if(typeof b!=='function')return;window.trnBoardSpot=function(T0){const r=b.apply(this,arguments);try{if(T0&&T0.op&&ANX.spots){ANX.spots=ANX.spots.filter(c=>c.k!=='train');for(const c of ANX.spots)if(c.k==='trnIn'&&c.T===T0){c.g='🚆';c.n='출동 열차 탑승 — 분대와 함께 아산역으로';c.s='2호차 · 열차는 내가 탈 때까지 기다린다'}ANX.sig=''}}catch(e){q12Err(e)}return r}})();
+/* 아산역 쪽에서 들어오는 열차도 출동 열차로(179 triArrive가 새로 부른다) */
+(function(){const b=window.trnSpawn;if(typeof b!=='function')return;window.trnSpawn=function(kind,dir){const T0=b.apply(this,arguments);try{if(T0&&Q12.arr&&kind==='evac')q12Skin(T0)}catch(e){q12Err(e)}return T0}})();
+(function(){const b=window.triArrive;if(typeof b!=='function')return;window.triArrive=function(){const op=!!(Q12.st&&TRI.T&&TRI.T.op);if(op)Q12.arr=1;try{return b.apply(this,arguments)}finally{Q12.arr=0;if(op){Q12.T=TRI.T;Q12.n.arrive++}}}})();
+/* ---------- 객차 안: 민간 승객 대신 국군 분대 · 분대장은 문 옆에 서서 브리핑 ---------- */
+function q12InClear(){if(Q12.inLead){try{Q12.inLead.root.removeFromParent();RBX.live.delete(Q12.inLead)}catch(e){}Q12.inLead=null}Q12.radio=null}
+function q12Pax(T0){triPaxClear();q12InClear();let k=0;const put=(ci,ri,v,seed)=>{const c=T0.cars[ci];if(!c)return null;const rows=c.g.userData.triRows||[];if(!rows.length)return null;const u=rows[Math.max(0,Math.min(rows.length-1,ri))];if(!triSeatFree(ci,u,v))return null;let h=null;try{h=l38Rok(seed,'sit')}catch(e){h=null}if(!h)return null;h.root.position.set(v,TRN_FL-.02,u+.02);h.root.rotation.y=0;h.lookKeep=true;c.g.add(h.root);TRI.pax.push({h,ci,u,v,sd:v>0?1:-1,q12:1});k++;return h};
+  /* 2호차(내가 타는 칸) 6 · 1·3호차 둘씩 */for(const [ri,v,sd] of [[3,1.12,990],[3,.72,991],[4,-1.12,992],[5,1.12,993],[6,-.72,994],[7,1.12,995]]){const h=put(1,ri,v,sd);if(h&&sd===992)Q12.radio=h}
+  for(const ci of [0,2])for(const [ri,v] of [[4,-1.12],[6,1.12]])put(ci,ri,v,996+ci*2+(v>0?1:0));
+  try{const c=T0.cars[1];const du=triDoorU().slice().sort((a,b)=>a-b)[1];let h=l38Rok(980,'talk');if(h){h.root.position.set(-.98,TRN_FL,du);h.root.rotation.y=Math.PI/2;h.lookKeep=true;c.g.add(h.root);Q12.inLead=h}}catch(e){q12Err(e)}Q12.n.pax+=k;return k}
+(function(){const b=window.triPax;if(typeof b!=='function')return;window.triPax=function(T0){const r=b.apply(this,arguments);try{if(T0&&T0.op)return q12Pax(T0)}catch(e){q12Err(e)}return r}})();
+(function(){const b=window.triPaxClear;if(typeof b!=='function')return;window.triPaxClear=function(){const r=b.apply(this,arguments);try{q12InClear()}catch(e){}return r}})();
+/* ---------- 💬 대화 ---------- */
+const Q12_DLG=[
+  {at:.5,who:'lead',txt:'출발한다. 아산역까지 6분 — 탄창 확인, 안전장치 잠가!'},
+  {at:6,who:'team',k:0,txt:'창밖 좀 봐요… 고가 밑이 전부 감염체예요.',alt:'창밖 봐 — 고가 밑이 전부 감염체다.'},
+  {at:12,who:'radio',txt:'📻 작전 통제: 연구소 신호탑부터 끊어라. 배양 탱크 세 기 확인.'},
+  {at:18,who:'lead',txt:'들었지? 신호탑이 서 있으면 놈들이 뛴다. 폭약은 내가 엄호한다.'},
+  {at:24,who:'team',k:1,txt:'시제 0호라는 건 뭐예요?',alt:'분대장님, 시제 0호가 뭡니까?'},
+  {at:30,who:'lead',txt:'큰 놈이다. 탱크를 다 깨면 나온다 — 화력을 한곳에 모아.'},
+  {at:36,who:'team',k:2,txt:'다들 살아서 돌아갑시다.',alt:'살아서 돌아갑시다.'}];
+function q12Speaker(who,k){try{if(who==='lead')return {h:Q12.inLead,nm:'분대장'};if(who==='radio')return {h:Q12.radio,nm:'통신병'};
+    if(who==='team'){const L=(typeof TT!=='undefined'&&TT.L)||[];const e=L[k]||null;if(e&&e.m&&e.m.h&&e.m.d)return {h:e.m.h,nm:e.m.d.nm,team:1};const S=TRI.pax.filter(p=>p.q12&&p.h!==Q12.radio);const p=S[(k*2+1)%Math.max(1,S.length)];return {h:p?p.h:null,nm:'국군 병사',alt:1}}}catch(e){}return {h:null,nm:''}}
+/* 자막: 열차 안 아래쪽은 179 주행 띠·알림이 차지한다 → 화면 가운데 아래에 따로(겹치지 않게) */
+function q12Sub(name,txt){try{const host=SV3.el||document.body;let el=document.getElementById('q12Sub');if(!el||el.parentNode!==host){if(el)el.remove();el=document.createElement('div');el.id='q12Sub';el.className='q12-sub';host.appendChild(el)}el.innerHTML=`<b>${name}</b>${txt}`;el.classList.add('on');Q12.subT=4.3;clearTimeout(Q12.subTO);Q12.subTO=setTimeout(q12SubOff,12000)}catch(e){q12Err(e)}}
+/* 자막은 게임 시간으로 4.3초 — 멈춤·빨리 감기에도 화면에 남지 않게(12초 안전 타이머) */
+function q12SubOff(){Q12.subT=0;clearTimeout(Q12.subTO);try{const el=document.getElementById('q12Sub');if(el)el.classList.remove('on')}catch(e){}}
+function q12Say(line){const S=q12Speaker(line.who,line.k);const raw=S.alt&&line.alt?line.alt:line.txt;const txt=raw.replace(/^📻 작전 통제: /,'');const nm=line.who==='radio'?'📻 작전 통제':'💬 '+S.nm;Q12.n.line++;Q12.di++;(Q12.log||(Q12.log=[])).push(nm+' '+txt);try{if(S.h)bubSay(S.h,txt,3.4,'')}catch(e){}q12Sub(nm,txt);return S}
+(function(){const b=window.triBoom;if(typeof b!=='function')return;window.triBoom=function(){const r=b.apply(this,arguments);try{if(Q12.st==='ride'&&!Q12.said.boom){Q12.said.boom=1;Q12.n.boom++;Q12.boomT=.8}}catch(e){}return r}})();
+/* ---------- 매 프레임 ---------- */
+function q12SquadStep(dt){const T0=Q12.T;if(!T0)return;const open=T0.st==='dwell'&&T0.door>.6;const sg=trnSide(T0.dir);const G=anxZ().gap/2;let i=0;
+  for(const m of Q12.squad){const h=m.h;if(m.st==='in')continue;if(m.st==='wait'){if(open){if(!m.go)m.go=Q12.t+1.2+i*.9;if(Q12.t>=m.go){m.st='walk';let best=null,bd=1e9;for(const c of T0.cars){const sc=T0.s-T0.dir*c.off;for(const dz of triDoorU()){const s=sc+T0.dir*dz;const d=Math.abs(s-m.s);if(d<bd){bd=d;best=s}}}const p=q12At(best,sg*(G+1.7));m.door={x:p.x,z:p.z};try{h.setPose('walk')}catch(e){}}}}
+    else if(m.st==='walk'){const P=h.root.position;const dx=m.door.x-P.x,dz=m.door.z-P.z,L=Math.hypot(dx,dz);if(L<.35){m.st='in';h.root.visible=false}else{const s=Math.min(L,1.5*dt);P.x+=dx/L*s;P.z+=dz/L*s;h.root.rotation.y=Math.atan2(dx,dz)}}
+    i++;try{if(h.root.visible)h.update(dt)}catch(e){}}
+  const Ld=Q12.lead;if(Ld){try{Ld.h.update(dt)}catch(e){}if(open&&!Q12.said.lead){Q12.said.lead=1;try{bubSay(Ld.h,'출동 열차다 — 분대, 탑승!',3,'')}catch(e){}}
+    if(open&&Q12.squad.every(m=>m.st==='in')&&!Q12.said.lead2&&ANX.lvl==='p'){const q=Ld.h.root.position;if(Math.hypot(q.x-FP3.pos.x,q.z-FP3.pos.z)<14){Q12.said.lead2=1;try{bubSay(Ld.h,'어서 타십시오 — 2호차입니다!',3,'')}catch(e){}}}}}
+function q12Step(dt){if(!Q12.st)return;Q12.t+=dt;const T0=Q12.T;
+  if(Q12.st==='call'||Q12.st==='board'){if(!ANX.on||!T0||!TRN.list.includes(T0)){if((ANX.zk||'A')==='A'&&!(TRI.on&&TRI.T===T0))q12Cancel('gone');return}
+    q12SquadStep(dt);const inT=TRI.on&&TRI.T===T0;
+    if(Q12.st==='call'&&inT){Q12.st='board';Q12.n.board++;if(Q12.lead){try{Q12.lead.h.root.visible=false}catch(e){}}}
+    else if(Q12.st==='board'&&!inT)Q12.st='call';
+    if(Q12.st==='call'&&ANX.lvl!=='p'){Q12.hintT-=dt;if(Q12.hintT<=0){Q12.hintT=30;try{outNote(`<b>🚆 출동 열차가 기다린다</b><div>${T0.st==='dwell'?'2층 승강장(아산 방면) 2호차 문 — 계단(⬆)으로 올라가 탄다.':'곧 탕정역에 들어온다 — 계단(⬆)으로 2층 승강장에.'}</div>`,3200)}catch(e){}}}
+    if(Q12.st==='board'&&T0.st==='out'){Q12.st='ride';Q12.dl=0;Q12.di=0;Q12.n.ride++;q12SquadClear();if(OUT.timed)OUT.h=Math.max(0,OUT.h-1/3)}return}
+  if(Q12.st==='ride'){if(TRI.on){Q12.dl+=dt;const L=Q12_DLG[Q12.di];if(L&&Q12.dl>=L.at)q12Say(L);if(Q12.boomT>0){Q12.boomT-=dt;if(Q12.boomT<=0){const S=q12Speaker('team',0);try{if(S.h)bubSay(S.h,'포격이다 — 창에서 떨어져!',2.4,'')}catch(e){}q12Sub('💬 '+(S.nm||'국군 병사'),'포격이다 — 창에서 떨어져!');(Q12.log||(Q12.log=[])).push('boom')}}
+      /* 아산역 접근 */const T1=TRI.T;if(ANX.zk==='B'&&T1&&T1.op&&T1.st==='in'&&!Q12.said.arr&&T1.stop!=null&&Math.abs(T1.stop-T1.s)<160){Q12.said.arr=1;q12Say({who:'lead',txt:'아산역 접근 — 내리면 역 광장에 집결. 내 뒤로 붙어!'})}}
+    else if(ANX.on&&ANX.zk==='B'){Q12.st='land';Q12.landT=1;try{const Z=anxZ();const a=anxAt(Z.rs);const p=FP3.pos;Q12.sg=Math.sign((p.x-a.x)*a.nx+(p.z-a.z)*a.nz)||1}catch(e){Q12.sg=1}try{outNote('<b>🚩 아산역 도착</b><div>분대가 먼저 내려 역 광장에 집결한다 — 섬멸 작전 시작.</div>',3400)}catch(e){}}
+    else if(ANX.on&&ANX.zk==='A'&&!TRI.on){/* 떠나기 전에 내렸다 */Q12.st='call'}return}
+  if(Q12.st==='land'){if(Q12.landT>0){Q12.landT-=dt;if(Q12.landT<=0){try{if(ANX.lvl==='p')anxLevel('g',Q12.sg,true)}catch(e){q12Err(e)}Q12.startT=.7}}else if(Q12.startT>0){Q12.startT-=dt;if(Q12.startT<=0){const P=Q12.pend;q12SubOff();Q12.st=null;Q12.T=null;Q12.pend=null;try{if(ANX.on&&ANX.zk==='B'&&!OPB.on){opStart(P);Q12.n.start++}}catch(e){q12Err(e)}}}}}
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){const r=b.apply(this,arguments);try{if(Q12.st)q12Step(dt||0);if(Q12.subT>0){Q12.subT-=dt||0;if(Q12.subT<=0)q12SubOff()}}catch(e){q12Err(e)}return r}})();
+(function(){const b=window.anxLeave;if(typeof b!=='function')return;window.anxLeave=function(){try{q12SubOff();if(Q12.st==='call'||Q12.st==='board')q12Cancel('leave')}catch(e){q12Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 움직이는 객차에 탄 인물: 화면 밖이어도 뼈를 매 프레임 갱신 ----------
+   209·212는 화면 밖 인물의 행렬 갱신을 몇 프레임씩 건너뛴다(정지한 세상에선 문제없음).
+   그런데 시속 72km 객차에 실린 팀원·국군은 그 사이 객차가 수 m 움직여, 건너뛴 뼈가 옛 자리에 남고 몸이 길게 늘어난다(돌아보는 첫 프레임 · 캡처).
+   → 부모(객차)가 움직였으면 건너뛰지 않는다. 정지한 부모(장면·구역 뿌리)는 예전 그대로 아낀다. */
+const _q12MW=T.Object3D.prototype.updateMatrixWorld;
+function q12UmwWrap(nm){const b=window[nm];if(typeof b!=='function'||b.q12w)return;const w=function(force){try{const p=this.parent;const h=this.userData&&this.userData.rbxH;if(p&&h){const e=p.matrixWorld.elements;if(h.q12px===undefined||Math.abs(e[12]-h.q12px)>.01||Math.abs(e[14]-h.q12pz)>.01){h.q12px=e[12];h.q12pz=e[14];Q12.n.umw++;return _q12MW.call(this,force)}}}catch(x){q12Err(x)}return b.call(this,force)};w.q12w=1;window[nm]=w}
+q12UmwWrap('fx22Umw');q12UmwWrap('smoUmw');
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="q12"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('q12','출동 열차','섬멸 작전 [출동]을 군용 열차로 — 탕정역 2층 승강장에서 분대와 함께 타고 객차 안에서 대화하며 아산역으로. 끄면 예전처럼 트럭으로 바로',[[1,'켬'],[0,'끔']],store.get('sg.q12',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){q12Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='q12')return;try{store.set('sg.q12',b.dataset.v==='1');toast(b.dataset.v==='1'?'출동 열차 켬':'출동 열차 끔 — 트럭으로 바로',2200)}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🚆 아산역 출동 군용 열차(v20.12)','섬멸 작전 파티 모집에서 [🚆 출동]을 누르면 탕정역 아산 방면 선로로 올리브색 출동 열차(가상)가 들어와 선다. 국군 분대가 2층 승강장에 줄지어 있다가 한 명씩 문으로 들어간다 — 계단으로 올라가 2호차 문으로 걸어서 탄다(열차는 내가 탈 때까지 약 3분 기다린다). 객차엔 분대가 앉아 있고 분대장이 문 옆에서 브리핑한다 — 달리는 동안 분대장·통신병(작전 통제)·내 팀원이 이야기를 나눈다. 아산역에 서면 내려서 역 광장으로 내려가고 그 자리에서 작전이 시작된다. [🚛 트럭으로 바로]는 예전 그대로 · 설정 → 출동 열차로 끈다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
