@@ -2502,6 +2502,10 @@ canvas.im-shk{animation:im-shk .18s linear}
 .gw3-panel .gw3-sec{margin:8px 0 2px;font-size:12px;font-weight:800;color:#ffd27a}
 .gw3-panel .gw3-dec{display:block;color:var(--mut);font-size:11px;line-height:1.5}
 .gw3-panel .gw3-free{color:#cfe8d6}
+
+/* v20.28 K6 기관총 포대 */
+.q14-rc .q28-auto{position:absolute;left:14px;bottom:64px;pointer-events:auto;padding:8px 12px;border-radius:12px;background:rgba(10,14,18,.82);color:#cfd6dc;border:1px solid rgba(255,255,255,.3);font:700 12.5px var(--sans)}
+.q14-rc .q28-auto.on{background:rgba(20,90,50,.88);color:#d8ffe6;border-color:rgba(140,255,180,.6)}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -14609,7 +14613,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.27';
+const APP_VER='20.28';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -22615,7 +22619,9 @@ function nvGain(){const t=nvTod();return t==='night'?4.6:t==='dusk'?1.7:t==='daw
 function nvCan(){try{return !!SV3.el&&OUT.on&&!OUT.mapOpen}catch(e){return false}}
 /* 조준경 렌즈 안 증폭 배수(0=끔): 밤(22~4시) + 야시경을 안 켠 상태에서만.
    v13.2.1: 노을(16~22시)·새벽(4~8시)에도 저절로 켜져, 아직 환한데 줌만 하면 녹색 야간 영상이 됐다(사용자 신고) → 밤에만. 그 밖의 시간에는 야시경 버튼을 직접 켠다 */
-function nvScope(){if(NV.on||nvTod()!=='night')return 0;try{if(store.get('sg.nvs',true)===false)return 0}catch(e){}return 5.2}
+/* v20.28 사용자 요청(12-01 22:58): "야시경 킨 상태로 조준할 때만 야시경 조준이 적용되도록" — 렌즈가 밤에 저절로 녹색이 되던 자동(패시브) 모드를 없앤다.
+   야시경(🌙)을 켜면 화면 전체 — 조준경 안까지 — 가 야간 투시 영상이 된다. 끈 채로 조준하면 렌즈도 맨눈(어두운 그대로) */
+function nvScope(){return 0}
 function nvSet(on){on=!!on&&nvCan();if(on===NV.on){nvBtns();return}NV.on=on;NV.n++;const el=SV3.el;const cv=R3.r&&R3.r.domElement;
   if(on){if(el){el.classList.add('nvg-on');if(!NV.ov||!NV.ov.isConnected){const o=document.createElement('div');o.className='nvg-ov';o.innerHTML='<i class="nvg-g"></i><i class="nvg-s"></i><i class="nvg-t"></i><b class="nvg-l">NVG · ×'+nvGain().toFixed(1)+'</b>';/* 캔버스와 같은 상자 안에 둔다 — 녹색 곱하기 겹침이 캔버스에 바로 섞이게 */const wrap=el.querySelector('#sv3Wrap')||el;wrap.appendChild(o);NV.ov=o}}if(cv){NV.cv=cv;NV.f0=cv.style.filter||'';cv.style.filter='grayscale(1) contrast(1.22) brightness(1.08)'}
     try{SND.tone(1900,.05,'square',.03);SND.tone(2600,.08,'sine',.025,.06)}catch(e){}if(!nvDark()&&!NV.tipDay){NV.tipDay=1;try{outNote('<b>🌙 낮에는 눈부시다</b><div>야간 투시경은 빛을 증폭한다 — 밤·새벽·노을에 쓴다.</div>',2600)}catch(e){}}}
@@ -22637,7 +22643,7 @@ function gfxGunStep(dt){try{casStep(dt)}catch(e){if(!CAS.err){CAS.err=1;console.
 (function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{gfxGunStep(dt)}catch(e){}return r}})();
 (function(){const b=window.tjAptStep;if(typeof b!=='function')return;window.tjAptStep=function(dt){const r=b.apply(this,arguments);try{if(typeof APT!=='undefined'&&APT.on&&!(typeof GUN!=='undefined'&&GUN.ow))gfxGunStep(dt)}catch(e){}return r}})();
 (function(){const b=window.outReturn;window.outReturn=function(){try{nvSet(false);CAS.L=[];if(CAS.im){CAS.im.removeFromParent();CAS.im.dispose();CAS.im=null;CAS.sc=null}}catch(e){}return b.apply(this,arguments)}})();
-if(typeof HELP84!=='undefined')HELP84.push(['🌙 야간 투시경·야간 조준경 · 탄피(v12.0)','밤·새벽·노을에는 \'🌙 야시경\' 버튼이 생긴다(밖 위쪽 띠 · 교전 아이템 줄 · 아파트 띠, PC: N). 켜면 화면이 녹색 증폭 영상이 되어 어둠 속 사람·적이 또렷이 보인다. 낮에는 눈부시니 끈다. 배율 조준경은 밤(22~4시)에 겨누면 렌즈 안이 저절로 야간 영상이 된다. 총을 쏘면 탄피가 오른쪽으로 튀어나와 바닥에 떨어진다(산탄총은 붉은 탄피).']);
+if(typeof HELP84!=='undefined')HELP84.push(['🌙 야간 투시경·야간 조준경 · 탄피(v12.0)','밤·새벽·노을에는 \'🌙 야시경\' 버튼이 생긴다(밖 위쪽 띠 · 교전 아이템 줄 · 아파트 띠, PC: N). 켜면 화면이 녹색 증폭 영상이 되어 어둠 속 사람·적이 또렷이 보인다. 낮에는 눈부시니 끈다. 배율 조준경은 야시경을 켠 상태에서 겨눌 때만 야간 영상이 된다(v20.28 — 끈 채로 겨누면 렌즈도 어두운 그대로). 총을 쏘면 탄피가 오른쪽으로 튀어나와 바닥에 떨어진다(산탄총은 붉은 탄피).']);
 
 /* ===================== 107 · v12.0 북한군 외형 다양화 ===================== */
 /* 사용자 요청(2026-11-14): "북한군 외형도 다양하게 구현해 주세요. 너무 단조로워요"
@@ -34254,12 +34260,12 @@ function q14Bld(){const sc=new T.Scene();sc.background=new T.Color('#0b0d0f');co
     for(const d of doors){const g0=d-.8,g1=d+.8;if(g0>s)seg.push([s,g0]);s=Math.max(s,g1)}if(a1>s)seg.push([s,a1]);for(const [p,q] of seg){const L=q-p;if(L<.05)continue;const c=(p+q)/2;if(hor)bx(L,WH,th,m||M.con,c,WH/2,z0,{solid:1});else bx(th,WH,L,m||M.con,x0,WH/2,c,{solid:1})}
     for(const d of doors){if(hor){bx(1.7,.2,th+.06,M.dk,d,2.3,z0);bx(1.6,WH-2.4,th,m||M.con,d,2.4+(WH-2.4)/2,z0)}else{bx(th+.06,.2,1.7,M.dk,x0,2.3,d);bx(th,WH-2.4,1.6,m||M.con,x0,2.4+(WH-2.4)/2,d)}}};
   /* 바닥 · 천장 */pl(62,20,M.flr,22,0,0,0,-Math.PI/2);pl(62,20,M.ceil,22,WH,0,0,Math.PI/2);
-  /* 주차장 바깥 벽 · 램프 */wall(-9.2,-9.2,19.8,-9.2);wall(-9.2,9.2,19.8,9.2);wall(-9.2,-9.2,-9.2,-3.2);wall(-9.2,3.2,-9.2,9.2);
+  /* 주차장 바깥 벽 · 램프 *//* v20.28(238): 생활관 · 식당 문 */const Q28D=typeof q28On==='function'&&q28On();wall(-9.2,-9.2,19.8,-9.2,Q28D?[3.4,9.8]:null);wall(-9.2,9.2,19.8,9.2,Q28D?[2.0,12.0]:null);wall(-9.2,-9.2,-9.2,-3.2);wall(-9.2,3.2,-9.2,9.2);
   const rp=bx(4,.2,6.4,M.con2,-11.0,.9,0,{cast:false});rp.rotation.z=-.42;bx(.3,3,6.4,M.dk,-12.9,2.2,0,{cast:false});W.boxes.push(new T.Box3(new T.Vector3(-13,0,-3.3),new T.Vector3(-9.0,3.2,3.3)));
   for(let i=0;i<8;i++)bx(.5,.02,.08,M.yel,-8.6+i*.04,.012,-3.0+i*.86,{cast:false,ry:.9});
   /* 기둥(노랑·검정 띠) · 바닥 선 · 세운 차 · 배관 · 등 */for(const x of [-2,4.5,11])for(const z of [-4.6,4.6]){bx(.7,WH,.7,M.con2,x,WH/2,z,{solid:1});bx(.74,.5,.74,M.yel,x,.25,z,{cast:false});bx(.75,.12,.75,M.blk,x,.32,z,{cast:false})}
   for(let x=-8;x<19;x+=2.6)for(const z of [-6.2,6.2])bx(.08,.012,3.6,mat('#d8d8d0',{r:.6}),x,.01,z,{cast:false});bx(27,.012,.12,M.yel,5.3,.012,-3.0,{cast:false});bx(27,.012,.12,M.yel,5.3,.012,3.0,{cast:false});
-  const carC=['#7a1f1f','#2f3e57','#c9c9c4','#2a2a2a','#5a6a3a'];[[-5.6,7.0,0],[0.9,-7.0,1],[7.4,7.0,2],[13.8,-7.0,3],[-6.9,-7.0,4]].forEach(([x,z,i])=>{const cm=mat(carC[i],{r:.35,m:.45});bx(1.9,.8,4.3,cm,x,.62,z,{solid:1});bx(1.7,.6,2.3,cm,x,1.3,z-.2,{});bx(1.72,.45,2.1,mat('#1b232b',{r:.1,m:.3}),x,1.32,z-.2,{cast:false});for(const sx of [-.85,.85])for(const sz of [-1.35,1.35]){const w=MM(GG.cyl(.34,.34,.24,12),M.blk,x+sx,.34,z+sz,{p:sc,cast:false});w.rotation.z=Math.PI/2}});
+  const carC=['#7a1f1f','#2f3e57','#c9c9c4','#2a2a2a','#5a6a3a'];[[-5.6,7.0,0],[0.9,-7.0,1],[7.4,7.0,2],[13.8,-7.0,3],[-6.9,-7.0,4]].filter(q=>!(Q28D&&q[2]===3)).forEach(([x,z,i])=>{const cm=mat(carC[i],{r:.35,m:.45});bx(1.9,.8,4.3,cm,x,.62,z,{solid:1});bx(1.7,.6,2.3,cm,x,1.3,z-.2,{});bx(1.72,.45,2.1,mat('#1b232b',{r:.1,m:.3}),x,1.32,z-.2,{cast:false});for(const sx of [-.85,.85])for(const sz of [-1.35,1.35]){const w=MM(GG.cyl(.34,.34,.24,12),M.blk,x+sx,.34,z+sz,{p:sc,cast:false});w.rotation.z=Math.PI/2}});
   for(const z of [-7.6,7.6]){const p=MM(GG.cyl(.11,.11,29,8),M.pipe,5.3,2.85,z,{p:sc,cast:false});p.rotation.z=Math.PI/2}for(let x=-7;x<19;x+=4.5)for(const z of [-2.2,2.2])bx(1.3,.05,.3,M.lamp,x,3.15,z,{cast:false});
   /* 모래주머니 방어선(x 15.2~16.4) — 진지 보강 단계마다 한 줄씩 높아진다(인스턴스) */{const g=GG.box(.62,.24,.36,.07);const N=60;const im=new T.InstancedMesh(g,M.sand,N);im.castShadow=false;im.receiveShadow=true;const o=new T.Object3D();let k=0;const P=[];
     for(let row=0;row<5;row++)for(const side of [-1,1])for(let j=0;j<5;j++){const z=side*(1.05+j*.6)+(row%2?side*.3:0);if(Math.abs(z)>4.2)continue;P.push({x:15.6+(row%2?.12:0),y:.12+row*.23,z,row})}
@@ -36816,7 +36822,10 @@ try{if(q26On()){try{if(typeof Q14_EQ!=='undefined'&&Q14_EQ.tur)Q14_EQ.tur.s='방
    ② 고침(요원 — 나는 그대로): 제 얼굴 그대로 · 국군 기본 모습(얼굴이 하나뿐)이면 남자 얼굴 여섯 중 하나로 · 이마(모자 앞) 계급장 없앰 · 조끼 계급은 사람마다 하사~중령
       · 역할별: 조장 대위~중령 · 조원 하사~중위 · 저격조 하사~상사(조장 중사~상사) · 그 밖 요원 하사~대위 위주 · 조 얼굴이 겹치지 않게(5조 교체)
    ③ 🛡 친위대 예복(가상 디자인): 친위대 동(B2)에 들어오면 팀원이 예복 차림 — 짙은 남색 상하의(원래 옷의 주름·명암은 살리고 얼굴·손은 그대로 · 구두는 검게)
-      · 정모(남색 · 은색 띠 · 검은 챙 · 새벽별 휘장) · 견장(은색 테 · 별) · 금색 장식끈 · 흰 예식 허리띠(금색 버클) · 약장 · 깃 휘장
+      · v20.28 핏(22:38·22:44·22:48 요청): 회녹색(기본 — 설정에서 남색) · 무릎 아래까지 내려오는 겹여밈 장교 외투(사진 형태) — 앞이 솟은 높은 정모(독수리 · 별 모표) · 짙은 녹색 넓은 깃과 은색 두 줄 깃 장식 ·
+        넓은 라펠 · 밝은 셔츠 깃과 짙은 넥타이 · 은색 단추 두 줄(세 쌍) · 오른가슴 독수리 · 은색 견장 · 소매(접은 소매 끝) · 갈색 가죽 허리띠(네모 버클) · 비스듬한 허리 주머니 덮개 · 뒤트임 · 무릎 장화
+        여성 대원도 같은 외투(정모 조금 작게) · 앉거나 무릎 꿇으면 자락이 짧아진다 · 마스크·가방 같은 민간인 소품은 예복을 입는 동안 숨긴다 · 사진 속 모자 휘장(실제 국가 문장)은 쓰지 않는다
+      · 독수리는 우리 디자인(날개를 위로 편 독수리가 새벽별 별을 움켜쥔다) — 실제 역사 조직의 표장은 쓰지 않는다
       · 군 계급은 달지 않는다(공식 입대 아님 — 친위대 휘장) · 아지트를 나가면 원래 옷으로
    지킨 것: 가족·팀원 얼굴은 요원에게 쓰지 않는다 · 특정 역사 조직의 상징 없음 · 부사관 계급장 모양(막대·갈매기)은 일반형으로 그림 · 끄기: 설정 · 자동 점검(webdriver)은 __lk2Test일 때만 */
 const LK2={err:0,face:{},tex:{},dressed:new Set(),n:{suit:0,face:0,rank:0,cap:0,dress:0,undress:0,recolor:0,sq:0}};
@@ -36852,42 +36861,102 @@ try{if(lk2On()&&typeof GW_SQ!=='undefined'){const s5=GW_SQ.find(q=>q.id==='s5');
 /* 옥상 저격조: 조장(1번) 중사~상사 · 나머지 하사~상사 */
 (function(){const b=window.q26MkSniper;if(typeof b!=='function')return;window.q26MkSniper=function(i){const h=b.apply(this,arguments);try{if(h&&lk2On()){lk2SetRank(h,lk2PickRank(i===0?'snipL':'snip',900+i));lk2SetFace(h,LK2_FACE_M[(i+1)%LK2_FACE_M.length])}}catch(e){lk2Err(e)}return h}})();
 /* ---------- 🛡 친위대 예복 ---------- */
-function lk2Skin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r>80&&g>38&&b>20&&r>g&&r>=b&&(r-g)>12&&(mx-mn)>14&&g>=.44*r&&b>=.2*r&&g-b<95&&!(r>235&&g>215&&b>200)}
-function lk2Recolor(map){if(!map||!map.image)return null;const key=map.uuid;if(LK2.tex[key])return LK2.tex[key];try{const im=map.image;const w=im.width||512,h=im.height||512;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const D=x.getImageData(0,0,w,h);const d=D.data;
-    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(lk2Skin(r,g,b))continue;const L=.299*r+.587*g+.114*b;if(L<34){const s=.55+L/80;d[i]=14*s;d[i+1]=15*s;d[i+2]=18*s;continue}const s=Math.max(.55,Math.min(1.45,L/120));d[i]=Math.min(255,24*s+4);d[i+1]=Math.min(255,34*s+5);d[i+2]=Math.min(255,62*s+8)}
-    x.putImageData(D,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.flipY=map.flipY;t.wrapS=map.wrapS;t.wrapT=map.wrapT;try{t.repeat.copy(map.repeat);t.offset.copy(map.offset)}catch(e){}t.anisotropy=4;t.needsUpdate=true;LK2.tex[key]=t;LK2.n.recolor++;return t}catch(e){lk2Err(e);return null}}
+function lk2Skin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return r>80&&g>38&&b>20&&r>g&&r>=b&&(r-g)>12&&(mx-mn)>14&&g>=.44*r&&b>=.2*r&&g-b<95&&g>=b*.92&&!(r>235&&g>215&&b>200)}/* v20.28: 분홍·보라 옷감(파랑이 초록보다 큰 색)은 살갗이 아니다 */
+/* 예복 색(설정): 회녹색(기본) · 남색 */function lk2Col(){try{return store.get('sg.lk2col','fg')==='navy'?'navy':'fg'}catch(e){return 'fg'}}
+const LK2_TONE={fg:[90,97,86],navy:[26,36,66]};
+function lk2CoatHex(tone){const T0=LK2_TONE[tone]||LK2_TONE.fg;return '#'+T0.map((v,i)=>Math.min(255,Math.round(v*.92+[4,5,8][i])).toString(16).padStart(2,'0')).join('')}
+function lk2Recolor(map,tone,opa){if(!map||!map.image)return null;tone=tone||lk2Col();const TN=LK2_TONE[tone]||LK2_TONE.fg;const key=map.uuid+':'+tone+(opa?':o':'');if(LK2.tex[key])return LK2.tex[key];try{const im=map.image;const w=im.width||512,h=im.height||512;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const D=x.getImageData(0,0,w,h);const d=D.data;
+    /* v20.28 외투: 원래 옷의 무늬·검은 천도 모두 한 가지 모직 색으로(명암만 조금 남김 — 0.72~1.12) · 평균 색을 적어 두고 덧댄 옷감(자락·소매)을 같은 색으로 */let sr=0,sg=0,sb=0,sn=0;
+    for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(lk2Skin(r,g,b))continue;
+      /* 반투명 판(머리카락·속눈썹·끈 달린 옷): 무채색 · 갈색·금색(머리카락) · 빈 곳은 그대로 — 보라·분홍·파랑·초록 옷감만 외투 색으로 */if(opa){if(d[i+3]<10)continue;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),ch=mx-mn;if(ch<40)continue;let hu=mx===r?((g-b)/ch)%6:mx===g?(b-r)/ch+2:(r-g)/ch+4;hu*=60;if(hu<0)hu+=360;if(hu>=8&&hu<=65)continue}
+      const L=.299*r+.587*g+.114*b;const s=Math.max(.72,Math.min(1.12,.92+(L/120-1)*.32));d[i]=Math.min(255,TN[0]*s+4);d[i+1]=Math.min(255,TN[1]*s+5);d[i+2]=Math.min(255,TN[2]*s+8);if(d[i+3]>200&&(i&28)===0){sr+=d[i];sg+=d[i+1];sb+=d[i+2];sn++}}
+    x.putImageData(D,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.flipY=map.flipY;t.wrapS=map.wrapS;t.wrapT=map.wrapT;try{t.repeat.copy(map.repeat);t.offset.copy(map.offset)}catch(e){}t.anisotropy=4;t.needsUpdate=true;if(sn>50&&!opa)t.userData.avg=[sr/sn,sg/sn,sb/sn];LK2.tex[key]=t;LK2.n.recolor++;return t}catch(e){lk2Err(e);return null}}
 function lk2EmbTex(){if(LK2.tex.emb)return LK2.tex.emb;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.clearRect(0,0,128,128);const g=x.createLinearGradient(0,10,0,118);g.addColorStop(0,'#fff1c2');g.addColorStop(1,'#c9a24a');x.fillStyle=g;x.save();x.translate(64,62);x.beginPath();for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,rr=i%2?16:52;x[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();x.restore();x.strokeStyle='#e8d090';x.lineWidth=5;x.beginPath();x.arc(64,64,58,Math.PI*.15,Math.PI*.85);x.stroke();
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LK2.tex.emb=t;return t}
+/* 새벽별 독수리(우리 디자인): 날개를 위로 편 독수리가 여덟 갈래 별을 움켜쥔다 — 특정 역사 문양을 베끼지 않는다 */
+function lk2EagleTex(){if(LK2.tex.eagle)return LK2.tex.eagle;const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.clearRect(0,0,256,160);const g=x.createLinearGradient(0,0,0,160);g.addColorStop(0,'#f6f8fa');g.addColorStop(1,'#aab2bc');x.fillStyle=g;x.strokeStyle='#5d6570';x.lineWidth=2;
+  const wing=sx=>{x.beginPath();x.moveTo(128,78);for(let i=0;i<6;i++){const t=i/5;const ox=128+sx*(30+t*92),oy=70-t*52+(i%2?10:0);x.lineTo(ox,oy);x.lineTo(ox-sx*6,oy+22-t*6)}x.lineTo(128+sx*26,96);x.closePath();x.fill();x.stroke()};wing(-1);wing(1);
+  x.beginPath();x.ellipse(128,86,15,26,0,0,7);x.fill();x.stroke();x.beginPath();x.arc(131,52,11,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(140,50);x.lineTo(152,55);x.lineTo(140,58);x.closePath();x.fill();x.stroke();
+  x.beginPath();x.moveTo(116,108);x.lineTo(128,126);x.lineTo(140,108);x.closePath();x.fill();x.stroke();x.fillStyle='#ffd88a';x.save();x.translate(128,134);x.beginPath();for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?6:17;x[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore();
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;LK2.tex.eagle=t;return t}
+function lk2TabTex(tone){const k='tab'+tone;if(LK2.tex[k])return LK2.tex[k];const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle=tone==='navy'?'#101a30':'#24342a';x.fillRect(0,0,128,64);x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(1,1,126,62);
+  for(const y of [14,38]){x.fillStyle='#c9ced6';x.fillRect(12,y,104,12);x.fillStyle=tone==='navy'?'#2a4a8a':'#3a5a8a';x.fillRect(14,y+4,100,4);x.fillStyle='#e9edf2';x.fillRect(12,y,104,2)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LK2.tex[k]=t;return t}
+function lk2CockTex(){if(LK2.tex.cock)return LK2.tex.cock;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.clearRect(0,0,96,96);x.fillStyle='#c9ced6';x.beginPath();x.arc(48,48,44,0,7);x.fill();x.fillStyle='#24342a';x.beginPath();x.arc(48,48,32,0,7);x.fill();x.fillStyle='#ffd88a';x.save();x.translate(48,48);x.beginPath();for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?9:26;x[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LK2.tex.cock=t;return t}
 function lk2RibTex(){if(LK2.tex.rib)return LK2.tex.rib;const c=document.createElement('canvas');c.width=192;c.height=64;const x=c.getContext('2d');const cols=[['#2a4a8a','#f2d34a','#2a4a8a'],['#8a1f2a','#ffffff','#8a1f2a'],['#1f6a4a','#f2f2f2','#1f6a4a'],['#3a2a6a','#c9a24a','#3a2a6a'],['#c9a24a','#1a2a4a','#c9a24a'],['#f2f2f2','#2a6aa8','#f2f2f2']];
   cols.forEach((q,i)=>{const X=(i%3)*64,Y=(i/3|0)*32;x.fillStyle=q[0];x.fillRect(X,Y,64,32);x.fillStyle=q[1];x.fillRect(X+22,Y,20,32);x.fillStyle=q[2];x.fillRect(X+28,Y,8,32);x.strokeStyle='rgba(0,0,0,.35)';x.strokeRect(X+.5,Y+.5,63,31)});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;LK2.tex.rib=t;return t}
-function lk2Dress(h,on){if(!h||!h.mesh||!h.b)return false;if(on){if(h.lk2D)return true;try{const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];const D={mats:h.mesh.material,grp:[]};
-    h.mesh.material=mats.map(m=>{const nm=m.name||'';if(/opacity|hair|head/i.test(nm))return m;const s=m.clone();const t=lk2Recolor(m.map);if(t){s.map=t;s.color=new T.Color('#ffffff')}else{s.map=null;s.color=new T.Color('#1d2742')}s.roughness=.62;s.metalness=.04;s.name=nm+'_lk2';return s});
-    const add=(bone,x,y,z)=>{const F=agwFrame(h,bone);const g=F(x,y,z);D.grp.push(g);return g};const nav=mat('#1c2742',{r:.55}),sil=mat('#d9dee6',{r:.25,m:.7}),gold=mat('#d8b45a',{r:.3,m:.75}),blk=mat('#0d0f12',{r:.18,m:.2}),wht=mat('#f4f4f0',{r:.5});
-    /* 정모 */try{const H=h.b.head;const cp=add(H,0,.165,.012);MM(GG.cyl(.122,.104,.07,20),nav,0,.02,0,{p:cp,cast:false});MM(GG.cyl(.108,.108,.032,20),blk,0,-.02,0,{p:cp,cast:false});MM(GG.cyl(.11,.11,.006,20),sil,0,-.003,0,{p:cp,cast:false});
-      const vz=MM(new T.CircleGeometry(.1,18,Math.PI,Math.PI),blk,0,-.034,.085,{p:cp,cast:false});vz.rotation.x=-Math.PI/2+.3;vz.material.side=T.DoubleSide;
-      const em=MM(GG.pl(.05,.05),new T.MeshStandardMaterial({map:lk2EmbTex(),transparent:true,roughness:.35,metalness:.6}),0,.012,.112,{p:cp,cast:false});em.rotation.x=-.12;
-      for(const sx of [-1,1])MM(GG.sph(.008,6),gold,sx*.09,-.032,.06,{p:cp,cast:false});MM(GG.box(.16,.006,.006),gold,0,-.026,.098,{p:cp,cast:false})}catch(e){lk2Err(e)}
-    /* 견장 · 깃 휘장 · 장식끈 · 약장 · 허리띠 */try{const C=h.b.chest;for(const sx of [-1,1]){const s=add(C,sx*.155,.175,0);MM(GG.box(.085,.014,.13),nav,0,0,0,{p:s,cast:false});MM(GG.box(.09,.006,.135),sil,0,-.004,0,{p:s,cast:false});const st=MM(GG.pl(.03,.03),new T.MeshStandardMaterial({map:lk2EmbTex(),transparent:true,roughness:.4,metalness:.5}),0,.009,.03,{p:s,cast:false});st.rotation.x=-Math.PI/2;
-        const cl=add(C,sx*.055,.205,.1);const ce=MM(GG.pl(.026,.026),new T.MeshStandardMaterial({map:lk2EmbTex(),transparent:true,roughness:.4,metalness:.5}),0,0,0,{p:cl,cast:false});ce.rotation.y=sx*.5}
-      const ag=add(C,0,0,0);for(const [sag,rad] of [[.075,.0055],[.11,.0055],[.145,.005]]){const cv=new T.CatmullRomCurve3([new T.Vector3(-.15,.17,.035),new T.Vector3(-.13,.17-sag*.6,.13),new T.Vector3(-.08,.17-sag,.16),new T.Vector3(-.035,.1,.168)]);MM(new T.TubeGeometry(cv,14,rad,5,false),gold,0,0,0,{p:ag,cast:false})}
-      const rb=add(C,.085,.075,.172);MM(GG.pl(.072,.024),new T.MeshStandardMaterial({map:lk2RibTex(),roughness:.6}),0,0,0,{p:rb,cast:false});
-      for(const y of [.03,-.04,-.11])MM(GG.sph(.007,6),gold,0,y,.0,{p:add(C,0,y,.166),cast:false})}catch(e){lk2Err(e)}
-    try{const S0=h.b.spine||h.b.pelvis||h.b.chest;const off=S0===h.b.chest?-.27:.0;const bt=add(S0,0,off,.01);const ring=MM(new T.TorusGeometry(.172,.02,6,30),wht,0,0,0,{p:bt,cast:false});ring.rotation.x=Math.PI/2;ring.scale.set(1,.8,1);MM(GG.box(.06,.05,.014),gold,0,0,.14,{p:bt,cast:false})}catch(e){lk2Err(e)}
-    /* 겹여밈 앞판(금단추 두 줄) · 선 깃 · 소매 금테 */try{const C=h.b.chest;const fp=add(C,0,-.07,.152);MM(GG.box(.25,.36,.018,.008),nav,0,0,0,{p:fp,cast:false});MM(GG.box(.006,.36,.02),sil,-.06,0,.004,{p:fp,cast:false});for(const sx of [-1,1])for(const y of [.1,.0,-.1])MM(GG.sph(.0095,8),gold,sx*.055,y,.014,{p:fp,cast:false});
-      if(h.b.neck){const nk=add(h.b.neck,0,.01,.0);const co=MM(new T.TorusGeometry(.068,.02,6,22),nav,0,0,0,{p:nk,cast:false});co.rotation.x=Math.PI/2;co.scale.set(1,.85,1);const pi=MM(new T.TorusGeometry(.07,.004,4,22),sil,0,.018,0,{p:nk,cast:false});pi.rotation.x=Math.PI/2;pi.scale.set(1,.85,1)}
-      for(const hb of [h.b.handL,h.b.handR]){if(!hb)continue;const cf=add(hb,0,0,0);const r1=MM(new T.TorusGeometry(.043,.008,5,18),gold,0,.0,0,{p:cf,cast:false});r1.rotation.x=Math.PI/2}}catch(e){lk2Err(e)}
-    h.lk2D=D;LK2.dressed.add(h);LK2.n.dress++;return true}catch(e){lk2Err(e);return false}}
-  else{const D=h.lk2D;if(!D)return true;try{h.mesh.material=D.mats;for(const g of D.grp)g.removeFromParent()}catch(e){lk2Err(e)}h.lk2D=null;LK2.dressed.delete(h);LK2.n.undress++;return true}}
+/* v20.28 ③ 장교 외투(22:48 요청 — 사진의 겹여밈 긴 외투): 앞판 그림(짙은 녹색 깃 · 은색 두 줄 깃 장식 · 넓은 라펠 · 밝은 셔츠 깃과 짙은 넥타이 · 겹여밈 앞단 선)
+   + 덧댄 옷감(소매 · 팔꿈치 · 접은 소매 끝 · 넓적다리 · 무릎 아래까지 퍼지는 자락 — 앞단 선 · 단추 · 비스듬한 주머니 덮개 · 뒤트임) — 사진 속 실제 국가 문장(모자 휘장)은 쓰지 않는다 */
+const LK2G={};function lk2G(k,f){return LK2G[k]||(LK2G[k]=f())}
+function lk2Fem(h){return /(^|_)f_\d/.test((h&&h.key)||'')}
+const LK2_SEAT=/^(sit|sitF)$/,LK2_LOW=/^(kneel|crouch|low|plant|curl)$/;
+function lk2Hex(c,k){return '#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v*(k||1)))).toString(16).padStart(2,'0')).join('')}
+/* 외투 앞판(곡면 판 위 그림): 가로 0.30m(호) × 세로 0.48m — 가슴 뼈 기준 y +0.21 ~ -0.27 */
+function lk2FrontTex(co,tone){const k='front'+co.join(',')+tone;if(LK2.tex[k])return LK2.tex[k];const W=256,Hh=410,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+  const X=v=>128+v*853,Y=v=>(.21-v)*853,poly=(pts,fill,st,lw)=>{x.beginPath();pts.forEach((q,i)=>x[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=lw||2;x.stroke()}};
+  const navy=tone==='navy',dk=navy?'#0e1424':'#22301f',dkE=navy?'#1c2742':'#33452f';
+  x.fillStyle=lk2Hex(co);x.fillRect(0,0,W,Hh);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.22,'rgba(0,0,0,0)');g.addColorStop(.78,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  /* 셔츠 · 넥타이 */poly([[-.044,.216],[.044,.216],[0,.112]],'#cdd6de');x.strokeStyle='rgba(70,80,92,.7)';x.lineWidth=2;x.beginPath();x.moveTo(X(-.044),Y(.214));x.lineTo(X(-.008),Y(.176));x.moveTo(X(.044),Y(.214));x.lineTo(X(.008),Y(.176));x.stroke();
+  poly([[-.011,.192],[.011,.192],[.008,.173],[-.008,.173]],'#191d24');poly([[-.008,.173],[.008,.173],[.016,.128],[0,.112],[-.016,.128]],'#232830');
+  /* 라펠(외투 색보다 조금 밝게 · 가장자리 선) */const lap=lk2Hex(co,1.1);
+  poly([[-.034,.17],[-.084,.13],[-.146,.114],[-.02,-.046]],lap,'rgba(0,0,0,.42)',2.2);poly([[.034,.17],[.084,.13],[.146,.114],[.096,-.046]],lap,'rgba(0,0,0,.42)',2.2);
+  x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1.2;x.beginPath();x.moveTo(X(-.146),Y(.11));x.lineTo(X(-.024),Y(-.04));x.moveTo(X(.146),Y(.11));x.lineTo(X(.092),Y(-.04));x.stroke();
+  /* 짙은 녹색 깃(사진처럼 넓게) + 은색 두 줄 깃 장식 */for(const sx of [-1,1]){poly([[sx*.044,.218],[sx*.142,.208],[sx*.146,.152],[sx*.084,.13],[sx*.034,.17]],dk,'rgba(0,0,0,.5)',2);
+    x.strokeStyle=dkE;x.lineWidth=1.4;x.beginPath();x.moveTo(X(sx*.05),Y(.212));x.lineTo(X(sx*.138),Y(.203));x.stroke();
+    for(let j=0;j<2;j++){const y0=.19-j*.018;x.lineCap='round';x.strokeStyle='#cfd5dc';x.lineWidth=6;x.beginPath();x.moveTo(X(sx*.128),Y(y0));x.lineTo(X(sx*.082),Y(y0-.018));x.stroke();x.strokeStyle=navy?'#2a4a8a':'#3a5a8a';x.lineWidth=1.6;x.beginPath();x.moveTo(X(sx*.126),Y(y0));x.lineTo(X(sx*.084),Y(y0-.017));x.stroke()}}
+  /* 겹여밈 앞단 선(왼쪽 앞판이 위) */x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=2.2;x.beginPath();x.moveTo(X(.096),Y(-.046));x.lineTo(X(.1),Y(-.27));x.stroke();x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();x.moveTo(X(.1),Y(-.05));x.lineTo(X(.104),Y(-.27));x.stroke();
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;LK2.tex[k]=t;return t}
+function lk2Fit(h){const D=h&&h.lk2D;if(!D||!D.sk)return;const p=h.pose||'';if(D.fp===p)return;D.fp=p;D.sk.scale.y=LK2_SEAT.test(p)?.32:LK2_LOW.test(p)?.62:1}
+function lk2Dress(h,on){if(!h||!h.mesh||!h.b)return false;if(on){if(h.lk2D)return true;const TONE=lk2Col();const fem=lk2Fem(h);try{const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];const D={mats:h.mesh.material,grp:[],hid:[],fem};let avg=null;
+    h.mesh.material=mats.map(m=>{const nm=m.name||'';if(/hair|head/i.test(nm))return m;if(/opacity/i.test(nm)){const t=lk2Recolor(m.map,TONE,true);if(!t)return m;const s=m.clone();s.map=t;s.name=nm+'_lk2';return s}const s=m.clone();const t=lk2Recolor(m.map,TONE);if(t){s.map=t;s.color=new T.Color('#ffffff');if(!avg&&t.userData&&t.userData.avg)avg=t.userData.avg}else{s.map=null;s.color=new T.Color(lk2CoatHex(TONE))}s.roughness=.74;s.metalness=.02;s.name=nm+'_lk2';return s});
+    /* 민간인 소품(마스크 · 가방 · 담요 · 전화 · 배낭)은 예복을 입는 동안 숨긴다 */try{h.root.traverse(o=>{if(o.userData&&o.userData.lk2Prop&&o.visible){o.visible=false;D.hid.push(o)}})}catch(e){}
+    /* 부착 기준은 서 있는 자세(앉아 있을 때 입혀도 장화·소매가 비뚤어지지 않게) */const p0=h.pose;try{h.setPose('idle',true);h.update(0,true);h.root.updateMatrixWorld(true)}catch(e){}
+    const add=(bone,x,y,z)=>{const F=agwFrame(h,bone);const g=F(x,y,z);D.grp.push(g);return g};
+    const qRi=new T.Quaternion();h.root.getWorldQuaternion(qRi);qRi.invert();const sR=new T.Vector3(1,1,1);try{h.root.getWorldScale(sR)}catch(e){}const WP=b=>{const v=new T.Vector3();b.getWorldPosition(v);return v};const BV=(a,b)=>WP(b).sub(WP(a)).applyQuaternion(qRi).divideScalar(sR.y||1);
+    const CO=avg||(()=>{const T0=LK2_TONE[TONE]||LK2_TONE.fg;return T0.map((v,i)=>v*.92+[4,5,8][i])})();const coat=mat(lk2Hex(CO),{r:.76}),coatD=mat(lk2Hex(CO),{r:.76,side:T.DoubleSide}),seam=mat(lk2Hex(CO,.62),{r:.8});
+    const sil=mat('#d9dee6',{r:.25,m:.7}),blk=mat('#0d0f12',{r:.18,m:.2}),silB=mat('#c9ced6',{r:.3,m:.65}),dk=TONE==='navy'?mat('#0e1424',{r:.66}):mat('#22301f',{r:.68}),brn=mat('#4a2c1a',{r:.55,m:.05}),boot=mat('#0a0b0d',{r:.16,m:.32});
+    const eaM=new T.MeshStandardMaterial({map:lk2EagleTex(),transparent:true,alphaTest:.3,roughness:.32,metalness:.6}),ckM=new T.MeshStandardMaterial({map:lk2CockTex(),transparent:true,alphaTest:.3,roughness:.35,metalness:.5}),emM=new T.MeshStandardMaterial({map:lk2EmbTex(),transparent:true,alphaTest:.3,roughness:.35,metalness:.6});
+    const fs=fem?.9:1;const tube=(ba,bb,r0,r1)=>{if(!ba||!bb)return null;const v=BV(ba,bb);const L=v.length();if(L<.05||L>.8)return null;const g=add(ba,0,0,0);const ge=lk2G('tb'+r0.toFixed(3)+'_'+r1.toFixed(3)+'_'+L.toFixed(3),()=>new T.CylinderGeometry(r1,r0,L,12,1,false));const m=new T.Mesh(ge,coat);m.castShadow=true;m.receiveShadow=true;m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());m.position.copy(v).multiplyScalar(.5);g.add(m);return {g,v,L}};
+    /* 정모: 앞이 솟은 높은 모정 · 짙은 띠 · 은색 턱끈 · 비스듬한 검은 챙(눈은 가리지 않게) · 새벽별 독수리 · 별 모표 — 여성은 조금 작게 */try{const Hb=h.b.head;const cp=add(Hb,0,fem?.176:.19,fem?.008:.012);cp.scale.setScalar(fem?.9:1);const cr=MM(GG.cyl(.135,.104,.075,22),coat,0,.026,.004,{p:cp,cast:false});cr.rotation.x=-.16;const tp=MM(GG.cyl(.137,.137,.008,22),coat,0,.066,.0,{p:cp,cast:false});tp.rotation.x=-.16;
+      MM(GG.cyl(.108,.108,.036,22),dk,0,-.018,0,{p:cp,cast:false});MM(GG.cyl(.11,.11,.005,22),silB,0,.0,0,{p:cp,cast:false});
+      const vz=MM(lk2G('visor',()=>new T.CircleGeometry(.097,18,Math.PI,Math.PI)),blk,0,-.034,.074,{p:cp,cast:false});vz.rotation.x=-Math.PI/2+.36;vz.material.side=T.DoubleSide;MM(GG.box(.17,.007,.007),silB,0,-.024,.103,{p:cp,cast:false});for(const sx of [-1,1])MM(GG.sph(.008,6),silB,sx*.094,-.026,.07,{p:cp,cast:false});
+      const ea=MM(GG.pl(.092,.058),eaM,0,.042,.123,{p:cp,cast:false});ea.rotation.x=-.32;MM(GG.pl(.032,.032),ckM,0,-.017,.111,{p:cp,cast:false})}catch(e){lk2Err(e)}
+    /* 몸판: 곡면 앞판(그림) · 겹여밈 단추 두 줄 · 오른가슴 독수리 · 은색 견장(어깨선 따라) */try{const C=h.b.chest;const R=.2,TH=1.5,Hp=.48,zf=fem?.176:.158;const pg=add(C,0,-.03,zf-R);const pm=new T.Mesh(lk2G('pan',()=>new T.CylinderGeometry(R,R,Hp,18,1,true,-TH/2,TH)),new T.MeshStandardMaterial({map:lk2FrontTex(CO,TONE),roughness:.76}));pm.castShadow=false;pm.receiveShadow=true;pg.add(pm);
+      const onP=(xx,yy,dz)=>{const z=Math.sqrt(R*R-xx*xx)+(dz||0);return [xx,yy+.03,z]};for(const yy of [-.04,-.16])for(const xx of [-.06,.075]){const q=onP(xx,yy,.007);MM(GG.sph(.0115,8),sil,q[0],q[1],q[2],{p:pg,cast:false})}
+      {const xx=-.074,q=onP(xx,.085,.004);const be=MM(GG.pl(.1,.063),eaM,q[0],q[1],q[2],{p:pg,cast:false});be.rotation.y=Math.asin(xx/R)}
+      for(const sx of [-1,1]){const sb=add(C,sx*.118,.188,-.006);const bo=MM(GG.box(.125,.013,.05),silB,0,0,0,{p:sb,cast:false});bo.rotation.z=-sx*.22;const st=MM(GG.pl(.022,.022),emM,sx*.04,.0072,0,{p:bo,cast:false});st.rotation.set(-Math.PI/2,0,0)}
+      if(h.b.neck){const nk=add(h.b.neck,0,-.005,-.004);const co=MM(lk2G('col',()=>new T.TorusGeometry(.074,.026,6,22)),dk,0,0,0,{p:nk,cast:false});co.rotation.x=Math.PI/2;co.scale.set(1,.9,1.25)}}catch(e){lk2Err(e)}
+    /* 소매(위팔 · 팔꿈치 · 아래팔 · 접은 소매 끝) · 넓적다리 */try{for(const [sh,el,hd] of [[h.b.shL,h.b.elL,h.b.handL],[h.b.shR,h.b.elR,h.b.handR]]){tube(sh,el,.063*fs,.055*fs);const f=tube(el,hd,.054*fs,.048*fs);if(sh){const g0=add(sh,0,0,0);MM(GG.sph(.064*fs,10),coat,0,0,0,{p:g0,cast:false})}if(el){const g1=add(el,0,0,0);MM(GG.sph(.055*fs,10),coat,0,0,0,{p:g1,cast:false})}
+        if(f){const cu=new T.Mesh(lk2G('cuff'+fs,()=>new T.CylinderGeometry(.06*fs,.058*fs,.075,12,1,true)),coatD);cu.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),f.v.clone().normalize());cu.position.copy(f.v).multiplyScalar((f.L-.042)/f.L);f.g.add(cu);const sm=new T.Mesh(lk2G('cuffS'+fs,()=>new T.CylinderGeometry(.0605*fs,.0605*fs,.006,12,1,true)),seam);sm.quaternion.copy(cu.quaternion);sm.position.copy(f.v).multiplyScalar((f.L-.079)/f.L);f.g.add(sm)}}
+      for(const [hp,kn] of [[h.b.hipL,h.b.kneeL],[h.b.hipR,h.b.kneeR]])tube(hp,kn,.088*fs,.066*fs)}catch(e){lk2Err(e)}
+    /* 허리띠(갈색 가죽 · 네모 은색 버클) + 자락(허리에서 무릎 아래까지 퍼진다) */try{const SP=h.b.spine||h.b.pelvis||h.b.chest,PV=h.b.pelvis||SP;const off=SP===h.b.chest?-.27:0;const hipD=(h.b.hipL&&h.b.hipR)?BV(h.b.hipL,h.b.hipR).length():.19;
+      const rT=Math.max(.165,Math.min(.205,hipD*.5+.085)),wS=WP(SP),wK=WP(h.b.kneeL||PV);const len=Math.max(.5,Math.min(.95,(wS.y-wK.y)/(sR.y||1)+off+.15)),rB=rT+(fem?.1:.085),kz=.8;
+      const bt=add(SP,0,off,0);const ring=MM(lk2G('belt'+rT.toFixed(3),()=>new T.TorusGeometry(rT+.007,.023,4,36)),brn,0,0,0,{p:bt,cast:false});ring.rotation.x=Math.PI/2;ring.scale.set(1,kz,1.3);
+      MM(GG.box(.072,.06,.012),silB,0,0,kz*(rT+.007)+.02,{p:bt,cast:false});MM(GG.box(.05,.038,.014),brn,0,0,kz*(rT+.007)+.021,{p:bt,cast:false});
+      const dy=PV===SP?0:BV(PV,SP).y;const sk=add(PV,0,dy+off-.004,0);D.sk=sk;const ge=lk2G('sk'+rT.toFixed(3)+'_'+rB.toFixed(3)+'_'+len.toFixed(3),()=>{const g=new T.CylinderGeometry(rT,rB,len,32,3,true);g.translate(0,-len/2,0);return g});const sm=new T.Mesh(ge,coatD);sm.scale.z=kz;sm.castShadow=true;sm.receiveShadow=true;sk.add(sm);
+      const rr=y=>rT+(rB-rT)*(-y/len),sf=(xx,y)=>{const a=rr(y),b=a*kz;const q=Math.max(-a*.97,Math.min(a*.97,xx));const z=b*Math.sqrt(1-(q/a)*(q/a));return {z,ry:Math.atan2(q/(a*a),z/(b*b))}};
+      {const XX=.1,y0=-.01,y1=-len+.012;const A=sf(XX,y0),B=sf(XX,y1);const e=MM(GG.box(.007,Math.hypot(y0-y1,B.z-A.z),.005),seam,XX,(y0+y1)/2,(A.z+B.z)/2+.002,{p:sk,cast:false});e.rotation.set(Math.atan2(A.z-B.z,y0-y1),A.ry,0)}
+      {const y0=-len*.42,y1=-len+.012,z0=-kz*rr(y0),z1=-kz*rr(y1);const e=MM(GG.box(.006,Math.hypot(y0-y1,z1-z0),.005),seam,0,(y0+y1)/2,(z0+z1)/2-.002,{p:sk,cast:false});e.rotation.x=Math.atan2(z0-z1,y0-y1)}
+      for(const XX of [-.06,.075]){const A=sf(XX,-.07);MM(GG.sph(.0115,8),sil,XX,-.07,A.z+.006,{p:sk,cast:false})}
+      for(const sx of [-1,1]){const XX=sx*.135,YY=-.15;const A=sf(XX,YY);const fl=MM(GG.box(.15,.046,.014),coat,XX,YY,A.z+.005,{p:sk,cast:false});fl.rotation.set(0,A.ry,sx*.3);const ln=MM(GG.box(.15,.004,.004),seam,XX,YY-.024*Math.cos(.3),A.z+.012,{p:sk,cast:false});ln.rotation.set(0,A.ry,sx*.3)}}catch(e){lk2Err(e)}
+    /* 무릎 장화(광택 검정) */try{for(const [kb,fb] of [[h.b.kneeL,h.b.footL],[h.b.kneeR,h.b.footR]]){if(kb){const sh=add(kb,0,-.2,0);MM(GG.cyl(.066*fs,.054*fs,.42,14),boot,0,0,0,{p:sh,cast:false});MM(GG.cyl(.068*fs,.068*fs,.02,14),boot,0,.2,0,{p:sh,cast:false})}if(fb){const ft=add(fb,0,-.03,.068);MM(GG.box(.112*fs,.13,.315*fs,.02),boot,0,0,0,{p:ft,cast:false})}}}catch(e){lk2Err(e)}
+    try{if(p0){h.setPose(p0,true);h.update(0,true)}}catch(e){}
+    /* 자세가 바뀌는 즉시 자락 길이를 맞춘다(앉기 · 무릎) */try{D.spOwn=Object.prototype.hasOwnProperty.call(h,'setPose');D.sp0=h.setPose;const sp=h.setPose;h.setPose=function(){const r=sp.apply(this,arguments);try{lk2Fit(h)}catch(e){}return r};h.setPose.lk2W=1}catch(e){}
+    h.lk2D=D;LK2.dressed.add(h);LK2.n.dress++;lk2Fit(h);return true}catch(e){lk2Err(e);return false}}
+  else{const D=h.lk2D;if(!D)return true;try{h.mesh.material=D.mats;for(const g of D.grp)g.removeFromParent();for(const o of D.hid||[])o.visible=true;if(D.sp0){if(D.spOwn)h.setPose=D.sp0;else delete h.setPose}}catch(e){lk2Err(e)}h.lk2D=null;LK2.dressed.delete(h);LK2.n.undress++;return true}}
+/* 민간인 소품 표시: civProps가 붙인 것을 적어 둔다(예복을 입는 동안 숨김) */
+(function(){const b=window.civProps;if(typeof b!=='function')return;window.civProps=function(h){let before=null;try{if(h&&h.root){before=new Set();h.root.traverse(o=>before.add(o))}}catch(e){}const r=b.apply(this,arguments);try{if(before)h.root.traverse(o=>{if(!before.has(o))o.userData.lk2Prop=1})}catch(e){}return r}})();
 /* 친위대 동에 있는 팀원만 예복 — 나가면 원래 옷 */
 function lk2DressSync(){if(!lk2On())return;const sc=GW.W&&GW.W.sc;const L=typeof TEAM!=='undefined'&&TEAM.list?TEAM.list:[];for(const m of L){const h=m&&m.h;if(!h||!h.root)continue;const inGw=!!sc&&h.root.parent===sc;if(inGw&&!h.lk2D)lk2Dress(h,true);else if(!inGw&&h.lk2D)lk2Dress(h,false)}
   for(const h of Array.from(LK2.dressed)){if(!sc||h.root.parent!==sc)lk2Dress(h,false)}}
-(function(){const b=window.gwStep;if(typeof b!=='function')return;window.gwStep=function(dt){const r=b.apply(this,arguments);try{if(GW.on)lk2DressSync()}catch(e){lk2Err(e)}return r}})();
+(function(){const b=window.gwStep;if(typeof b!=='function')return;window.gwStep=function(dt){const r=b.apply(this,arguments);try{if(GW.on){lk2DressSync();for(const h of LK2.dressed)lk2Fit(h)}}catch(e){lk2Err(e)}return r}})();
 (function(){const b=window.gwTeamBack;if(typeof b!=='function')return;window.gwTeamBack=function(){try{for(const h of Array.from(LK2.dressed))lk2Dress(h,false)}catch(e){lk2Err(e)}return b.apply(this,arguments)}})();
 (function(){const b=window.gwTeamToLounge;if(typeof b!=='function')return;window.gwTeamToLounge=function(){const r=b.apply(this,arguments);try{if(GW.on)lk2DressSync()}catch(e){lk2Err(e)}return r}})();
 /* 설정 · 도움말 */
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="lk2"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('lk2','요원 외모·계급 · 친위대 예복(v20.27)','새벽별 요원은 저마다 다른 얼굴 · 조끼 계급 하사~중령 · 이마 계급장 없음 · 친위대 동에선 팀원이 예복 — 끄면 예전처럼',[[1,'켬'],[0,'끔']],store.get('sg.lk2',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){lk2Err(e)}return h}})();
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="lk2col"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('lk2col','친위대 예복 색(v20.28)','회녹색(기본) · 남색 — 바깥에 화면을 보여 줄 땐 남색으로',[['fg','회녹색'],['navy','남색']],lk2Col());h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){lk2Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='lk2col')return;try{store.set('sg.lk2col',b.dataset.v==='navy'?'navy':'fg');for(const h of Array.from(LK2.dressed))lk2Dress(h,false);toast(b.dataset.v==='navy'?'친위대 예복 — 남색':'친위대 예복 — 회녹색',1800)}catch(x){lk2Err(x)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='lk2')return;try{store.set('sg.lk2',b.dataset.v==='1');toast(b.dataset.v==='1'?'요원 외모·계급·예복 켬(다음 장면부터)':'요원 외모·계급·예복 끔(다음 장면부터)',2200)}catch(x){lk2Err(x)}},true);
-try{if(typeof HELP84!=='undefined')HELP84.push(['🎖 새벽별 요원 외모 · 계급 · 🛡 친위대 예복(v20.27)','새벽별 요원(대원 조 · 옥상 저격조 · 블랙요원 · 교관)은 저마다 다른 얼굴이고, 조끼 계급장은 사람마다 하사~중령(조장 대위~중령 · 저격조 하사~상사)이다. 이마(모자 앞) 계급장은 없다. 내 장교 제복은 그대로 — 내 얼굴 · 내 계급. 친위대 동(B2)에 들어오면 팀원이 친위대 예복(짙은 남색 · 정모 · 은색 견장 · 금색 장식끈 · 흰 허리띠 · 약장 — 가상 디자인 · 군 계급 없음)을 입고, 아지트를 나가면 원래 옷으로 돌아간다. 끄기: 설정.'])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎖 새벽별 요원 외모 · 계급 · 🛡 친위대 예복(v20.27)','새벽별 요원(대원 조 · 옥상 저격조 · 블랙요원 · 교관)은 저마다 다른 얼굴이고, 조끼 계급장은 사람마다 하사~중령(조장 대위~중령 · 저격조 하사~상사)이다. 이마(모자 앞) 계급장은 없다. 내 장교 제복은 그대로 — 내 얼굴 · 내 계급. 친위대 동(B2)에 들어오면 팀원이 친위대 예복 — 무릎 아래까지 내려오는 회녹색 겹여밈 장교 외투(설정에서 남색 · 앞이 솟은 정모와 새벽별 독수리 · 짙은 녹색 넓은 깃과 두 줄 깃 장식 · 라펠 · 셔츠와 넥타이 · 은색 단추 두 줄 · 오른가슴 독수리 · 은색 견장 · 갈색 가죽 허리띠 · 비스듬한 주머니 · 무릎 장화 — 가상 디자인 · 군 계급 없음 · 여성 대원도 같은 외투)를 입고, 아지트를 나가면 원래 옷으로 돌아간다. 끄기: 설정.'])}catch(e){}
 
 /* ===================== 237 · v20.27 🏠 간부 특례 가족숙소 — 새벽별 아지트 B2 친위대 동 옆 ===================== */
 /* 사용자 요청(2026-12-01 21:46): "새벽별아지트 지하2층에 간부 특례 가족숙소도 친위대옆에 만들어 주세요."
@@ -36989,6 +37058,167 @@ function ohDo(k){const S=q20S(),O=ohS();const X=GW.W&&GW.W.oh;if(!S||!O)return;O
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="oh"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('oh','간부 특례 가족숙소(v20.27)','친위대 동(B2) 옆 집 한 채 — 거실·주방 · 아이방 · 안방 · 가족이 B1에서 이사 — 끄면 예전처럼(B1 가족 숙소)',[[1,'켬'],[0,'끔']],store.get('sg.oh',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){ohErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='oh')return;try{store.set('sg.oh',b.dataset.v==='1');toast(b.dataset.v==='1'?'간부 특례 가족숙소 켬(다음에 아지트에 들어갈 때부터)':'간부 특례 가족숙소 끔',2200)}catch(x){ohErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏠 간부 특례 가족숙소(v20.27)','새벽별 아지트 B2 친위대 동 — 계단 바로 옆 남쪽 문. 18×12m 집 한 채: 거실·주방·식당(소파 · TV · 식탁 · 가상 창) · 🧸 아이방(블록 성 · 별 스티커 · 모빌) · 🛏 안방. 가족이 생활동(B1)에서 이리로 이사했다 — 배우자·어른은 거실, 아이는 아이방(낮 수업 시간엔 가족 지원동 학습실), 아픈 가족은 안방 침대. 할 일: 가족과 시간(사기 +6) · 함께 식사(식량 1 · 사기 +4 · 가족 체력 +5) · 곁에서 쉬기(체력 +25) · 아이에게 동화(사기 +3) — 턴마다 한 번씩. 끄기: 설정.'])}catch(e){}
+
+/* ===================== 238 · v20.28 🏢 안전가옥 확장 — 🛏 경호대 생활관 · 🍲 식당·대기조 · 병력 증강 · 🔫 K6 기관총 포대(직접 조준 · 자동 사격) ===================== */
+/* 사용자 요청(2026-12-01 21:46): "그리고 안전가옥에 군인들이 너무 없고. 안전가옥이 너무 좁아요 그리고 직접 조준 자동사격 가능한 기관총포대도 만들어 주시구요"
+   ■ 넓히기: 주차장 북·남 벽에 문 둘씩 → 🛏 경호대 생활관(북 19.6×11m) · 🍲 식당·대기조(남 19.6×11m) — 방어선 · 방호문 · 안쪽(통제실 · 요인실) 구조는 그대로
+   ■ 병력(국군 · 가상 · 얼굴 여섯 가지): 방어선 소총수 +2 · 기관총 사수 2 · 주차장 순찰 2(습격 때 방어선 뒤로 달려가 엄호) · 방호문 안 검문 2(뚫리면 막는다)
+       · 생활관 7(잠 둘 · 침상에서 독서 · 총기 손질 둘 · 사물함 · 팔굽혀펴기) · 식당 5(조리병 · 식사) · 대기조 2(완전 군장 대기)
+   ■ 🔫 K6 기관총 포대 둘(방어선 좌우 끝 · 모래주머니 원형 진지 · 삼각대): 다가가 '직접 조준' → 사수가 비켜서고 내가 잡는다(화면 끌어 겨누고 🔥 누르는 동안 연사 · 과열)
+       · 🤖 자동 사격(기본 켬): 내가 안 잡으면 사수가 습격 침투조만 쏜다(34m · 가림 없을 때 · 끊어 쏘기 · 과열) · 포대 화면에서 켜고 끈다
+   ■ 병력·화력이 는 만큼 침투조도 커진다(1파 5 · 2파 7 · 3파 10) · 내가 못 가면 경호대 자력 방어 가능성 +12%p
+   지킨 것: 실존 부대 이름·국기 없음 · 총은 제식명(K2 · K6)만 · 쏘는 대상은 습격 침투조뿐 · 끄기: 설정 · 자동 점검(webdriver)은 __q28Test일 때만 */
+const Q28={err:0,man:-1,man0:null,mg:[],sol:[],firing:false,fireT:0,heat:0,hot:0,uiT:0,said:0,n:{build:0,sol:0,man:0,shot:0,hit:0,auto:0,autoHit:0,pat:0,toggle:0}};
+function q28Err(e){Q28.err++;try{if(window.__q28Dbg)console.warn('q28',e)}catch(x){}}
+function q28On(){try{if(navigator.webdriver&&!window.__q28Test)return false;return (typeof q14On!=='function'||q14On())&&store.get('sg.q28',true)!==false}catch(e){return false}}
+function q28S(){const S=typeof q14S==='function'?q14S():null;if(!S)return null;if(!S.mg||!Array.isArray(S.mg.auto))S.mg={auto:[1,1]};return S}
+const Q28_FACE=['m_1','m_5','m_14','m_20','medical_m_1','police_m_1'];
+/* 병사: 국군 복장(가상) · 얼굴은 여섯 가지 · 쉬는 병사는 철모를 벗는다 */
+function q28Face(h,i){try{const arr=Array.isArray(h.mesh.material);const M=arr?h.mesh.material.slice():[h.mesh.material];const k=Q28_FACE[((i%6)+6)%6];const fm=typeof lk2HeadMap==='function'?lk2HeadMap(k):null;
+  for(let j=0;j<M.length;j++){const m=M[j];const nm=m.name||'';if(/head/i.test(nm)&&fm){const c=m.clone();c.map=fm;c.name=nm+'_q28';M[j]=c}}h.mesh.material=arr?M:M[0];h.q28Face=k}catch(e){q28Err(e)}}
+function q28NoHelmet(h){try{const arr=Array.isArray(h.mesh.material);const M=arr?h.mesh.material.slice():[h.mesh.material];for(let j=0;j<M.length;j++){const nm=M[j].name||'';if(/helmet/i.test(nm)){const c=M[j].clone();c.visible=false;c.name=nm+'_off';M[j]=c}}h.mesh.material=arr?M:M[0];h.q28Bare=1}catch(e){q28Err(e)}}
+function q28Sol(i,arm,pose,bare){let h=null;const seed=820+i*7;try{h=arm?makeHuman(Object.assign({skin:(typeof SKINC!=='undefined'?SKINC[seed%SKINC.length]:'#d9b38c'),seed},LOOKS3.rok,{gun:'k2',patch:null,nameTag:null})):civHuman(seed,pose||'idle','rok')}catch(e){h=null}if(!h)return null;
+  q28Face(h,i);if(bare)q28NoHelmet(h);h.lookKeep=true;try{h.setPose(pose||'idle',true);h.update(0,true)}catch(e){}return h}
+/* ---------- 짓기(q14Bld 뒤) ---------- */
+function q28Build(W){if(!W||W.q28||!q28On())return;Q28.n.build++;Q28.mg=[];Q28.sol=[];Q28.man=-1;const X=W.q28={sol:[],mg:[],pat:[]};const sc=W.sc;const M=q20Mats();const WM=W.M||{};const D=new T.Group();D.name='q28S';sc.add(D);const K=q20Kit(D,W.boxes);const {box,cyl,pl,wall,solid}=K;const H=3.2;
+  const flr=WM.flr||M.flr,ceil=WM.ceil||M.ceil,con=WM.con||M.con,lamp=WM.lamp||M.lamp;
+  /* 바닥 · 천장 · 벽(북 생활관 · 남 식당) */for(const s of [-1,1]){const zc=s*14.7;pl(19.6,11,flr,9.8,.005,zc,0,-Math.PI/2);pl(19.6,11,ceil,9.8,H-.004,zc,0,Math.PI/2);wall(0,s*20.2,19.6,s*20.2,null,con,H);wall(0,s*9.2,0,s*20.2,null,con,H);wall(19.6,s*9.2,19.6,s*20.2,null,con,H);for(let x=2.5;x<19;x+=4.5)for(const z of [s*12.2,s*17.2])box(1.3,.05,.3,lamp,x,H-.05,z)}
+  const sign=(t,sub,x,z,ry,bg)=>{try{const s=new T.Mesh(GG.pl(1.6,.5),new T.MeshStandardMaterial({map:q14SignTex(t,sub,bg),emissive:'#ffffff',emissiveMap:q14SignTex(t,sub,bg),emissiveIntensity:.3,roughness:.6}));s.position.set(x,2.7,z);s.rotation.y=ry;D.add(s)}catch(e){q28Err(e)}};
+  sign('경호대 생활관','취침 · 휴식 · 정비',6.6,-9.06,0,'#1d2733');sign('식당 · 대기조','배식 · 출동 대기',7.0,9.06,Math.PI,'#2b2f1f');
+  /* ── 🛏 생활관(북) ── */const olv=M.olive,stl=M.steel;for(const [i,x] of [1.6,4.4,7.2,10.0,12.8].entries()){for(const dx of [-.48,.48])for(const dz of [-.98,.98])cyl(.025,.025,2.0,stl,x+dx,1.0,-18.85+dz);for(const y of [.42,1.55]){box(1.0,.08,2.0,stl,x,y-.08,-18.85);box(.94,.14,1.94,M.bed,x,y+.03,-18.85);box(.96,.06,1.3,olv,x,y+.12,-18.6);box(.6,.1,.3,M.wht,x,y+.14,-19.6)}cyl(.012,.012,1.6,stl,x+.5,.8,-17.95);solid(x-.5,-19.85,x+.5,-17.85,1.8)}
+  q20PLockers(D,M,19.25,-14.6,-Math.PI/2,7);solid(18.9,-16.8,19.55,-12.4,2);q20PTable(D,M,9.5,-13.6,2.4,1.0,.76,M.desk);for(const [x,z,ry] of [[8.9,-12.95,Math.PI],[10.1,-14.25,0]])q20PChair(D,M,x,z,ry,M.blk);solid(8.3,-14.1,10.7,-13.1,.8);
+  for(let i=0;i<4;i++){box(.06,.04,.7,M.blk,8.7+i*.42,.8,-13.6);box(.1,.08,.18,M.blk,8.7+i*.42,.81,-13.35)}box(.3,.2,.2,olv,10.4,.88,-13.8);
+  box(.25,1.8,2.6,M.wood,.3,.9,-14.5,{solid:1});for(let i=0;i<6;i++){box(.07,1.1,.06,M.blk,.48,1.05,-15.55+i*.42);box(.05,.3,.04,M.blk,.5,.5,-15.5+i*.42)}
+  pl(1.0,2.0,M.blue,15.5,.008,-12.5,0,-Math.PI/2);
+  {const t=q20Tex('q28duty',384,256,(c,w,h)=>{c.fillStyle='#f4f1e6';c.fillRect(0,0,w,h);c.fillStyle='#1d2733';c.fillRect(0,0,w,48);c.fillStyle='#fff';q20Font(c,26,900);c.fillText('경호대 근무표',16,33);c.fillStyle='#222';q20Font(c,21,700);['방어선 — 소총 2 · 기관총 2','순찰 — 주차장 두 바퀴','검문 — 방호문 안','대기조 — 완전 군장','취침 — 교대 두 시간'].forEach((s,i)=>c.fillText(s,18,86+i*36))});pl(1.2,.8,new T.MeshStandardMaterial({map:t,roughness:.9}),14.2,1.6,-9.34,Math.PI)}
+  {const t=q20Tex('q28emb',256,256,(c,w,h)=>{c.fillStyle='#1d2a3a';c.beginPath();c.moveTo(128,10);c.lineTo(232,56);c.lineTo(214,170);c.lineTo(128,246);c.lineTo(42,170);c.lineTo(24,56);c.closePath();c.fill();c.strokeStyle='#d9b45a';c.lineWidth=8;c.stroke();c.fillStyle='#e8d9a8';c.save();c.translate(128,112);c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?18:46;c[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.restore();c.fillStyle='#e8d9a8';q20Font(c,26,900);c.textAlign='center';c.fillText('경호대',128,206)});pl(1.0,1.0,q20Lit(t,.15),.16,1.9,-11.0,Math.PI/2)}
+  /* ── 🍲 식당 · 대기조(남) ── */box(6.0,.95,.7,M.wht,5.5,.475,19.2,{solid:1});box(6.04,.04,.74,stl,5.5,.97,19.2);box(6.0,.4,.02,mat('#cfe3ea',{r:.1,m:.1}),5.5,1.25,18.9);for(let i=0;i<5;i++){cyl(.16,.16,.22,stl,3.2+i*1.15,1.1,19.25);box(.3,.03,.2,[M.red,M.yel,M.green,M.khaki,M.pink][i],3.2+i*1.15,1.0,18.95)}
+  for(const z of [13.0,15.8]){box(5.6,.06,.9,M.wood,7.0,.76,z);for(const dx of [-2.5,2.5])box(.08,.74,.7,stl,7.0+dx,.37,z);for(const dz of [-.72,.72])box(5.6,.06,.34,M.wood2,7.0,.45,z+dz);solid(4.2,z-.9,9.8,z+.9,.8);for(let i=0;i<4;i++){box(.36,.03,.26,M.khaki,5.2+i*1.2,.8,z-.22);box(.36,.03,.26,M.khaki,5.2+i*1.2,.8,z+.22)}}
+  {const t=q20Tex('q28menu',384,256,(c,w,h)=>{c.fillStyle='#2a3a2a';c.fillRect(0,0,w,h);c.fillStyle='#ffd27a';q20Font(c,28,900);c.fillText('오늘의 식단',18,40);c.fillStyle='#e9f1e9';q20Font(c,22,700);['아침 — 주먹밥 · 된장국','점심 — 카레 · 김치','저녁 — 제육볶음 · 미역국','야식 — 라면(당번 허락 시)'].forEach((s,i)=>c.fillText(s,20,92+i*40))});pl(1.3,.86,new T.MeshStandardMaterial({map:t,roughness:.9}),.16,1.7,13.0,Math.PI/2)}
+  box(.4,1.2,.4,M.blue,1.0,.6,19.6,{solid:1});box(.42,.2,.42,M.wht,1.0,1.3,19.6);for(const z of [10.2,11.0])cyl(.2,.18,.6,M.dk,.5,.3,z);
+  /* 대기조: 장비 거치대(철모 · 조끼) · 벤치 */for(let i=0;i<5;i++){box(.06,1.6,.06,stl,19.3,.8,12.0+i*.9);box(.34,.3,.24,olv,19.15,1.25,12.0+i*.9);cyl(.15,.17,.14,olv,19.15,1.68,12.0+i*.9)}box(.5,.45,4.6,M.wood2,17.6,.225,14.0,{solid:1});
+  /* ── 🔫 K6 기관총 포대 둘(방어선 좌우 끝) ── */{const g=GG.box(.55,.24,.32,.06);const N=60;const im=new T.InstancedMesh(g,WM.sand||mat('#8a7650',{r:.97}),N);im.castShadow=false;im.receiveShadow=true;const o=new T.Object3D();let k=0;
+    for(const s of [-1,1]){const cx=17.45,cz=s*6.55;for(let row=0;row<3;row++)for(let j=0;j<9;j++){const a=Math.PI/2+(j/8)*Math.PI+(row%2?.17:0);if(row===2&&(j<2||j>6))continue;const r=1.12;o.position.set(cx+Math.cos(a)*r,.12+row*.23,cz-Math.sin(a)*r);o.rotation.set(0,a,0);o.updateMatrix();if(k<N){im.setMatrixAt(k++,o.matrix)}}
+      W.boxes.push(new T.Box3(new T.Vector3(cx-1.35,0,cz-1.3),new T.Vector3(cx-.75,.7,cz+1.3)))}
+    im.count=k;im.instanceMatrix.needsUpdate=true;sc.add(im)}
+  for(const [i,s] of [[0,-1],[1,1]]){const cx=17.45,cz=s*6.55;for(let j=0;j<3;j++){const a=j*2.094+.5;const l=MM(GG.cyl(.022,.022,.92,6),stl,cx+Math.cos(a)*.24,.42,cz+Math.sin(a)*.24,{p:sc,cast:false});l.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3)}
+    const hd=new T.Group();hd.position.set(cx,.9,cz);sc.add(hd);const gk=mat('#22262a',{r:.45,m:.6});MM(GG.box(.62,.16,.18),gk,-.05,0,0,{p:hd});const br=MM(GG.cyl(.028,.028,1.0,8),M.blk,-.85,.02,0,{p:hd,cast:false});br.rotation.z=Math.PI/2;const jk=MM(GG.cyl(.045,.045,.42,8),gk,-.55,.02,0,{p:hd,cast:false});jk.rotation.z=Math.PI/2;
+    MM(GG.box(.08,.07,.07),M.blk,-1.36,.02,0,{p:hd,cast:false});for(const sz of [-.08,.08])MM(GG.cyl(.016,.016,.14,6),M.blk,.32,-.03,sz,{p:hd,cast:false});MM(GG.box(.28,.2,.12),olv,0,-.07,-.17,{p:hd,cast:false});MM(GG.box(.2,.02,.1),M.pipeY||M.yel,-.02,.05,-.1,{p:hd,cast:false});MM(GG.box(.02,.08,.02),M.blk,-1.2,.1,0,{p:hd,cast:false});
+    const mz=new T.Object3D();mz.position.set(-1.42,.02,0);hd.add(mz);const sight=new T.Vector3(cx+.92,1.32,cz);
+    const h=q28Sol(50+i,true,'kneel',false);if(h){h.root.position.set(cx+.72,0,cz);h.root.rotation.y=-Math.PI/2;sc.add(h.root)}
+    const G0={i,cx,cz,hd,mz,sight,gun:h?{h,x:cx+.72,z:cz,ry:-Math.PI/2}:null,heat:0,hot:0,fireT:0,burst:0,pause:0,yaw:0,pitch:0,tgt:null};Q28.mg.push(G0);X.mg.push(G0)}
+  /* ── 병력 ── */const add=(h,x,z,ry,role,line,pose,y)=>{if(!h)return null;h.root.position.set(x,y||0,z);h.root.rotation.y=ry;sc.add(h.root);const n={h,kind:role,role,x,z,ry,line,pose:pose||'idle',sayT:2+Math.random()*4,hit:0,out:0,fireT:Math.random(),home:{x,z}};try{h.setPose(n.pose,true);h.update(0,true)}catch(e){}X.sol.push(n);Q28.sol.push(n);Q28.n.sol++;return n};
+  /* 방어선 소총수 둘(222 경호원 무리에 합류) */for(const [i,z] of [[0,-3.95],[1,3.95]]){const n=add(q28Sol(i,true,'idle'),16.75,z,-Math.PI/2,'gd',['방어선 증강 — 소총조입니다.','램프 쪽, 눈 떼지 않겠습니다.'],'idle');if(n){n.kind='gd';W.gd.push(n);W.ppl.push(n)}}
+  /* 방호문 안 검문 둘(뚫리면 막는다) */for(const [i,z] of [[2,-2.6],[3,2.6]]){const n=add(q28Sol(i,true,'idle'),23.6,z,-Math.PI/2,'ig',['검문소입니다 — 신분 확인 끝.','방호문 안쪽, 이상 없음.'],'idle');if(n){n.kind='ig';W.ig.push(n);W.ppl.push(n)}}
+  /* 주차장 순찰 둘 */const loop=[{x:-4,z:-3.4},{x:12,z:-3.4},{x:12,z:3.4},{x:-4,z:3.4}];for(const [i,k] of [[4,0],[5,2]]){const p=loop[k];const n=add(q28Sol(i,true,'walk'),p.x,p.z,0,'pat',['순찰 중 — 이상 없습니다.','램프 센서 점검 완료.'],'walk');if(n){n.wp=(k+1)%4;n.loop=loop;n.fb={x:18.6,z:i===4?-2.5:2.5};X.pat.push(n)}}
+  /* 생활관 여섯 */const sleep=(i,x,z)=>{const h=q28Sol(i,false,'sleep',true);if(!h)return null;const n=add(h,x,z,0,'rest',['…(자는 중)'],'sleep');if(n){h.root.rotation.set(-Math.PI/2,0,0);h.root.position.set(x,.52,z);n.lie=1}return n};
+  sleep(6,1.6,-18.0);sleep(7,7.2,-18.0);add(q28Sol(8,false,'sit',true),10.0,-17.55,0,'rest',['교대 끝나고 잠깐 책 봐요.','바깥 소식 좀 있습니까?'],'sit');
+  add(q28Sol(9,false,'sit',true),8.9,-12.95,Math.PI,'rest',['총기 손질 중입니다 — 노리쇠 상태 좋습니다.','기름칠은 얇게, 자주.'],'sit');add(q28Sol(10,false,'sit',true),10.1,-14.25,0,'rest',['이번 주 탄약 점검 끝났습니다.','손질 끝나면 대기조 교대입니다.'],'sit');
+  add(q28Sol(11,false,'look',true),18.2,-14.6,Math.PI/2,'rest',['사물함 정리 중입니다.','가족 사진 하나 붙여 뒀어요.'],'look');add(q28Sol(12,false,'kneel',true),15.5,-12.6,Math.PI,'rest',['팔굽혀펴기 쉰 개째!','체력은 기본입니다.'],'kneel');
+  /* 식당 다섯 · 대기조 둘 */add(q28Sol(13,false,'idle',true),5.5,19.75,Math.PI,'cook',['오늘은 제육입니다 — 많이 드세요.','밥은 넉넉합니다.'],'idle');
+  for(const [i,x,z,ry] of [[14,5.2,12.28,0],[15,7.6,12.28,0],[16,6.4,13.72,Math.PI],[17,8.8,16.52,Math.PI]])add(q28Sol(i,false,'sit',true),x,z,ry,'eat',['밥 먹고 바로 근무 들어갑니다.','여기 밥은 맛있어요.','작전관님도 한 그릇 하시죠.'],'sit');
+  for(const [i,z] of [[18,12.9],[19,15.1]])add(q28Sol(i,false,'sit',false),17.6,z,-Math.PI/2,'ready',['대기조 — 완전 군장 대기 중.','명령만 내리십시오.'],'sit');
+  sc.updateMatrixWorld(true)}
+(function(){const b=window.q14Bld;if(typeof b!=='function')return;window.q14Bld=function(){const W=b.apply(this,arguments);try{q28Build(W)}catch(e){q28Err(e)}return W}})();
+/* ---------- 🔫 기관총: 직접 조준 ---------- */
+function q28ManOn(i){const G0=Q28.mg[i];if(!G0||Q28.man>=0||Q14.rc)return false;Q28.man=i;Q28.n.man++;Q28.man0={x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw,pitch:FP3.pitch,eye:FP3.eye};FP3.yaw=Math.PI/2+G0.yaw;FP3.pitch=-.06;Q28.firing=false;
+  if(G0.gun){const g=G0.gun.h;g.root.position.set(G0.cx+.95,0,G0.cz+(G0.cz<0?1.1:-1.1));g.root.rotation.y=-Math.PI/2;try{g.setPose('idle')}catch(e){}}
+  try{SV3.el.classList.add('q14-rcon')}catch(e){}let o=document.getElementById('q28Mg');if(o)o.remove();o=document.createElement('div');o.id='q28Mg';o.className='q14-rc q28-mg';const S=q28S();
+  o.innerHTML=`<i class="q14-scan"></i><i class="q14-xh"></i><div class="q14-rch"><b>K6 기관총 포대 ${i+1}</b> ${i?'남':'북'}쪽 끝 · 직접 조준 · <span id="q28Rd">— m</span></div><i class="q14-heat"><i id="q28Ht"></i></i><button class="q14-rcx" data-q28="x">⏏ 포대에서 내려오기</button><button class="q28-auto${S&&S.mg.auto[i]?' on':''}" data-q28="auto" id="q28Auto">🤖 자동 사격 ${S&&S.mg.auto[i]?'켬':'끔'}</button><button class="q14-fire" id="q28Fire">🔥 사격</button>`;SV3.el.appendChild(o);
+  const f=o.querySelector('#q28Fire');const on=e=>{e.preventDefault();e.stopPropagation();Q28.firing=true};const off=()=>{Q28.firing=false};f.addEventListener('pointerdown',on);f.addEventListener('pointerup',off);f.addEventListener('pointerleave',off);f.addEventListener('pointercancel',off);
+  outNote(`<b>🔫 K6 기관총 포대 ${i+1}</b><div>화면을 끌어 겨누고 🔥를 누르는 동안 쏜다 — 과열 주의. 내려오면 ${S&&S.mg.auto[i]?'사수가 자동 사격으로 이어받는다':'사수가 대기한다(자동 사격 꺼짐)'}.</div>`,3000);return true}
+function q28ManOff(){if(Q28.man<0)return;const G0=Q28.mg[Q28.man];Q28.man=-1;Q28.firing=false;const o=document.getElementById('q28Mg');if(o)o.remove();try{SV3.el.classList.remove('q14-rcon')}catch(e){}FP3.noWalk=false;const r=Q28.man0;if(r){FP3.pos.set(r.x,0,r.z);FP3.yaw=r.yaw;FP3.pitch=r.pitch;FP3.eye=r.eye||1.55}else FP3.eye=1.55;
+  if(G0&&G0.gun){const g=G0.gun;g.h.root.position.set(g.x,0,g.z);g.h.root.rotation.y=g.ry;try{g.h.setPose('kneel')}catch(e){}}}
+function q28Toggle(i){const S=q28S();if(!S)return;S.mg.auto[i]=S.mg.auto[i]?0:1;Q28.n.toggle++;const b=document.getElementById('q28Auto');if(b){b.classList.toggle('on',!!S.mg.auto[i]);b.textContent='🤖 자동 사격 '+(S.mg.auto[i]?'켬':'끔')}try{toast(`🔫 포대 ${i+1} 자동 사격 ${S.mg.auto[i]?'켬':'끔'}`,1200)}catch(e){}try{save()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-q28]');if(!b)return;e.preventDefault();e.stopPropagation();try{const k=b.dataset.q28;if(k==='x')q28ManOff();else if(k==='auto'&&Q28.man>=0)q28Toggle(Q28.man)}catch(x){q28Err(x)}},true);
+(function(){const b=FP3.down;if(typeof b!=='function')return;FP3.down=function(e){const r=b.apply(this,arguments);try{if(Q28.man>=0){for(const k in this.ptr){const q=this.ptr[k];if(q.role==='move')q.role='look'}const j=$('#sv3Joy');if(j)j.hidden=true}}catch(x){}return r}})();
+const _q28d=new T.Vector3(),_q28v=new T.Vector3();
+function q28Shot(G0,o,dir,src){const h=q14Cast(o,dir,90);const mz=new T.Vector3();G0.hd.updateMatrixWorld(true);G0.mz.getWorldPosition(mz);const end=h?h.pt:o.clone().addScaledVector(dir,60);q14Tracer(mz,end,'#ffb070');q14Flash(mz,.32,'#ffd9a0');
+  try{SND.tone(70+Math.random()*25,.06,'sawtooth',.06)}catch(e){}if(h&&h.bot){if(src==='me')Q28.n.hit++;else Q28.n.autoHit++;q14Dmg(h.bot,h.part,'rc',h.pt)}else if(h)q14Spark(h.pt,3,'#d8d0c0');return h}
+function q28ManStep(dt){const G0=Q28.mg[Q28.man];if(!G0)return q28ManOff();FP3.noWalk=true;FP3.mv.x=FP3.mv.y=0;FP3.pos.set(G0.sight.x,0,G0.sight.z);FP3.eye=G0.sight.y;const c=Math.PI/2;let d=FP3.yaw-c;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.0)FP3.yaw=c+Math.sign(d)*1.0;FP3.pitch=Math.max(-.4,Math.min(.2,FP3.pitch));
+  G0.yaw=FP3.yaw-c;G0.pitch=FP3.pitch;G0.hd.rotation.set(0,G0.yaw,-G0.pitch);
+  Q28.fireT-=dt;if(Q28.hot>0){Q28.hot-=dt;if(Q28.hot<=0)Q28.heat=.4}else Q28.heat=Math.max(0,Q28.heat-dt*.3);
+  const cam=SV3.cam;cam.updateMatrixWorld(true);cam.getWorldDirection(_q28d);const hit=q14Cast(cam.position,_q28d,90);const rd=document.getElementById('q28Rd');if(rd)rd.textContent=hit?`${hit.d.toFixed(0)}m${hit.bot?' · 표적':''}`:'— m';
+  const ht=document.getElementById('q28Ht');if(ht){ht.style.width=Math.round(Math.min(1,Q28.heat)*100)+'%';ht.parentNode.classList.toggle('hot',Q28.hot>0)}
+  if(Q28.firing&&Q28.hot<=0&&Q28.fireT<=0){Q28.fireT=1/9;Q28.n.shot++;Q28.heat+=.03;if(Q28.heat>=1){Q28.hot=2.4;outNote('<b>🔥 과열</b><div>총열이 식을 때까지 2초.</div>',1400)}const sp=.013;_q28v.copy(_q28d);_q28v.x+=(Math.random()-.5)*sp;_q28v.y+=(Math.random()-.5)*sp;_q28v.z+=(Math.random()-.5)*sp;_q28v.normalize();q28Shot(G0,cam.position,_q28v,'me');try{sv3Shake(.06)}catch(e){}}}
+/* ---------- 🤖 자동 사격(사수) ---------- */
+function q28AutoStep(dt){const E=Q14.ev;const S=q28S();for(const G0 of Q28.mg){if(G0.i===Q28.man)continue;if(G0.hot>0){G0.hot-=dt;if(G0.hot<=0)G0.heat=.4}else G0.heat=Math.max(0,G0.heat-dt*.3);G0.fireT-=dt;
+    const live=E&&(E.st==='wave'||E.st==='gap')&&S&&S.mg.auto[G0.i]&&G0.gun;if(!live){G0.tgt=null;continue}
+    const mzW=new T.Vector3(G0.cx-1.2,1.0,G0.cz);let tg=G0.tgt&&!G0.tgt.dead?G0.tgt:null;if(!tg||G0.fireT<-1.5){tg=null;let bd=34;for(const b of E.bots){if(b.dead)continue;const P=b.H.root.position;if(P.x>19.5)continue;const d=Math.hypot(P.x-mzW.x,P.z-mzW.z);if(d<bd){_q28v.set(P.x-mzW.x,(b.k==='f'?.6:1.2)-mzW.y,P.z-mzW.z).normalize();const h=q14Cast(mzW,_q28v,d+1);if(h&&h.bot===b){bd=d;tg=b}}}G0.tgt=tg;if(tg)G0.fireT=Math.max(G0.fireT,0)}
+    if(!tg)continue;const P=tg.H.root.position;const ty=(tg.k==='f'?.6:1.15);const dx=P.x-G0.cx,dz=P.z-G0.cz,dy=ty-.92;const wy=Math.atan2(dz,-dx),wp=Math.atan2(dy,Math.hypot(dx,dz));let e=wy-G0.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));G0.yaw+=Math.sign(e)*Math.min(Math.abs(e),2.6*dt);G0.pitch+=(wp-G0.pitch)*Math.min(1,dt*6);G0.hd.rotation.set(0,G0.yaw,-G0.pitch);
+    if(Math.abs(e)>.07||G0.hot>0)continue;if(G0.pause>0){G0.pause-=dt;continue}if(G0.fireT>0)continue;G0.fireT=1/7;G0.burst+=1/7;if(G0.burst>1.1){G0.burst=0;G0.pause=.55}G0.heat+=.026;if(G0.heat>=1)G0.hot=2.4;Q28.n.auto++;
+    const o=new T.Vector3();G0.hd.updateMatrixWorld(true);G0.mz.getWorldPosition(o);_q28v.set(P.x-o.x+(Math.random()-.5)*.9,ty-o.y+(Math.random()-.5)*.7,P.z-o.z+(Math.random()-.5)*.9).normalize();q28Shot(G0,o,_q28v,'auto');if(G0.gun){try{if(G0.gun.h.pose!=='kneel')G0.gun.h.setPose('kneel')}catch(x){}}}}
+/* ---------- 병력 걸음(가까울 때만 움직임 · 순찰 · 습격 때 엄호) ---------- */
+function q28SolStep(dt){const X=Q14.W&&Q14.W.q28;if(!X)return;const p=FP3.pos;const E=Q14.ev;const raid=!!(E&&(E.st==='wave'||E.st==='cd'||E.st==='gap'));
+  for(const n of X.pat){const h=n.h,P=h.root.position;let tgt=raid?n.fb:n.loop[n.wp];const dx=tgt.x-P.x,dz=tgt.z-P.z,d=Math.hypot(dx,dz);const sp=raid?3.4:1.1;
+    if(d>.3){const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;h.root.rotation.y=Math.atan2(dx,dz);const want=raid?'run':'walk';if(h.pose!==want)try{h.setPose(want)}catch(e){}}
+    else if(raid){if(h.pose!=='kneel')try{h.setPose('kneel')}catch(e){}h.root.rotation.y=-Math.PI/2;n.fireT-=dt;const tg=q14Near(P.x,P.z,26,b=>b.H.root.position.x<19.5);if(tg&&n.fireT<=0){n.fireT=.75+Math.random()*.35;const mz=q14Muz(h)||new T.Vector3(P.x,1.0,P.z);const to=tg.H.root.position.clone();to.y+=tg.k==='f'?0:1.2;q14Tracer(mz,to.clone().add(new T.Vector3((Math.random()-.5)*.8,(Math.random()-.5)*.6,(Math.random()-.5)*.8)),'#ffe9b0');q14Flash(mz,.14);if(Math.random()<.33)q14Dmg(tg,'body','gd',to)}}
+    else{n.wp=(n.wp+1)%4;Q28.n.pat++}n.x=P.x;n.z=P.z;if(Math.hypot(P.x-p.x,P.z-p.z)<30)try{h.update(dt)}catch(e){}}
+  for(const n of X.sol){if(n.kind==='gd'||n.kind==='ig'||n.role==='pat')continue;const d=Math.hypot(n.x-p.x,n.z-p.z);if(d<16)try{n.h.update(dt)}catch(e){}if(!E&&Q28.man<0){n.sayT-=dt;if(d<2.6&&n.sayT<=0&&Q14.sayT<=0&&n.line&&n.line.length){n.sayT=13;Q14.sayT=2.6;try{bubSay(n.h,n.line[(Math.random()*n.line.length)|0],2.6,'')}catch(e){}}}}
+  for(const G0 of Q28.mg){if(G0.gun&&Math.hypot(G0.cx-p.x,G0.cz-p.z)<30)try{G0.gun.h.update(dt)}catch(e){}}}
+(function(){const b=window.q14Step;if(typeof b!=='function')return;window.q14Step=function(dt){if(Q28.man>=0&&Q14.on){FP3.mv.x=FP3.mv.y=0;FP3.noWalk=true}const r=b.apply(this,arguments);try{if(Q14.on&&Q14.W&&Q14.W.q28){if(Q28.man>=0)q28ManStep(dt);q28AutoStep(dt);q28SolStep(dt)}}catch(e){q28Err(e)}return r}})();
+/* ---------- 표식 · 할 일 · 드나들기 ---------- */
+(function(){const b=window.q14Spots;if(typeof b!=='function')return;window.q14Spots=function(){const L=b.apply(this,arguments);try{if(q28On()&&Q14.W&&Q14.W.q28){const S=q28S();for(const G0 of Q28.mg){const a=S&&S.mg.auto[G0.i];L.push({id:'q28:mg'+G0.i,k:'q28:mg'+G0.i,g:'🔫',x:G0.sight.x+.2,z:G0.sight.z,n:`K6 기관총 포대 ${G0.i+1}(${G0.i?'남':'북'})`,s:a?'🤖 자동 사격 켜짐 — 눌러서 직접 조준':'직접 조준 — 자동 사격 꺼짐',r:1.4})}}}catch(e){q28Err(e)}return L}})();
+(function(){const b=window.q14Do;if(typeof b!=='function')return;window.q14Do=function(c){if(c&&typeof c.k==='string'&&c.k.indexOf('q28:mg')===0){try{q28ManOn(+c.k.slice(6))}catch(e){q28Err(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.q14SpotSub;if(typeof b!=='function')return;window.q14SpotSub=function(c){if(c&&typeof c.k==='string'&&c.k.indexOf('q28:')===0)return c.s;return b.apply(this,arguments)}})();
+(function(){const b=window.vShz3;if(typeof b!=='function')return;window.vShz3=function(){const r=b.apply(this,arguments);try{if(q28On()&&Q14.W&&Q14.W.q28){FP3.bounds=[-8.95,-19.95,51.6,19.95];if(!Q28.said){Q28.said=1;setTimeout(()=>{try{if(Q14.on)outNote('<b>🏢 안전가옥 확장</b><div>주차장 북쪽 문 → 🛏 경호대 생활관 · 남쪽 문 → 🍲 식당·대기조 · 방어선 좌우 끝 🔫 K6 기관총 포대(직접 조준 · 🤖 자동 사격).</div>',5200)}catch(e){}},4200)}}}catch(e){q28Err(e)}return r};try{if(SV3.views&&SV3.views.shz)SV3.views.shz=window.vShz3}catch(e){}})();
+(function(){const b=window.q14Leave;if(typeof b!=='function')return;window.q14Leave=function(){try{q28ManOff()}catch(e){q28Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.q14End;if(typeof b!=='function')return;window.q14End=function(r){const x=b.apply(this,arguments);try{for(const G0 of Q28.mg){G0.tgt=null;G0.burst=0;G0.pause=0}}catch(e){q28Err(e)}return x}})();
+/* 병력·화력이 는 만큼 침투조도 커진다 · 못 가면 자력 방어 가능성 +12%p */
+try{if(q28On()&&typeof Q14_WAVES!=='undefined'){Q14_WAVES[0]={w:4,f:1};Q14_WAVES[1]={w:6,f:1};Q14_WAVES[2]={w:7,f:3}}}catch(e){}
+(function(){const b=window.q20AutoP;if(typeof b!=='function')return;window.q20AutoP=function(){const p=b.apply(this,arguments);try{if(q28On()&&typeof p==='number')return Math.min(.95,p+.12)}catch(e){}return p}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="q28"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('q28','안전가옥 확장 · 기관총 포대(v20.28)','생활관 · 식당·대기조 · 병력 증강 · K6 기관총 포대 둘(직접 조준 · 자동 사격) — 끄면 예전처럼',[[1,'켬'],[0,'끔']],store.get('sg.q28',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){q28Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='q28')return;try{store.set('sg.q28',b.dataset.v==='1');toast(b.dataset.v==='1'?'안전가옥 확장 켬(다음에 안전가옥에 들어갈 때부터)':'안전가옥 확장 끔',2200)}catch(x){q28Err(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏢 안전가옥 확장 · 🔫 K6 기관총 포대(v20.28)','안전가옥 B2 주차장 북쪽 문 → 🛏 경호대 생활관(침상 · 사물함 · 총기 손질 · 근무표), 남쪽 문 → 🍲 식당·대기조(배식대 · 긴 식탁 · 완전 군장 대기). 국군 경호대(가상)가 늘었다 — 방어선 소총수 · 기관총 사수 · 순찰(습격 때 방어선 뒤로) · 방호문 안 검문. 방어선 좌우 끝 K6 기관총 포대 둘: 다가가 직접 조준(화면 끌어 겨누고 🔥 — 과열 주의) · 🤖 자동 사격(사수가 습격 침투조만 쏜다 · 포대 화면에서 켜고 끈다). 병력·화력이 는 만큼 침투조도 커진다(1파 5 · 2파 7 · 3파 10). 끄기: 설정.'])}catch(e){}
+
+/* ===================== 239 · v20.28 🧱 건물 사이 좁은 틈 지나가기 ===================== */
+/* 사용자 요청(2026-12-01 22:58): "여기 사이를 통과할 수 있게 해 주세요" — 건물 두 채 사이 좁은 골목 사진
+   ① 원인: 바깥 지도 충돌은 1m 점유 격자(25 tjOccBuild)다. 건물 외곽선을 칠하고 둘레에 굵기 1m 선을 한 번 더 그어(사방 0.5m 여유) 1m 칸으로 끊는다
+      → 폭 2~3m 이하 틈은 빈 칸이 하나도 안 남거나 한 줄만 남아(비스듬하면 계단처럼 끊긴다) 지나갈 수 없었다
+   ② 고침: 격자는 그대로 둔다(보행자 · 자동 달리기 · 경로 찾기는 예전처럼). 나와 팀원의 이동 판정(FP3.blocked)이 '건물 때문에만 막힌 칸'에 걸리면
+      실제 건물 외곽선까지의 거리로 다시 판정한다(몸 반지름 + 0.12m — 벽에서 약 0.4m). 담장 · 물 · 나중에 칠한 칸(차 · 바리케이드 · 공방 등)은 그대로 막는다
+      → 폭 약 0.9m 이상 틈은 지나갈 수 있다
+   끄기: 설정 '건물 사이 좁은 틈 지나가기' · 자동 점검(webdriver)은 __agpTest일 때만 */
+const AGP={err:0,occ:null,cls:null,P:null,H:null,CS:16,pad:.12,n:{build:0,exact:0,free:0}};
+function agpErr(e){AGP.err++;try{if(window.__agpDbg)console.warn('aly',e)}catch(x){}}
+function agpOn(){try{if(navigator.webdriver&&!window.__agpTest)return false;return store.get('sg.aly',true)!==false}catch(e){return false}}
+/* 칸 종류: 0 빈 칸 · 1 건물 때문에만 막힘(정밀 판정) · 2 담장·물(그대로 막음). 격자를 만든 직후(나중에 칠한 칸이 섞이기 전)에 한 번 */
+function agpBuild(O){try{if(!O||!O.b||O.cs!==1||typeof TJ_DATA==='undefined')return false;const D=TJ_DATA,R=D.R,n=O.n,N=n*n;const C=new Uint8Array(N);
+    /* 담장: 25는 굵기 1.2m 선으로 그린다 → 칸 가운데가 선에서 0.85m 안이면 '담장 칸'(넉넉히) */
+    for(const f of D.FENCE||[]){const a=f[0],b=f[1];if(!a||!b)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const st=Math.max(1,Math.ceil(L/.3));
+      for(let k=0;k<=st;k++){const x=a[0]+(b[0]-a[0])*k/st,z=a[1]+(b[1]-a[1])*k/st;const i0=Math.floor(x-.85-O.x0),i1=Math.floor(x+.85-O.x0),j0=Math.floor(z-.85-O.z0),j1=Math.floor(z+.85-O.z0);
+        for(let j=Math.max(0,j0);j<=Math.min(n-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(n-1,i1);i++){const cx=O.x0+i+.5-x,cz=O.z0+j+.5-z;if(cx*cx+cz*cz<.7225)C[j*n+i]=2}}}
+    /* 물(땅 덮개 5) */try{const lc=tjRas('lc');if(lc&&lc.a&&lc.a.length===N)for(let i=0;i<N;i++)if(lc.a[i]===5)C[i]=2}catch(e){}
+    for(let i=0;i<N;i++)C[i]=O.b[i]?(C[i]===2?2:1):0;
+    /* 건물 외곽선: 16m 칸 해시(테두리 1m 넓혀 넣는다 — 반지름 1m 안 질문은 한 칸만 보면 된다) */
+    const CS=AGP.CS,P=[],H=new Map();
+    for(const b of D.B){const p=b[4];if(!p||p.length<6)continue;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
+      if(x1<-R-30||x0>R+30||z1<-R-30||z0>R+30)continue;const id=P.length;P.push({p,x0,z0,x1,z1});
+      for(let i=Math.floor((x0-1)/CS);i<=Math.floor((x1+1)/CS);i++)for(let j=Math.floor((z0-1)/CS);j<=Math.floor((z1+1)/CS);j++){const k=i*100003+j;let L=H.get(k);if(!L)H.set(k,L=[]);L.push(id)}}
+    AGP.occ=O;AGP.cls=C;AGP.P=P;AGP.H=H;AGP.n.build++;return true}catch(e){agpErr(e);return false}}
+/* 반지름 r 원이 어느 건물 외곽선에 닿거나 안에 있으면 true */
+function agpHit(x,z,r){const H=AGP.H;if(!H)return true;const CS=AGP.CS;const L=H.get(Math.floor(x/CS)*100003+Math.floor(z/CS));if(!L)return false;const r2=r*r;
+  for(const id of L){const B=AGP.P[id];if(x+r<B.x0||x-r>B.x1||z+r<B.z0||z-r>B.z1)continue;const p=B.p,m=p.length;let inside=false;
+    for(let i=0,j=m-2;i<m;j=i,i+=2){const ax=p[j],az=p[j+1],bx=p[i],bz=p[i+1];if(((bz>z)!==(az>z))&&(x<(ax-bx)*(z-bz)/(az-bz)+bx))inside=!inside;
+      const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez;let t=l2>1e-9?((x-ax)*ex+(z-az)*ez)/l2:0;t=t<0?0:t>1?1:t;const qx=ax+ex*t-x,qz=az+ez*t-z;if(qx*qx+qz*qz<r2)return true}
+    if(inside)return true}return false}
+(function(){const b=window.tjOccBuild;if(typeof b!=='function')return;window.tjOccBuild=function(){const r=b.apply(this,arguments);try{agpBuild(r||TJ.occ)}catch(e){agpErr(e)}return r}})();
+/* 이동 판정: 상자·경계는 원래 함수로, 격자는 여기서(건물 칸이면 정밀 판정)
+   27의 '끼임 풀기'(지금 자리가 예전 격자로 막혀 있으면 이번 걸음은 판정 없이)는 새 판정으로도 막혀 있을 때만 그대로 — 골목 안에서 벽을 뚫지 않게 */
+function agpTest(b0,F,O,x,z,r,feet){F.occ=null;let hit;try{hit=b0.call(F,x,z,r,feet)}finally{F.occ=O}if(hit)return true;
+  r=r||.28;const n=O.n,C=AGP.cls,bb=O.b;let ex=false;
+  for(let k=0;k<9;k++){const a=k*.7854,ox=k?Math.cos(a)*r:0,oz=k?Math.sin(a)*r:0;const i=Math.floor((x+ox-O.x0)/O.cs),j=Math.floor((z+oz-O.z0)/O.cs);if(i<0||j<0||i>=n||j>=n)return true;const q=j*n+i;if(!bb[q])continue;if(C[q]!==1)return true;ex=true}
+  if(!ex)return false;AGP.n.exact++;const h=agpHit(x,z,Math.max(r,.24)+AGP.pad);if(!h)AGP.n.free++;return h}
+(function(){const b0=FP3.blocked;if(typeof b0!=='function')return;FP3.blocked=function(x,z,r,feet){const F=FP3,O=F.occ;
+  if(!O||typeof TJ==='undefined'||O!==TJ.occ||!agpOn())return b0.call(F,x,z,r,feet);
+  if(AGP.occ!==O||!AGP.cls)return b0.call(F,x,z,r,feet);/* 격자를 만든 직후 칸 종류를 못 적었으면(나중에 칠한 칸과 구별 불가) 예전대로 */
+  if(F._free){F._free=false;try{if(agpTest(b0,F,O,F.pos.x,F.pos.z,null,F.jy)){AGP.n.unstick=(AGP.n.unstick||0)+1;return false}return agpTest(b0,F,O,x,z,r,feet)}finally{F._free=true}}
+  return agpTest(b0,F,O,x,z,r,feet)}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="aly"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('aly','건물 사이 좁은 틈 지나가기(v20.28)','바깥 지도에서 폭 약 0.9m 이상인 건물 틈을 지나간다(벽에서 약 0.4m까지) — 끄면 예전처럼(폭 2~3m 이하 틈은 막힘)',[[1,'켬'],[0,'끔']],store.get('sg.aly',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){agpErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='aly')return;try{store.set('sg.aly',b.dataset.v==='1');toast(b.dataset.v==='1'?'건물 사이 좁은 틈 — 지나갈 수 있음':'건물 사이 좁은 틈 — 예전처럼 막힘',2000)}catch(x){agpErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧱 건물 사이 좁은 틈(v20.28)','바깥 지도에서 건물 두 채 사이 폭 약 0.9m 이상인 틈은 걸어서 지나갈 수 있다(벽에서 약 0.4m까지 다가간다). 팀원도 따라온다. 담장 · 물 · 차 · 바리케이드는 그대로 막힌다. 끄기: 설정.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
