@@ -2464,6 +2464,10 @@ canvas.im-shk{animation:im-shk .18s linear}
 .q20-cctop{position:absolute;top:54px;left:12px;color:#d8ffe8;font:700 13px/1.3 ui-monospace,monospace;text-shadow:0 1px 2px #000;background:rgba(0,0,0,.4);padding:4px 8px;border-radius:6px}
 .q20-cctop b{color:#ff4a3a}.q20-cctop em{color:#ffb224;font-style:normal;margin-left:6px}
 .q20-ccbtn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+/* v20.21 거점 3인칭 단추(230) — 점프 단추 바로 위 */
+.btp-tg{position:absolute;right:22px;bottom:96px;z-index:6;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.36);background:rgba(10,14,18,.52);color:#fff;display:grid;place-items:center;align-content:center;gap:1px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.4);font:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btp-tg b{font-size:18px;line-height:1}.btp-tg small{font-size:10px;font-weight:800;line-height:1.05;opacity:.92}
+.btp-tg[hidden]{display:none}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -13283,7 +13287,7 @@ function outWalk(a,dt,tx,tz,sp){const h=a.h,P=h.root.position;const dx=tx-P.x,dz
 function outCands(){const L=OUT.spots.filter(s=>!s.taken).slice();const b=OUT.back;L.push({id:'back',k:'back',x:b.bx,z:b.bz,r:3.2,g:'⇲',n:'대피소로 돌아가기',s:OUT.follow.length?`데려온 사람 ${OUT.follow.length}명과 함께`:'모은 것을 들고 들어간다',h:0});return L}
 function outUI(){const p=FP3.pos;const acts=$('#oActs');if(!acts)return;outBar();
   const L=outCands();L.forEach(c=>{c.d=Math.hypot(c.x-p.x,c.z-p.z)});
-  /* 표식 */const sc=OUT.scene;const seen=new Set();L.forEach(c=>{if(c.d>40||c.d<2.2||c.k==='back')return;seen.add(c.id);let s=OUT.mk.get(c.id);if(!s){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,c.warn),transparent:true,depthWrite:false,fog:false}));s.scale.set(.42,.42,1);s.renderOrder=5;sc.add(s);OUT.mk.set(c.id,s)}s.position.set(c.x,c.a?1.3:1.6,c.z);s.visible=true});OUT.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});
+  /* 표식 */const sc=OUT.scene;const seen=new Set();L.forEach(c=>{if(c.d>40||c.d<2.2||c.k==='back')return;seen.add(c.id);let s=OUT.mk.get(c.id);if(s&&s.parent!==sc){/* v20.21: 지난 외출 마을에 붙은 표식 — 새 마을엔 안 보이고 옛 마을을 통째로 붙잡아 둔다 */try{s.removeFromParent();s.material.dispose()}catch(e){}OUT.mk.delete(c.id);s=null}if(!s){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,c.warn),transparent:true,depthWrite:false,fog:false}));s.scale.set(.42,.42,1);s.renderOrder=5;sc.add(s);OUT.mk.set(c.id,s)}s.position.set(c.x,c.a?1.3:1.6,c.z);s.visible=true});OUT.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});
   if(OUT.enc||OUT.busy||OUT.ending){if(acts.innerHTML)acts.innerHTML='';OUT.sig='';return}
   const near=L.filter(c=>c.d<c.r).sort((a,b)=>a.d-b.d).slice(0,3);OUT.near=near;const sig=near.map(c=>c.id+c.s).join('|');if(sig===OUT.sig)return;OUT.sig=sig;
   acts.innerHTML=near.map((c,i)=>`<button class="fr-act${c.warn?' warn':''}" data-g3="oact" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('')}
@@ -14571,7 +14575,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.20';
+const APP_VER='20.21';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -16980,7 +16984,7 @@ EVK.para={n:'공수부대 기습 강하',ico:'🪂',col:'#ff4a3a',combat:1,er:72
 /* ①-2 우리 단지 근처(350m 안)면 가끔 '101동 현관 방어'(수송기·조명탄·탐조등·현관 바리케이드 장면) 그대로 */
 EVK.para101={get n(){return '공수부대 강하 — '+HD()+'동 현관 방어'},ico:'🪂',col:'#ff4a3a',combat:1,er:1e9,
   w(){const L=TJ.lobbies&&tjHomeLobby();if(!L)return 0;const d=Math.hypot(L[0]-FP3.pos.x,L[1]-FP3.pos.z);return d<350?.9*(typeof ebEff==='function'?ebEff('para'):1):0},
-  site(){const L=tjHomeLobby();return{x:L[0],z:L[1],n:'우리 단지 '+HD()+'동 현관'}},lim(){return 0},
+  site(){const L=tjHomeLobby();if(!L)return null;/* v20.21: 동쪽 구역처럼 우리 단지가 없는 지도 */return{x:L[0],z:L[1],n:'우리 단지 '+HD()+'동 현관'}},lim(){return 0},
   announce(E){E.noBeacon=true;E.noGoal=true},
   engage(E){if(typeof paraStart!=='function'||PARA.on)return false;OUT.paraT=0;paraStart();E.started=1;E.n0=G.flags.paraN||0;return PARA.on},
   step(E){if(E.ph!=='act'||!E.started)return;if(typeof OWC!=='undefined'&&OWC.on){if(OWC.k==='para'&&OWC.res0)E.win=!!OWC.res0.win;return}if(PARA.on||OUT.enc)return;evEnd({ok:!!E.win,quiet:1,short:E.win?'현관 사수':'현관 방어 실패'})},
@@ -35582,6 +35586,156 @@ try{if(typeof Q18_SUBN!=='undefined'&&!Q18_SUBN.base)Q18_SUBN.base='거점(아�
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="q20"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('q20','거점 확장(v20.20)','지하통로 · 아지트 생활동(가족 숙소) · 안전가옥 불시 기습·CCTV·보급 — 끄면 예전처럼',[[1,'켬'],[0,'끔']],store.get('sg.q20',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){q20Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='q20')return;try{store.set('sg.q20',b.dataset.v==='1');try{if(typeof DSB!=='undefined'&&!DSB.on)DSB.W=null;if(typeof Q14!=='undefined'&&!Q14.on)Q14.W=null;Q20.famSig=''}catch(x){}toast(b.dataset.v==='1'?'거점 확장 켬 — 다음에 아지트·안전가옥에 들어갈 때 적용':'거점 확장 끔 — 다음에 들어갈 때 예전 모습',2600)}catch(x){}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🚇 지하통로 · 가족 숙소 · 불시 기습(v20.20)','대피소(지하주차장·지하철역·상가 지하·체육관)의 바닥 해치나 행동 카드 \'지하통로로 이동\'으로 내려가면 삼거리 지하통로다 — 서쪽 새벽별 아지트 B1, 동쪽 안전가옥 B2, 남쪽 대피소. 🛺 전동 카트로 빨리 갈 수 있다. 아지트 입구 홀 북쪽 문은 생활동(장비실·가족 숙소·휴게실·체력단련실·브리핑실)으로 이어진다 — 간부 특례로 가족이 가족 숙소에서 지낸다. 안전가옥 기습은 예고 없이 온다: 안에 있으면 바로 막고, 밖에 있을 때 경보가 울리면 2분 안에 지하통로나 시내 입구로 가서 합류한다. 경호원 대기실·CCTV·보급 창고·경호원 교대도 새로 생겼다.']);
+
+/* ===================== 229 · v20.21 🧯 안정화 자가점검 — 오래 놀 때 새던 메모리 · 사라지던 표식 · 숨은 오류 · 저장 실패 알림 ===================== */
+/* 사용자 요청(2026-12-01 16:52): "전체적으로 안정화 문제없는지 자가점검 후 수정 필요한 것이 있다면 개선해 주세요"
+   점검(폰 화면 832×384): 시내 → 아지트 → 지하통로 → 안전가옥 → 시내 → 역 권역 → 시내 → 대피소 → 새 시내를 여러 바퀴(v221 · v221b · 오류 기록 회귀 68단계)
+   찾은 것 ① 외출마다 지난 마을(장면 · 사람 · 물체 약 8천 개)이 통째로 메모리에 남았다 — 바퀴마다 JS 메모리 +28MB · 장면 +2 · 사람 뼈대 +120
+        · 마을 표식 표(OUT.mk)가 지난 마을의 표식을 끝까지 쥐고 있었다 → 표식의 부모(옛 마을)가 살아남는다. 같은 자리 표식은 새 마을에선 아예 안 보였다(옛 마을에 붙어 있어서)
+        · 요원 복장 목록(175 AGW.list)이 대피소에 그린 내 모습을 계속 모았다 → 대피소 장면이 외출마다 하나씩 남는다
+        · 권역(155)이 들어갈 때 기억한 내 모습의 원래 자리(ANX.me0 = 그때의 마을)를 나와서도 쥐고 있었다
+        · (고친 뒤 다시 찾은 것) 먼 사람 소품 숨김 기록(98 STAB.lodHid)이 지난 마을·대피소 사람의 소품을 · 불(102 FZ.sc)이 떠난 마을을 쥐고 있었다
+      ② 사람 목록(RBX.live)은 5초 넘게 안 움직인 사람을 빼는데, 다시 움직여도 돌려넣지 않았다 → 거점·권역에 다녀온 뒤 시내 사람은 먼 거리 단순화(98 LOD)·드론 열상(207)에서 빠졌다
+      ③ 숨은 오류: 동쪽 구역으로 넘어가면(167 znReset) 보도 지도(PED.segs)는 비우는데 불량배 무리(51)는 남아 매 프레임 오류 · 우리 단지가 없는 지도에서 현관 사건 자리(59)가 오류
+      ④ 저장: 같은 주소(github.io)의 다른 앱과 저장 공간 5MB를 함께 쓴다 — 가득 차면 저장이 조용히 실패했다 → 진행 저장이 실패하면 한 번 알린다(저장소 쪽에서 잡아 기존 저장 갈래는 그대로) · 사건 기록은 최근 300줄까지
+      확인한 것(문제 없음): GPU 메모리(지오메트리·텍스처) · 셰이더 · 화면 요소 · 타이머 · 리스너 · 저장 크기는 바퀴를 돌아도 늘지 않는다 · 그래픽 장치를 잃었다 되찾아도(앱을 뒤로 보냈다 돌아올 때) 다시 그린다(98) */
+const STB2={n:{mk:0,me0:0,agw:0,readd:0,lod:0,fz:0,th:0,q:0,qFail:0,logCut:0},sc:null,warned:false,err:0};
+function stb2Err(e){STB2.err++;try{if(window.__stb2Dbg)console.warn('stb2',e)}catch(_){}}
+/* ---------- ① 지난 마을을 붙잡던 것들 ---------- */
+/* 마을이 바뀌면(외출마다 새로 짓는다) 표식 표에서 지난 마을 것을 비운다(같은 이름 표식은 24 outUI가 새로 만든다) */
+function stb2MkPurge(){try{if(typeof OUT==='undefined'||!OUT.mk)return 0;let n=0;const sc=OUT.scene;OUT.mk.forEach((s,id)=>{if(!s||s.parent!==sc){try{if(s){s.removeFromParent();if(s.material)s.material.dispose()}}catch(e){}OUT.mk.delete(id);n++}});STB2.n.mk+=n;return n}catch(e){stb2Err(e);return 0}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){try{if(typeof OUT!=='undefined'&&OUT.on&&OUT.scene&&STB2.sc!==OUT.scene){STB2.sc=OUT.scene;stb2MkPurge()}}catch(e){stb2Err(e)}return b.apply(this,arguments)}})();
+/* 권역: 나올 때 '들어가기 전 자리' 기억을 지운다(155 ANX.me0) */
+(function(){const b=window.anxLeave;if(typeof b!=='function')return;window.anxLeave=function(){const r=b.apply(this,arguments);try{if(typeof ANX!=='undefined'&&ANX.me0&&!ANX.on){ANX.me0=null;STB2.n.me0++}}catch(e){stb2Err(e)}return r}})();
+/* 불(102): 마을을 떠나며 불을 정리한 뒤에도 '불이 난 마을'(FZ.sc)을 쥐고 있었다 → 남은 불이 없으면 비운다(다음 불은 그 마을로 다시 잡는다 · 102 fzIgnite) */
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){const r=b.apply(this,arguments);try{if(typeof FZ!=='undefined'&&FZ.sc&&!FZ.list.length&&!FZ.truck){FZ.sc=null;STB2.n.fz++}}catch(e){stb2Err(e)}return r}})();
+/* 요원 복장 목록: 사람을 약하게 쥔다(WeakRef) — 계급장 바꾸기(175 agwRank)는 살아 있는 사람만 돈다 */
+function stb2WeakSet(){const S=new Set();const W={
+  add(h){if(!h)return W;for(const r of S){const v=r.deref();if(!v)S.delete(r);else if(v===h)return W}S.add(new WeakRef(h));return W},
+  delete(h){for(const r of S){if(r.deref()===h){S.delete(r);return true}}return false},
+  has(h){for(const r of S)if(r.deref()===h)return true;return false},
+  clear(){S.clear()},get size(){let n=0;for(const r of S)if(r.deref())n++;return n},
+  forEach(f){for(const v of W)f(v,v,W)},
+  *[Symbol.iterator](){for(const r of [...S]){const v=r.deref();if(v)yield v;else S.delete(r)}}};return W}
+(function(){try{if(typeof AGW==='undefined'||!AGW.list||typeof WeakRef!=='function')return;const old=AGW.list;const W=stb2WeakSet();for(const h of old)W.add(h);AGW.list=W;STB2.n.agw=1}catch(e){stb2Err(e)}})();
+/* ---------- ② 사람 목록: 쉬었다 다시 움직이면 돌려넣는다 ---------- */
+/* 빠지는 사람의 '멀어서 숨긴 소품'(98 STAB.lodHid) 기록도 비운다 — 지난 마을·대피소 사람을 그 기록이 붙잡고 있었다(고친 뒤 찾은 넷째 경로) */
+function stb2LodDrop(h){try{if(typeof STAB==='undefined'||!STAB.lodHid||!h||!h.__lodX)return;for(const m of h.__lodX){if(STAB.lodHid.delete(m)){try{m.layers.set(0);if(m.userData)delete m.userData.lodH}catch(e){}STB2.n.lod++}}}catch(e){stb2Err(e)}}
+(function(){try{if(typeof RBX==='undefined'||typeof RBX.frame!=='function')return;const f0=RBX.frame;RBX.frame=function(cam){try{const nf=this.fid+1;if(nf%300===0&&this.live)for(const h of this.live)if(nf-(h.ufid||0)>300){h.__pz=1;stb2LodDrop(h)}}catch(e){stb2Err(e)}return f0.apply(this,arguments)}}catch(e){stb2Err(e)}})();
+(function(){const b=window.rbxUpdate;if(typeof b!=='function')return;window.rbxUpdate=function(h){if(h&&h.__pz){h.__pz=0;try{RBX.live.add(h);STB2.n.readd++}catch(e){}}return b.apply(this,arguments)}})();
+/* ---------- ③ 숨은 오류 ---------- */
+/* 동쪽 구역으로 넘어가 보도 지도를 비웠으면, 지난 지도의 불량배 무리를 거둔다(그 무리의 보도 번호는 새 지도와 맞지 않는다) */
+(function(){const b=window.thStep;if(typeof b!=='function')return;window.thStep=function(dt){try{if(typeof PED!=='undefined'&&!PED.segs&&typeof TH!=='undefined'&&TH.groups&&TH.groups.length){for(const G0 of TH.groups)try{thDrop(G0)}catch(e){}TH.groups=[];STB2.n.th++;if(!TH.pr)return}}catch(e){stb2Err(e)}return b.apply(this,arguments)}})();
+/* ---------- ④ 저장: 가득 차면 한 번 정리하고 다시 · 그래도 안 되면 알린다 ---------- */
+function stb2SaveWarn(k){if(STB2.warned)return;STB2.warned=true;try{toast('⚠ 기기 저장 공간이 가득 차 진행 상황을 저장하지 못했다 — 브라우저의 사이트 데이터(같은 주소의 다른 앱 포함)를 정리하면 다시 저장된다',6000)}catch(e){}}
+(function(){try{if(typeof Storage==='undefined')return;const P=Storage.prototype;const s0=P.setItem;P.setItem=function(k,v){try{return s0.call(this,k,v)}catch(e){STB2.n.q++;STB2.n.qFail++;if(/^sg\.(save|my)$/.test(String(k)))stb2SaveWarn(k);throw e}}}catch(e){stb2Err(e)}})();
+/* 저장 크기 상한: 사건 기록(G.log)은 최근 300줄만 — 오래 놀아도(끝없는 모드) 저장이 끝없이 커지지 않게 · 다른 저장 갈래(167 구역별 핀 · 226 저장 시간)는 그대로 둔다 */
+(function(){const b=window.save;if(typeof b!=='function')return;window.save=function(){try{if(typeof G!=='undefined'&&G&&Array.isArray(G.log)&&G.log.length>320){G.log=G.log.slice(-300);STB2.n.logCut++}}catch(e){}return b.apply(this,arguments)}})();
+function stb2Info(){let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return Object.assign({},STB2.n,{err:STB2.err,lsKB:Math.round(ls/1024),mk:typeof OUT!=='undefined'&&OUT.mk?OUT.mk.size:-1,agwN:typeof AGW!=='undefined'&&AGW.list?AGW.list.size:-1})}
+
+/* ===================== 230 · v20.21 🎥 거점 3인칭 — 새벽별 아지트 · 안전가옥 · 지하통로에서 주인공과 팀원이 화면에 잡힌다 ===================== */
+/* 사용자 요청(2026-12-01 17:00): "그 아지트나 안전가옥에서 주인공 케릭과 팀원들이 3인칭 화면에 잡히게 수정해 주세요"
+   ① 거점 세 곳(아지트 B1 'dsb' · 안전가옥 B2 'shz' · 지하통로 'tun')에서 내 모습(OUT.me — 시내와 같은 사람)을 그 장면으로 데려와 걷기·달리기·서기·점프 동작을 붙이고
+      카메라는 대피소 생활(20)처럼 어깨 너머(뒤 2.6m · 오른쪽 0.5m)에서 본다
+      · 좁은 복도·문: 내 어깨에서 뒤로 줄을 그어 카메라 높이를 가리는 상자(벽·사물함·기둥)에 닿으면 그 앞에서 멈춘다 — 벽을 뚫고 보지 않는다(낮은 탁자·소파·침대는 넘겨 본다)
+      · 가까워질 때는 바로, 멀어질 때는 천천히 · 너무 가까우면(0.8m) 내 모습을 잠깐 숨긴다(머리 속을 보지 않게) · 천장 아래(2.2m)로 높이를 묶는다
+   ② 팀원(다친 팀원 포함 · 위중·입원·전사 제외)도 그 장면으로 데려와 시내처럼 내 뒤를 따른다(54 tmStep) — 자리 고르기(54 pedFree)는 거점의 막힘 상자로 · 들어오면 내 뒤 발자국 줄에 선다
+      · 카트를 타는 동안은 숨기고 내리면 뒤에 다시 세운다 · CCTV·RCWS로 볼 때는 그 자리에 멈춘다
+   ③ 총(화기)을 꺼내면 지금처럼 1인칭(시내와 같은 규칙 · 사격장·습격 사격 그대로) · CCTV·RCWS·카트 앉은 시점은 1인칭 그대로(CCTV 화면엔 서 있던 내 모습이 잡힌다)
+      · 오른쪽 '🎥 3인칭 / 👁 1인칭' 단추로 바꾼다(기억한다 — 설정 'sg.btp')
+   ④ 거점을 떠나면(다른 화면을 걸 때) 내 모습·팀원을 시내 장면으로 돌려놓는다 — 권역에서 내려온 아지트에서 권역으로 돌아가면 권역 쪽(155·170)이 다시 데려간다 */
+const BTP={on:true,dd:null,sh:null,kind:'',lx:null,lz:null,tm:[],tmSc:null,ride:false,tip:false,root:null,uiT:0,n:{in:0,back:0,cam:0,tg:0,tmIn:0,place:0},err:0};
+const BTP_K={dsb:1,shz:1,tun:1};
+/* 카메라 높이 상한(천장 아래): 아지트 천장 3.05 · 안전가옥 3.2 · 통로 벽 2.3(그 위는 둥근 천장) */const BTP_TOP={dsb:2.55,shz:2.65,tun:2.2};
+/* 거점 안 팀원 자리: 시내(54 TM_SLOT · 양옆 2.1m 앞 2.4m)는 복도에 안 맞는다 — 앞 양옆 1.1m · 옆 조금 뒤(카메라와 나 사이는 비운다) */
+const BTP_SLOT=[{n:'왼쪽 앞',u:-1.1,f:1.5,face:-.3},{n:'오른쪽 앞',u:1.1,f:1.5,face:.3},{n:'왼쪽 옆',u:-1.25,f:-.5,face:0},{n:'오른쪽 옆',u:1.35,f:-.7,face:0},{n:'앞',u:-.2,f:2.7,face:0}];
+function btpErr(e){BTP.err++;try{if(window.__btpDbg)console.warn('btp',e)}catch(_){}}
+try{const v=store.get('sg.btp',null);if(v!=null)BTP.on=!!v}catch(e){}
+function btpBaseSc(s){if(!s)return false;try{return (typeof DSB!=='undefined'&&!!DSB.W&&s===DSB.W.sc)||(typeof Q14!=='undefined'&&!!Q14.W&&s===Q14.W.sc)||(typeof Q20!=='undefined'&&!!Q20.W&&s===Q20.W.sc)}catch(e){return false}}
+function btpIn(){try{return !!BTP_K[SV3.kind]&&typeof OUT!=='undefined'&&!!OUT.on&&btpBaseSc(SV3.scene)}catch(e){return false}}
+function btpRide(){try{return typeof Q20!=='undefined'&&!!Q20.ride}catch(e){return false}}
+function btpSpecial(){try{if(typeof Q20!=='undefined'&&(Q20.cc||Q20.ride))return true;if(typeof Q14!=='undefined'&&Q14.rc)return true;if(Math.abs((FP3.eye||1.55)-1.55)>.03)return true}catch(e){}return false}
+function btpFp(){try{return typeof GUN!=='undefined'&&!!GUN.on&&!!GUN.fp}catch(e){return false}}
+function btpWant(){return BTP.on&&btpIn()&&!btpSpecial()&&!btpFp()&&!!OUT.me}
+/* 카메라 자리가 막혔나 — 카메라 높이(y)를 가리는 상자만 본다 · 경계 밖도 막힘 */
+function btpHit(x,z,r,y){const B=FP3.bounds;if(B&&(x<B[0]+r||z<B[1]+r||x>B[2]-r||z>B[3]-r))return true;const L=FP3.boxes;if(L)for(let i=0;i<L.length;i++){const b=L[i];if(b.max.y<y-.2||b.min.y>y+.25)continue;if(x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z)return true}return false}
+function btpCam(dt){const cam=SV3.cam;const p=FP3.pos;const yaw=FP3.yaw,pitch=FP3.pitch;const sx=Math.sin(yaw),sz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const jy=FP3.jy||0;
+  const top=BTP_TOP[SV3.kind]||2.2;const hy0=clamp(1.7-pitch*1.05,1.0,top)+jy*.22;
+  /* 어깨 너머(오른쪽 0.5m) — 오른쪽 벽에 붙으면 줄인다 */let sh=.5;while(sh>.04&&btpHit(p.x+rx*sh,p.z+rz*sh,.16,hy0))sh-=.12;sh=Math.max(0,sh);
+  const fresh=BTP.dd==null||BTP.kind!==SV3.kind;BTP.sh=fresh||BTP.sh==null?sh:(sh<BTP.sh?sh:BTP.sh+(sh-BTP.sh)*Math.min(1,dt*4));
+  const ox=p.x+rx*BTP.sh,oz=p.z+rz*BTP.sh;
+  /* 뒤로 2.6m까지 줄을 긋는다 — 벽 앞에서 멈춘다 */const D=2.6;let d=D;for(let t=.2;t<=D+1e-6;t+=.12){if(btpHit(ox+sx*t,oz+sz*t,.16,hy0)){d=Math.max(.25,t-.2);break}}
+  BTP.dd=fresh?d:(d<BTP.dd?d:BTP.dd+(d-BTP.dd)*Math.min(1,dt*2.6));BTP.kind=SV3.kind;const dd=BTP.dd;
+  /* 뒤가 막혀 가까워질수록 카메라를 올려 머리 위에서 내려다본다(천장 아래까지) — 벽에 등을 대도 내 모습이 화면에 남는다 */const up=Math.max(0,1.7-dd);const hy=Math.min(top,hy0+up*.5);
+  cam.position.set(ox+sx*dd,hy,oz+sz*dd);
+  /* 내 어깨 앞 0.6m를 본다 — 인물은 화면 왼쪽 조금 아래 */cam.lookAt(p.x+rx*(BTP.sh+.1)-sx*(.6+up*.5),clamp(1.32-pitch*.9-up*.45,.25,2.4)+jy*.3,p.z+rz*(BTP.sh+.1)-sz*(.6+up*.5));
+  const shk=SV3.shake||0;if(shk>.002){cam.rotation.z+=shk*Math.sin(SV3.t*37)*.02;cam.position.y+=shk*Math.sin(SV3.t*43)*.03}
+  BTP.n.cam++;return dd}
+/* ---------- 내 모습 ---------- */
+function btpMe(sc,dt,want){const me=OUT.me;if(!me)return;
+  if(BTP.root&&BTP.root!==me.root){try{if(btpBaseSc(BTP.root.parent))BTP.root.removeFromParent()}catch(e){}BTP.root=null}
+  if(!want){/* 1인칭: 숨긴다 — CCTV·RCWS로 볼 때만 서 있던 자리에 그대로 둔다(화면에 내가 잡힌다) */
+    if(me.root.parent===sc){const keep=BTP.on&&!btpRide()&&!btpFp()&&btpSpecial();if(me.root.visible!==keep)me.root.visible=keep;if(keep){if(me.pose==='walk'||me.pose==='run')try{me.setPose('idle')}catch(e){}try{me.update(dt)}catch(e){}}}
+    BTP.dd=null;return}
+  if(me.root.parent!==sc){sc.add(me.root);BTP.root=me.root;me.root.rotation.y=FP3.yaw+Math.PI;me.root.position.set(FP3.pos.x,FP3.jy||0,FP3.pos.z);BTP.lx=FP3.pos.x;BTP.lz=FP3.pos.z;BTP.dd=null;BTP.sh=null;BTP.n.in++;try{me.setPose('idle',true)}catch(e){}}
+  const px=FP3.pos.x,pz=FP3.pos.z;const dx=px-(BTP.lx==null?px:BTP.lx),dz=pz-(BTP.lz==null?pz:BTP.lz);BTP.lx=px;BTP.lz=pz;const sp=Math.hypot(dx,dz)/Math.max(dt,1e-3);
+  me.root.position.set(px,FP3.jy||0,pz);
+  if(sp>.3&&sp<15){const wy=Math.atan2(dx,dz);let dy=wy-me.root.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));me.root.rotation.y+=dy*Math.min(1,dt*10);if(!FP3.air){const pose=sp>3.2?'run':'walk';if(me.pose!==pose)me.setPose(pose)}}
+  else if(!FP3.air&&(me.pose==='walk'||me.pose==='run'||me.pose==='walkFast'))me.setPose('idle');
+  /* 체공: 달리기 동작 한 순간으로 멈춰 도약처럼(20·24와 같다) */if(FP3.air){if(me.pose!=='run'){me.setPose('run');me.anim.t=.2}me.autoSpeed=false;me.anim.speed=.1}else if(me.autoSpeed===false)me.autoSpeed=true;
+  try{me.update(dt)}catch(e){btpErr(e)}
+  const dd=btpCam(dt);const vis=dd>.42;if(me.root.visible!==vis)me.root.visible=vis}
+/* ---------- 팀원 ---------- */
+function btpTeamList(){try{return typeof TEAM!=='undefined'&&TEAM.list?TEAM.list.filter(m=>m&&m.h&&m.h.root&&m.d&&(m.d.st==='ok'||m.d.st==='hurt')&&!(m.zbOut>0)):[]}catch(e){return []}}
+/* 들어온 자리: 내 뒤로 0.5m 간격 발자국 줄(막힘 없는 데까지)을 깔고 그 위에 선다(54 tmPlace) */
+function btpPlace(){const p=FP3.pos;const yaw=FP3.yaw;const head=yaw+Math.PI;let best=null;
+  for(const a of [0,.5,-.5,1,-1,1.6,-1.6,Math.PI]){const bx=Math.sin(yaw+a),bz=Math.cos(yaw+a);const pts=[];for(let t=.5;t<=8.01;t+=.5){const x=p.x+bx*t,z=p.z+bz*t;if(!pedFree(x,z)||!tmLine(p.x,p.z,x,z))break;pts.push({x,z})}if(!best||pts.length>best.length)best=pts;if(pts.length>=10)break}
+  TEAM.trail=(best||[]).slice().reverse().concat([{x:p.x,z:p.z}]);TEAM.lp={x:p.x,z:p.z};TEAM.hv={x:0,z:0};TEAM.head=head;
+  /* 자기 자리(앞 양옆 · 옆)가 비어 있고 나와 사이가 트였으면 거기, 아니면 발자국 줄 */const fx=Math.sin(head),fz=Math.cos(head),qx=-Math.cos(head),qz=Math.sin(head);
+  for(const m of BTP.tm){try{const S=BTP_SLOT[m.slot]||BTP_SLOT[2];let done=false;for(const k of [1,.65,.4]){const x=p.x+fx*S.f*k+qx*S.u*k,z=p.z+fz*S.f*k+qz*S.u*k;if(pedFree(x,z)&&tmLine(p.x,p.z,x,z)&&!BTP.tm.some(o=>o!==m&&o.__btpP&&Math.hypot(o.h.root.position.x-x,o.h.root.position.z-z)<.7)){m.h.root.position.set(x,0,z);m.v=0;m.stuck=0;done=true;break}}
+      if(!done)tmPlace(m,1.4+(m.order|0)*1.15);m.__btpP=1;m.h.root.rotation.y=head+(S.face||0);if(m.h.pose==='walk'||m.h.pose==='run'||m.h.pose==='walkFast')m.h.setPose('idle')}catch(e){btpErr(e)}}for(const m of BTP.tm)m.__btpP=0;BTP.n.place++}
+/* 거점 안에서는 팀원이 거점 자리(BTP_SLOT)를 쓴다 — 69(총을 들면 옆 자리)보다 먼저 */
+(function(){const b=window.tmMove;if(typeof b!=='function')return;window.tmMove=function(m,dt,C){if(m&&!m.S&&btpIn()){m.S=BTP_SLOT[m.slot]||BTP_SLOT[2];try{return b.apply(this,arguments)}finally{m.S=null}}return b.apply(this,arguments)}})();
+function btpTeamSync(sc,dt){
+  if(BTP.tmSc!==sc){const took=[];for(const m of btpTeamList().concat(BTP.tm)){if(took.includes(m)||!m.h||!m.h.root)continue;if(!BTP.tm.includes(m)&&m.h.root.visible===false)continue;
+      if(!(typeof TEAM!=='undefined'&&TEAM.list.includes(m))){try{if(btpBaseSc(m.h.root.parent))m.h.root.removeFromParent()}catch(e){}continue}
+      try{sc.add(m.h.root);m.h.root.visible=true;m.h.root.position.y=0;m.v=0;m.stuck=0;took.push(m)}catch(e){btpErr(e)}}
+    BTP.tm=took;BTP.tmSc=sc;BTP.ride=false;if(took.length){BTP.n.tmIn++;btpPlace()}return}
+  if(!BTP.tm.length)return;
+  if(btpRide()){if(!BTP.ride){BTP.ride=true;for(const m of BTP.tm)m.h.root.visible=false}return}
+  if(BTP.ride){BTP.ride=false;for(const m of BTP.tm)if(m.d.st!=='kia')m.h.root.visible=true;btpPlace();return}
+  if(btpSpecial())return;
+  for(const m of BTP.tm){if(m.h.root.parent!==sc&&m.d.st!=='kia')try{sc.add(m.h.root)}catch(e){}}
+  try{tmStep(dt)}catch(e){btpErr(e)}
+  const p=FP3.pos;for(const m of BTP.tm){if(!m.h.root.visible)continue;const P=m.h.root.position;if(Math.hypot(P.x-p.x,P.z-p.z)<45)try{m.h.update(dt)}catch(e){}}}
+/* 카메라 바로 앞(0.85m)이나 카메라와 내 모습 사이(폭 0.38m)에 선 팀원은 잠깐 숨긴다 — 얼굴이 화면을 덮거나 내 모습을 가리지 않게(1인칭이면 눈앞 0.5m) */
+function btpOcc(){if(!BTP.tm.length||BTP.ride)return;const sp=btpSpecial();const c=SV3.cam.position;const me=OUT.me;const on=btpWant();const hx=me?me.root.position.x:FP3.pos.x,hz=me?me.root.position.z:FP3.pos.z;const vx=hx-c.x,vz=hz-c.z;const L2=vx*vx+vz*vz||1;let n=0;
+  for(const m of BTP.tm){if(!m.h||!m.d||m.d.st==='kia')continue;const P=m.h.root.position;let hide=false;
+    if(!sp){const dx=P.x-c.x,dz=P.z-c.z;const d2=dx*dx+dz*dz;if(on){if(d2<.85*.85)hide=true;else{const t=(dx*vx+dz*vz)/L2;if(t>.05&&t<.92){const qx=c.x+vx*t-P.x,qz=c.z+vz*t-P.z;if(qx*qx+qz*qz<.38*.38)hide=true}}}else if(d2<.5*.5)hide=true}
+    if(hide)n++;if(m.h.root.visible===hide)m.h.root.visible=!hide}BTP.occN=n}
+/* 거점 안에서는 팀원 자리를 거점의 막힘 상자로 고른다(54 pedFree는 시내 격자 · 170은 권역 격자) */
+(function(){const b=window.pedFree;if(typeof b!=='function')return;window.pedFree=function(x,z){try{if(btpIn()){const B=FP3.bounds;if(B&&(x<B[0]+.35||z<B[1]+.35||x>B[2]-.35||z>B[3]-.35))return false;return !FP3.blocked(x,z,.32)}}catch(e){btpErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 거점을 떠날 때: 시내 장면으로 돌려놓는다 ---------- */
+function btpBack(){let n=0;
+  try{const me=OUT.me;if(me&&btpBaseSc(me.root.parent)){if(OUT.scene)OUT.scene.add(me.root);else me.root.removeFromParent();me.root.visible=true;n++}if(BTP.root&&(!OUT.me||BTP.root!==OUT.me.root)&&btpBaseSc(BTP.root.parent))BTP.root.removeFromParent();BTP.root=null}catch(e){btpErr(e)}
+  try{for(const m of BTP.tm){if(m&&m.h&&btpBaseSc(m.h.root.parent)){const live=typeof TEAM!=='undefined'&&TEAM.list.includes(m);if(live&&OUT.scene){OUT.scene.add(m.h.root);m.h.root.visible=m.d.st!=='away'&&m.d.st!=='kia'}else m.h.root.removeFromParent();n++}}}catch(e){btpErr(e)}
+  BTP.tm=[];BTP.tmSc=null;BTP.ride=false;BTP.dd=null;BTP.sh=null;BTP.lx=BTP.lz=null;
+  if(n){BTP.n.back++;try{if(typeof OUT!=='undefined'&&OUT.on&&typeof TEAM!=='undefined'&&TEAM.list.length)tmRegroup()}catch(e){}}return n}
+(function(){const b=window.sv3Mount;if(typeof b!=='function')return;window.sv3Mount=function(kind){if(!BTP_K[kind])try{btpBack()}catch(e){btpErr(e)}const r=b.apply(this,arguments);if(BTP_K[kind])try{btpUiMount()}catch(e){btpErr(e)}return r}})();
+/* ---------- 매 프레임(거점 세 화면의 프레임 끝) ---------- */
+function btpStep(dt){if(!btpIn())return;const sc=SV3.scene;const want=btpWant();
+  try{btpTeamSync(sc,dt)}catch(e){btpErr(e)}
+  try{btpMe(sc,dt,want)}catch(e){btpErr(e)}
+  try{btpOcc()}catch(e){btpErr(e)}
+  if(want&&!BTP.tip){BTP.tip=true;try{if(!store.get('sg.btpTip',false)){store.set('sg.btpTip',true);toast('🎥 거점에서도 3인칭 — 오른쪽 단추로 1인칭과 바꾼다',3200)}}catch(e){}}
+  BTP.uiT-=dt;if(BTP.uiT<=0){BTP.uiT=.25;try{btpUi()}catch(e){}}}
+for(const nm of ['dsbStep','q14Step','q20TunStep'])(function(nm){const b=window[nm];if(typeof b!=='function')return;window[nm]=function(dt){const r=b.apply(this,arguments);try{btpStep(dt)}catch(e){btpErr(e)}return r}})(nm);
+/* ---------- 단추 ---------- */
+function btpUiMount(){const el=SV3.el;if(!el)return;let b=document.getElementById('btpTg');if(!b||b.parentNode!==el){if(b)b.remove();b=document.createElement('button');b.id='btpTg';b.className='btp-tg';b.setAttribute('data-btp','1');el.appendChild(b)}btpUi(true)}
+function btpUi(force){const b=document.getElementById('btpTg');if(!b)return;const show=btpIn()&&!btpFp()&&!btpSpecial();const t=BTP.on?'3인칭':'1인칭';const key=(show?1:0)+t;if(!force&&b._k===key)return;b._k=key;b.hidden=!show;b.innerHTML=`<b>${BTP.on?'🎥':'👁'}</b><small>${t}</small>`;b.title=BTP.on?'1인칭으로 바꾸기':'3인칭으로 바꾸기'}
+function btpToggle(){BTP.on=!BTP.on;try{store.set('sg.btp',BTP.on)}catch(e){}BTP.n.tg++;BTP.dd=null;BTP.sh=null;try{if(!BTP.on&&OUT.me&&btpBaseSc(OUT.me.root.parent))OUT.me.root.visible=false}catch(e){}btpUi(true);try{toast(BTP.on?'🎥 3인칭 — 내 모습과 팀원이 보인다':'👁 1인칭',1400)}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-btp]');if(!t)return;e.preventDefault();e.stopPropagation();btpToggle()},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎥 거점 3인칭(v20.21)','새벽별 아지트·안전가옥·지하통로에서도 시내처럼 내 모습이 화면에 잡히고 팀원이 뒤를 따른다 — 카메라는 어깨 너머에서 보고 좁은 복도·문에서는 벽 앞까지 당겨 온다. 오른쪽 둥근 단추(🎥 3인칭 / 👁 1인칭)로 바꾼다. 총을 꺼내면 시내처럼 1인칭(사격), CCTV·RCWS·카트는 지금처럼 그 시점.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
