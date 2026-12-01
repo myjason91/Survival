@@ -14555,7 +14555,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.18';
+const APP_VER='20.19';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -35009,6 +35009,122 @@ function q18Rate(n,t){return t>0?(n/(t/60)).toFixed(1):'0'}
    진행 방향은 TJ.head(탈것 방향 · 210·42가 매 프레임 넣는다)다. 시내 미니맵(25)은 TJ.head를 먼저 보는데 권역만 빠져 있었다 → 탈 때는 TJ.head로 그린다(그리는 동안만) */
 (function(){const b=window.anxMini;if(typeof b!=='function')return;window.anxMini=function(){let ride=false;try{ride=!!(OUT.ride||OUT.drv)&&typeof TJ!=='undefined'&&TJ.head!=null}catch(e){}if(!ride)return b.apply(this,arguments);const y0=FP3.yaw;FP3.yaw=TJ.head;Q18.n.mini=(Q18.n.mini||0)+1;try{return b.apply(this,arguments)}finally{FP3.yaw=y0}}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🏥 야전병원 구도 · 🚉 이동 대기 화면 · 📈 플레이 기록 2단(v20.18)','야전병원 천막 안에 들어서면 지붕이 걷히고 카메라가 병상 쪽으로 돈다(화면을 끌면 멈춘다). 탕정역 앞 가게 사이 골목으로 지나갈 수 있다. 탕정역·아산역·시내·동쪽 구역으로 옮길 때 가림막에 그곳의 배경과 세계관이 한 장씩 나온다. 화면이 세로일 때 뜨는 안내는 \'아무 버튼이나 클릭해 주세요\' — 아무 단추나 누르면 전체화면·가로로 바뀐다. 플레이 기록은 이번 판부터 새로 재고, 끊길 때마다 원인(장면 전환·셰이더·새 물체·저장·그리기·계산·바깥)을 붙인다 — 이전 값은 비교 줄로 남는다. 탕정역·아산역 권역에서 크게 다쳐 피가 나면 위쪽에 \'🩸 출혈 · 🩹 지혈·붕대\'가 뜬다(그동안 느려진다) — 지혈하거나 💊 치료를 끝내면 다시 달린다. 쓰러졌다 깨어나면 지혈된 상태다. 권역에서 탈것을 타면 미니맵 화살표가 탈것이 가는 방향을 가리킨다.']);
+
+/* ===================== 227 · v20.19 🔭 수색대 — 🫡 경례 · 🔫 소총 파지 수색 정찰 · 🛸 드론 수색 ===================== */
+/* 사용자 요청(2026-12-01 12:12): "밖에 수색대 친구들이 왜 내게 경례하지 않지? 그리고 소총을 파지한 형태로 수색정찰하게 모션 구현바랍니다. 그리고 드론을 자기들이 활용해서 수색하는 모션도 구현해 주세여"
+   원인: 174 경례는 시내 장면의 국군(OUT.npcs)만 본다 — 탕정역 권역 방벽 바깥 정찰조(219)·전방 관측반·권역 검문소·시내 쪽 검문소 경계병은 대상이 아니었다. 정찰조는 빈손으로 걸었다
+   ① 🫡 경례: 계급이 있고 충성이 끊기지 않았으면(174 rkLoyal) 9m 안으로 다가갈 때 — 정찰조는 걸음을 멈추고 셋이 0.15초씩 차례로 돌아서서 거수경례(소총은 등 뒤로 멘다)
+      조장 "충성! ○○님! 정찰 1조 수색 정찰 중 — 이상 없습니다!" · 관측반·검문소 경계병은 제자리에서 경례하고 원래 자세로 · 방문(외출)마다 한 사람에 한 번 · 방어 중엔 하지 않는다
+   ② 🔫 소총 파지 수색 정찰: 정찰조 6명과 관측반 사수가 소총(가상 · 한 덩어리 모형 — 그리기 1번)을 두 손으로 든다 — 오른손 손잡이 · 왼손 총열 덮개(195와 같은 두 팔 IK)
+      걸을 때: 개머리를 어깨에 붙이고 총구를 30° 남짓 낮춘 경계 자세로 좌우 ±26°를 천천히 훑는다(머리도 같이) · 멈춰 관측할 때 무릎 쏴 둘은 바깥을 겨눈다(총구 수평 · 좌우로 천천히)
+      조장이 무전할 때 · 경례할 때 · 드론을 조종할 때는 소총을 등 뒤로 멘다(대각선 · 총구는 오른어깨 위) — 손에서 등으로 0.15초 남짓 부드럽게 옮겨 간다
+   ③ 🛸 드론 수색: 정찰조가 멈춰 관측할 때 두 번에 한 번(처음은 꼭) — 소총수 한 명이 소형 정찰 드론(가상 · 쿼드콥터)을 띄운다: 손에서 9m로 떠올라 바깥쪽 25~35m로 날아가
+      반경 6m를 돌며 훑고 돌아와 손으로 내려앉는다(약 17초 · 그동안 조종기(휴대폰 자세)를 본다) · 밤·해 질 녘엔 아래로 비추는 탐색등(빛줄기 · 땅의 빛 원) · 꼬리 깜빡이
+      돌아오면 조장이 무전 — "드론 수색 — 바깥 30m 이상 없음" 또는 감염체가 보이면 수와 방향 · 방어가 시작되면 바로 회수
+   그리기: 소총 1번씩 · 드론 몸체 1 + 날개 원판 1 + 깜빡이 1(+밤 빛줄기 1 · 빛 원 1) — 권역에서 이미 쓰는 재질 종류만 써서 새 셰이더를 만들지 않는다
+   모든 인물·부대·장비는 가상 · 끄기: sg.q19=false · 자동 점검(webdriver)은 __q19Test일 때만 */
+const Q19_UMW=T.Object3D.prototype.updateMatrixWorld;
+const Q19_SL=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI));
+const Q19={err:0,salT:0,M:null,rg:null,rest:[],n:{gun:0,ik:0,sal:0,salG:0,salS:0,drone:0,land:0,rep:0,recall:0,threat:0}};
+const _q19={C:new T.Vector3(),RQ:new T.Quaternion(),RQi:new T.Quaternion(),YQ:new T.Quaternion(),BQ:new T.Quaternion(),Q1:new T.Quaternion(),Q2:new T.Quaternion(),Q:new T.Quaternion(),q:new T.Quaternion(),e:new T.Euler(),
+  P1:new T.Vector3(),P2:new T.Vector3(),P:new T.Vector3(),TP:new T.Vector3(),v:new T.Vector3(),v2:new T.Vector3(),pl:new T.Vector3(),U:new T.Vector3(0,1,0),Z:new T.Vector3(0,0,1),X:new T.Vector3(1,0,0),
+  pre:[new T.Quaternion(),new T.Quaternion(),new T.Quaternion(),new T.Quaternion()],m4:new T.Matrix4()};
+function q19Err(e){Q19.err++;if(Q19.err<6)try{console.error('[227]',e)}catch(x){}}
+function q19On(){try{if(navigator.webdriver&&!window.__q19Test)return false;return store.get('sg.q19',true)!==false}catch(e){return false}}
+function q19Mats(){if(Q19.M)return Q19.M;Q19.M={gun:new T.MeshStandardMaterial({color:'#25282b',roughness:.55,metalness:.35}),body:new T.MeshStandardMaterial({color:'#2f3438',roughness:.6,metalness:.3}),
+  rot:new T.MeshBasicMaterial({color:'#b4bcc2',transparent:true,opacity:.3,depthWrite:false}),led:new T.MeshBasicMaterial({color:'#ff3b30'}),
+  beam:new T.MeshBasicMaterial({color:'#fff0c8',transparent:true,opacity:.08,depthWrite:false}),spot:new T.MeshBasicMaterial({color:'#fff3d2',transparent:true,opacity:.2,depthWrite:false})};return Q19.M}
+/* ---------- 소총(가상 · 한 덩어리) — 손잡이 = 손바닥(0,−.04,.1) · 왼손 = 195 GRIP.g(0,−.03,.26) · 총구 = (0,.03,.6) ---------- */
+function q19RifleGeo(){if(Q19.rg)return Q19.rg;const L=[];const B=(w,h,d,x,y,z,rx)=>{const g=new T.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(x,y,z);L.push(g)};
+  B(.05,.105,.24,0,-.01,-.31);B(.04,.05,.12,0,.005,-.15);B(.056,.085,.3,0,.005,.04);B(.034,.1,.046,0,-.078,.09,.28);B(.034,.15,.07,0,-.115,.17,-.22);
+  B(.062,.066,.22,0,-.006,.3);B(.024,.024,.2,0,.012,.5);B(.012,.05,.012,0,.048,.55);B(.026,.03,.17,0,.062,.04);
+  let g=null;try{g=T.mergeGeometries(L,false)}catch(e){g=null}for(const x of L)x.dispose();Q19.rg=g||new T.BoxGeometry(.05,.09,.95);return Q19.rg}
+function q19Arm(h,mode){if(!h||!h.root||!h.b)return null;if(h.q19)return h.q19;const H=new T.Group();H.name='q19Rifle';const g=new T.Mesh(q19RifleGeo(),q19Mats().gun);g.position.set(0,.04,-.1);g.castShadow=false;g.receiveShadow=true;H.add(g);h.root.add(H);
+  const f={H,g,k:0,mode:mode||'ready',t:0,ph:Math.random()*6.28,yaw:0,pitch:-.52,L1:0,L2:0,at:new T.Vector3(),look0:undefined};h.q19=f;Q19.n.gun++;
+  const u0=h.update;h.update=function(dt,snap){const r=u0(dt,snap);try{if(!h.skipped||snap)q19Pose(h,dt||0)}catch(e){q19Err(e)}return r};return f}
+function q19Body(out,Q,x,y,z){return out.set(x,y,z).applyQuaternion(Q).add(_q19.C)}
+function q19Pose(h,dt){const f=h.q19,b=h.b;if(!f||!b||!b.chest||!b.shR||!b.elR||!b.handR||!b.shL||!b.elL||!b.handL)return;const S=_q19;
+  /* 시간은 사람 시계(h.t — 건너뛴 프레임에도 흐른다)로 — 멀리서 2~4프레임에 한 번 갱신돼도 훑는 속도·손 옮기는 속도가 같다 */const now=h.t||0;const dtp=f.lastT==null?dt:Math.min(.5,Math.max(0,now-f.lastT));f.lastT=now;f.t=now;
+  const want=f.mode==='sling'?0:1;f.k+=(want-f.k)*Math.min(1,dtp*(want?7:9));if(Math.abs(want-f.k)<.01)f.k=want;
+  if(f.mode==='ready'){f.yaw=Math.sin(f.t*1.14+f.ph)*.45;f.pitch=-.52+Math.sin(f.t*.7+f.ph*2)*.05}else if(f.mode==='aim'){f.yaw=Math.sin(f.t*.55+f.ph)*.28;f.pitch=.02}
+  /* 212·209가 멀거나 안 보이는 사람의 행렬 갱신을 건너뛴다 — 손·총을 맞출 때는 원래 갱신으로 */Q19_UMW.call(h.root,true);if(!f.L1){b.shR.getWorldPosition(S.v);b.elR.getWorldPosition(S.v2);f.L1=S.v.distanceTo(S.v2);b.handR.getWorldPosition(S.v);f.L2=S.v2.distanceTo(S.v);if(!(f.L1>.05&&f.L2>.05)){f.L1=.27;f.L2=.25}}
+  b.chest.getWorldPosition(S.C);h.root.getWorldQuaternion(S.RQ);S.YQ.setFromAxisAngle(S.U,f.yaw);S.BQ.copy(S.RQ).multiply(S.YQ);
+  /* 손에 든 자리: 개머리는 어깨 · 총구는 겨눔(경계 자세는 아래로) */q19Body(S.TP,S.BQ,-.10,.18,.23);S.Q1.copy(S.BQ).multiply(S.q.setFromEuler(S.e.set(-f.pitch,.06,0)));S.P1.set(0,-.04,.1).applyQuaternion(S.Q1).add(S.TP);
+  /* 등에 멘 자리: 등 뒤 대각선(총구가 오른어깨 위로 · 탄창은 바깥쪽) */q19Body(S.P2,S.RQ,.03,-.02,-.17);S.Q2.copy(S.RQ).multiply(S.q.setFromAxisAngle(S.Z,.62)).multiply(Q19_SL);
+  const k=f.k;S.P.lerpVectors(S.P2,S.P1,k);S.Q.slerpQuaternions(S.Q2,S.Q1,k);
+  const H=f.H;H.position.copy(S.P);h.root.worldToLocal(H.position);S.RQi.copy(S.RQ).invert();H.quaternion.copy(S.RQi).multiply(S.Q);H.updateMatrixWorld(true);
+  if(k<=.001){if(f.look0!==undefined){h.look=f.look0;f.look0=undefined}return}
+  const P=S.pre;P[0].copy(b.shR.quaternion);P[1].copy(b.elR.quaternion);P[2].copy(b.shL.quaternion);P[3].copy(b.elL.quaternion);
+  /* 오른손: 손바닥(손목에서 손 방향 9cm)이 손잡이에 — 한 번 보정 */q19Body(S.pl,S.RQ,-.45,-.7,-.25);ikArm(b.shR,b.elR,b.handR,S.P,S.pl,f.L1,f.L2);
+  b.handR.updateWorldMatrix(true,false);b.handR.getWorldPosition(S.v);S.v2.set(.09,0,0).applyMatrix4(b.handR.matrixWorld).sub(S.v);S.TP.copy(S.P).sub(S.v2);ikArm(b.shR,b.elR,b.handR,S.TP,S.pl,f.L1,f.L2);
+  /* 왼손: 총열 덮개 */f.g.updateWorldMatrix(true,false);S.v.set(GRIP.g[0],GRIP.g[1],GRIP.g[2]).applyMatrix4(f.g.matrixWorld);q19Body(S.pl,S.RQ,.45,-.8,-.05);ikArm(b.shL,b.elL,b.handL,S.v,S.pl,f.L1,f.L2);
+  if(k<.999){b.shR.quaternion.copy(S.q.copy(P[0]).slerp(b.shR.quaternion,k));b.elR.quaternion.copy(S.q.copy(P[1]).slerp(b.elR.quaternion,k));b.shL.quaternion.copy(S.q.copy(P[2]).slerp(b.shL.quaternion,k));b.elL.quaternion.copy(S.q.copy(P[3]).slerp(b.elL.quaternion,k))}
+  b.shR.updateMatrixWorld(true);b.shL.updateMatrixWorld(true);
+  /* 머리: 총구가 훑는 쪽 */if(f.look0===undefined)f.look0=h.look||null;q19Body(f.at,S.BQ,0,f.mode==='aim'?0:-1.1,6);h.look=f.at;Q19.n.ik++}
+/* ---------- 🛸 정찰 드론(가상 쿼드콥터) ---------- */
+function q19DroneMesh(){const M=q19Mats();const g=new T.Group();g.name='q19Drone';const L=[];const B=(w,h,d,x,y,z,ry)=>{const q=new T.BoxGeometry(w,h,d);if(ry)q.rotateY(ry);q.translate(x,y,z);L.push(q)};
+  B(.2,.07,.26,0,0,0);B(.5,.022,.032,0,.012,0,.785);B(.5,.022,.032,0,.012,0,-.785);for(const [x,z] of [[.177,.177],[-.177,.177],[.177,-.177],[-.177,-.177]]){const c=new T.CylinderGeometry(.026,.03,.05,8);c.translate(x,.03,z);L.push(c)}B(.07,.06,.07,0,-.06,.11);B(.03,.07,.03,.06,-.06,-.04);B(.03,.07,.03,-.06,-.06,-.04);
+  let bg=null;try{bg=T.mergeGeometries(L,false)}catch(e){bg=null}if(!bg){bg=new T.BoxGeometry(.3,.07,.3)}for(const q of L)q.dispose();const body=new T.Mesh(bg,M.body);body.receiveShadow=true;g.add(body);
+  const R=[];for(const [x,z] of [[.177,.177],[-.177,.177],[.177,-.177],[-.177,-.177]]){const c=new T.CylinderGeometry(.115,.115,.004,16);c.translate(x,.058,z);R.push(c)}let rg=null;try{rg=T.mergeGeometries(R,false)}catch(e){rg=null}for(const q of R)q.dispose();if(rg){const rot=new T.Mesh(rg,M.rot);rot.renderOrder=3;g.add(rot)}
+  const led=new T.Mesh(new T.SphereGeometry(.018,6,4),M.led);led.position.set(0,.01,-.14);g.add(led);g.userData.led=led;
+  const beam=new T.Mesh(new T.CylinderGeometry(.05,2.6,1,18,1,true),M.beam);beam.visible=false;beam.renderOrder=2;const spot=new T.Mesh(new T.CircleGeometry(2.6,24),M.spot);spot.rotation.x=-Math.PI/2;spot.visible=false;spot.renderOrder=2;
+  g.userData.beam=beam;g.userData.spot=spot;return g}
+function q19Night(){try{return OUT.tod==='night'||OUT.tod==='dusk'}catch(e){return false}}
+function q19Hand(m){const h=m.h,P=h.root.position;const ry=h.root.rotation.y;return{x:P.x+Math.sin(ry)*.45,y:1.15,z:P.z+Math.cos(ry)*.45}}
+function q19Scan(T0){const c=Q11.cen;const out=c?Math.atan2(T0.x-c.x,T0.z-c.z):(T0.hdg||0);for(const R of [32,27,36,22,40])for(const da of [0,.35,-.35,.7,-.7]){const a=out+da;const x=T0.x+Math.sin(a)*R,z=T0.z+Math.cos(a)*R;let ok=true;try{ok=zbFree(x,z,2.2)}catch(e){}if(ok)return{x,z,R}}return{x:T0.x+Math.sin(out)*25,z:T0.z+Math.cos(out)*25,R:25}}
+const Q19_PH=[['up',2],['out',4],['scan',5.6],['back',3.6],['land',1.6]];
+function q19DroneGo(T0){const W=Q11.W;if(!W||T0.q19d)return null;const op=T0.men.find(m=>m.i===2)||T0.men[T0.men.length-1];if(!op||op.i===0)return null;if(!T0.q19g)T0.q19g=q19DroneMesh();const g=T0.q19g;if(g.parent!==W.R)W.R.add(g);for(const k of ['beam','spot'])if(g.userData[k].parent!==W.R)W.R.add(g.userData[k]);
+  const hp=q19Hand(op);g.position.set(hp.x,hp.y,hp.z);g.visible=true;const S=q19Scan(T0);const D={op,ph:0,t:0,S,a0:Math.random()*6.28,from:{x:hp.x,y:hp.y,z:hp.z},lp:{x:hp.x,y:hp.y,z:hp.z},rep:0};T0.q19d=D;T0.t=Math.max(T0.t,17.2);Q19.n.drone++;
+  try{bubSay(op.h,'드론 띄웁니다 — 바깥 수색!',2.2,'ok')}catch(e){}return D}
+function q19Ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function q19DroneEnd(T0,why){const D=T0.q19d;T0.q19d=null;const g=T0.q19g;if(g){g.visible=false;g.userData.beam.visible=false;g.userData.spot.visible=false}if(why==='recall')Q19.n.recall++;else Q19.n.land++;try{if(D&&D.op&&D.op.h.pose==='phone')D.op.h.setPose('kneel')}catch(e){}}
+function q19Report(T0,D){if(D.rep)return;D.rep=1;Q19.n.rep++;const lead=T0.men.find(m=>m.i===0);let n=0,best=null,bd=1e9;try{for(const a of zbLive()){const q=a.h&&a.h.root.position;if(!q)continue;const d=Math.hypot(q.x-D.S.x,q.z-D.S.z);if(d<24){n++;const dd=Math.hypot(q.x-T0.x,q.z-T0.z);if(dd<bd){bd=dd;best=q}}}}catch(e){}
+  let txt=`드론 수색 — 바깥 ${Math.round(D.S.R)}m 이상 없음.`;if(n&&best){Q19.n.threat++;let dir='';try{dir=roeDir(best.x-T0.x,best.z-T0.z)}catch(e){}txt=`드론 수색 — 감염체 ${n}! ${dir}쪽 ${Math.round(bd)}m.`;try{const P=FP3.pos;if(Math.hypot(P.x-T0.x,P.z-T0.z)<70)outNote(`<b>📡 ${T0.nm} 드론 보고</b><div>"${txt}"</div>`,3000)}catch(e){}}
+  try{if(lead&&lead.h.root.visible)bubSay(lead.h,'📡 '+txt,2.8,n?'warn':'ok')}catch(e){}}
+function q19DroneStep(T0,dt){const D=T0.q19d,g=T0.q19g;if(!D||!g)return;D.t+=dt;let [ph,dur]=Q19_PH[D.ph];while(D.t>=dur&&D.ph<Q19_PH.length){D.t-=dur;D.ph++;if(D.ph>=Q19_PH.length)break;[ph,dur]=Q19_PH[D.ph];D.from={x:g.position.x,y:g.position.y,z:g.position.z};if(ph==='back')q19Report(T0,D)}
+  if(D.ph>=Q19_PH.length){q19DroneEnd(T0,'land');return}const u=q19Ease(D.t/dur);const F=D.from;const hp=q19Hand(D.op);let x,y,z,yaw=g.rotation.y;
+  if(ph==='up'){x=F.x;z=F.z;y=F.y+(9-F.y)*u}
+  else if(ph==='out'){const ex=D.S.x+Math.cos(D.a0)*6,ez=D.S.z+Math.sin(D.a0)*6;x=F.x+(ex-F.x)*u;z=F.z+(ez-F.z)*u;y=F.y+(11-F.y)*u;yaw=Math.atan2(ex-F.x,ez-F.z)}
+  else if(ph==='scan'){const a=D.a0+D.t*1.12;x=D.S.x+Math.cos(a)*6;z=D.S.z+Math.sin(a)*6;y=11+Math.sin(D.t*2.1)*.25;yaw=Math.atan2(D.S.x-x,D.S.z-z)}
+  else if(ph==='back'){x=F.x+(hp.x-F.x)*u;z=F.z+(hp.z-F.z)*u;y=F.y+(6-F.y)*u;yaw=Math.atan2(hp.x-F.x,hp.z-F.z)}
+  else{x=F.x+(hp.x-F.x)*u;z=F.z+(hp.z-F.z)*u;y=F.y+(hp.y-F.y)*u}
+  const vx=(x-D.lp.x)/Math.max(dt,1e-3),vz=(z-D.lp.z)/Math.max(dt,1e-3);D.lp={x,y,z};g.position.set(x,y+Math.sin(T0.q19bob=(T0.q19bob||0)+dt*5)*.03,z);g.rotation.order='YXZ';g.rotation.y=yaw;
+  const sp=Math.hypot(vx,vz);g.rotation.x=Math.min(.32,sp*.045);g.rotation.z=Math.sin(D.t*3)*.03;const led=g.userData.led;led.visible=((D.t*2)|0)%2===0;
+  const night=q19Night()&&y>2.5;const beam=g.userData.beam,spot=g.userData.spot;beam.visible=spot.visible=night;if(night){const gy=.06;beam.scale.set(1,y-gy,1);beam.position.set(x,(y+gy)/2,z);spot.position.set(x,gy,z)}}
+/* ---------- 정찰조 걸음에 얹기: 총 자세 · 경례 멈춤 · 드론 ---------- */
+function q19SalNow(h,P,txt,man){if(!h)return;const prev={pose:h.pose,ry:h.root.rotation.y};try{loySal(h,P,txt)}catch(e){q19Err(e)}Q19.n.sal++;if(man)Q19.rest.push({h,t:2.3,pose:(man.home&&man.home.pose)||prev.pose,ry:man.home&&man.home.ry!=null?man.home.ry:prev.ry})}
+(function(){const b=window.q11PatStep;if(typeof b!=='function')return;window.q11PatStep=function(T0,dt,p,def){if(!q19On())return b.apply(this,arguments);
+  try{for(const m of T0.men)if(!m.h.q19)q19Arm(m.h,'ready')}catch(e){q19Err(e)}
+  /* 경례 멈춤: 셋이 차례로 돌아서서 경례 */if(T0.q19Hold>0&&!def&&T0.st!=='ret'&&T0.st!=='out'){T0.q19Hold-=dt;const far=Math.hypot(T0.x-p.x,T0.z-p.z);
+    for(const m of T0.men){const h=m.h;if(h.q19SalD!=null){h.q19SalD-=dt;if(h.q19SalD<=0){h.q19SalD=null;q19SalNow(h,p,m.i===0?T0.q19Txt:(m.i===1?'충성!':null),null)}}if(h.q19)h.q19.mode='sling';if(h.root.visible&&far<170)try{h.update(dt)}catch(e){}}
+    if(T0.q19d)try{q19DroneStep(T0,dt)}catch(e){q19Err(e)}return}
+  const D=T0.q19d;let op=null,idx=-1;if(D&&T0.st==='hold'&&!def){op=D.op;idx=T0.men.indexOf(op);if(idx>=0)T0.men.splice(idx,1)}
+  const was=T0.st;let r;try{r=b.apply(this,arguments)}finally{if(idx>=0)T0.men.splice(idx,0,op)}
+  try{/* 드론: 관측 멈춤이 시작될 때 두 번에 한 번(처음은 꼭) */if(T0.st==='hold'&&T0.q19St!=='hold'&&!def){T0.q19N=(T0.q19N||0)+1;const far=Math.hypot(T0.x-p.x,T0.z-p.z);if(T0.q19N%2===1&&far<170&&T0.vis)q19DroneGo(T0)}T0.q19St=T0.st;
+    if(T0.q19d){if(T0.st!=='hold'||def){q19DroneEnd(T0,'recall')}else{const o=T0.q19d.op;if(o){o.h.root.visible=T0.vis;if(o.h.pose!=='phone'&&T0.q19d.ph<Q19_PH.length)try{o.h.setPose('phone')}catch(e){}const g=T0.q19g;if(g)try{lifeFace(o.h,g.position.x,g.position.z)}catch(e){}if(T0.vis&&Math.hypot(T0.x-p.x,T0.z-p.z)<170)try{o.h.update(dt)}catch(e){}}q19DroneStep(T0,dt)}}
+    /* 총 자세: 걸을 때 경계 · 관측 때 무릎 쏴 둘은 겨눔 · 조장 무전·드론 조종은 멘다 */for(const m of T0.men){const f=m.h.q19;if(!f)continue;let mode='ready';if(m.h.salT>0)mode='sling';else if(T0.st==='hold'){mode=m.i===0?'sling':(T0.q19d&&T0.q19d.op===m?'sling':'aim')}f.mode=mode}}catch(e){q19Err(e)}return r}})();
+/* 관측반: 사수는 겨눔 · 무전병은 멘다 */
+(function(){const b=window.q11OPStep;if(typeof b!=='function')return;window.q11OPStep=function(O,dt,p,def){if(q19On())try{for(const m of O.men){if(!m.h.q19)q19Arm(m.h,m.home&&m.home.pose==='kneel'?'aim':'sling');const f=m.h.q19;f.mode=m.h.salT>0?'sling':(O.st==='ret'?'ready':(m.home&&m.home.pose==='kneel'?'aim':'sling'))}}catch(e){q19Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 🫡 다가가면 경례(권역) ---------- */
+function q19Can(){try{return q19On()&&typeof rkLoyal==='function'&&rkLoyal()&&!OUT.enc&&!(typeof IS!=='undefined'&&IS.on)&&!(typeof OWC!=='undefined'&&OWC.on)}catch(e){return false}}
+function q19SalZone(){if(!q19Can()||q11Def())return;const P=FP3.pos;const hon=rkHon();
+  for(const T0 of Q11.pat||[]){if(T0.q19Sal||T0.st==='ret'||T0.st==='out'||!T0.vis)continue;const near=T0.men.some(m=>m.h.root.visible&&Math.hypot(m.h.root.position.x-P.x,m.h.root.position.z-P.z)<9);if(!near)continue;
+    T0.q19Sal=1;T0.q19Hold=2.7;T0.q19Txt=`충성! ${hon}! ${T0.nm} 수색 정찰 중 — 이상 없습니다!`;T0.men.forEach((m,i)=>{m.h.q19SalD=i*.15});Q19.n.salG++}
+  const one=(L,first)=>{let said=false;for(const m of L||[]){const h=m.h;if(!h||m.q19Sal||!h.root.visible||m.tw)continue;const q=h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)>9)continue;m.q19Sal=1;q19SalNow(h,P,said?null:first,m);said=true;Q19.n.salS++}};
+  if(Q11.op&&Q11.op.st==='hold')one(Q11.op.men,`충성! ${hon}! 전방 관측반 — 이상 없습니다!`);if(Q11.ck)one(Q11.ck.men,`충성! ${hon}! 검문소 이상 없습니다!`)}
+function q19RestStep(dt){for(let i=Q19.rest.length-1;i>=0;i--){const r=Q19.rest[i];r.t-=dt;if(r.t>0)continue;Q19.rest.splice(i,1);try{if(r.pose&&r.h.pose!==r.pose)r.h.setPose(r.pose);r.h.root.rotation.y=r.ry}catch(e){}}}
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){const r=b.apply(this,arguments);try{if(q19On()&&q11ZoneA()){Q19.salT-=dt||0;if(Q19.salT<=0){Q19.salT=.2;q19SalZone()}q19RestStep(dt||0)}}catch(e){q19Err(e)}return r}})();
+/* 시내 쪽 검문소 경계병(219 q11City) */
+function q19SalCity(dt){const C=Q11.city;if(!C||SV3.scene!==C.sc||!q19Can())return;const P=FP3.pos;const hon=rkHon();let said=false;for(const m of C.men){const h=m.h;if(!h||m.q19Sal||!h.root.visible)continue;const q=h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)>9)continue;m.q19Sal=1;q19SalNow(h,P,said?null:`충성! ${hon}! 탕정역 방면 검문소 이상 없습니다!`,m);said=true;Q19.n.salS++}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(q19On()&&!(typeof ANX!=='undefined'&&ANX.on)){Q19.cT=(Q19.cT||0)-(dt||0);if(Q19.cT<=0){Q19.cT=.2;q19SalCity()}q19RestStep(dt||0)}}catch(e){q19Err(e)}return r}})();
+/* 방문(외출)마다 다시 경례할 수 있게 · 권역을 떠나면 드론 회수 */
+function q19Reset(){try{for(const T0 of Q11.pat||[]){T0.q19Sal=0;T0.q19Hold=0;for(const m of T0.men){m.h.q19SalD=null}if(T0.q19d)q19DroneEnd(T0,'recall')}for(const L of [Q11.op&&Q11.op.men,Q11.ck&&Q11.ck.men,Q11.city&&Q11.city.men])for(const m of L||[])m.q19Sal=0;Q19.rest.length=0}catch(e){q19Err(e)}}
+(function(){const b=window.vAnx3;if(typeof b!=='function')return;window.vAnx3=function(){try{q19Reset()}catch(e){}return b.apply(this,arguments)};try{if(SV3.views&&SV3.views.anx)SV3.views.anx=window.vAnx3}catch(e){}})();
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){try{q19Reset()}catch(e){}return b.apply(this,arguments)}})();
+/* 권역 첫 장면 예열(212·225): 소총·드론 재질을 미리 그려 둔다 — 드론이 처음 뜰 때 셰이더를 새로 만들지 않게 */
+(function(){const b=window.q17Proto;if(typeof b!=='function')return;window.q17Proto=function(sc){const L=b.apply(this,arguments);try{if(q19On()&&sc&&typeof ANX!=='undefined'&&ANX.W&&ANX.W.sc===sc&&(ANX.zk||'A')==='A'){const M=q19Mats();const cam=SV3.cam;const px=cam?cam.position.x:0,pz=cam?cam.position.z:0;const box=Q19.pg||(Q19.pg=new T.BoxGeometry(.2,.2,.2));
+  const put=(mat,rs,dx)=>{const m=new T.Mesh(box,mat);m.receiveShadow=!!rs;m.position.set(px+dx,-3,pz+.6);m.frustumCulled=false;sc.add(m);L.push(m)};put(M.gun,true,0);put(M.body,true,.4);put(M.rot,false,.8);put(M.led,false,1.2);put(M.beam,false,1.6);put(M.spot,false,2.0);Q19.n.warm=(Q19.n.warm||0)+1}}catch(e){q19Err(e)}return L}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🔭 수색대 — 경례 · 소총 수색 정찰 · 드론 수색(v20.19)','탕정역 방벽 바깥 정찰조는 소총을 두 손으로 들고 총구를 낮춘 경계 자세로 좌우를 훑으며 걷는다. 계급이 있으면 9m 안으로 다가갈 때 걸음을 멈추고 경례한다(관측반·검문소 경계병도). 멈춰 관측할 때 두 번에 한 번은 소총수가 정찰 드론을 띄워 바깥 30m 안팎을 돌며 훑고 돌아온다 — 밤엔 탐색등을 비추고, 돌아오면 조장이 무전으로 알린다(감염체가 보이면 수와 방향).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
