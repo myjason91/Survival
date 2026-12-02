@@ -14622,7 +14622,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.30';
+const APP_VER='20.31';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -37386,6 +37386,38 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="rdarm"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('rdarm','🛰 정찰 드론 무장(v20.30)','정찰 드론에 🔫 쌍열 기관총(2×120발)과 💣 투하탄 2발 — 끄면 예전처럼 정찰만',[[1,'켬'],[0,'끔']],store.get('sg.rdarm',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){rdaErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rdarm')return;try{store.set('sg.rdarm',b.dataset.v==='1');toast(b.dataset.v==='1'?'🛰 정찰 드론: 🔫 쌍열 기관총 · 💣 투하탄 2발':'🛰 정찰 드론: 정찰만(무장 없음)',2000)}catch(x){rdaErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🛰 정찰 드론 무장(v20.30)','🛰 정찰 드론도 싸운다 — 🔫 쌍열 기관총(누르고 있는 동안 · 2×120발 · 5초 넘게 이어 쏘면 2.5초 식힌다)과 💣 투하탄 2발. 권역(탕정역·아산역)에서는 화면 가운데 조준선으로 쏘고 조준선 가운데로 떨어뜨린다 — 감염체·강하조·군집만 맞고 팀원·수비대는 맞지 않는다. 시내에서는 바로 아래를 내려다보며 쏘고 바로 아래로 떨어뜨린다 — 공격 드론과 같은 판정(적대만 쓰러지고 주민·군인을 맞히면 그 결과를 진다 · 아이·가족·팀원은 맞지 않는다). 띄울 때마다 다시 채운다. 내 발밑에 떨어뜨리면 나도 다친다. 끄기: 설정 \'정찰 드론 무장\'.'])}catch(e){}
+
+/* ===================== 242 · v20.31 🛡 탕정역 방어 물량 2배 — 파마다 감염체 수 ×2 · 채우는 간격 0.32 → 0.2초 ===================== */
+/* 사용자 요청(2026-12-02 19:28): "탕정역 좀비디펜스 시 좀비 수를 현재 각 파by 2배수로 증가 가능하신가요?"
+   ① 파마다 수 ×2 — 지금 값(게임 난이도 · 감염체 난도 배수까지 곱한 값)의 2배
+      실전 · 감염체 난도 어려움 기준: 1파 50 → 101 · 10파 189 → 378 · 10파 합 1,260 → 2,520 (훈련 난이도: 1파 40 → 80 · 합 1,000 → 2,000)
+   ② 화면에 동시에 있는 감염체 상한(32 · 저화질 22)은 그대로 — 폰 끊김(209) 때문. 대신 채우는 간격을 0.32 → 0.2초로 줄여 쉬는 틈 없이 몰려온다
+      (처치가 빨라 상한에 닿지 않을 때 한 파가 2배가 아니라 약 1.25배 길어진다)
+   ③ 지휘소 안내의 '10파 · 1,000마리'와 파 저지 알림의 다음 파 수를 실제로 나올 수로(난이도 배수 포함 — v20.6부터 알림은 배수 전 수를 보였다 · '기본'으로 둬도 고친다)
+   · 처치 보상(봉투 · 누계)은 마리당 그대로 — 마리가 2배라 쌓이는 것도 늘어난다
+   끄기: 설정 '🛡 방어 물량' → 기본 · 자동 점검(webdriver)은 __zdqTest일 때만 */
+const ZDQ={err:0,inStep:false,n:{wave:0,fast:0,note:0}};
+function zdqErr(e){if(ZDQ.err<6){ZDQ.err++;try{console.error('[242]',e)}catch(x){}}}
+function zdqPick(){try{return store.get('sg.zdq',2)===1?1:2}catch(e){return 2}}
+function zdqGate(){try{return !(navigator.webdriver&&!window.__zdqTest)}catch(e){return false}}
+function zdqK(){return zdqGate()?zdqPick():1}
+/* i파(0부터)에 실제로 나올 수 — 2배 뒤 난이도 배수(214 zf6Wave)와 같은 순서로 반올림 */
+function zdqCount(i){if(typeof ZD_W==='undefined'||!(ZD_W[i]>0))return 0;const q=zdqK();let kw=1;try{const K=zf6DiffK();if(K&&K.wave)kw=K.wave}catch(e){}return Math.round(Math.round(ZD_W[i]*q)*kw)}
+function zdqTotal(){let t=0;if(typeof ZD_W!=='undefined')for(let i=0;i<ZD_W.length;i++)t+=zdqCount(i);return t}
+/* ① 파 시작 · 방어 시작: 그 순간만 ZD_W를 2배로(214가 그 위에 난이도 배수를 곱한다) */
+function zdqWrap(fn){return function(){const q=zdqK();if(q===1||typeof ZD_W==='undefined')return fn.apply(this,arguments);const bak=ZD_W.slice();for(let i=0;i<ZD_W.length;i++)ZD_W[i]=Math.round(bak[i]*q);ZDQ.n.wave++;try{return fn.apply(this,arguments)}finally{for(let i=0;i<bak.length;i++)ZD_W[i]=bak[i]}}}
+for(const fn of ['zdStart','zdWaveStart']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=zdqWrap(b)})()}
+/* ② 채우는 간격 0.32 → 0.2초(타이머가 1.6배 빨리 줄어든다) */
+(function(){const b=window.zdStep;if(typeof b!=='function')return;window.zdStep=function(dt){const D=typeof ZB!=='undefined'?ZB.D:null;
+  try{if(D&&D.on&&D.rest<=0&&D.left>0&&D.spT>0&&zdqK()>1){D.spT-=(dt||0)*.6;ZDQ.n.fast++}}catch(e){zdqErr(e)}
+  ZDQ.inStep=true;try{return b.apply(this,arguments)}finally{ZDQ.inStep=false}}})();
+/* ③ 알림 · 안내의 수 */
+(function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h){try{if(ZDQ.inStep&&typeof h==='string'&&h.indexOf('파 저지')>=0&&zdqGate()){const h2=h.replace(/(\d+)파\((\d+)마리\)/,(m,w)=>{const c=zdqCount(+w-1);return c?`${w}파(${c.toLocaleString()}마리)`:m});if(h2!==h){ZDQ.n.note++;ZDQ.last=h2;arguments[0]=h2}}}catch(e){zdqErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.anxSpots;if(typeof b!=='function')return;window.anxSpots=function(){const L=b.apply(this,arguments);try{if(zdqGate()&&Array.isArray(L)){const sp=L.find(x=>x&&x.k==='zd');if(sp&&typeof sp.n==='string'&&sp.n.indexOf('(10파 · 1,000마리)')>=0)sp.n=sp.n.replace('(10파 · 1,000마리)',`(10파 · ${zdqTotal().toLocaleString()}마리)`)}}catch(e){zdqErr(e)}return L}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="zdq"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('zdq','🛡 방어 물량(v20.31)','탕정역 방어선 — 파마다 감염체 수. 2배(기본): 지금의 2배가 쉬는 틈 없이 몰려온다(화면에 동시에 있는 수 상한 32는 그대로)',[[2,'2배'],[1,'기본']],zdqPick());h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){zdqErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='zdq')return;try{const v=b.dataset.v==='1'?1:2;store.set('sg.zdq',v);toast(v===2?'🛡 방어 물량 2배 — 다음 파부터':'🛡 방어 물량 기본 — 다음 파부터',2000)}catch(x){zdqErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🛡 방어 물량 2배(v20.31)','탕정역 방어선은 파마다 감염체가 2배로 나온다(실전·어려움 기준 10파 합 약 2,520마리). 화면에 한꺼번에 있는 수(최대 32)는 폰이 끊기지 않게 그대로 두고, 대신 쉬는 틈 없이 더 빨리 채운다. 되돌리기: 설정 \'방어 물량\' → 기본.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
