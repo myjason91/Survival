@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.34';
+const APP_VER='20.35';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -28394,8 +28394,12 @@ const RK_R=[
  {n:'소령',lv:12,ins:['m',1],perk:'검문소에서 탄약 보급 — 외출마다 한 번(쥔 총 탄 60 · 의약품 1)'},
  {n:'중령',lv:17,ins:['m',2],perk:'교전에 저격 지원 1명이 더 붙는다'},
  {n:'대령',lv:22,ins:['m',3],perk:'분대 지휘 — 지원조 4명 + 저격 지원'},
- {n:'준장',lv:28,ins:['s',1],perk:'새벽별 부대장 — 지원조 6명 + 저격 지원'}];
-const RK_MAXLV=30;
+ {n:'준장',lv:28,ins:['s',1],perk:'새벽별 부대장 — 지원조 6명 + 저격 지원'},
+ /* v20.35 장군 계급 확장(가상) */
+ {n:'소장',lv:32,ins:['s',2],perk:'연속 처치 유지 시간 +1초 · 지원조 6명 + 저격 지원'},
+ {n:'중장',lv:36,ins:['s',3],perk:'지원조 8명 + 저격 지원 · 훈장 보상 부품 +50%'},
+ {n:'대장',lv:40,ins:['s',4],perk:'새벽별 총사령관 — 거대 감염체 처치 부품 2배'}];
+const RK_MAXLV=40;
 const RK_ROLE={사격:'🎯 저격 요원',정찰:'🔭 첩보 요원',응급:'⛑ 의무 요원',체력:'💪 소탕 요원'};
 function rkErr(e){if(RK.err<6){RK.err++;try{console.error(e)}catch(x){}}}
 function rkOn(){try{if(navigator.webdriver&&!window.__rkTest)return false;return store.get('sg.rank',true)!==false}catch(e){return false}}
@@ -28498,7 +28502,7 @@ function loyStep(dt){LOY.t-=dt;if(LOY.t>0)return;LOY.t=.2;if(!OUT.on||!rkLoyal()
 (function(){const b=window.mlCheck;if(typeof b!=='function')return;window.mlCheck=function(sq){try{if(rkLoyal()&&sq&&sq.mem&&sq.mem.length){const P=FP3.pos;const hon=rkHon();sq.mem.forEach((m,i)=>{if(m.npc)m.npc.rkSal=1;loySal(m.h,P,i?null:`충성! ${hon} — 확인했습니다, 이상 없습니다!`)});LOY.n.curfew++;
       try{outNote(`<b>🫡 순찰대가 경례하고 길을 비켰다</b><div>새벽별 ${rkName()} — 통행금지 검문을 생략했다.</div>`,2800)}catch(e){}return}}catch(e){loyErr(e)}return b.apply(this,arguments)}})();
 /* ---------- 교전: 국군 지원조 ---------- */
-function loyAllies(){const r=rkR();return {n:[0,0,2,2,2,4,6][r]||0,sn:r>=4}}
+function loyAllies(){const r=rkR();return {n:[0,0,2,2,2,4,6,6,8,8][r]||0,sn:r>=4}}
 (function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){const r=b.apply(this,arguments);try{if(r&&rkLoyal()&&typeof IS!=='undefined'&&IS.on&&IS.alQ&&IS.k!=='law'){const A=loyAllies();if(A.n>0){const hon=rkHon();LOY.n.al+=A.n;
       for(let i=0;i<A.n;i++)IS.alQ.push({A:{n:'국군 지원조',r:`${rkName()} 지원 요청`,acc:.36,rok:true,id:'rkal'+i,gun:i%3===2?'k1a':'k2',say:i?null:`<b>🫡 국군 지원조 합류</b><div>"${hon}, 지원 왔습니다!" — ${A.n}명${A.sn?' + 저격 지원':''}</div>`},t:2.4+i*.5});
       if(A.sn){LOY.n.sn++;IS.alQ.push({A:{n:'저격 지원',r:'새벽별 저격조',acc:.6,rok:true,id:'rksn',gun:'k14'},t:3.6})}}}}catch(e){loyErr(e)}return r}})();
@@ -28525,8 +28529,8 @@ function agwDiamond(x,cx,cy,r){x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r*.72
 function agwFlower(x,cx,cy,r){for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;x.beginPath();x.ellipse(cx+Math.cos(a)*r*.5,cy+Math.sin(a)*r*.5,r*.45,r*.3,a,0,7);x.fill()}x.save();x.fillStyle='#8a8f96';x.beginPath();x.arc(cx,cy,r*.22,0,7);x.fill();x.restore()}
 function agwStar(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()}
 function agwRankTex(r){const k='rk'+r;if(AGW.tex[k])return AGW.tex[k];const c=document.createElement('canvas');c.width=192;c.height=128;const x=c.getContext('2d');x.fillStyle='#2e3328';x.fillRect(0,0,192,128);x.strokeStyle='#4a5040';x.lineWidth=6;x.strokeRect(3,3,186,122);x.setLineDash([6,5]);x.strokeStyle='#5c6450';x.lineWidth=2;x.strokeRect(10,10,172,108);x.setLineDash([]);
-  const I=RK_R[Math.max(0,Math.min(RK_R.length-1,r|0))].ins;const n=I[1];const sp=n===1?0:n===2?46:44;const g=x.createLinearGradient(0,20,0,108);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#a9b0b8');x.fillStyle=g;
-  for(let i=0;i<n;i++){const cx=96+(i-(n-1)/2)*sp,cy=64;if(I[0]==='d')agwDiamond(x,cx,cy,34);else if(I[0]==='m')agwFlower(x,cx,cy,30);else agwStar(x,cx,cy,40)}
+  const I=RK_R[Math.max(0,Math.min(RK_R.length-1,r|0))].ins;const n=I[1];const sp=n===1?0:n===2?46:n===3?48:43;const g=x.createLinearGradient(0,20,0,108);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#a9b0b8');x.fillStyle=g;
+  for(let i=0;i<n;i++){const cx=96+(i-(n-1)/2)*sp,cy=64;if(I[0]==='d')agwDiamond(x,cx,cy,34);else if(I[0]==='m')agwFlower(x,cx,cy,30);else agwStar(x,cx,cy,n>=4?23:n===3?26:n===2?30:40)}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;AGW.tex[k]=t;return t}
 function agwUnitTex(){if(AGW.tex.unit)return AGW.tex.unit;const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#14182a';x.beginPath();x.arc(96,96,92,0,7);x.fill();x.strokeStyle='#c9a54a';x.lineWidth=7;x.stroke();
   /* 어둠 위로 떠오르는 별(새벽) — 우리 디자인 */const g=x.createLinearGradient(0,60,0,150);g.addColorStop(0,'#1c2440');g.addColorStop(1,'#4a3a6a');x.fillStyle=g;x.beginPath();x.arc(96,96,80,0,7);x.fill();
@@ -37758,11 +37762,11 @@ const TCW_TX='data:image/webp;base64,UklGRoJ+AABXRUJQVlA4IHZ+AACwDgKdASoAAgACPm0
    · 진급 · 강등하면 그 자리에서 다시 입는다(175 agwRank 뒤) · 설정 '내 모습': 새벽별 전투(기본 — 예전 '새벽별 장교'였던 사람만 한 번 옮김) · 숯빛 장교복(175) · 챔피언 · 보통
    · 자동 점검(webdriver)은 기본을 옮기지 않는다(예전 점검은 그대로) · 이 판 점검은 직접 'tac'으로 바꾼다 */
 const TCW={err:0,tex:{},geo:{},list:new Set(),n:{dress:0,re:0,undress:0,cap:0}};
-const TCW_NM=['소위','중위','대위','소령','중령','대령','준장'];
+const TCW_NM=['소위','중위','대위','소령','중령','대령','준장','소장','중장','대장'];
 /* 헬멧 바깥 껍데기(타원체 · 메시 공간): 바인드 머리(모자 뺀 두피)를 2~3cm 띄워 감싼다 */
 const TCW_H={cx:0,cy:1.705,cz:.005,rx:.113,ry:.128,rz:.132};
 function tcwErr(e){if(TCW.err<6){TCW.err++;try{console.error('[245]',e)}catch(x){}}}
-function tcwRk(){try{return typeof agwRankNow==='function'?Math.max(0,Math.min(6,agwRankNow()|0)):0}catch(e){return 0}}
+function tcwRk(){try{return typeof agwRankNow==='function'?Math.max(0,Math.min(TCW_NM.length-1,agwRankNow()|0)):0}catch(e){return 0}}
 function tcwLook(){try{return store.get('sg.meLook',null)}catch(e){return null}}
 function tcwOn(){return tcwLook()==='tac'}
 try{if(!navigator.webdriver&&!store.get('sg.meLook2034',false)){store.set('sg.meLook2034',true);const v=store.get('sg.meLook',null);if(v==null||v==='agent')store.set('sg.meLook','tac')}}catch(e){}
@@ -37901,6 +37905,118 @@ function tcwUndress(h,quiet){const D=h&&h.tcwD;if(!D)return;try{h.mesh.material=
       const seg=s4Seg('melook','내 모습 (밖 3인칭·대피소)','새벽별 전투: 위장 전투복 · 방탄 헬멧 · 플레이트 캐리어 — 계급이 오를수록 헤드셋 · 무전기 · 야간투시경 · 지휘 태블릿 · 안테나가 늘고 준장은 4안 야간투시경 · 다음 장면부터',[['tac','새벽별 전투'],['agent','숯빛 장교복'],['champ','챔피언'],['std','보통']],cur);h=h.slice(0,s)+seg+h.slice(e+12)}}}catch(e){tcwErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='melook'||b.dataset.v!=='tac')return;e.preventDefault();e.stopPropagation();try{store.set('sg.meLook','tac');toast(`🪖 새벽별 전투(${TCW_NM[tcwRk()]}) — 다음에 밖에 나갈 때부터`,2200);if(typeof s4Render==='function')s4Render()}catch(x){tcwErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 새벽별 현대 전투복(v20.34)','내 모습의 기본은 새벽별 전투다 — 위장 전투복 · 방탄 헬멧 · 플레이트 캐리어(이름띠 \'새벽별\' · 계급 패치) · 코요테 장갑 · 무릎 보호대. 계급이 오를 때마다 장비가 늘어난다: 중위 헤드셋 · 지혈대 · 대위 무전기 · 소령 야간투시경 · 권총집 · 중령 지휘 태블릿 · 대령 목 스카프 · 긴 안테나 · 준장 4안 야간투시경 · 장성 별 패치. 숯빛 장교복 · 챔피언 · 보통은 설정 \'내 모습\'.'])}catch(e){}
+
+/* ===================== 246 · v20.35 🔥 전장 업그레이드 — 연속 처치 콤보 · 장군 계급 · 훈장 · 거대 감염체 · 돌발 사건 · 작전 명령 ===================== */
+/* 사용자 요청(2026-12-03 22:09): "전체적으로 더 재밌게 구성바랍니다 업그레이드^^" → 방향 넷 모두(전투 손맛 · 성장 · 보상 · 탕정역 공세 이벤트 · 스토리 작전) · 한 판 집중
+   ① 🔥 연속 처치: 감염체를 4.5초 안에 이어서 처치하면 콤보 — 3연속 ×2 · 6 ×3 · 10 ×4 · 15 ×5 · 끊기면 배수만큼 공적(오른쪽 위 콤보 숫자 · 남은 시간 막대 · 5 · 10 · 20 · 30 · 50 외침)
+   ② 🎖 장군 계급: 173에 소장(Lv32) · 중장(36) · 대장(40) — 소장 콤보 유지 +1초 · 중장 훈장 부품 +50% · 대장 거대 감염체 부품 2배
+   ③ 🏅 훈장 12종: 조건을 채우면 공적 + 부품 · 계급표(계급 칩) 아래에 목록
+   ④ 👹 거대 감염체: 196의 거대 감염체(예전엔 5 · 10단계만)가 상시 공세 3단계마다 한 마리 더 — 처치하면 보급점에 더해 부품 +12 · 공적 +8(체력 막대는 196 띠)
+   ⑤ ⚡ 돌발: 공세 중 75~120초마다 '질주 떼 급습'(196 돌진체 8) 또는 '공중 보급 투하'(보급 상자)
+   ⑥ 📻 작전 명령 '새벽 장막' 5단계(무전 이야기): 연속 처치 8 → 거대 감염체 격파 → 120마리 저지 → 공세 3단계 버티기 → 변이 지휘체(거대 감염체 체력 ×1.6 · 보라 표식) 격파 → 부품 +30 · 공적 +40 · 훈장
+   가상: 감염체 · 부대 · 작전 모두 게임 속 설정 · 가족 · 아이는 나오지 않는다 · 끄기: 설정 '전장 업그레이드' · 자동 점검(webdriver)은 __bupTest일 때만 */
+const BUP={err:0,c:{n:0,t:0,tier:1,xp:0},boss:null,stg:-1,evT:90,mdT:1,opT:0,n:{cmb:0,tier:0,end:0,boss:0,bossK:0,rush:0,drop:0,md:0,op:0}};
+const BUP_TIER=[[15,5],[10,4],[6,3],[3,2]];
+const BUP_SHOUT={5:'5연속!',10:'🔥 10연속!',20:'🔥🔥 20연속!',30:'💥 30연속 — 폭풍 사수!',50:'👑 50연속 — 전설!'};
+const BUP_MD=[
+ {k:'k100',g:'🧟',n:'첫 백 마리',d:'감염체 누계 100',f:Q=>Q.k>=100,xp:8,p:4},
+ {k:'k1000',g:'🏆',n:'경계선의 전설',d:'감염체 누계 1,000',f:Q=>Q.k>=1000,xp:30,p:20},
+ {k:'c10',g:'🔥',n:'연쇄 사격',d:'연속 처치 10',f:Q=>Q.best>=10,xp:8,p:4},
+ {k:'c30',g:'💥',n:'폭풍 사수',d:'연속 처치 30',f:Q=>Q.best>=30,xp:20,p:10},
+ {k:'hs50',g:'🎯',n:'명사수',d:'머리 명중 처치 50',f:Q=>Q.hs>=50,xp:12,p:6},
+ {k:'b1',g:'👹',n:'거인 사냥꾼',d:'거대 감염체 1',f:Q=>Q.boss>=1,xp:10,p:5},
+ {k:'b5',g:'⚔',n:'거인 학살자',d:'거대 감염체 5',f:Q=>Q.boss>=5,xp:25,p:12},
+ {k:'s10',g:'🛡',n:'철벽',d:'상시 공세 10단계',f:Q=>Q.stg>=10,xp:12,p:6},
+ {k:'s20',g:'🌙',n:'불침번',d:'상시 공세 20단계',f:Q=>Q.stg>=20,xp:25,p:12},
+ {k:'dr10',g:'🛸',n:'수거반장',d:'채집드론 회수 10회',f:Q=>Q.runs>=10,xp:12,p:6},
+ {k:'op',g:'📻',n:'새벽 장막',d:'작전 명령 5단계 완수',f:Q=>Q.op>=5,xp:0,p:0},
+ {k:'gen',g:'⭐',n:'별 둘',d:'소장 진급',f:Q=>Q.r>=7,xp:15,p:10}];
+const BUP_OP=[
+ {k:'cmb',n:8,t:'첫 신호',d:'연속 처치 8',s:'감염체 떼가 한 방향으로만 몰립니다. 누군가 부르는 것 같습니다 — 떼를 끊어 흐름을 확인해 주십시오.'},
+ {k:'boss',n:1,t:'거인을 눕혀라',d:'거대 감염체 격파',s:'떼 한가운데 큰 놈이 있습니다. 그놈이 움직이는 쪽으로 무리가 따라갑니다. 3단계마다 나타납니다.'},
+ {k:'kill',n:120,t:'숫자를 줄여라',d:'감염체 120 저지',s:'큰 놈 몸에서 낯선 발신 장치가 나왔습니다. 분석하는 동안 방벽 앞 숫자를 줄여 주십시오.'},
+ {k:'stage',n:3,t:'방벽 사수',d:'공세 3단계 버티기',s:'발신 장치는 누군가 감염체를 이끄는 데 씁니다. 신호원을 역추적 중입니다 — 세 단계만 버텨 주십시오.'},
+ {k:'boss2',n:1,t:'결전',d:'변이 지휘체 격파',s:'신호원이 스스로 방벽으로 옵니다. 떼를 이끌던 변이 지휘체입니다. 여기서 끝냅니다.'}];
+function bupErr(e){if(BUP.err<6){BUP.err++;try{console.error('[246]',e)}catch(x){}}}
+function bupOn(){try{if(navigator.webdriver&&!window.__bupTest)return false;return store.get('sg.bup',true)!==false}catch(e){return false}}
+function bupS(){const F=G.flags;if(!F.bup||typeof F.bup!=='object')F.bup={best:0,hs:0,boss:0,stg:0,md:{},op:{i:0,p:0,told:-1}};const S=F.bup;if(!S.md)S.md={};if(!S.op)S.op={i:0,p:0,told:-1};return S}
+function bupRk(){try{return G&&G.rk?G.rk.r|0:0}catch(e){return 0}}
+function bupWin(){return 4.5+(bupRk()>=7?1:0)}
+function bupSiege(){try{return !!(ZB.D&&ZB.D.on&&typeof zdContK==='function'&&zdContK())}catch(e){return false}}
+function bupHon(){try{return typeof rkHon==='function'?rkHon():'대장님'}catch(e){return '대장님'}}
+function bupParts(n){try{if(typeof ajtPartsAdd==='function')ajtPartsAdd(n)}catch(e){bupErr(e)}}
+/* ---------- ① 연속 처치 ---------- */
+function bupTierOf(n){for(const [a,t] of BUP_TIER)if(n>=a)return t;return 1}
+function bupShout(txt,big){const el=SV3&&SV3.el;if(!el)return;let s=document.getElementById('bupShout');if(s)s.remove();s=document.createElement('div');s.id='bupShout';s.className='bup-shout'+(big?' big':'');s.textContent=txt;el.appendChild(s);setTimeout(()=>{try{s.remove()}catch(e){}},1500)}
+function bupKill(a,by,head){const S=bupS();if(by==='me'){const c=BUP.c;if(c.t<=0){c.n=0;c.xp=0;c.tier=1}c.n++;c.t=bupWin();BUP.n.cmb++;if(head)S.hs=(S.hs|0)+1;
+    const t=bupTierOf(c.n);if(t>c.tier){c.tier=t;BUP.n.tier++;bupShout(`연속 처치 ×${t}`);try{SFX.mech('head')}catch(e){}}c.xp+=(c.tier-1)*.5;
+    if(BUP_SHOUT[c.n]){bupShout(BUP_SHOUT[c.n],true);try{vib(20)}catch(e){}}if(c.n>(S.best|0))S.best=c.n;bupOp('cmb',c.n);bupCmbUI()}
+  bupOp('kill',1);
+  if(a&&a.boss){const sp=a.bup===2;S.boss=(S.boss|0)+1;BUP.n.bossK++;if(BUP.boss===a)BUP.boss=null;const p=(sp?25:12)*(bupRk()>=9?2:1),xp=sp?20:8;bupParts(p);try{rkGain(xp,sp?'변이 지휘체 격파':'거대 감염체 격파')}catch(e){}
+    try{outNote(`<b>${sp?'👑 변이 지휘체 격파!':'👹 거대 감염체 격파!'}</b><div>부품 +${p} · 공적 +${xp}${sp?' — 떼를 이끌던 신호가 끊겼다.':' — 잔해에서 쓸 만한 부품을 건졌다.'}</div>`,3600);sv3Shake(.4);SND.boom(true,.5)}catch(e){}bupOp(sp?'boss2':'boss',1);if(!sp)bupOp('boss2',0);bupBossUI()}}
+function bupCmbEnd(){const c=BUP.c;const n=c.n,xp=Math.round(c.xp);c.t=0;BUP.n.end++;if(n>=3&&xp>0){try{rkGain(xp,`연속 처치 ${n}`)}catch(e){}try{toast(`🔥 연속 처치 ${n} — 공적 +${xp}`,1700)}catch(e){}}c.n=0;c.xp=0;c.tier=1;bupCmbUI()}
+function bupCmbUI(){const el=SV3&&SV3.el;let u=document.getElementById('bupCmb');const c=BUP.c;const show=!!el&&bupOn()&&c.t>0&&c.n>=2;if(!show){if(u)u.remove();return}
+  if(!u||u.parentNode!==el){if(u)u.remove();u=document.createElement('div');u.id='bupCmb';u.className='bup-cmb';u.innerHTML='<b></b><small></small><i><i></i></i>';el.appendChild(u)}
+  const k=c.n+'|'+c.tier;if(u._k!==k){u._k=k;u.firstChild.textContent=c.n;u.children[1].textContent=c.tier>1?`연속 ×${c.tier}`:'연속';u.className='bup-cmb t'+c.tier;u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop')}
+  u.lastChild.firstChild.style.width=Math.round(Math.max(0,c.t/bupWin())*100)+'%'}
+/* ---------- ④ 거대 감염체 ---------- */
+function bupBossLive(){try{return ZB.list.find(a=>a.boss&&!a.dead&&!a.gone)||null}catch(e){return null}}
+function bupBoss(special){try{const D=ZB.D;if(!D||!D.on||bupBossLive())return null;const w=zdW(D.L,74,(Math.random()-.5)*18);const q=zbFree(w.x,w.z,1)?w:zbSpotEast(D.L);if(!q)return null;const a=zbMk(ZB_T.boss?'boss':'elite',q.x,q.z);if(!a)return null;
+    a.bup=special?2:1;a.boss=a.boss||1;a.aggro=1;if(!ZB_T.boss){a.hp=a.max=120;a.sp=1.8;a.dmg=18;a.run=false;a.h.root.scale.multiplyScalar(1.5);try{a.h.setPose('limp',true)}catch(e){}}
+    if(special){a.nm='변이 지휘체';a.hp=a.max=Math.round(a.max*1.6);a.h.root.scale.multiplyScalar(1.15);try{const m=new T.MeshStandardMaterial({color:'#b34dff',emissive:'#b34dff',emissiveIntensity:1.6,roughness:.4});const o=new T.Mesh(new T.OctahedronGeometry(.13),m);o.position.set(0,2.25,0);o.castShadow=false;a.h.root.add(o);a.bupMk=o}catch(e){}}
+    BUP.boss=a;BUP.n.boss++;outNote(`<b>${special?'👑 변이 지휘체 출현!':'👹 거대 감염체 출현!'}</b><div>${special?'떼를 이끌던 놈이다 — 머리를 노린다.':'단단하다 — 머리를 노리면 3배 · 포탑 · 드론과 함께 집중 사격. 처치하면 부품을 건진다.'}</div>`,3400);try{SND.boom(true,.35);sv3Shake(.25);vib(30)}catch(e){}return a}catch(e){bupErr(e);return null}}
+function bupBossUI(){const a=BUP.boss;if(a&&(a.dead||a.gone))BUP.boss=null;else if(a&&a.bupMk)a.bupMk.rotation.y+=.08;const u=document.getElementById('bupBoss');if(u)u.remove()}
+/* ---------- ⑤ 돌발 ---------- */
+function bupRush(){try{const D=ZB.D;let n=0;for(let i=0;i<8;i++){if(zbLive().length>=zbCap()+6)break;const q=zbSpotEast(D.L);if(!q)continue;const fast=!!ZB_T.run;const a=zbMk(fast?'run':'sol',q.x,q.z);if(!a)continue;if(!fast){a.run=true;a.sp=3.1+Math.random()*.4;try{a.h.setPose('run',true)}catch(e){}}a.aggro=1;a.bupRush=1;n++}
+    if(n){BUP.n.rush++;outNote(`<b>⚡ 질주 떼 급습!</b><div>돌진체 ${n}마리가 방벽으로 뛰어온다 — 연속 처치 기회.</div>`,2800);try{vib(25)}catch(e){}}return n}catch(e){bupErr(e);return 0}}
+function bupDrop(){try{const D=ZB.D;if(!D||D.crate)return false;zdCrate();BUP.n.drop++;outNote('<b>🪂 공중 보급 투하</b><div>방벽 안쪽에 보급 상자가 내려왔다 — 다가가면 챙긴다.</div>',2800);return true}catch(e){bupErr(e);return false}}
+function bupEvent(){if(Math.random()<.55)return bupRush()?'rush':'';return bupDrop()?'drop':(bupRush()?'rush':'')}
+/* ---------- ⑥ 작전 명령 ---------- */
+function bupOpTell(){const S=bupS(),O=S.op;if(O.i>=BUP_OP.length||O.told===O.i)return;O.told=O.i;const Q=BUP_OP[O.i];BUP.n.op++;try{outNote(`<b>📻 작전 '새벽 장막' ${O.i+1}/${BUP_OP.length} — ${Q.t}</b><div>"${bupHon()}, 사령부입니다. ${Q.s}"<br><em>목표: ${Q.d}</em></div>`,6200)}catch(e){}}
+function bupOp(k,v){try{if(!bupOn())return;const S=bupS(),O=S.op;if(O.i>=BUP_OP.length)return;const Q=BUP_OP[O.i];if(Q.k!==k||O.told!==O.i)return;if(k==='cmb')O.p=Math.max(O.p|0,v);else O.p=(O.p|0)+v;
+    if(O.p>=Q.n){O.i++;O.p=0;const last=O.i>=BUP_OP.length;const xp=last?40:6,p=last?30:6;bupParts(p);try{rkGain(xp,`작전 '새벽 장막' ${O.i}단계`)}catch(e){}
+      try{outNote(last?`<b>🏁 작전 '새벽 장막' 완수!</b><div>"${bupHon()}, 신호가 완전히 끊겼습니다. 떼가 흩어집니다 — 탕정이 한숨 돌립니다."<br>부품 +${p} · 공적 +${xp} · 🏅 훈장 '새벽 장막'</div>`:`<b>✅ 작전 ${O.i}단계 완료 — ${Q.t}</b><div>부품 +${p} · 공적 +${xp}</div>`,last?6500:2600)}catch(e){}BUP.opT=last?0:3.5;try{save()}catch(e){}}}catch(e){bupErr(e)}}
+function bupOpTxt(){try{const O=bupS().op;if(O.i>=BUP_OP.length)return '📻 새벽 장막 완수';if(O.told!==O.i)return '';const Q=BUP_OP[O.i];return `📻 ${O.i+1}/${BUP_OP.length} ${Q.d} ${Math.min(O.p|0,Q.n)}/${Q.n}`}catch(e){return ''}}
+/* ---------- ③ 훈장 ---------- */
+function bupFacts(){const S=bupS();let k=0,runs=0;try{k=zbS().k|0}catch(e){}try{runs=(G.flags.col&&G.flags.col.runs)|0}catch(e){}return {k,best:S.best|0,hs:S.hs|0,boss:S.boss|0,stg:S.stg|0,runs,op:S.op.i|0,r:bupRk()}}
+function bupMedals(){const S=bupS();const Q=bupFacts();for(const M of BUP_MD){if(S.md[M.k]!=null)continue;let ok=false;try{ok=!!M.f(Q)}catch(e){}if(!ok)continue;S.md[M.k]=G.turn|0;BUP.n.md++;const p=Math.round(M.p*(bupRk()>=8?1.5:1));if(p)bupParts(p);if(M.xp)try{rkGain(M.xp,`훈장 '${M.n}'`)}catch(e){}
+    try{outNote(`<b>🏅 훈장 — ${M.g} ${M.n}</b><div>${M.d}${M.xp||p?` · 공적 +${M.xp} · 부품 +${p}`:''}</div>`,3400);SFX.mech('head')}catch(e){}try{save()}catch(e){}break}}
+function bupMedalHtml(){const S=bupS();const n=BUP_MD.filter(M=>S.md[M.k]!=null).length;return `<div class="bup-md"><b>🏅 훈장 ${n}/${BUP_MD.length}</b><small>최고 연속 처치 ${S.best|0} · 머리 명중 ${S.hs|0} · 거대 감염체 ${S.boss|0} · 최고 공세 ${S.stg|0}단계 · ${bupOpTxt()||"작전 '새벽 장막' 대기(탕정역 상시 공세에서 시작)"}</small><div>${BUP_MD.map(M=>`<span class="${S.md[M.k]!=null?'on':''}" title="${M.d}">${M.g} ${M.n}<em>${M.d}</em></span>`).join('')}</div></div>`}
+/* ---------- 걸음 ---------- */
+function bupTick(dt){if(!bupOn()||!G)return;const c=BUP.c;if(c.t>0){c.t-=dt;if(c.t<=0)bupCmbEnd();else bupCmbUI()}
+  const sg=bupSiege();
+  if(sg){const S=bupS();const st=zdStageK();if(BUP.stg<0)BUP.stg=st;else if(st>BUP.stg){BUP.stg=st;bupOp('stage',1);if(st%3===0&&S.op.i!==4)bupBoss(false)}if(st>(S.stg|0))S.stg=st;
+    /* 작전 무전 */if(BUP.opT>0)BUP.opT-=dt;else bupOpTell();
+    /* 결전: 변이 지휘체 */if(S.op.i===4&&S.op.told===4&&!bupBossLive()){BUP.spT=(BUP.spT==null?6:BUP.spT)-dt;if(BUP.spT<=0){BUP.spT=null;if(!bupBoss(true))BUP.spT=3}}
+    BUP.evT-=dt;if(BUP.evT<=0){BUP.evT=75+Math.random()*45;bupEvent()}}
+  else{BUP.stg=-1;if(BUP.boss&&(BUP.boss.dead||BUP.boss.gone||!ZB.list.includes(BUP.boss)))BUP.boss=null}
+  bupBossUI();BUP.mdT-=dt;if(BUP.mdT<=0){BUP.mdT=1;try{bupMedals()}catch(e){bupErr(e)}}}
+(function(){const b=window.zbKill;if(typeof b!=='function')return;window.zbKill=function(a,by,head){const was=a&&a.dead;const r=b.apply(this,arguments);try{if(a&&!was&&a.dead&&bupOn())bupKill(a,by,!!head)}catch(e){bupErr(e)}return r}})();
+(function(){const b=window.zbTick;if(typeof b!=='function')return;window.zbTick=function(dt){const r=b.apply(this,arguments);try{bupTick(dt)}catch(e){bupErr(e)}return r}})();
+/* 권역을 떠나 감염체가 치워지면 콤보 · 보스 표시도 치운다 */
+(function(){const b=window.zbClear;if(typeof b!=='function')return;window.zbClear=function(){const r=b.apply(this,arguments);try{BUP.boss=null;if(BUP.c.t>0)bupCmbEnd();bupBossUI();bupCmbUI()}catch(e){bupErr(e)}return r}})();
+/* 공세 띠 아래 작전 한 줄 */
+(function(){const b=window.zdUI;if(typeof b!=='function')return;window.zdUI=function(){const r=b.apply(this,arguments);try{const u=document.getElementById('zbHud');if(u&&bupOn()){const t=bupSiege()?bupOpTxt():'';let o=u.querySelector('.bup-op');if(!t){if(o)o.remove()}else{if(!o){o=document.createElement('small');o.className='bup-op';u.appendChild(o)}if(o.textContent!==t)o.textContent=t}}}catch(e){bupErr(e)}return r}})();
+/* 계급표 아래 훈장 */
+(function(){const b=window.rkPanel;if(typeof b!=='function')return;window.rkPanel=function(open){const r=b.apply(this,arguments);try{if(open&&bupOn()){const p=document.getElementById('rkPanel');if(p&&!p.querySelector('.bup-md')){const d=document.createElement('div');d.innerHTML=bupMedalHtml();p.appendChild(d.firstChild)}}}catch(e){bupErr(e)}return r}})();
+/* 설정 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="bup"')<0){const i=h.indexOf('data-k="zdmode"');const s=i>=0?h.lastIndexOf('<div class="seg"',i):-1;if(s>=0){let on=true;try{on=store.get('sg.bup',true)!==false}catch(e){}
+      h=h.slice(0,s)+s4Seg('bup','🔥 전장 업그레이드(v20.35)','연속 처치 콤보 · 훈장 · 거대 감염체 · 돌발 사건(질주 떼 · 공중 보급) · 작전 명령 \'새벽 장막\'',[['on','켬'],['off','끔']],on?'on':'off')+h.slice(s)}}}catch(e){bupErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='bup')return;e.preventDefault();e.stopPropagation();try{store.set('sg.bup',b.dataset.v!=='off');toast(b.dataset.v!=='off'?'🔥 전장 업그레이드 켬':'전장 업그레이드 끔',1600);if(typeof s4Render==='function')s4Render()}catch(x){bupErr(x)}},true);
+try{const st=document.createElement('style');st.textContent=`
+.bup-cmb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 226px);top:112px;z-index:30;pointer-events:none;text-align:right;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75);font-family:system-ui,sans-serif}
+.bup-cmb b{display:block;font-size:34px;font-weight:900;line-height:1}.bup-cmb small{display:block;font-size:11px;font-weight:800;opacity:.92}
+.bup-cmb>i{display:block;width:64px;height:4px;margin:3px 0 0 auto;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden}.bup-cmb>i>i{display:block;height:100%;background:#ffd23f}
+.bup-cmb.t2 b{color:#ffe07a}.bup-cmb.t3 b{color:#ffb347}.bup-cmb.t4 b{color:#ff7a3a}.bup-cmb.t5 b{color:#ff4a4a}
+.bup-cmb.pop b{animation:bupPop .22s ease-out}@keyframes bupPop{0%{transform:scale(1.55)}100%{transform:scale(1)}}
+.bup-shout{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:31;pointer-events:none;color:#ffe07a;font:900 20px system-ui,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.8);animation:bupUp 1.5s ease-out forwards;white-space:nowrap}
+.bup-shout.big{font-size:30px;color:#ff8a3a}@keyframes bupUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px) scale(1)}}
+.bup-boss{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:30;pointer-events:none;width:210px;text-align:center;color:#fff;font:800 12px system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.bup-boss>i{display:block;height:7px;margin-top:2px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);border-radius:4px;overflow:hidden}.bup-boss>i>i{display:block;height:100%;background:linear-gradient(90deg,#ff3b30,#ff8a3a);transition:width .15s}
+.zb-hud .bup-op{display:block;margin-top:2px;color:#9fe8c8;font-weight:700}
+.bup-md{margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}.bup-md>b{display:block;font-size:14px}.bup-md>small{display:block;opacity:.8;margin:2px 0 6px;font-size:11px}
+.bup-md>div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.bup-md span{padding:5px 6px;border-radius:8px;background:rgba(0,0,0,.28);font-size:12px;opacity:.45}.bup-md span.on{opacity:1;background:rgba(232,196,112,.22);outline:1px solid rgba(232,196,112,.6)}.bup-md span em{display:block;font-style:normal;font-size:10px;opacity:.8}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔥 전장 업그레이드(v20.35)','감염체를 4.5초 안에 이어서 처치하면 연속 처치 콤보(3 ×2 · 6 ×3 · 10 ×4 · 15 ×5) — 끊길 때 배수만큼 공적. 탕정역 상시 공세 3단계마다 거대 감염체(처치하면 부품 +12), 사이사이 질주 떼 급습 · 공중 보급 투하. 사령부 무전으로 작전 명령 \'새벽 장막\' 5단계가 이어진다. 훈장 12종은 계급 칩 → 계급표 아래. 준장 위로 소장(Lv32) · 중장(36) · 대장(40). 끄기: 설정 \'전장 업그레이드\'.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
