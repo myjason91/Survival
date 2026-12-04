@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.38';
+const APP_VER='20.39';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -38018,20 +38018,21 @@ try{const st=document.createElement('style');st.textContent=`
 .bup-md>div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.bup-md span{padding:5px 6px;border-radius:8px;background:rgba(0,0,0,.28);font-size:12px;opacity:.45}.bup-md span.on{opacity:1;background:rgba(232,196,112,.22);outline:1px solid rgba(232,196,112,.6)}.bup-md span em{display:block;font-style:normal;font-size:10px;opacity:.8}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🔥 전장 업그레이드(v20.35)','감염체를 4.5초 안에 이어서 처치하면 연속 처치 콤보(3 ×2 · 6 ×3 · 10 ×4 · 15 ×5) — 끊길 때 배수만큼 공적. 탕정역 상시 공세 3단계마다 거대 감염체(처치하면 부품 +12), 사이사이 질주 떼 급습 · 공중 보급 투하. 사령부 무전으로 작전 명령 \'새벽 장막\' 5단계가 이어진다. 훈장 12종은 계급 칩 → 계급표 아래. 준장 위로 소장(Lv32) · 중장(36) · 대장(40). 끄기: 설정 \'전장 업그레이드\'.'])}catch(e){}
 
-/* ===================== 247 · v20.36 계급 · 레벨 칩을 위쪽 줄(… 단추 오른쪽 빈자리)로 ===================== */
+/* ===================== 247 · v20.36 계급 · 레벨 칩을 위쪽 줄(… 단추 오른쪽)로 → v20.39 그 자리에 고정 ===================== */
 /* 사용자 요청(2026-12-04 12:53 · 화면 사진에 표시): "계급.레벨 표기를 좌측상단 표기한 곳으로 옮겨주세요"
-   — 화면 가운데 위에 떠 있던 칩(184가 엄지 자리로 옮긴 것)을 맨 윗줄의 … 단추와 오른쪽 칩 묶음 사이 빈자리에 한 줄로 붙인다
-   · 자리는 그때그때 잰다(… 단추 오른쪽 끝 +6 ~ 윗줄 오른쪽 묶음의 맨 왼쪽 −6) · 좁으면(104px 미만) 두 줄(계급 / 레벨)로 접는다 · 누르면 계급표는 그대로 */
-const RKT={err:0,n:0};
-function rktPlace(){try{const c=document.getElementById('rkChip');const el=SV3&&SV3.el;if(!c||!el||c.parentNode!==el)return false;const ER=el.getBoundingClientRect();
-    let L=0,top=6,hgt=40;for(const b of el.querySelectorAll('.hud>.iconbtn,.hud>button')){const r=b.getBoundingClientRect();if(r.width&&r.top-ER.top<30&&r.right-ER.left>L){L=r.right-ER.left;top=r.top-ER.top;hgt=r.height}}if(!L)L=254;
-    let R=ER.width;for(const b of el.querySelectorAll('#oBar>*')){const r=b.getBoundingClientRect();if(!r.width||r.top-ER.top>30)continue;if(r.left-ER.left>L&&r.left-ER.left<R)R=r.left-ER.left}
-    const w=Math.max(56,R-L-12);const tight=w<104;const h=tight?38:32;c.classList.add('rk-top');c.classList.toggle('rk-tight',tight);c.style.setProperty('inset',`${Math.round(top+(hgt-h)/2)}px auto auto ${Math.round(L+6)}px`,'important');c.style.setProperty('max-width',Math.round(w)+'px','important');c.style.setProperty('transform','none','important');RKT.n++;return true}catch(e){if(RKT.err++<4)try{console.error('[247]',e)}catch(x){}return false}}
+   (20:03 · 사진 2장) "계급/레벨 창이 위치가 깜빡깜빡하면서 계속 바껴서 정신 사나운데 특정 위치에 고정해 주세요. 게임 플레이 화면에 간섭 안받는 위치로요^^"
+   원인: 184 엄지 자리 · 182 정리 타이머가 칩의 inline left/top을 다시 쓰고(긴 이름 속성이 inline !important inset을 밀어냄) 247이 0.5초마다 되돌려 두 자리를 오갔다
+   처방: 자리를 inline이 아니라 스타일시트 !important 규칙으로 못박는다 — 맨 윗줄 … 단추 오른쪽 6px · 늘 두 줄(계급 / 레벨 · 46×38) · 화면마다 폭을 재서 모양을 바꾸지 않는다
+         · 왼쪽 값만 … 단추 끝을 한 번 재서 CSS 변수(--rkt-l)로 넘긴다(다른 코드가 inline을 지워도 기본값 260px로 같은 자리) · 누르면 계급표는 그대로 */
+const RKT={err:0,n:0,l:0};
+function rktPlace(){try{const c=document.getElementById('rkChip');const el=SV3&&SV3.el;if(!c||!el||c.parentNode!==el)return false;if(!c.classList.contains('rk-top'))c.classList.add('rk-top','rk-tight');
+    /* … 단추 오른쪽 끝(값이 바뀔 때만 다시 쓴다) */let L=0;const ER=el.getBoundingClientRect();for(const b of el.querySelectorAll('.hud>.iconbtn,.hud>button')){const r=b.getBoundingClientRect();if(r.width&&r.top-ER.top<30&&r.right-ER.left>L)L=r.right-ER.left}L=L?Math.round(L+6):260;
+    if(c.style.getPropertyValue('--rkt-l')!==L+'px')c.style.setProperty('--rkt-l',L+'px');RKT.l=L;RKT.n++;return true}catch(e){if(RKT.err++<4)try{console.error('[247]',e)}catch(x){}return false}}
 (function(){const b=window.rkChip;if(typeof b!=='function')return;window.rkChip=function(){const r=b.apply(this,arguments);rktPlace();return r}})();
-try{const st=document.createElement('style');st.textContent=`.sv3 .rk-chip.rk-top{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;height:32px;box-sizing:border-box;padding:3px 9px 6px;align-items:center;gap:4px;border-radius:12px}
-.rk-chip.rk-top .rk-bar{position:absolute;left:9px;right:9px;bottom:3px;width:auto;height:2px;margin:0}
-.sv3 .rk-chip.rk-top.rk-tight{display:grid;grid-template-columns:auto 1fr;column-gap:3px;row-gap:0;height:38px;padding:3px 6px 6px;font-size:10.5px;line-height:1.2;align-content:center;justify-items:center}
-.rk-chip.rk-top.rk-tight span{grid-column:1/3;opacity:.9}.rk-chip.rk-top.rk-tight em{position:absolute;right:2px;top:0;font-size:9px}`;document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.sv3 .rk-chip.rk-top{position:absolute!important;left:var(--rkt-l,260px)!important;top:calc(env(safe-area-inset-top,0px) + 7px)!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;max-width:none!important;width:auto!important;
+  display:grid!important;grid-template-columns:auto 1fr;column-gap:3px;row-gap:0;height:38px;box-sizing:border-box;padding:3px 6px 6px;font-size:10.5px;line-height:1.2;align-content:center;justify-items:center;white-space:nowrap;overflow:hidden;border-radius:12px;transition:none!important;animation:none!important}
+.rk-chip.rk-top .rk-bar{position:absolute;left:7px;right:7px;bottom:3px;width:auto;height:2px;margin:0}
+.rk-chip.rk-top span{grid-column:1/3;opacity:.9}.rk-chip.rk-top em{position:absolute;right:2px;top:0;font-size:9px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 248a · v20.37 새벽별반도체 학습 용어(생성 파일 — t3/tools-fab/terms.py) ===================== */
 /* [분야(0 기술 · 1 품질 · 2 CAPA · 3 설비 · 4 제조), 용어, 뜻] — 후공정 업계의 일반 지식만 · 회사 · 고객 이름 없음 */
