@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.48';
+const APP_VER='20.49';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -39670,6 +39670,53 @@ try{const st=document.createElement('style');st.textContent=`.org-chip{position:
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const K='<div class="s4-sec">교육용 모드</div>';if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="org"')<0&&h.indexOf(K)>=0&&typeof s4Seg==='function'){const on=store.get('sg.org',true)!==false;h=h.replace(K,s4Seg('org','합류 과정','민간인으로 시작 → 국군 자원 방어 → 새벽별 인사팀의 제안 → 서약(끄면 처음부터 요원)',[[1,'켬'],[0,'끔']],on?1:0)+K)}}catch(e){orgErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='org')return;try{store.set('sg.org',b.dataset.v==='1');ORG.onT=-1e9;toast(b.dataset.v==='1'?'합류 과정 켬 — 새 게임부터 민간인으로 시작한다':'합류 과정 끔 — 처음부터 새벽별 요원',2400)}catch(x){}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🌟 합류기 — 민간인에서 새벽별 소위로(v20.48)','새 게임은 평범한 민간인으로 시작한다. 계급 · 아지트 · 지하통로 · 안전가옥 · 점조직 · 전황판은 아직 없다. 대피소에서 처음 밖에 나가면 20초쯤 뒤 국군 방송이 나온다 — "침투조가 제방을 넘었다, 자원자는 검문소로." 검문소(미니맵 노란 별)에서 자원하면 구형 K2를 받고 국군 분대 넷과 함께 침투조 여섯을 두 차례에 걸쳐 막는다. 이기면 방어선을 돌던 사령관이 먼저 눈여겨보고, 곧 사복 차림의 새벽별 인사팀 요원이 다가온다. 이야기를 듣고 합류하면 폐업한 코인 빨래방 셔터 밑으로 — 지하에서 서약하고 위장 계급 소위가 된다(계급장은 진짜가 아니고 군번은 없다). 그때부터 잠겼던 것이 모두 열리고 가족은 생활동 가족 숙소에서 지낸다. "생각해 보겠다"고 하면 다음 외출에 다시 찾아온다. 방어에서 쓰러지면 다음 외출에 다시 모집한다. 하던 판은 이미 합류한 것으로 치고, 한 번 겪은 뒤 새 게임에서는 건너뛸 수 있다. 설정 \'합류 과정\'에서 끈다.'])}catch(e){}
+
+/* ===================== 260 · v20.49 🏚 아지트 거점 — 합류한 뒤에는 아지트에서 하루를 열고, 아지트로 돌아오고, 쓰러져도 아지트에서 눈을 뜬다 ===================== */
+/* 사용자 요청(2026-12-05 02:02) "새벽별 소속이 된 이후에는 대피소가 아닌 아지트가 기본 리셋(?)장소가 되게 해 주세요"
+   해석(사용자에게 알림 · "이견없으므로 진행"): 외출 출발 · '↩ 복귀' · 쓰러졌을 때 돌아오는 곳 = 아지트.
+     6시간마다의 사건 카드(배급 · 이웃 · 정전 같은 대피 교육 내용)는 대피소 장면 그대로 — 그것까지 옮기면 카드 내용과 장소가 맞지 않는다
+   켜지는 조건: 새벽별 소속(259) + 아지트가 열려 있음(178 on) + 걸어 다니는 지하 아지트(211)가 켜져 있음 + 그 외출의 시내에 빨래방이 지어져 있음
+   ① 출발: 대피소 문·행동 카드로 나가면 시내가 준비되는 대로 아지트 안(생활동 가족 숙소 앞 — 생활동이 없으면 입구 홀)에서 시작 — "지하통로로 아지트에 왔다". 지하통로 카드(228)로 나갈 때는 그대로
+   ② 복귀: 시내 위쪽 띠의 '↩ 대피소로'가 '↩ 아지트로'(거리도 아지트까지) — 누르면 아지트 안으로(외출은 이어진다 · 시간제면 거리만큼 시간이 든다 · 6m 안이면 걸어 들어감)
+      교전 중 · 차 안 · 방어 중 · 데려가는 사람이 있을 때는 예전처럼(대피소로 돌아가며 외출이 끝난다)
+   ③ 쓰러짐: 길거리 교전(116 · 124)에서 쓰러지면 대피소 의료실 대신 아지트로 옮겨진다(외출은 이어진다 · 시간제면 1시간)
+   ④ 일과 종료: 아지트 위쪽 띠의 '🌙 일과 종료'(두 번 눌러 확인) — 이번 외출을 마치고 정산(예전의 '대피소로 돌아가기'와 같은 처리). 대피소 문(녹색 기둥)까지 걸어가 들어가는 길도 그대로 있다
+   ⑤ 행동 카드 이름 '밖으로 나가 탐색' → '아지트로 내려가 출동'
+   끄기: 설정 '아지트 거점' · 자동 점검(webdriver)은 문 __hmbTest일 때만 */
+const HMB={err:0,pend:0,pendT:0,arr:'',cost:0,downT:-1e9,endT:-1e9,n:{start:0,back:0,walk:0,down:0,end:0,fall:0,arrive:0}};
+function hmbErr(e){if(HMB.err<8){HMB.err++;try{console.error('[260]',e)}catch(x){}}}
+function hmbOn(){try{if(navigator.webdriver&&!window.__hmbTest)return false;if(typeof eduOn==='function'&&eduOn())return false;if(store.get('sg.hmb',true)===false)return false;if(typeof orgIn==='function'&&!orgIn())return false;if(typeof dsbOn!=='function'||!dsbOn()||typeof ajtS!=='function')return false;const A=G?ajtS():null;return !!(A&&A.on)}catch(e){return false}}
+function hmbFront(){try{if(typeof AJT!=='undefined'&&AJT.front&&AJT.sc&&AJT.sc===OUT.scene)return AJT.front}catch(e){}return null}
+function hmbCanGo(){try{return hmbOn()&&!!hmbFront()&&OUT.on&&UI.screen==='outside'&&SV3.handles('outside')&&!(typeof IS!=='undefined'&&IS.on)&&!(typeof OWC!=='undefined'&&OWC.on)&&!(typeof APT!=='undefined'&&APT.on)&&!(typeof D2!=='undefined'&&D2.on&&!D2.end)&&typeof dsbCan==='function'&&dsbCan()}catch(e){return false}}
+function hmbDist(){const F=hmbFront();if(!F)return 0;return Math.hypot(FP3.pos.x-F.x,FP3.pos.z-F.z)}
+function hmbGo(kind){if(!hmbCanGo())return false;const d=hmbDist();let cost=0;if(OUT.timed){if(kind==='back')cost=Math.max(.25,Math.round(d/120*4)/4);else if(kind==='down')cost=1;if(cost)OUT.h=Math.max(0,OUT.h-cost)}
+  HMB.arr=kind;HMB.cost=cost;let ok=false;try{ok=!!dsbEnter('town')}catch(e){hmbErr(e)}if(!ok){HMB.arr='';if(cost)OUT.h+=cost;HMB.n.fall++;return false}HMB.n[kind]=(HMB.n[kind]|0)+1;return true}
+/* ① 출발 */
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(o){const r=b.apply(this,arguments);try{HMB.pend=0;if(o&&(o.mode==='card'||o.mode==='free')&&!(typeof Q20!=='undefined'&&Q20.pendTun)&&hmbOn()){HMB.pend=1;HMB.pendT=0}}catch(e){hmbErr(e)}return r}})();
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(HMB.pend){HMB.pendT+=dt||0;if(HMB.pendT>.3){if(hmbCanGo()){HMB.pend=0;hmbGo('start')}else if(HMB.pendT>12||!hmbOn())HMB.pend=0}}}catch(e){hmbErr(e)}return r}})();
+/* 도착: 어디에 서는지 · 무슨 말이 뜨는지 */
+(function(){const V=typeof SV3!=='undefined'&&SV3.views;const b=V&&V.dsb;if(typeof b!=='function')return;V.dsb=function(){const r=b.apply(this,arguments);try{const k=HMB.arr;if(k&&typeof DSB!=='undefined'&&DSB.on){HMB.arr='';HMB.n.arrive++;const wing=!!(DSB.W&&DSB.W.q20);const c=HMB.cost?` <small>(${HMB.cost}시간)</small>`:'';
+      if(k==='start'){if(wing){FP3.pos.set(9,0,-11.6);FP3.yaw=0;FP3.pitch=-.03}outNote(`<b>🌅 새벽별 아지트 — 여기서 하루를 연다</b><div>대피소에서 지하통로로 왔다. ${wing?'가족 숙소 앞이다 — ':''}지상은 입구 홀 서쪽 계단(위쪽 띠 ⇧ 지상으로) · 하루를 마치려면 🌙 일과 종료.</div>`,6200)}
+      else if(k==='down'){try{const me=M('me');me.hp=Math.max(me.hp,25)}catch(e){}outNote(`<b>🏥 눈을 뜨니 아지트다</b><div>요원들이 빨래방 지하로 옮겼다. 대피소 의료실이 아니라 여기가 돌아오는 곳이다${c} — 숨을 고르고 다시 나간다.</div>`,6200)}
+      else outNote(`<b>🏚 아지트로 복귀했다</b><div>${k==='walk'?'셔터 밑으로 내려왔다.':'서둘러 돌아왔다.'}${c} 외출은 이어진다 — 하루를 마치려면 위쪽 띠 🌙 일과 종료.</div>`,4600)}}catch(e){hmbErr(e)}return r}})();
+/* ② 복귀: 띠 · 단추 */
+(function(){const b=window.outBar;if(typeof b!=='function')return;window.outBar=function(){const r=b.apply(this,arguments);try{const bar=document.getElementById('oBar');if(bar&&hmbOn()&&hmbFront()){const btn=bar.querySelector('[data-g3=oback]');if(btn&&btn.textContent!=='↩ 아지트로')btn.textContent='↩ 아지트로';const num=bar.querySelector('span>b.num');if(num){const sp=num.parentNode;const h=`🏚 새벽별 아지트 <b class="num">${Math.round(hmbDist())}m</b>`;if(sp.innerHTML!==h)sp.innerHTML=h}}}catch(e){hmbErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3=oback]');if(!b)return;try{if(!hmbOn()||!hmbFront()||OUT.enc||(OUT.follow&&OUT.follow.length))return;if(!hmbCanGo())return;e.preventDefault();e.stopImmediatePropagation();hmbGo(hmbDist()<6?'walk':'back')}catch(x){hmbErr(x)}},true);
+/* ③ 쓰러짐 */
+for(const nm of ['isEnd','d2End']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(why){try{if(why==='down'&&hmbOn()&&hmbFront())HMB.downT=performance.now()}catch(e){}return b.apply(this,arguments)}}
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(why){try{if(why==='fast'&&performance.now()-HMB.downT<7000){HMB.downT=-1e9;if(hmbGo('down'))return}HMB.pend=0}catch(e){hmbErr(e)}return b.apply(this,arguments)}})();
+/* ④ 일과 종료(아지트 띠) */
+function hmbEnd(){if(typeof DSB==='undefined'||!DSB.on||!OUT.on||OUT.enc)return false;HMB.n.end++;try{if(typeof dsbRngEnd==='function')dsbRngEnd(true)}catch(e){}try{if(typeof ajtPanel==='function')ajtPanel(false)}catch(e){}try{if(typeof dsbVxPanel==='function')dsbVxPanel(false)}catch(e){}DSB.on=false;FP3.lock=false;try{if(DSB.mk){DSB.mk.forEach(s=>{if(s.parent)s.parent.remove(s)});DSB.mk.clear()}}catch(e){}
+  const F=hmbFront();try{if(F){FP3.pos.set(F.x,0,F.z);if(OUT.me)OUT.me.root.position.set(F.x,0,F.z)}}catch(e){}const go=()=>{try{outReturn('door')}catch(e){hmbErr(e)}};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+(function(){const b=window.dsbBar;if(typeof b!=='function')return;window.dsbBar=function(){const r=b.apply(this,arguments);try{const bar=document.getElementById('dsbBar');if(bar&&hmbOn()){let t=bar.querySelector('[data-hmb]');if(!t){t=document.createElement('button');t.dataset.hmb='end';const ref=bar.querySelector('[data-dsb=out]');bar.insertBefore(t,ref)}const arm=performance.now()-HMB.endT<4000;const tx=arm?'정말 마친다?':'🌙 일과 종료';if(t.textContent!==tx)t.textContent=tx;t.classList.toggle('hmb-arm',arm);/* 한 줄에 들어가게: 'B1' 칸을 접고 나가는 단추를 줄인다 */const out=bar.querySelector('[data-dsb=out]');if(out&&out.textContent!=='⇧ 지상')out.textContent='⇧ 지상';for(const sp of bar.querySelectorAll('span'))if(sp.textContent.indexOf('🏚')===0&&sp.style.display!=='none')sp.style.display='none'}}catch(e){hmbErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hmb]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(typeof DSB==='undefined'||!DSB.on||OUT.enc||OUT.busy)return;if(performance.now()-HMB.endT<4000){HMB.endT=-1e9;hmbEnd();return}HMB.endT=performance.now();outNote('<b>🌙 일과 종료</b><div>한 번 더 누르면 이번 외출을 마치고 정산한다(다음 6시간으로). 더 할 일이 있으면 그대로 둔다.</div>',3600);try{dsbBar()}catch(x){}}catch(x){hmbErr(x)}},true);
+/* ⑤ 행동 카드 이름 */
+try{const A=typeof ACTIONS!=='undefined'?ACTIONS.find(a=>a&&a.id==='explore'):null;if(A){const n0=A.n;Object.defineProperty(A,'n',{configurable:true,enumerable:true,get(){try{return hmbOn()?'아지트로 내려가 출동':n0}catch(e){return n0}}})}}catch(e){hmbErr(e)}
+/* 모양 · 설정 · 도움말 */
+try{const st=document.createElement('style');st.textContent=`#dsbBar [data-hmb]{border-color:rgba(255,210,122,.55)}#dsbBar [data-hmb].hmb-arm{background:#7a2a22;border-color:#ff8a7a;color:#fff}`;document.head.appendChild(st)}catch(e){}
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const K='<div class="s4-sec">교육용 모드</div>';if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="hmb"')<0&&h.indexOf(K)>=0&&typeof s4Seg==='function'){const on=store.get('sg.hmb',true)!==false;h=h.replace(K,s4Seg('hmb','아지트 거점','합류한 뒤에는 아지트에서 출발 · ↩ 아지트로 복귀 · 쓰러져도 아지트(끄면 예전처럼 대피소)',[[1,'켬'],[0,'끔']],on?1:0)+K)}}catch(e){hmbErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='hmb')return;try{store.set('sg.hmb',b.dataset.v==='1');toast(b.dataset.v==='1'?'아지트 거점 켬 — 아지트에서 출발하고 아지트로 돌아온다':'아지트 거점 끔 — 예전처럼 대피소가 거점',2400)}catch(x){}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏚 아지트 거점(v20.49)','새벽별에 합류하고 아지트가 열려 있으면 거점이 대피소에서 아지트로 바뀐다. ① 대피소에서 밖으로 나가면 지하통로를 지나 아지트 안(가족 숙소 앞)에서 하루를 연다 — 지상은 입구 홀 서쪽 계단. ② 시내 위쪽 띠의 단추가 \'↩ 아지트로\'가 되고 거리도 아지트까지로 나온다. 누르면 아지트로 돌아오고 외출은 이어진다(시간제면 거리만큼 시간이 든다). 교전 중이거나 데려가는 사람이 있으면 예전처럼 대피소로 간다. ③ 길거리 교전에서 쓰러지면 대피소 의료실이 아니라 아지트에서 눈을 뜬다. ④ 하루를 마치려면 아지트 위쪽 띠의 🌙 일과 종료(두 번) — 6시간마다의 사건 카드는 지금처럼 대피소 장면에서 나온다. 대피소 문(녹색 기둥)까지 걸어가 들어가는 길도 그대로다. 설정 \'아지트 거점\'에서 끈다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
