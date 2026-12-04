@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.41';
+const APP_VER='20.42';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -23053,6 +23053,8 @@ if(typeof HELP84!=='undefined')HELP84.push(['🔫 총기 그래픽(v13.0)','1인
    · 팀 화면(👥)에 레벨·경험치 막대·가진 스킬·다음 스킬. 이름표에 Lv. 판에 저장(G.team[].xp · lv)
    끄기: localStorage sg.tlv=false(경험치·스킬 모두 멈춤 — 레벨은 남는다) */
 const TLV={xp:[0,30,75,140,230,350],err:0,used:{},t:{},pend:[],sayT:0};
+/* v20.42: 만렙 50 — Lv6까지는 예전 표 그대로, Lv7부터 다음 레벨까지 60 + 8×(레벨−6)씩(Lv50 = 10,558) */
+const TLV_MAX=50;(function(){let x=TLV.xp[5];for(let n=6;n<TLV_MAX;n++){x+=60+8*(n-6);TLV.xp.push(x)}})();
 function tlvOn(){try{return store.get('sg.tlv',true)!==false&&!(navigator.webdriver&&!window.__tlvTest)}catch(e){return true}}
 function tlvErr(e){if(TLV.err<4){TLV.err++;console.error(e)}}
 const TLV_SK={
@@ -23060,14 +23062,23 @@ const TLV_SK={
   응급:[{n:'넉넉한 구급낭',t:'p',d:'교전을 시작할 때 구급 +1'},{n:'자동 응급 처치',t:'a',d:'밖에서 다친 사람(나 포함)을 45초마다 +12 회복'},{n:'지혈 달인',t:'p',d:'팀원이 중상을 버티는 시간 +60초 · 내 출혈을 12초 뒤 멈춘다'},{n:'현장 처치',t:'a',d:'자동 회복이 +20 · 30초마다로'},{n:'소생',t:'a',d:'외출마다 한 번, 전사 직전의 팀원을 붙잡아 살린다'}],
   정찰:[{n:'밝은 눈',t:'a',d:'110m 안 숨은 물자를 먼저 알아채 알려 준다'},{n:'위험 감지',t:'a',d:'50m 안 적대 인물을 10초마다 머리 위에 표시'},{n:'은밀 기동',t:'p',d:'적 점령지 발각 게이지가 30% 느리게 찬다'},{n:'선제 발견',t:'a',d:'교전 첫 무리가 1.5초 더 허둥댄다'},{n:'매의 눈',t:'a',d:'위험 감지가 80m · 6초마다로'}],
   체력:[{n:'방패막이',t:'a',d:'9m 안에서 내가 맞는 피해의 15%를 대신 받는다'},{n:'버팀목',t:'p',d:'다른 팀원이 받는 피해 −10%'},{n:'강골',t:'p',d:'대신 받는 피해 25% · 교전 체력 +2'},{n:'불굴',t:'a',d:'외출마다 한 번, 중상이 될 타격을 버텨 낸다'},{n:'철벽',t:'p',d:'대신 받는 피해 35% · 다른 팀원 피해 −20%'}]};
-function tlvLv(d){return clamp((d&&d.lv)|0||1,1,6)}
+function tlvLv(d){return clamp((d&&d.lv)|0||1,1,TLV_MAX)}
+/* 숙련 0~1: Lv6까지 0(예전 수치 그대로) → Lv50에서 1. 스킬 다섯 개는 Lv2~6에 열리고, 그 뒤로는 레벨마다 수치가 커진다 */
+function tlvM(d){return Math.max(0,tlvLv(d)-6)/(TLV_MAX-6)}
+/* 외출마다 쓸 수 있는 횟수(소생 · 불굴): 1 → Lv30 2 → Lv50 3 */function tlvUses(d){const lv=tlvLv(d);return 1+(lv>=30?1:0)+(lv>=TLV_MAX?1:0)}
+/* 지금 숙련으로 커진 수치 한 줄(팀 화면) */
+function tlvMsTxt(d){const m=tlvM(d),P=x=>Math.round(x*100),F=x=>Math.round(x*10)/10;if(m<=0)return'';const r=d.role;
+  if(r==='사격')return`교전 명중 +${P(.44+.56*m)}% · 교전 체력 +${1+Math.round(3*m)} · 엄호 ${F(8-4*m)}초 · 제압 ${F(20-10*m)}초마다`;
+  if(r==='응급')return`자동 회복 +${20+Math.round(20*m)} · ${F(30-15*m)}초마다 · 구급 +${1+Math.round(2*m)} · 지혈 ${F(12-7*m)}초 · 소생 ${tlvUses(d)}회`;
+  if(r==='정찰')return`숨은 물자 ${Math.round(110+90*m)}m · 위험 감지 ${Math.round(80+60*m)}m ${F(6-3*m)}초마다 · 발각 −${P(.3+.3*m)}% · 허둥댐 ${F(1.5+1.5*m)}초`;
+  if(r==='체력')return`대신 받는 피해 ${P(.35+.25*m)}% · 다른 팀원 피해 −${P(.2+.25*m)}% · 교전 체력 +${2+Math.round(4*m)} · 불굴 ${tlvUses(d)}회`;return''}
 function tlvHas(role,lv){try{for(const m of tmLive()){const d=m.d;if(d.role===role&&tlvLv(d)>=lv&&d.st!=='crit'&&d.st!=='away')return m}}catch(e){}return null}
 function tlvSkills(d){const L=TLV_SK[d.role]||[];return L.slice(0,tlvLv(d)-1)}
 function tlvNext(d){const L=TLV_SK[d.role]||[];return L[tlvLv(d)-1]||null}
 function tlvSay(m,txt){try{if(m&&m.h&&m.h.root.visible&&typeof bubSay==='function')bubSay(m.h,txt,2.4,'ok')}catch(e){}}
 /* ---------- 경험치 ---------- */
-function tlvGain(n,why){if(!tlvOn()||!n)return 0;let got=0;const ups=[];try{for(const m of tmLive()){const d=m.d;if(d.st==='crit'||d.st==='away'||d.st==='kia')continue;d.xp=(d.xp|0)+n;got++;let lv=tlvLv(d);while(lv<6&&d.xp>=TLV.xp[lv]){lv++;const sk=(TLV_SK[d.role]||[])[lv-2];ups.push({m,lv,sk})}if(lv!==tlvLv(d)){d.lv=lv;try{tmTag(m)}catch(e){}}}}catch(e){tlvErr(e)}
-  if(got){/* 미션 완료 알림 뒤에 뜨게 조금 늦춘다 */TLV.pend.push({t:2.6,fn:()=>{try{if(!OUT.on)return;if(ups.length){const u=ups[ups.length-1];outNote(`<b>⭐ ${ups.map(x=>x.m.d.nm+' Lv '+x.lv).join(' · ')}</b><div>${u.sk?`새 스킬 [${u.sk.t==='a'?'자동':'패시브'}] <b>${u.sk.n}</b> — ${u.sk.d}`:'레벨이 올랐다'} · 팀 화면(👥)에서 본다.</div>`,5200);tlvSay(u.m,'더 잘할 수 있을 것 같아요!');try{vib([30,40,30])}catch(e){}}try{save()}catch(e){}}catch(e){tlvErr(e)}}})}return got}
+function tlvGain(n,why){if(!tlvOn()||!n)return 0;let got=0;const ups=[];try{for(const m of tmLive()){const d=m.d;if(d.st==='crit'||d.st==='away'||d.st==='kia')continue;d.xp=(d.xp|0)+n;got++;let lv=tlvLv(d);while(lv<TLV_MAX&&d.xp>=TLV.xp[lv]){lv++;const sk=(TLV_SK[d.role]||[])[lv-2];ups.push({m,lv,sk})}if(lv!==tlvLv(d)){d.lv=lv;try{tmTag(m)}catch(e){}}}}catch(e){tlvErr(e)}
+  if(got){/* 미션 완료 알림 뒤에 뜨게 조금 늦춘다 */TLV.pend.push({t:2.6,fn:()=>{try{if(!OUT.on)return;if(ups.length){const u=ups[ups.length-1];outNote(`<b>⭐ ${ups.map(x=>x.m.d.nm+' Lv '+x.lv).join(' · ')}</b><div>${u.sk?`새 스킬 [${u.sk.t==='a'?'자동':'패시브'}] <b>${u.sk.n}</b> — ${u.sk.d}`:`숙련이 올라 스킬이 더 강해졌다 — ${tlvMsTxt(u.m.d)}`} · 팀 화면(👥)에서 본다.</div>`,5200);tlvSay(u.m,'더 잘할 수 있을 것 같아요!');try{vib([30,40,30])}catch(e){}}try{save()}catch(e){}}catch(e){tlvErr(e)}}})}return got}
 (function(){const w=(nm,fn)=>{const b=window[nm];if(typeof b!=='function')return;window[nm]=function(){let pre=null;try{pre=fn.pre?fn.pre.apply(this,arguments):null}catch(e){}const r=b.apply(this,arguments);try{fn.post.call(this,arguments,pre)}catch(e){tlvErr(e)}return r}};
   w('misDone',{post:a=>{if(a[0])tlvGain(12,'미션')}});
   w('mxClear',{pre:()=>typeof MX!=='undefined'&&!!MX.cur,post:(a,had)=>{if(a[0]&&had)tlvGain(14,'미션')}});
@@ -23075,31 +23086,31 @@ function tlvGain(n,why){if(!tlvOn()||!n)return 0;let got=0;const ups=[];try{for(
   w('owcEnd',{pre:()=>typeof OWC!=='undefined'&&OWC.on&&!OWC.done,post:(a,live)=>{if(live&&a[0])tlvGain(OWC.k==='fort'?30:16,'교전')}})})();
 /* 이름표에 레벨 */(function(){const b=window.tmTag;if(typeof b!=='function')return;window.tmTag=function(m){const r=b.apply(this,arguments);try{const lv=tlvLv(m.d);if(lv>1&&m.tagL&&!/Lv\d/.test(m.tagL))m.tagL+=' · Lv'+lv}catch(e){}return r}})();
 /* ---------- 교전: 패시브 ---------- */
-(function(){const b=window.tmOwcJoin;if(typeof b!=='function')return;window.tmOwcJoin=function(){const r=b.apply(this,arguments);try{if(tlvOn()&&typeof OWC!=='undefined'){let med=0;for(const a of OWC.al||[]){const m=a.team;if(!m||a.tlv)continue;a.tlv=1;const d=m.d,lv=tlvLv(d);if(d.role==='사격'){a.accK=(a.accK||1)*(1+(lv>=2?.12:0)+(lv>=4?.12:0)+(lv>=6?.2:0));if(lv>=4)a.hp+=1}if(d.role==='체력'&&lv>=4)a.hp+=2;if(d.role==='응급'&&lv>=2)med++}if(med&&!OWC.tlvMed){OWC.tlvMed=1;OWC.med=(OWC.med||0)+med}TLV.t.cov=4;TLV.t.sup=12}}catch(e){tlvErr(e)}return r}})();
-/* 정찰 Lv5: 첫 무리가 더 허둥댄다 */(function(){const b=window.owcWave;if(typeof b!=='function')return;window.owcWave=function(i){const r=b.apply(this,arguments);try{if(i===0&&tlvOn()){const m=tlvHas('정찰',5);if(m)owcLater(2.2,()=>{try{if(!OWC.on||OWC.done)return;let n=0;for(const a of OWC.en)if(a.side==='en'&&a.st!=='down'&&!a.prot){a.flinch=Math.max(a.flinch||0,0)+1.5;n++}if(n)owcSay('팀원 '+m.d.nm,'먼저 봤어요 — 지금이에요!',1)}catch(e){}})}}catch(e){tlvErr(e)}return r}})();
+(function(){const b=window.tmOwcJoin;if(typeof b!=='function')return;window.tmOwcJoin=function(){const r=b.apply(this,arguments);try{if(tlvOn()&&typeof OWC!=='undefined'){let med=0;for(const a of OWC.al||[]){const m=a.team;if(!m||a.tlv)continue;a.tlv=1;const d=m.d,lv=tlvLv(d);if(d.role==='사격'){a.accK=(a.accK||1)*(1+(lv>=2?.12:0)+(lv>=4?.12:0)+(lv>=6?.2:0)+.56*tlvM(d));if(lv>=4)a.hp+=1+Math.round(3*tlvM(d))}if(d.role==='체력'&&lv>=4)a.hp+=2+Math.round(4*tlvM(d));if(d.role==='응급'&&lv>=2)med+=1+Math.round(2*tlvM(d))}if(med&&!OWC.tlvMed){OWC.tlvMed=1;OWC.med=(OWC.med||0)+med}TLV.t.cov=4;TLV.t.sup=12}}catch(e){tlvErr(e)}return r}})();
+/* 정찰 Lv5: 첫 무리가 더 허둥댄다 */(function(){const b=window.owcWave;if(typeof b!=='function')return;window.owcWave=function(i){const r=b.apply(this,arguments);try{if(i===0&&tlvOn()){const m=tlvHas('정찰',5);if(m)owcLater(2.2,()=>{try{if(!OWC.on||OWC.done)return;let n=0;for(const a of OWC.en)if(a.side==='en'&&a.st!=='down'&&!a.prot){a.flinch=Math.max(a.flinch||0,0)+1.5+1.5*tlvM(m.d);n++}if(n)owcSay('팀원 '+m.d.nm,'먼저 봤어요 — 지금이에요!',1)}catch(e){}})}}catch(e){tlvErr(e)}return r}})();
 /* ---------- 피해: 체력 · 응급 ---------- */
-(function(){const b=window.hurt;if(typeof b!=='function')return;window.hurt=function(t,n){try{if(t==='me'&&n>=2&&tlvOn()&&typeof OUT!=='undefined'&&OUT.on&&!TLV.inHurt){const m=tlvHas('체력',2);if(m&&m.d.st==='ok'&&m.h&&Math.hypot(m.h.root.position.x-FP3.pos.x,m.h.root.position.z-FP3.pos.z)<9){const lv=tlvLv(m.d);const k=lv>=6?.35:lv>=4?.25:.15;const take=n*k;if(take>=1){n=n-take;TLV.inHurt=1;try{tmHurt(m,take*.5,'대신 막아섰다.')}finally{TLV.inHurt=0}if((TLV.sayT||0)<=0){TLV.sayT=9;tlvSay(m,'제가 막을게요!')}}}}}catch(e){tlvErr(e)}return b.call(this,t,n)}})();
-(function(){const b=window.tmHurt;if(typeof b!=='function')return;window.tmHurt=function(m,dmg,why){try{if(tlvOn()&&m&&m.d&&m.d.st!=='kia'){const d=m.d;/* 버팀목·철벽 */const tk=tlvHas('체력',3);if(tk&&tk!==m)dmg*=tlvLv(tk.d)>=6?.8:.9;/* 불굴: 중상이 될 타격을 한 번 버틴다 */if(d.role==='체력'&&tlvLv(d)>=5&&!TLV.used['grit'+d.id]&&d.st!=='crit'&&dmg<150){const k=d.role==='체력'?.75:1;if(d.hp-dmg*k<25){TLV.used['grit'+d.id]=1;dmg=Math.max(0,(d.hp-27)/k);tlvSay(m,'아직… 괜찮습니다!');try{outNote(`<b>💪 ${d.nm} — 불굴</b><div>쓰러질 타격을 버텨 냈다(외출마다 한 번).</div>`,3200)}catch(e){}}}}}catch(e){tlvErr(e)}const st0=m&&m.d?m.d.st:'';const r=b.call(this,m,dmg,why);try{if(tlvOn()&&m&&m.d&&m.d.st==='crit'&&st0!=='crit'&&m.bleed!=null){const md=tlvHas('응급',4);if(md&&md!==m)m.bleed+=60}}catch(e){tlvErr(e)}return r}})();
-/* 응급 Lv6 소생 */(function(){const b=window.tmKia;if(typeof b!=='function')return;window.tmKia=function(m){try{if(tlvOn()&&m&&m.d&&m.d.st!=='kia'&&!TLV.used.revive&&!/직격/.test(m.why||'')){const md=tlvHas('응급',6);if(md&&md!==m){TLV.used.revive=1;m.d.st='crit';m.d.hp=Math.max(m.d.hp,12);m.bleed=90;tlvSay(md,'안 돼요 — 붙잡았어요!');try{outNote(`<b>⛑ ${md.d.nm} — 소생</b><div>${m.d.nm} 씨의 숨이 돌아왔다. 90초 안에 처치하거나 구급차를 부른다(외출마다 한 번).</div>`,5200)}catch(e){}return}}}catch(e){tlvErr(e)}return b.apply(this,arguments)}})();
-/* 정찰 Lv4: 적 점령지 발각 배율(109가 묻는다) */function tlvFortK(){try{return tlvOn()&&tlvHas('정찰',4)?.7:1}catch(e){return 1}}
+(function(){const b=window.hurt;if(typeof b!=='function')return;window.hurt=function(t,n){try{if(t==='me'&&n>=2&&tlvOn()&&typeof OUT!=='undefined'&&OUT.on&&!TLV.inHurt){const m=tlvHas('체력',2);if(m&&m.d.st==='ok'&&m.h&&Math.hypot(m.h.root.position.x-FP3.pos.x,m.h.root.position.z-FP3.pos.z)<9){const lv=tlvLv(m.d);const k=(lv>=6?.35:lv>=4?.25:.15)+.25*tlvM(m.d);const take=n*k;if(take>=1){n=n-take;TLV.inHurt=1;try{tmHurt(m,take*.5,'대신 막아섰다.')}finally{TLV.inHurt=0}if((TLV.sayT||0)<=0){TLV.sayT=9;tlvSay(m,'제가 막을게요!')}}}}}catch(e){tlvErr(e)}return b.call(this,t,n)}})();
+(function(){const b=window.tmHurt;if(typeof b!=='function')return;window.tmHurt=function(m,dmg,why){try{if(tlvOn()&&m&&m.d&&m.d.st!=='kia'){const d=m.d;/* 버팀목·철벽 */const tk=tlvHas('체력',3);if(tk&&tk!==m)dmg*=(tlvLv(tk.d)>=6?.8:.9)-.25*tlvM(tk.d);/* 불굴: 중상이 될 타격을 한 번 버틴다 */if(d.role==='체력'&&tlvLv(d)>=5&&(TLV.used['grit'+d.id]|0)<tlvUses(d)&&d.st!=='crit'&&dmg<150){const k=d.role==='체력'?.75:1;if(d.hp-dmg*k<25){TLV.used['grit'+d.id]=(TLV.used['grit'+d.id]|0)+1;dmg=Math.max(0,(d.hp-27)/k);tlvSay(m,'아직… 괜찮습니다!');try{outNote(`<b>💪 ${d.nm} — 불굴</b><div>쓰러질 타격을 버텨 냈다(외출마다 ${tlvUses(d)}번 가운데 ${TLV.used['grit'+d.id]}번째).</div>`,3200)}catch(e){}}}}}catch(e){tlvErr(e)}const st0=m&&m.d?m.d.st:'';const r=b.call(this,m,dmg,why);try{if(tlvOn()&&m&&m.d&&m.d.st==='crit'&&st0!=='crit'&&m.bleed!=null){const md=tlvHas('응급',4);if(md&&md!==m)m.bleed+=60+Math.round(60*tlvM(md.d))}}catch(e){tlvErr(e)}return r}})();
+/* 응급 Lv6 소생 */(function(){const b=window.tmKia;if(typeof b!=='function')return;window.tmKia=function(m){try{if(tlvOn()&&m&&m.d&&m.d.st!=='kia'&&!/직격/.test(m.why||'')){const md=tlvHas('응급',6);if(md&&md!==m&&(TLV.used.revive|0)<tlvUses(md.d)){TLV.used.revive=(TLV.used.revive|0)+1;m.d.st='crit';m.d.hp=Math.max(m.d.hp,12);m.bleed=90;tlvSay(md,'안 돼요 — 붙잡았어요!');try{outNote(`<b>⛑ ${md.d.nm} — 소생</b><div>${m.d.nm} 씨의 숨이 돌아왔다. 90초 안에 처치하거나 구급차를 부른다(외출마다 ${tlvUses(md.d)}번 가운데 ${TLV.used.revive}번째).</div>`,5200)}catch(e){}return}}}catch(e){tlvErr(e)}return b.apply(this,arguments)}})();
+/* 정찰 Lv4: 적 점령지 발각 배율(109가 묻는다) */function tlvFortK(){try{if(!tlvOn())return 1;const m=tlvHas('정찰',4);return m?.7-.3*tlvM(m.d):1}catch(e){return 1}}
 /* ---------- 매 프레임: 자동 스킬 ---------- */
 function tlvStep(dt){if(!OUT.on)return;if(TLV.pend.length){for(const q of TLV.pend)q.t-=dt;const due=TLV.pend.filter(q=>q.t<=0);TLV.pend=TLV.pend.filter(q=>q.t>0);for(const q of due){try{q.fn()}catch(e){tlvErr(e)}}}
   if(!tlvOn()||!TEAM.list.length)return;TLV.sayT=Math.max(0,(TLV.sayT||0)-dt);const T=TLV.t;const owc=typeof OWC!=='undefined'&&OWC.on&&!OWC.done;
   if(owc){/* 🎯 엄호 사격 · 제압 사격 */T.cov=(T.cov||0)-dt;T.sup=(T.sup||0)-dt;const aim=()=>OWC.en.filter(a=>a.side==='en'&&a.st!=='down'&&!a.prot&&(a.aimP||0)>.15);
-    if(T.cov<=0&&OWC.reload>0){const m=tlvHas('사격',3);if(m){const L=aim().sort((a,b)=>b.aimP-a.aimP);if(L[0]){L[0].aimP=0;L[0].flinch=Math.max(L[0].flinch||0,1.3);T.cov=8;try{owcSay('팀원 '+m.d.nm,'엄호합니다 — 장전하세요!',1)}catch(e){}}}}
-    if(T.sup<=0){const m=tlvHas('사격',5);if(m){const L=aim();if(L.length>=2){for(const a of L){a.aimP=0;a.flinch=Math.max(a.flinch||0,.9)}T.sup=20;try{owcSay('팀원 '+m.d.nm,'제압 사격! 고개 못 들게 할게요!',1)}catch(e){}}else T.sup=2}}
+    if(T.cov<=0&&OWC.reload>0){const m=tlvHas('사격',3);if(m){const L=aim().sort((a,b)=>b.aimP-a.aimP);if(L[0]){L[0].aimP=0;L[0].flinch=Math.max(L[0].flinch||0,1.3);T.cov=8-4*tlvM(m.d);try{owcSay('팀원 '+m.d.nm,'엄호합니다 — 장전하세요!',1)}catch(e){}}}}
+    if(T.sup<=0){const m=tlvHas('사격',5);if(m){const L=aim();if(L.length>=2){for(const a of L){a.aimP=0;a.flinch=Math.max(a.flinch||0,.9)}T.sup=20-10*tlvM(m.d);try{owcSay('팀원 '+m.d.nm,'제압 사격! 고개 못 들게 할게요!',1)}catch(e){}}else T.sup=2}}
     return}
-  /* ⛑ 자동 응급 처치 */T.heal=(T.heal==null?20:T.heal)-dt;if(T.heal<=0){const md=tlvHas('응급',3);if(md&&md.d.st==='ok'&&md.h.root.visible&&!OUT.enc){const lv=tlvLv(md.d),amt=lv>=5?20:12;T.heal=lv>=5?30:45;let done=false;try{const me=M('me');if(me.hp<70&&Math.hypot(md.h.root.position.x-FP3.pos.x,md.h.root.position.z-FP3.pos.z)<12){FX=[];heal('me',amt);OUT.fx.push(...FX);outStat();done=true;tlvSay(md,'잠깐만요 — 붕대 갈게요.')}else{const t=tmLive().find(q=>q!==md&&q.d.st==='hurt'&&q.h.root.visible);if(t){t.d.hp=Math.min(100,t.d.hp+amt);if(t.d.hp>=60){t.d.st='ok';try{tmTag(t);tmUI()}catch(e){}}done=true;tlvSay(md,t.d.nm+' 씨, 이리 와 봐요.')}}}catch(e){tlvErr(e)}if(!done)T.heal=6}else T.heal=8}
-  /* ⛑ 지혈 달인: 내 출혈을 12초 뒤 멈춘다 */try{if(typeof WND!=='undefined'&&WND.on){T.wnd=(T.wnd||0)+dt;if(T.wnd>12){const md=tlvHas('응급',4);if(md&&md.d.st==='ok'&&Math.hypot(md.h.root.position.x-FP3.pos.x,md.h.root.position.z-FP3.pos.z)<10){wndClear();T.wnd=0;tlvSay(md,'지혈했어요. 이제 괜찮아요.');outNote(`<b>⛑ ${md.d.nm} — 지혈 달인</b><div>출혈을 멈췄다.</div>`,2600)}else T.wnd=8}}else T.wnd=0}catch(e){tlvErr(e)}
-  /* 🔭 밝은 눈 · 위험 감지 */T.eye=(T.eye==null?6:T.eye)-dt;if(T.eye<=0){T.eye=12;const sc=tlvHas('정찰',2);if(sc&&sc.h.root.visible)try{const p=FP3.pos;const c=(typeof MIS!=='undefined'&&MIS.cache||[]).filter(x=>!x.found&&!x.tlvSaid&&Math.hypot(x.x-p.x,x.z-p.z)<110).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(c){c.tlvSaid=1;const d=Math.round(Math.hypot(c.x-p.x,c.z-p.z));const a=Math.atan2(c.x-p.x,-(c.z-p.z));const dir=['북','북동','동','남동','남','남서','서','북서'][((Math.round(a/(Math.PI/4))%8)+8)%8];tlvSay(sc,'저쪽에 뭔가 숨겨져 있어요!');outNote(`<b>🔭 ${sc.d.nm} — 밝은 눈</b><div>${dir}쪽 약 ${d}m에 숨은 물자가 있다.</div>`,3600)}}catch(e){tlvErr(e)}}
-  T.dng=(T.dng==null?4:T.dng)-dt;if(T.dng<=0){const sc=tlvHas('정찰',3);if(sc&&sc.h.root.visible&&typeof dfrMark==='function'&&typeof dfrClass==='function'){const lv=tlvLv(sc.d),R=lv>=6?80:50;T.dng=lv>=6?6:10;try{let n=0;const p=FP3.pos;for(const a of OUT.npcs||[]){if(!a||!a.h)continue;const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)>R)continue;const cls=dfrClass(a);if(cls!=='en')continue;if(dfrMark(a,cls))n++}if(n&&(TLV.sayT||0)<=0){TLV.sayT=14;tlvSay(sc,'조심해요 — 수상한 사람이 '+n+'명!')}}catch(e){tlvErr(e)}}else T.dng=6}}
+  /* ⛑ 자동 응급 처치 */T.heal=(T.heal==null?20:T.heal)-dt;if(T.heal<=0){const md=tlvHas('응급',3);if(md&&md.d.st==='ok'&&md.h.root.visible&&!OUT.enc){const lv=tlvLv(md.d),amt=(lv>=5?20:12)+Math.round(20*tlvM(md.d));T.heal=(lv>=5?30:45)-15*tlvM(md.d);let done=false;try{const me=M('me');if(me.hp<70&&Math.hypot(md.h.root.position.x-FP3.pos.x,md.h.root.position.z-FP3.pos.z)<12){FX=[];heal('me',amt);OUT.fx.push(...FX);outStat();done=true;tlvSay(md,'잠깐만요 — 붕대 갈게요.')}else{const t=tmLive().find(q=>q!==md&&q.d.st==='hurt'&&q.h.root.visible);if(t){t.d.hp=Math.min(100,t.d.hp+amt);if(t.d.hp>=60){t.d.st='ok';try{tmTag(t);tmUI()}catch(e){}}done=true;tlvSay(md,t.d.nm+' 씨, 이리 와 봐요.')}}}catch(e){tlvErr(e)}if(!done)T.heal=6}else T.heal=8}
+  /* ⛑ 지혈 달인: 내 출혈을 12초 뒤 멈춘다 */try{if(typeof WND!=='undefined'&&WND.on){T.wnd=(T.wnd||0)+dt;const md0=tlvHas('응급',4);const thr=12-(md0?7*tlvM(md0.d):0);if(T.wnd>thr){const md=md0;if(md&&md.d.st==='ok'&&Math.hypot(md.h.root.position.x-FP3.pos.x,md.h.root.position.z-FP3.pos.z)<10){wndClear();T.wnd=0;tlvSay(md,'지혈했어요. 이제 괜찮아요.');outNote(`<b>⛑ ${md.d.nm} — 지혈 달인</b><div>출혈을 멈췄다.</div>`,2600)}else T.wnd=Math.max(0,thr-4)}}else T.wnd=0}catch(e){tlvErr(e)}
+  /* 🔭 밝은 눈 · 위험 감지 */T.eye=(T.eye==null?6:T.eye)-dt;if(T.eye<=0){T.eye=12;const sc=tlvHas('정찰',2);if(sc&&sc.h.root.visible)try{const p=FP3.pos;const c=(typeof MIS!=='undefined'&&MIS.cache||[]).filter(x=>!x.found&&!x.tlvSaid&&Math.hypot(x.x-p.x,x.z-p.z)<110+90*tlvM(sc.d)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(c){c.tlvSaid=1;const d=Math.round(Math.hypot(c.x-p.x,c.z-p.z));const a=Math.atan2(c.x-p.x,-(c.z-p.z));const dir=['북','북동','동','남동','남','남서','서','북서'][((Math.round(a/(Math.PI/4))%8)+8)%8];tlvSay(sc,'저쪽에 뭔가 숨겨져 있어요!');outNote(`<b>🔭 ${sc.d.nm} — 밝은 눈</b><div>${dir}쪽 약 ${d}m에 숨은 물자가 있다.</div>`,3600)}}catch(e){tlvErr(e)}}
+  T.dng=(T.dng==null?4:T.dng)-dt;if(T.dng<=0){const sc=tlvHas('정찰',3);if(sc&&sc.h.root.visible&&typeof dfrMark==='function'&&typeof dfrClass==='function'){const lv=tlvLv(sc.d),R=(lv>=6?80:50)+60*tlvM(sc.d);T.dng=(lv>=6?6:10)-3*tlvM(sc.d);try{let n=0;const p=FP3.pos;for(const a of OUT.npcs||[]){if(!a||!a.h)continue;const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)>R)continue;const cls=dfrClass(a);if(cls!=='en')continue;if(dfrMark(a,cls))n++}if(n&&(TLV.sayT||0)<=0){TLV.sayT=14;tlvSay(sc,'조심해요 — 수상한 사람이 '+n+'명!')}}catch(e){tlvErr(e)}}else T.dng=6}}
 (function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{tlvStep(dt)}catch(e){tlvErr(e)}return r}})();
 /* 외출마다 한 번짜리 스킬 초기화 */(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{TLV.used={};TLV.t={};TLV.pend=[]}catch(e){}return b.apply(this,arguments)}})();
 /* ---------- 팀 화면 ---------- */
-(function(){const b=window.tmPanel;if(typeof b!=='function')return;window.tmPanel=function(open){const r=b.apply(this,arguments);try{if(!open)return r;const p=document.querySelector('#tmPanel');if(!p)return r;const rows=p.querySelectorAll('.mis-row');const L=tmLive();L.forEach((m,i)=>{const row=rows[i];if(!row||row.querySelector('.tl-lv'))return;const d=m.d,lv=tlvLv(d),xp=d.xp|0;const a=TLV.xp[lv-1],z=TLV.xp[lv]||a;const pc=lv>=6?100:Math.round(clamp((xp-a)/Math.max(1,z-a),0,1)*100);const sk=tlvSkills(d),nx=tlvNext(d);const box=row.querySelector('div');if(!box)return;const e=document.createElement('div');e.className='tl-lv';
-      e.innerHTML=`<span class="tl-b">Lv ${lv}</span><i class="tl-xp"><i style="width:${pc}%"></i></i><small>${lv>=6?'최고 레벨':`다음까지 ${Math.max(0,z-xp)}`}</small><div class="tl-sk">${sk.length?sk.map(s=>`<span title="${s.d}">${s.t==='a'?'⚡':'◆'} ${s.n}</span>`).join(''):'<span class="tl-no">아직 스킬 없음</span>'}${nx?`<span class="tl-nx">다음 Lv ${lv+1}: ${nx.n} — ${nx.d}</span>`:''}</div>`;box.appendChild(e)});
+(function(){const b=window.tmPanel;if(typeof b!=='function')return;window.tmPanel=function(open){const r=b.apply(this,arguments);try{if(!open)return r;const p=document.querySelector('#tmPanel');if(!p)return r;const rows=p.querySelectorAll('.mis-row');const L=tmLive();L.forEach((m,i)=>{const row=rows[i];if(!row||row.querySelector('.tl-lv'))return;const d=m.d,lv=tlvLv(d),xp=d.xp|0;const a=TLV.xp[lv-1],z=TLV.xp[lv]||a;const pc=lv>=TLV_MAX?100:Math.round(clamp((xp-a)/Math.max(1,z-a),0,1)*100);const sk=tlvSkills(d),nx=tlvNext(d);const box=row.querySelector('div');if(!box)return;const e=document.createElement('div');e.className='tl-lv';
+      e.innerHTML=`<span class="tl-b">Lv ${lv}</span><i class="tl-xp"><i style="width:${pc}%"></i></i><small>${lv>=TLV_MAX?'최고 레벨':`다음까지 ${Math.max(0,z-xp)}`}</small><div class="tl-sk">${sk.length?sk.map(s=>`<span title="${s.d}">${s.t==='a'?'⚡':'◆'} ${s.n}</span>`).join(''):'<span class="tl-no">아직 스킬 없음</span>'}${nx?`<span class="tl-nx">다음 Lv ${lv+1}: ${nx.n} — ${nx.d}</span>`:''}${lv>6?`<span class="tl-ms">⬆ 숙련 ${lv-6}/${TLV_MAX-6} — ${tlvMsTxt(d)}</span>`:lv===6?'<span class="tl-nx">Lv 7부터는 레벨마다 스킬 수치가 커진다(만렙 50)</span>':''}</div>`;box.appendChild(e)});
     if(!p.querySelector('.tl-help')&&L.length){const n=document.createElement('p');n.className='mis-note tl-help';n.textContent='⚡ 자동 스킬 · ◆ 패시브 — 함께 미션·돌발 상황·교전을 끝내면 경험치가 오른다(중상·후송 중인 팀원은 제외).';p.appendChild(n)}}catch(e){tlvErr(e)}return r}})();
-if(typeof HELP84!=='undefined')HELP84.push(['⭐ 팀원 레벨·스킬(v13.1)','함께 미션(+12~14)·돌발 상황(+10)·교전(+16, 적 점령지 +30)을 끝낸 팀원은 경험치를 얻어 Lv 6까지 오른다. 역할마다 레벨별 스킬이 있다 — 🎯 엄호·제압 사격, ⛑ 자동 응급 처치·소생, 🔭 숨은 물자·위험 감지·은밀 기동, 💪 방패막이·불굴. ⚡ 자동 스킬은 조건이 맞으면 스스로 쓰고 말풍선으로 알린다. 팀 화면(👥)에서 확인.']);
+if(typeof HELP84!=='undefined')HELP84.push(['⭐ 팀원 레벨·스킬(v13.1)','함께 미션(+12~14)·돌발 상황(+10)·교전(+16, 적 점령지 +30)을 끝낸 팀원은 경험치를 얻어 레벨이 오른다(스킬 다섯은 Lv 6까지 · 만렙 50). 역할마다 레벨별 스킬이 있다 — 🎯 엄호·제압 사격, ⛑ 자동 응급 처치·소생, 🔭 숨은 물자·위험 감지·은밀 기동, 💪 방패막이·불굴. ⚡ 자동 스킬은 조건이 맞으면 스스로 쓰고 말풍선으로 알린다. 팀 화면(👥)에서 확인.']);
 
 /* ===================== 112 · v13.1 세력 정치 — 경쟁 팀 5곳 · 동맹 · 배척 · 모략 (무법 모드) ===================== */
 /* 사용자 요청(2026-11-14 00:31): "선의의 경쟁하는 팀들을 여러개 만들어 주세요. 정치적으로 어떤 경쟁구도의 팀과 동맹을 맺고 특정 팀을 배척.모략 등도 할 수 있게 … 생존 본능에 따라 이기적인 플레이 … 윤리적인 부문이 zero인 게임"
@@ -27863,7 +27874,7 @@ function medDist(m){const P=m.h.root.position;return Math.hypot(P.x-FP3.pos.x,P.
 function medPick(){let L=[];try{L=tmLive().filter(medOk)}catch(e){return null}if(!L.length)return null;
   const med=L.filter(m=>m.d.role==='응급'&&medDist(m)<45).sort((a,b)=>(tlvLv(b.d)-tlvLv(a.d))||(medDist(a)-medDist(b)))[0];if(med)return {m:med,kit:false};
   const kit=(G.inv&&G.inv.firstaid||0)>0||(G.res&&G.res.meds||0)>=1;if(!kit)return null;const near=L.filter(m=>medDist(m)<30).sort((a,b)=>medDist(a)-medDist(b))[0];return near?{m:near,kit:true}:null}
-function medNeed(m,kit){if(kit)return 6;let lv=1;try{lv=tlvLv(m.d)}catch(e){}return Math.max(2.2,4.6-.4*lv)*((typeof IS!=='undefined'&&IS.on)?1.4:1)}
+function medNeed(m,kit){if(kit)return 6;let lv=1,ms=0;try{lv=tlvLv(m.d);ms=typeof tlvM==='function'?tlvM(m.d):0}catch(e){}/* v20.42: Lv7~50 숙련 — 2.2초 → 1.0초 */return (Math.max(2.2,4.6-.4*lv)-1.2*ms)*((typeof IS!=='undefined'&&IS.on)?1.4:1)}
 function medSay(m,t){try{if(typeof tlvSay==='function')tlvSay(m,t);else if(typeof bubSay==='function')bubSay(m.h,t,2.4,'ok')}catch(e){}}
 function medPose(m,n){try{if(m.h.pose!==n)m.h.setPose(n)}catch(e){}}
 function medRelease(why){const m=MED.m;if(!m)return;MED.m=null;MED.ph='';MED.t=0;if(why&&why!=='done')MED.n.abort++;try{m.medic=0;medPose(m,'idle')}catch(e){}MED.cool=why==='done'?4:2}
@@ -28011,7 +28022,7 @@ const MOT={err:0,n:{ping:0,warn:0,drone:0,shield:0,body:0,deliver:0,militia:0,ta
 function motErr(e){if(MOT.err<6){MOT.err++;try{console.error(e)}catch(x){}}}
 function motOn(){try{if(navigator.webdriver&&!window.__motTest)return false;return store.get('sg.motiv',true)!==false}catch(e){return false}}
 function motClock(x,z){const p=FP3.pos;const dx=x-p.x,dz=z-p.z;const fx=-Math.sin(FP3.yaw),fz=-Math.cos(FP3.yaw);const a=Math.atan2(fx*dz-fz*dx,fx*dx+fz*dz);let h=Math.round(a/(Math.PI/6));h=((h%12)+12)%12;return h===0?12:h}
-function motLv(m){try{return typeof tlvLv==='function'?tlvLv(m.d):1}catch(e){return 1}}
+function motLv(m){try{/* v20.42: 만렙이 50이 되어도 이 모듈의 식(레벨당 +15m 등)은 Lv20 몫까지만 */return typeof tlvLv==='function'?Math.min(20,tlvLv(m.d)):1}catch(e){return 1}}
 function motRole(role,maxD){try{const p=FP3.pos;let best=null,bd=1e9;for(const m of tmLive()){const d=m.d;if(d.role!==role||!(d.st==='ok'||d.st==='hurt')||!m.h||!m.h.root.visible)continue;const q=m.h.root.position;const dd=Math.hypot(q.x-p.x,q.z-p.z);if(dd>(maxD||40))continue;if(!best||motLv(m)>motLv(best)||dd<bd){best=m;bd=dd}}return best}catch(e){return null}}
 function motSay(m,t){try{if(typeof tlvSay==='function')tlvSay(m,t);else if(typeof bubSay==='function')bubSay(m.h,t,2.4,'ok')}catch(e){}}
 /* ---------- 등급 ---------- */
@@ -28773,7 +28784,7 @@ function ajtDroneLv(){try{return Math.max(1,dfS().lv|0)}catch(e){return 1}}
 function ajtDrone(t){const T0=DF_T[t];if(!T0||T0.lv>ajtDroneLv())return false;const c=T0.p+1;if(ajtParts()<c||!ajtTime(.5))return false;ajtPartsAdd(-c);dfS().inv.push({t,g:'B',turn:G.turn|0});AJT.n.drone++;ajtLog(ajtS(),`🛸 ${T0.s} 드론 조립(B급)`);return true}
 function ajtMembers(){try{return (tmData()||[]).filter(d=>d&&d.st!=='kia')}catch(e){return []}}
 function ajtTrain(nm,kind){const K=AJT_TRN[kind];const d=ajtMembers().find(x=>x.nm===nm);if(!K||!d||d.ajtT===(G.turn|0)||!ajtTime(.5))return null;d.ajtT=G.turn|0;let xp=K.xp,dry=0;if(kind==='fire'){if(gunAmmoOf('556')>=10)gunAmmoAdd('556',-10);else{xp=12;dry=1}}
-  const lv0=tlvLv(d);d.xp=(d.xp|0)+xp;let lv=lv0;while(lv<6&&d.xp>=TLV.xp[lv])lv++;if(lv!==lv0){d.lv=lv;try{const m=TEAM.list.find(q=>q.d===d);if(m)tmTag(m)}catch(e){}try{toast(`⬆ ${d.nm} Lv.${lv}`,1800)}catch(e){}}
+  const lv0=tlvLv(d);d.xp=(d.xp|0)+xp;let lv=lv0;while(lv<TLV.xp.length&&d.xp>=TLV.xp[lv])lv++;if(lv!==lv0){d.lv=lv;try{const m=TEAM.list.find(q=>q.d===d);if(m)tmTag(m)}catch(e){}try{toast(`⬆ ${d.nm} Lv.${lv}`,1800)}catch(e){}}
   d.uc=Math.min(100,(d.uc|0)+K.uc);AJT.n.train++;ajtLog(ajtS(),`${K.ic} ${d.nm} ${K.n} 훈련${dry?'(건식 — 5.56mm 탄 없음)':''}`);ajtMerit(3,'요원 훈련');return {xp,lv,uc:d.uc,dry}}
 function ajtSigLeft(S){return Math.max(0,2-(S.sig[String(G.turn|0)]|0))}
 function ajtSig(){const S=ajtS();if(!ajtSigLeft(S)||!ajtTime(1))return null;const k=String(G.turn|0);S.sig={[k]:(S.sig[k]|0)+1};let n=1;if((G.inv.radio|0)>0)n++;if((G.inv.laptop|0)>0)n++;ajtIntel(n,true,'감청');const L=ajtLead('감청',false);S.sigL=(S.sigL||[]).concat([{t:G.turn|0,s:L}]).slice(-4);AJT.n.sig++;ajtMerit(4,'감청 분석');return {n,L}}
@@ -37475,7 +37486,7 @@ const SLV={err:0,shot:false,cast:0,cd:0,open:'',hint:0,last:null,n:{dev:0,buy:0,
 /* [탄, 한 묶음 발수, 일반 값(현금 봉투 — 95 총포상 묶음 값 · 상점에 없는 5.45 · .50은 같은 급 기준), 개발 부품] */
 const SLV_AM=[['556',30,1,4],['545',30,1,4],['762',20,1,4],['9mm',30,1,3],['38',24,1,3],['12ga',16,1,4],['50',10,2,6]];
 const SLV_BL={dmg:6,k2:.7,r:2.4,cos:.5,cd:.5,max:3,parts:8,push:.35};
-const SLV_CAP={tur:4,bk:6,rob:12};
+/* v20.42(2026-12-04 21:49 "좀비 난이도가 증가함에 따라 미사일터렛 8개 · 기관총포대 12개 · 로봇사격 20개까지"): 4 · 6 · 12 → 8 · 12 · 20 */const SLV_CAP={tur:8,bk:12,rob:20};
 const SLV_DF=100;
 const SLV_MD={zone:'권역에서',all:'항상',off:'끄기'};
 function slvErr(e){if(SLV.err<6){SLV.err++;try{console.error('[243]',e)}catch(x){}}}
@@ -37500,7 +37511,7 @@ function slvTrim(){if(!slvGate()||typeof fplS!=='function'||typeof fplCount!=='f
 (function(){const b=window.dfSpawnAll;if(typeof b!=='function')return;window.dfSpawnAll=function(){try{slvTrim()}catch(e){slvErr(e)}return b.apply(this,arguments)}})();
 (function(){const b=window.dfsBuild;if(typeof b!=='function')return;window.dfsBuild=function(k){try{if(slvGate()&&SLV_CAP[k]&&typeof fplCount==='function'&&fplCount(k)>=FPL_MAX[k]){SLV.n.blk++;const K=DFS_K[k];outNote(`<b>${K.ico} ${K.n} — 한도 ${FPL_MAX[k]}대</b>`,1600);return false}}catch(e){slvErr(e)}return b.apply(this,arguments)}})();
 /* 198 도움말의 한도 문구(216이 v20.8 값으로 고친 것)도 — 자동 점검은 예전 문구 그대로(한도와 같은 문) */
-try{if(slvGate()&&typeof HELP84!=='undefined')for(const h of HELP84){if(h&&typeof h[1]==='string')h[1]=h[1].replace('미사일 터렛 12 · 기관총 벙커 6 · 자동사격 로봇 12(v20.8)','미사일 터렛 4 · 기관총 벙커 6 · 자동사격 로봇 12(v20.32)')}}catch(e){}
+try{if(slvGate()&&typeof HELP84!=='undefined')for(const h of HELP84){if(h&&typeof h[1]==='string')h[1]=h[1].replace('미사일 터렛 12 · 기관총 벙커 6 · 자동사격 로봇 12(v20.8)','미사일 터렛 8 · 기관총 벙커 12 · 자동사격 로봇 20(v20.42)')}}catch(e){}
 
 /* ---------- ② 🛸 드론 기본 재고 100 ---------- */
 function slvDf100(S){if(!S||S.d100||!slvGate()||typeof DF_T==='undefined'||!Array.isArray(S.inv))return 0;S.d100=1;if(!S.on){S.on=1;if(S.found==null)S.found=G.turn|0}const tn=G.turn|0;let add=0;
@@ -37601,7 +37612,7 @@ for(const fn of ['anxLeave','outReturn']){(function(){const b=window[fn];if(type
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="slvm"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('slvm','🥈 은탄 장전(v20.32)','은도금 탄(감염체 피해 2배)을 언제 탄창에 먼저 넣을지 — 권역에서(기본: 탕정역·아산역 권역) · 항상 · 끄기',[['zone','권역에서'],['all','항상'],['off','끄기']],slvMode());h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){slvErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='slvm')return;try{const v=SLV_MD[b.dataset.v]?b.dataset.v:'zone';store.set('sg.slvm',v);toast(`🥈 은탄 장전: ${SLV_MD[v]}`,1800)}catch(x){slvErr(x)}},true);
 try{if(typeof HELP84!=='undefined'){HELP84.push(['🥈 은도금 탄 · 🗡 블레이드(v20.32)','새벽별 아지트 좀비백신연구소 안 \'🥈 은도금 연구대\'에서 구경마다 은도금 탄을 개발한다(부품 · 바로). 사는 곳은 안전가옥 무기고와 새벽별 아지트뿐 — 값은 같은 탄 일반 값의 2배(현금 봉투). 감염체에게 피해 2배(거대 감염체 · 아산역 군집 포함) · 북한군 · 강하조 · 전차 · 사람에게는 일반 탄과 같다. 재장전하면 은탄부터 탄창에 들어간다(탄창 숫자 옆 🥈). 🗡 은도금 블레이드는 연구대에서 만든다(부품 8) — 권역에서 오른쪽 아래 \'🗡 베기\'로 앞 2.4m 감염체를 셋까지 벤다(사람은 베지 않는다).']);
-  HELP84.push(['🛸 드론 기본 재고 · 🚀 터렛 한도(v20.32)','드론은 종류마다 100대를 기본으로 갖고 시작한다(지금 판도 한 번 채웠다 · 쓰면 줄어든다). 탕정역 방어 설비 한도는 미사일 터렛 4 · 기관총 벙커 6 · 자동사격 로봇 12 — 이미 넘게 세운 터렛은 다음 방어 때 늦게 세운 것부터 철거된다.'])}}catch(e){}
+  HELP84.push(['🛸 드론 기본 재고 · 🚀 터렛 한도(v20.32)','드론은 종류마다 100대를 기본으로 갖고 시작한다(지금 판도 한 번 채웠다 · 쓰면 줄어든다). 탕정역 방어 설비 한도는 미사일 터렛 8 · 기관총 벙커 12 · 자동사격 로봇 20(v20.42에서 4 · 6 · 12 → 8 · 12 · 20) — 한도를 넘게 세운 설비는 다음 방어 때 늦게 세운 것부터 철거된다.'])}}catch(e){}
 
 /* ===================== 244 · v20.33 🛡 탕정역 상시 공세 · 🛸 채집드론(전차 잔해 레이저 분해 · 회수) · 👨‍👩‍👧 가족 자원 조립 ===================== */
 /* 사용자 요청(2026-12-02 20:02) 뒷부분: "탕정역 디펜스는 파 시스템을 없애시고 아산역처럼 항시 좀비들과 북한군 기갑부대들이 방벽을 향해 접근하도록 해 주시고 ,
@@ -38339,7 +38350,7 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['🏭 새벽별반도체 클린�
       경보 · 60초 챙기기 · 대피 이동은 건너뛰고 첫 대피소에서 자유 행동으로 시작한다(가족 · 난이도는 지난 설정 그대로)
    ■ 채우는 것(mstApply — 부문마다 따로 try: 하나가 실패해도 나머지는 채운다)
       🎖 계급 대장(Lv40 · 기강 100) · 가족 체력 100 · 사기 100 · 이웃 신뢰 100(최고 등급 '동네 대표'는 35부터) · 비축(물 120L · 식량 60일분 · 의약품 99회 · 전력 100%)
-      👥 팀 5명(가상 이름): ⛑ 응급 2 · 🎯 사격 1(부팀장) · 💪 체력 1 · 🔭 정찰 1 — 모두 Lv6(역할 스킬 5개 전부) · 위장 숙련 100 · 가방에 K2C1 · 5.56mm 300발 · 구급상자 3
+      👥 팀 5명(가상 이름): ⛑ 응급 2 · 🎯 사격 1(부팀장) · 💪 체력 1 · 🔭 정찰 1 — 모두 만렙(v20.42부터 Lv50 · 역할 스킬 5개 전부 + 숙련 최고) · 위장 숙련 100 · 가방에 K2C1 · 5.56mm 300발 · 구급상자 3
       🔫 무기 전 종류(ARMS에 있는 것 모두 — v20.40 기준 108종) · 탄 14종 가득(게임에 탄 상한이 없어 마스터 기준을 정했다: 소총 · 권총탄 9,999 · 산탄 · .38 2,000 · .50 1,000 · 유탄 300 · 로켓 100 등) · 조준경 5종 · 🥈 은도금 탄 일곱 구경 개발 + 999발씩 · 은도금 블레이드
       무기는 108종 = 218칸이라 배낭 100칸에 다 들어가지 않는다 → 마스터 판에서는 '무기는 칸을 쓰지 않는다'(배낭 100칸은 물건 몫) — 배낭 화면 머리에 그렇게 적는다
       🎒 배낭 100칸(마스터 판에서만) · 구급상자 30 · 수류탄 30 · 연막탄 20 · 방탄헬멧 · 방탄조끼 · 현금 봉투 999 …
@@ -38362,7 +38373,7 @@ function mstLook(g,used,ban){try{const L=RBX_LOOK.civ;const pick=strict=>{for(le
 function mstApply(){if(!G)return null;const R={};const t=(k,f)=>{try{f();R[k]=1}catch(e){R[k]=0;mstErr(e)}};G.flags=G.flags||{};G.inv=G.inv||{};
   t('fam',()=>{for(const m of G.fam){m.hp=100;m.c=[];m.crit=0}G.morale=100;G.trust=Math.max(G.trust|0,100);const r=G.res;r.water=Math.max(r.water||0,120);r.food=Math.max(r.food||0,60);r.meds=Math.max(r.meds||0,99);r.power=100});
   t('rank',()=>{const S=rkS();S.r=RK_R.length-1;S.lv=RK_MAXLV;S.xp=rkXpAt(RK_MAXLV);S.disc=100;S.clean=1;S.brief=1;S.hold=0;S.brk=-1});
-  t('team',()=>{const used=new Set(),ban=mstBan();const mx=typeof TLV!=='undefined'?TLV.xp[TLV.xp.length-1]:350;G.team=MST_TEAM.map(([nm,g,role,job,age,vice],i)=>({id:'tm'+(i+1),nm,g,li:mstLook(g,used,ban),lk:'civ',job,role,age,hp:100,st:'ok',slot:i,since:0,kills:0,aid:-1,lv:6,xp:mx,uc:100,vice:vice?1:0,bag:{k:{k2c1:1,'ammo:556':300,firstaid:3}}}))});
+  t('team',()=>{const used=new Set(),ban=mstBan();const mx=typeof TLV!=='undefined'?TLV.xp[TLV.xp.length-1]:350;G.team=MST_TEAM.map(([nm,g,role,job,age,vice],i)=>({id:'tm'+(i+1),nm,g,li:mstLook(g,used,ban),lk:'civ',job,role,age,hp:100,st:'ok',slot:i,since:0,kills:0,aid:-1,lv:typeof TLV_MAX!=='undefined'?TLV_MAX:6,xp:mx,uc:100,vice:vice?1:0,bag:{k:{k2c1:1,'ammo:556':300,firstaid:3}}}))});
   t('arms',()=>{G.arms=G.arms||[];G.ammo=G.ammo||{};const ci=id=>{const i=MST_CAT.indexOf(ARMS[id].cat);return i<0?99:i};const ids=Object.keys(ARMS);ids.map((id,i)=>[id,i]).sort((a,b)=>ci(a[0])-ci(b[0])||a[1]-b[1]).forEach(x=>gunAdd(x[0],{force:true}));for(const am of Object.keys(AMMO))G.ammo[am]=Math.max(G.ammo[am]||0,MST_AMMO[am]||999);if(!G.eq||!ARMS[G.eq])G.eq=ARMS.k2c1?'k2c1':(G.arms[0]||{}).id||null});
   t('inv',()=>{for(const [k,n] of MST_INV)G.inv[k]=Math.max(G.inv[k]||0,n);G.flags.cash10=1});
   t('silver',()=>{const S=slvS();for(const r of SLV_AM){S.dev[r[0]]=1;S.inv[r[0]]=Math.max(S.inv[r[0]]|0,MST_SLV)}S.blade=1});
@@ -38394,7 +38405,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 (function(){const b=window.bagCapN;if(typeof b!=='function')return;window.bagCapN=function(){const c=b.apply(this,arguments);try{if(mstIs())return c-BAG_CAP+MST_BAG}catch(e){}return c}})();
 try{const st=document.createElement('style');st.textContent=`.btn.mst-btn{background:linear-gradient(180deg,#3a2f12,#221a08);border:1px solid #d8b25c;color:#ffe6a6;font-weight:800}.btn.mst-btn .small{color:#e9d59a}.mst-row{display:flex;gap:10px}.mst-row>.btn{flex:1 1 0;min-width:0}
 .mst-sheet{max-width:560px}.mst-list{margin:6px 0 8px;padding-left:18px;font-size:13px;line-height:1.55}.mst-warn{margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(255,90,60,.16);border:1px solid rgba(255,90,60,.55);font-size:13px}`;document.head.appendChild(st)}catch(e){}
-try{if(typeof HELP84!=='undefined')HELP84.push(['👑 마스터모드(v20.40)','처음 화면의 👑 마스터모드로 시작하면 모든 부문이 최고 상태다 — 계급 대장(Lv40) · 팀 5명(응급 2 · 사격 · 체력 · 정찰 · 모두 Lv6) · 무기 전 종류와 탄 · 은도금 탄 · 블레이드 · 배낭 100칸(마스터 판에서는 무기가 칸을 쓰지 않는다) · 의약품 · 드론 S급 100대씩 · 드론연구 · 백신연구 최고 단계 · 아지트 · 안전가옥 설비. 경보와 대피 이동은 건너뛰고 첫 대피소에서 시작한다. 진행 중인 판은 지워지니 안내 판의 경고를 확인한다.'])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['👑 마스터모드(v20.40)','처음 화면의 👑 마스터모드로 시작하면 모든 부문이 최고 상태다 — 계급 대장(Lv40) · 팀 5명(응급 2 · 사격 · 체력 · 정찰 · 모두 만렙 Lv50) · 무기 전 종류와 탄 · 은도금 탄 · 블레이드 · 배낭 100칸(마스터 판에서는 무기가 칸을 쓰지 않는다) · 의약품 · 드론 S급 100대씩 · 드론연구 · 백신연구 최고 단계 · 아지트 · 안전가옥 설비. 경보와 대피 이동은 건너뛰고 첫 대피소에서 시작한다. 진행 중인 판은 지워지니 안내 판의 경고를 확인한다.'])}catch(e){}
 
 /* ===================== 251 · v20.41 🖼 이동 화면 그림 — 검은 화면 대신 가는 곳의 그림 한 장 + 읽을거리 ===================== */
 /* 사용자 요청(2026-12-04 21:46 · 검은 화면 사진): "지하통로 등 이동 시 이러한 검정배경으로 로딩시간이 소요됨에따라 검정화면을 기다리는 동안 심심하지 않게 다른 그림 같은 것으로 채워줄 수 있나요"
@@ -38548,6 +38559,141 @@ try{const st=document.createElement('style');st.textContent=`.hq-fade.lda-on{dis
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const K='<div class="s4-sec">교육용 모드</div>';if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="lda"')<0&&h.indexOf(K)>=0&&typeof s4Seg==='function'){const add=s4Seg('lda','이동 화면 그림','지하 통로 · 아지트 · 대피소를 오갈 때 검은 화면 대신 그곳의 그림과 읽을거리',[[1,'켬'],[0,'끔']],ldaOn()?1:0);h=h.replace(K,add+K)}}catch(e){ldaErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='lda')return;try{store.set('sg.lda',b.dataset.v==='1');toast(b.dataset.v==='1'?'이동 화면 그림 켬':'이동 화면 그림 끔 — 예전처럼 검은 화면',2200)}catch(x){}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🖼 이동 화면 그림(v20.41)','지하 통로 · 지하 아지트 · 안전가옥 · 친위대 동 · 새벽별반도체 · 대피소 · 지상을 오갈 때 검은 화면 대신 가는 곳의 그림과 읽을거리(그곳의 도움말 ↔ 반도체 용어 한 줄)가 뜬다. 탕정역 · 아산역 · 동쪽 구역으로 옮길 때도 작은 그림이 붙는다. 기다리는 시간은 예전과 같다. 설정·정보의 \'이동 화면 그림\'에서 끌 수 있다.'])}catch(e){}
+
+/* ===================== 252 · v20.42 👥 팀원 만렙 50 · 스킬 숙련 · 🧱 방벽 수리(네 면 · 설비 판 + 벽 옆) · 🏗 설비 한도 8 · 12 · 20 ===================== */
+/* 사용자 요청(2026-12-04 21:49): "팀원들 레벨6이 제일 높은데 레벨50을 만랩으로 해 주세요. 패시브스킬은 갈 수록 강해지게 해 주시고요. 탕정역 디펜스 시 방벽을 수리하는 기능도 넣어주세요.
+   좀비 난이도가 증가함에 따라 미사일터렛 8개. 기관총포대(자동) 12개 , 로봇사격 20개까지 max로 할당 가능량 다시 증가해 주시고요."
+   ① 👥 팀원 만렙 50(111을 직접 고침): 스킬 다섯은 예전처럼 Lv2~6에 열린다 → Lv7부터는 레벨마다 '숙련'이 올라 스킬 수치가 커진다(Lv6까지의 수치는 예전 그대로)
+      🎯 사격: 교전 명중 +44% → +100% · 교전 체력 +1 → +4 · 엄호 8초 → 4초 · 제압 20초 → 10초
+      ⛑ 응급: 자동 회복 +20 → +40 · 30초 → 15초마다 · 구급 +1 → +3 · 지혈 12초 → 5초 · 중상 버티기 +60초 → +120초 · 소생 1회 → Lv30 2회 → Lv50 3회 · 처치 시간 2.2초 → 1.0초(165)
+      🔭 정찰: 숨은 물자 110m → 200m · 위험 감지 80m → 140m · 6초 → 3초마다 · 발각 게이지 −30% → −60% · 첫 무리 허둥댐 1.5초 → 3초
+      💪 체력: 대신 받는 피해 35% → 60% · 다른 팀원 피해 −20% → −45% · 교전 체력 +2 → +6 · 불굴 1회 → Lv30 2회 → Lv50 3회
+      경험치: Lv7부터 다음 레벨까지 60 + 8×(레벨−6) · Lv50까지 모두 10,558. 새 경험치: 탕정역 방어에서 파(단계)를 넘길 때마다 함께 있던 팀원 +20
+      팀 화면(👥)에 '⬆ 숙련 n/44 — 지금 수치' 한 줄 · 👑 마스터모드의 팀원은 Lv50으로 시작
+   ② 🧱 방벽 수리: 예전엔 동쪽 방벽 바로 뒤에 서야만 '🔧 수리' 단추가 떴고(231), 북 · 서 · 남 면은 보급 상자로만 고쳐졌다
+      · 🏗 설비 판에 '🧱 방벽' 칸 — 면마다 내구 %와 [수리 40] 단추(공병대 호출 · 어디서든 · +250 · 무너진 면은 다시 선다) + [전부 수리]
+      · 벽 옆 '🔧 수리' 단추가 북 · 서 · 남 면에서도 뜬다(안쪽 4.5m · 2.5초 · 같은 값)
+   ③ 🏗 설비 한도(243 SLV_CAP): 🚀 미사일 터렛 4 → 8 · 🔫 기관총 벙커 6 → 12 · 🤖 자동사격 로봇 12 → 20
+   모두 가상의 장비 · 인물이다 */
+const MWF={err:0,n:{fix:0,all:0,rev:0,near:0,xp:0,ui:0},stg:0};
+const MWF_C=40,MWF_HP=250;
+function mwfErr(e){if(MWF.err<6){MWF.err++;try{console.error('[252]',e)}catch(x){}}}
+function mwfD(){try{return ZB.D&&ZB.D.on?ZB.D:null}catch(e){return null}}
+/* 면 목록: [{i,nm,hp,max,brk}] — 4면이 꺼져 있으면 동쪽만 */
+function mwfSides(){const D=mwfD();if(!D)return[];const east={i:0,nm:'동',hp:Math.max(0,D.hp),max:D.max,brk:!!(ANX.W&&ANX.W.zdBar&&ANX.W.zdBar.broken)};let L=[east];
+  try{if(typeof wl4Act==='function'&&wl4Act()&&WL4.sides)L=[0,3,2,1].map(i=>{const s=WL4.sides[i];return s.i?{i:s.i,nm:s.F.nm,hp:Math.max(0,s.hp),max:s.max,brk:!!(s.bar&&s.bar.broken)}:east})}catch(e){mwfErr(e)}return L}
+function mwfNeed(s){return !!s&&(s.brk||s.hp<s.max)}
+/* 한 면 고치기(값은 부르는 쪽에서 치른다) */
+function mwfApply(i){const D=mwfD();if(!D)return false;if(!i){D.hp=Math.min(D.max,Math.max(0,D.hp)+MWF_HP);try{const B=ANX.W.zdBar;if(B&&B.broken){zdBreak(false);MWF.n.rev++}}catch(e){mwfErr(e)}}
+  else{const s=WL4.sides&&WL4.sides[i];if(!s)return false;s.hp=Math.min(s.max,Math.max(0,s.hp)+MWF_HP);try{if(s.bar&&s.bar.broken){wl4Break(s.bar,false);MWF.n.rev++}}catch(e){mwfErr(e)}}
+  try{ZB.uiT=0;zdUI()}catch(e){}return true}
+/* 설비 판에서: 공병대 호출 */
+function mwfFix(i){const D=mwfD();if(!D)return false;const s=mwfSides().find(x=>x.i===i);if(!mwfNeed(s)){try{outNote(`<b>🧱 ${s?s.nm:''}쪽 방벽은 멀쩡하다</b>`,1400)}catch(e){}return false}
+  if(dfPts()<MWF_C){try{outNote(`<b>보급점이 모자란다</b><div>🧱 방벽 수리 ${MWF_C} · 지금 ${dfPts()} — 감염체 하나 +2 · 파 저지 +40.</div>`,2200)}catch(e){}return false}
+  const was=s.brk;D.pts=Math.max(0,(D.pts||0)-MWF_C);if(!mwfApply(i))return false;MWF.n.fix++;const a=mwfSides().find(x=>x.i===i);
+  try{SND.tone(660,.08,'square',.05);SND.tone(880,.12,'square',.05,.09);vib(25)}catch(e){}
+  try{outNote(`<b>🔧 🧱 ${s.nm}쪽 방벽 ${was?'복구':'수리'}</b><div>공병대가 고쳤다 — 방벽 ${Math.round(a.hp/a.max*100)}% · 보급점 −${MWF_C} · 남은 ${dfPts()}.</div>`,2200)}catch(e){}return true}
+function mwfFixAll(){const D=mwfD();if(!D)return 0;let n=0;/* 가장 약한 면부터 · 보급점이 닿는 만큼 */const L=mwfSides().filter(mwfNeed).sort((a,b)=>(a.brk?-1:a.hp/a.max)-(b.brk?-1:b.hp/b.max));
+  for(const s of L){if(dfPts()<MWF_C)break;D.pts=Math.max(0,(D.pts||0)-MWF_C);if(mwfApply(s.i))n++}
+  if(n){MWF.n.all++;MWF.n.fix+=n;try{SND.tone(660,.08,'square',.05);SND.tone(880,.12,'square',.05,.09);vib(25)}catch(e){}}
+  try{outNote(n?`<b>🔧 🧱 방벽 ${n}면 수리</b><div>보급점 −${n*MWF_C} · 남은 ${dfPts()}${n<L.length?' — 보급점이 모자라 나머지는 못 고쳤다':''}.</div>`:L.length?`<b>보급점이 모자란다</b><div>🧱 방벽 수리 ${MWF_C} · 지금 ${dfPts()}.</div>`:'<b>🧱 방벽은 모두 멀쩡하다</b>',2200)}catch(e){}return n}
+/* 설비 판에 '🧱 방벽' 칸 */
+function mwfHtml(){const L=mwfSides();if(!L.length)return'';const pts=dfPts();const any=L.some(mwfNeed);
+  /* 면 하나 = 단추 하나(윗줄 내구 · 아랫줄 할 일) — 네 면이 한 줄에 들어간다 */const cell=s=>{const v=Math.round(s.hp/s.max*100);const need=mwfNeed(s);const can=need&&pts>=MWF_C;return `<button class="mwf-s${s.brk?' brk':v<30?' low':v<60?' mid':''}${can?' can':''}" data-g3="mwffix" data-i="${s.i}"${can?'':' disabled'}><b>${s.nm} ${s.brk?'돌파':v+'%'}</b><small>${need?(s.brk?'복구 ':'수리 ')+MWF_C:'멀쩡'}</small></button>`};
+  /* 설비 줄(.mis-row)과 섞이지 않게 제 이름의 줄로 — 다른 모듈 · 점검이 설비 줄을 차례로 센다 */return `<div class="mwf-row"><span class="mis-ico">🧱</span><div><b class="mwf-t">방벽 수리 <i>공병대 호출 · 한 번에 +${MWF_HP}</i></b><div class="mwf-g">${L.map(cell).join('')}</div></div><span class="df-btns"><button class="btn sm${any&&pts>=MWF_C?' pri':''}" data-g3="mwfall"${any&&pts>=MWF_C?'':' disabled'}>전부 수리</button></span></div>`}
+(function(){const b=window.dfsPanel;if(typeof b!=='function')return;window.dfsPanel=function(open){const r=b.apply(this,arguments);try{const p=document.getElementById('dfPanel');if(p&&open){let e=p.querySelector('.mwf-sec');const h=mwfHtml();if(!h){if(e)e.remove()}else{if(!e){e=document.createElement('div');e.className='mwf-sec';const head=p.querySelector('.mis-head');if(head&&head.nextSibling)p.insertBefore(e,head.nextSibling);else p.appendChild(e);MWF.n.ui++}if(e._h!==h){e._h=h;e.innerHTML=h}}}}catch(e){mwfErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-g3=mwffix],[data-g3=mwfall]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;try{if(b.dataset.g3==='mwfall')mwfFixAll();else mwfFix(+b.dataset.i|0);if(DFS.panel)dfsPanel(true)}catch(x){mwfErr(x)}},true);
+/* 벽 옆 '🔧 수리'(231): 북 · 서 · 남 면에서도 */
+(function(){const b=window.zwFixTarget;if(typeof b!=='function')return;window.zwFixTarget=function(){const r=b.apply(this,arguments);if(r)return r;try{const D=mwfD();if(!D||typeof wl4Act!=='function'||!wl4Act()||ANX.lvl!=='g')return r;const p=FP3.pos;for(const s of WL4.sides){if(!s.i||!s.bar)continue;if(!(s.bar.broken||s.hp<s.max))continue;const q=zdLoc(s.F,p.x,p.z);if(q.u>-4.5&&q.u<.5&&Math.abs(q.o)<s.F.half)return{t:'wall',side:s.i,x:p.x,z:p.z,nm:s.F.nm+'쪽 방벽',ico:'🧱',rev:!!s.bar.broken}}}catch(e){mwfErr(e)}return r}})();
+(function(){const b=window.zwFixDone;if(typeof b!=='function')return;window.zwFixDone=function(){try{const F=ZW.fix;if(F&&F.o&&F.o.t==='wall'&&F.o.side>0){const o=F.o;const D=mwfD();ZW.fix=null;try{zwMePose(false)}catch(e){}if(!D)return;D.pts=Math.max(0,(D.pts||0)-F.c);mwfApply(o.side);MWF.n.near++;MWF.n.fix++;const a=mwfSides().find(x=>x.i===o.side);
+      try{SND.tone(660,.08,'square',.05);SND.tone(880,.12,'square',.05,.09);vib(25)}catch(e){}try{outNote(`<b>🔧 ${o.ico} ${o.nm} ${o.rev?'복구':'수리'} 끝</b><div>보급점 −${F.c} · 남은 ${dfPts()} · 방벽 ${a?Math.round(a.hp/a.max*100):0}%.</div>`,2200)}catch(e){}try{zwUi(true)}catch(e){}return}}catch(e){mwfErr(e)}return b.apply(this,arguments)}})();
+/* 팀 경험치: 방어에서 파(단계)를 넘길 때마다 +20 */
+(function(){const b=window.zdStep;if(typeof b!=='function')return;window.zdStep=function(dt){let k0=0,on0=false;try{on0=!!mwfD();k0=on0?zdStageK():0}catch(e){}const r=b.apply(this,arguments);try{if(on0&&mwfD()&&zdStageK()>k0&&typeof tlvGain==='function'){if(tlvGain(20,'방어'))MWF.n.xp++}}catch(e){mwfErr(e)}return r}})();
+try{const st=document.createElement('style');st.textContent=`.mwf-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line2)}.mwf-t{display:block;font-size:14px}.mwf-t i{font-style:normal;font-weight:600;font-size:12px;color:var(--body)}
+.mwf-g{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.mwf-s{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:inherit;font:inherit;cursor:pointer}
+.mwf-s b{font:800 12.5px/1.1 system-ui,sans-serif;color:#9fe3b4;white-space:nowrap}.mwf-s small{font:700 11px/1.1 system-ui,sans-serif;color:#aebcc6;white-space:nowrap}.mwf-s.mid b{color:#ffd27a}.mwf-s.low b{color:#ff9a7a}.mwf-s.brk b{color:#ff6b5a}
+.mwf-s.can{border-color:#ffb224;background:rgba(255,178,36,.14)}.mwf-s.can small{color:#ffd27a}.mwf-s:disabled{cursor:default;opacity:.7}
+.tl-ms{display:block;margin-top:3px;font:600 11.5px/1.4 system-ui,sans-serif;color:#ffd27a}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['👥 팀원 만렙 50 · 🧱 방벽 수리 · 🏗 설비 한도(v20.42)','팀원 레벨이 50까지 오른다. 스킬 다섯은 Lv 2~6에 열리고, Lv 7부터는 레벨마다 숙련이 올라 스킬 수치가 커진다(명중 · 회복량과 간격 · 감지 거리 · 대신 받는 피해 · 소생/불굴 횟수) — 팀 화면(👥)의 \'⬆ 숙련\' 줄에서 지금 수치를 본다. 탕정역 방어에서 파를 넘길 때마다 함께 있던 팀원이 경험치 +20. 🧱 방벽 수리: 🏗 설비 판의 \'방벽 수리\' 칸에서 면마다 [수리 40](+250 · 무너진 면은 다시 선다)이나 [전부 수리] — 어디서든 공병대를 부른다. 벽 바로 안쪽에 서면 뜨는 \'🔧 수리\' 단추는 이제 네 면 모두에서 된다. 설비 한도: 미사일 터렛 8 · 기관총 벙커 12 · 자동사격 로봇 20.'])}catch(e){}
+
+/* ===================== 253 · v20.42 ⛑ 자동 간호 — 내가 다치거나 팀원이 다치면 응급 팀원이 바로 달려와 치료한다 ===================== */
+/* 사용자 요청(2026-12-04 22:14): "내가 부상입거나 같은 팀원들이 누구 하나 출혈 및 부상입으면 바로 간호 기능을 가진 팀원이 치료할 수 있는 기능을 넣어주시뇨 (자동화)"
+   예전: 내 출혈은 응급 팀원이 와서 지혈했지만(165 — 시내에서만) 팀원의 부상 · 중상은 팀 화면(👥)에서 내가 골라야 했고(54 — 턴마다 한 번), 내 체력은 Lv3부터 30~45초마다 조금 회복(111)뿐이었다
+   ■ 응급(⛑) 역할 팀원은 레벨과 상관없이 스스로 환자를 찾아 달려가 무릎 꿇고 치료한다 — 시내와 탕정역 · 아산역 권역 모두
+      급한 순서: ① 쓰러진 팀원(중상 · 출혈) 4초 → 부상으로(피가 멎고 일어난다) ② 내 출혈(권역 — 시내는 165가 맡는다) ③ 내 부상(체력 80 밑으로 떨어지면 시작 → 95까지 이어서) 2.5초마다 체력 +25~ ④ 다친 팀원(부상 · 체력 60 밑) 3초 → 완쾌(체력 85)
+      응급 팀원이 여럿이면 환자를 나눠 맡는다 · 응급 팀원 자신이 다치면 다른 응급 팀원이, 혼자면 스스로 감는다(4초)
+      레벨이 높을수록 빠르고(Lv1 ×1.0 → Lv6 ×0.7 → Lv50 ×0.4) 내 회복량이 크다(Lv1 +25 → Lv6 +50 → Lv50 +80) · 다친 응급 팀원은 1.4배 느리다
+      나를 치료한 뒤 그 팀원은 6초(Lv50 3초) 쉰다 · 치료하는 동안은 사격하지 않는다 · 환자가 2.4m 넘게 멀어지면 다시 따라간다 · 나를 붙잡지 않는다
+      약품을 쓰지 않는다(대원 구급낭) · 턴마다 한 번 제한 없음 — 팀 화면의 손 치료(54)는 그대로 남는다
+   끄기: 설정 '자동 간호'(sg.acr) · 자동 점검은 문 __acrTest
+   가상: 치료는 놀이의 규칙이다 — 실제 응급처치 순서는 생존 수첩의 응급처치 편을 따른다 */
+const ACR={err:0,jobs:[],chk:0,told:0,meNeed:0,n:{call:0,done:0,me:0,bleed:0,crit:0,hurt:0,self:0,abort:0}};
+const ACR_ME=80,ACR_FULL=95;
+function acrErr(e){if(ACR.err<6){ACR.err++;try{console.error('[253]',e)}catch(x){}}}
+function acrOn(){try{if(navigator.webdriver&&!window.__acrTest)return false;return store.get('sg.acr',true)!==false}catch(e){return false}}
+function acrZone(){try{return typeof ANX!=='undefined'&&!!ANX.on}catch(e){return false}}
+function acrHidden(){try{return !OUT.on||!!(OUT.drv||OUT.ride||OUT.enc||(typeof APT!=='undefined'&&APT.on)||(typeof OWC!=='undefined'&&OWC.on)||(typeof TEAM!=='undefined'&&TEAM.hid)||(acrZone()&&typeof ALK!=='undefined'&&ALK.hid))}catch(e){return true}}
+function acrMedOk(m){try{return !!(m&&m.h&&m.h.root.visible&&m.d&&m.d.role==='응급'&&(m.d.st==='ok'||m.d.st==='hurt')&&!(m.zbOut>0)&&!m.vault&&!m.carry&&!m.carried&&!m.farm&&!m.amb&&!m.medic)}catch(e){return false}}
+function acrLv(m){try{return typeof tlvLv==='function'?tlvLv(m.d):1}catch(e){return 1}}
+function acrMs(m){try{return typeof tlvM==='function'?tlvM(m.d):0}catch(e){return 0}}
+/* 걸리는 시간 배율 · 내 회복량 · 쉬는 시간 */
+function acrK(m){return Math.max(.4,1-.06*(Math.min(acrLv(m),6)-1)-.3*acrMs(m))*(m.d.st==='hurt'?1.4:1)}
+function acrAmt(m){return Math.round(25+5*(Math.min(acrLv(m),6)-1)+30*acrMs(m))}
+function acrRest(m){return 6-3*acrMs(m)}
+function acrPos(who){return who==='me'?FP3.pos:who.h.root.position}
+function acrSay(m,t,cls){try{if(typeof bubSay==='function')bubSay(m.h,t,2.2,cls||'ok')}catch(e){}}
+function acrPose(m,n){try{if(m.h.pose!==n)m.h.setPose(n)}catch(e){}}
+/* 환자(급한 순) — 이미 맡은 환자는 뺀다 */
+function acrPatients(){const L=[];let T=[];try{T=tmLive()}catch(e){return L}
+  for(const m of T){try{if(!m.h||!m.h.root.visible||m.zbOut>0||m.carried||m.amb||m.vault)continue;const d=m.d;if(d.st==='crit'&&m.bleed!=null)L.push({who:m,k:'crit',pr:0,need:4});else if(d.st==='hurt'||(d.st==='ok'&&d.hp<60))L.push({who:m,k:'hurt',pr:3,need:3})}catch(e){}}
+  try{const me=M('me');if(me&&me.hp>0){const bleed=typeof WND!=='undefined'&&WND.on&&!(WND.treat>0)&&typeof wndActive==='function'&&wndActive();
+      /* 80 밑으로 떨어지면 시작해 95까지 이어서 치료한다 */if(me.hp<ACR_ME)ACR.meNeed=1;else if(me.hp>=ACR_FULL)ACR.meNeed=0;
+      if(bleed&&acrZone())L.push({who:'me',k:'bleed',pr:1,need:3});else if(ACR.meNeed&&!(bleed&&typeof MED!=='undefined'&&MED.m))L.push({who:'me',k:'me',pr:2,need:2.5})}else ACR.meNeed=0}catch(e){}
+  const busy=new Set(ACR.jobs.map(j=>j.who));return L.filter(p=>!busy.has(p.who)).sort((a,b)=>a.pr-b.pr)}
+function acrFree(){let T=[];try{T=tmLive()}catch(e){}return T.filter(m=>acrMedOk(m)&&!m.acr&&!((m.acrCd||0)>0))}
+function acrAssign(){const P=acrPatients();if(!P.length)return 0;let n=0;const F=acrFree();
+  for(const p of P){if(!F.length)break;const q=acrPos(p.who);let bi=-1,bd=1e9;for(let i=0;i<F.length;i++){const m=F[i];if(m===p.who)continue;const a=m.h.root.position;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d<60&&d<bd){bd=d;bi=i}}
+    let m=null,self=false;if(bi>=0)m=F.splice(bi,1)[0];else if(p.k==='hurt'&&F.includes(p.who)&&!ACR.jobs.length){m=p.who;F.splice(F.indexOf(m),1);self=true}if(!m)continue;
+    const J={m,who:p.who,k:self?'self':p.k,ph:self?'treat':'go',t:0,need:(self?4:p.need)*acrK(m)};m.acr=1;ACR.jobs.push(J);ACR.n.call++;n++;
+    acrSay(m,self?'제 상처부터 감을게요.':p.who==='me'?(p.k==='bleed'?'피 나요! 제가 지혈할게요!':'다쳤잖아요 — 치료할게요!'):p.k==='crit'?`${p.who.d.nm} 씨! 버텨요, 갑니다!`:`${p.who.d.nm} 씨, 상처 봅시다!`);
+    if(!ACR.told){ACR.told=1;try{outNote('<b>⛑ 자동 간호</b><div>응급 팀원이 다친 사람(나 · 팀원)을 스스로 찾아 달려가 치료한다 — 나는 싸움에만 집중하면 된다. 설정에서 끌 수 있다.</div>',4200)}catch(e){}}}
+  return n}
+function acrRelease(J,why){const i=ACR.jobs.indexOf(J);if(i>=0)ACR.jobs.splice(i,1);const m=J.m;try{m.acr=0;if(why!=='done')ACR.n.abort++;if(m.d&&m.d.st!=='crit'&&m.d.st!=='kia')acrPose(m,'idle')}catch(e){}}
+function acrStill(J){try{const w=J.who;if(J.k==='self')return J.m.d.st==='hurt'||J.m.d.hp<60;if(w==='me'){const me=M('me');if(!me||me.hp<=0)return false;if(J.k==='bleed')return !!(WND.on&&!(WND.treat>0));return me.hp<ACR_FULL}
+    if(!w.h||!w.h.root.visible||w.zbOut>0||w.d.st==='kia'||w.d.st==='away')return false;return J.k==='crit'?w.d.st==='crit':(w.d.st==='hurt'||w.d.hp<60)}catch(e){return false}}
+function acrDone(J){const m=J.m,w=J.who;ACR.n.done++;try{
+    if(J.k==='me'){const a=acrAmt(m);FX=[];heal('me',a);try{OUT.fx.push(...FX);outStat()}catch(e){}ACR.n.me++;m.acrCd=acrRest(m);acrSay(m,'됐어요 — 조심해요!')}
+    else if(J.k==='bleed'){try{wndClear()}catch(e){}try{OUT.busy=false}catch(e){}ACR.n.bleed++;m.acrCd=1.5;acrSay(m,'지혈했어요. 천천히 움직여요.');try{outNote(`<b>⛑ ${clean(m.d.nm,12)} — 지혈했다</b><div>지혈대와 압박붕대로 출혈을 멈췄다.</div>`,2600)}catch(e){}}
+    else{const t=J.k==='self'?m:w,d=t.d;if(J.k==='crit'){d.st='hurt';d.hp=Math.max(d.hp,40);t.bleed=null;try{tmLie(t,false)}catch(e){}ACR.n.crit++;try{outNote(`<b>⛑ ${clean(m.d.nm,12)} — ${clean(d.nm,12)} 씨를 살렸다</b><div>지혈대를 감고 상처를 눌렀다. 피가 멎었다 — 부축을 받아 일어난다.</div>`,3600)}catch(e){}acrSay(m,'피 멎었어요 — 일어나요!')}
+      else{d.st='ok';d.hp=Math.max(d.hp,85);if(J.k==='self')ACR.n.self++;else ACR.n.hurt++;acrSay(m,J.k==='self'?'됐다 — 다시 갑니다!':`${d.nm} 씨, 다 됐어요!`)}
+      m.acrCd=1.5;try{tmTag(t);tmUI()}catch(e){}}
+    try{SND.tone(880,.08,'sine',.04)}catch(e){}}catch(e){acrErr(e)}acrRelease(J,'done')}
+function acrStep(dt){if(!dt)return;let T=[];try{T=typeof TEAM!=='undefined'?TEAM.list:[]}catch(e){}for(const m of T)if(m.acrCd>0)m.acrCd=Math.max(0,m.acrCd-dt);
+  if(!acrOn()||acrHidden()||!T.length){if(ACR.jobs.length)for(const J of ACR.jobs.slice())acrRelease(J,'stop');return}
+  ACR.chk-=dt;if(ACR.chk<=0){ACR.chk=.4;try{acrAssign()}catch(e){acrErr(e)}}
+  for(const J of ACR.jobs.slice()){const m=J.m;try{
+      if(!m.h||!m.h.root.visible||!(m.d.st==='ok'||m.d.st==='hurt')||m.zbOut>0||m.medic||!acrStill(J)){acrRelease(J,'lost');continue}
+      m.zbT=Math.max(m.zbT||0,.8);if(m.tf){m.tf.T=0;m.tf.k=0}
+      if(J.k==='self'){acrPose(m,'kneel');J.t+=dt;if(J.t>=J.need)acrDone(J);continue}
+      const P=m.h.root.position,q=acrPos(J.who);let tx=q.x,tz=q.z;const ax=P.x-q.x,az=P.z-q.z,ad=Math.hypot(ax,az)||1;/* 환자 옆 0.85m(내 쪽에서 다가간 방향) */tx+=ax/ad*.85;tz+=az/ad*.85;
+      const dx=tx-P.x,dz=tz-P.z,L=Math.hypot(dx,dz),D=Math.hypot(P.x-q.x,P.z-q.z);
+      if(J.ph==='go'||D>2.4){J.ph='go';if(D>70){acrRelease(J,'far');continue}
+        if(L>.25){const sp=(D>6?4.8:D>2?3.4:1.8)*(m.d.st==='hurt'?.7:1);const s=Math.min(L,sp*dt);let nx=P.x+dx/L*s,nz=P.z+dz/L*s;let free=true;try{free=typeof pedFree!=='function'||pedFree(nx,nz)||D<3}catch(e){}
+          if(!free){const a=Math.atan2(dx,dz);for(const da of [.6,-.6,1.2,-1.2]){const qx=P.x+Math.sin(a+da)*s,qz=P.z+Math.cos(a+da)*s;try{if(pedFree(qx,qz)){nx=qx;nz=qz;free=true;break}}catch(e){}}}
+          if(free){P.x=nx;P.z=nz}else{J.stuck=(J.stuck||0)+dt;if(J.stuck>4){/* 길이 막혔다 — 닿은 것으로 본다(멀지 않을 때만) */if(D<8)J.ph='treat';else{acrRelease(J,'stuck');continue}}}
+          try{tmTurn(m,Math.atan2(dx,dz),dt,8)}catch(e){}acrPose(m,D>2?'run':'walk')}
+        if(L<=.45||D<=1.15){J.ph='treat';J.t=0;acrPose(m,'kneel')}continue}
+      try{tmTurn(m,Math.atan2(q.x-P.x,q.z-P.z),dt,8)}catch(e){}acrPose(m,'kneel');J.t+=dt;if(J.t>=J.need)acrDone(J)}catch(e){acrErr(e);acrRelease(J,'err')}}}
+function acrClear(){for(const J of ACR.jobs.slice())acrRelease(J,'stop');ACR.jobs=[]}
+/* 치료하러 가는 동안은 대열 이동을 멈춘다(내가 직접 옮긴다) */
+(function(){const b=window.tmMove;if(typeof b!=='function')return;window.tmMove=function(m){if(m&&m.acr&&ACR.jobs.some(J=>J.m===m))return;return b.apply(this,arguments)}})();
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(!acrZone())acrStep(dt||0)}catch(e){acrErr(e)}return r}})();
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){const r=b.apply(this,arguments);try{if(acrZone())acrStep(dt||0)}catch(e){acrErr(e)}return r}})();
+for(const nm of ['outReturn','anxLeave','anxEnter']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(){try{acrClear()}catch(e){}return b.apply(this,arguments)}}
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const K='<div class="s4-sec">교육용 모드</div>';if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="acr"')<0&&h.indexOf(K)>=0&&typeof s4Seg==='function'){const on=store.get('sg.acr',true)!==false;const add=s4Seg('acr','자동 간호','응급 팀원이 다친 나 · 팀원을 스스로 찾아 달려가 치료한다',[[1,'켬'],[0,'끔']],on?1:0);h=h.replace(K,add+K)}}catch(e){acrErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='acr')return;try{store.set('sg.acr',b.dataset.v==='1');if(b.dataset.v!=='1')acrClear();toast(b.dataset.v==='1'?'자동 간호 켬':'자동 간호 끔 — 팀 화면(👥)에서 직접 치료한다',2200)}catch(x){}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['⛑ 자동 간호(v20.42)','응급(⛑) 팀원은 레벨과 상관없이 다친 사람을 스스로 찾아 달려가 무릎 꿇고 치료한다 — 시내와 탕정역 · 아산역 모두. 급한 순서: 쓰러진 팀원(4초 · 피가 멎고 일어난다) → 내 출혈 → 내 부상(체력이 80 밑으로 떨어지면 95가 될 때까지 · 한 번에 2.5초 · +25, 레벨이 오르면 +80까지) → 다친 팀원(3초 · 완쾌). 응급 팀원이 여럿이면 나눠 맡고, 레벨이 높을수록 빠르다(Lv50은 0.4배 시간). 약품을 쓰지 않는다. 치료하는 동안 그 팀원은 사격하지 않는다. 설정·정보의 \'자동 간호\'에서 끌 수 있다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
