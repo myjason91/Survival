@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.39';
+const APP_VER='20.40';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -18170,7 +18170,7 @@ function bagOpen(){if(BAG.open||!G)return;BAG.cat=null;if(!HAS3D||!R3.init()){ba
   bagBuild();bagSide();bagResize();BAG.yaw=.35;BAG.pitch=.6;BAG.t=0;bagBind();cancelAnimationFrame(BAG.raf);BAG.last=performance.now();BAG.raf=requestAnimationFrame(bagLoop)}
 function bagClose(){if(!BAG.open)return;BAG.open=false;cancelAnimationFrame(BAG.raf);BAG.raf=0;FP3.lock=BAG.lockWas||false;const o=$('#bagOv');if(o)o.remove();if(BAG.sc){BAG.sc.traverse(x=>{if(x.geometry&&x.userData.own)x.geometry.dispose()});BAG.sc=null}BAG.items=[];BAG.sel=null;BAG.confirmDrop=null;document.removeEventListener('click',bagClick,true);window.removeEventListener('resize',bagResize);document.removeEventListener('keydown',bagKey);const f=$('#bagFab');if(f)f.innerHTML=`🎒<small>${bagUsed()}/${bagCapN()}</small>`}
 function bagBuild(){const sc=new T.Scene();BAG.sc=sc;sc.add(new T.HemisphereLight('#e8eef8','#4a4036',1.0));const sun=new T.DirectionalLight('#fff3e0',2.0);sun.position.set(1.5,3.2,2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera;c.left=-1.6;c.right=1.6;c.top=1.6;c.bottom=-1.6;c.near=.5;c.far=10;sun.shadow.bias=-.0005;sc.add(sun);const f=new T.DirectionalLight('#cfe0ff',.8);f.position.set(-2,1.5,-1);sc.add(f);
-  const L=bagListF();const BIG=L.length>15;BAG.big=BIG;BAG.R=BIG?3.5:2.6;const cols=BIG?10:5,rows=BIG?5:3;const sx=BIG?.32:.42,sz=BIG?.32:.42;const MW=BIG?3.45:2.3,MD=BIG?1.75:1.5;
+  const L=bagListF();const BIG=L.length>15;BAG.big=BIG;/* v20.40: 종류가 50가지를 넘으면 줄을 늘린다(마스터모드 배낭 100칸 — 예전엔 50번째 뒤는 놓이지 않았다) */const cols=BIG?10:5,rows=BIG?Math.max(5,Math.ceil(L.length/10)):3;BAG.R=BIG?3.5+Math.max(0,rows-5)*.36:2.6;const sx=BIG?.32:.42,sz=BIG?.32:.42;const MW=BIG?3.45:2.3,MD=BIG?Math.max(1.75,rows*.32+.15):1.5;
   /* 돗자리 */const matG=mat('#2f3a44',{r:.95});const mt=MM(GG.box(MW,.02,MD,.01),matG,0,-.01,0,{p:sc,cast:false});mt.receiveShadow=true;MM(GG.box(MW+.06,.015,MD+.06),mat('#1d242b',{r:.95}),0,-.02,0,{p:sc,cast:false});
   BAG.items=[];let i=0;
   L.forEach(e=>{if(i>=cols*rows)return;const col=i%cols,row=Math.floor(i/cols);const x=(col-(cols-1)/2)*sx,z=(row-(rows-1)/2)*sz;let m=null;try{m=itemModel(e.key,e.n)}catch(err){m=null}if(!m)return;
@@ -38330,6 +38330,71 @@ function flnStep(dt){const a=FLN.agv;if(a){FLN.agvT+=dt;const T0=96,u=(FLN.agvT%
   else if(p.x<49.5)FLN.gown=false}
 try{const st=document.createElement('style');st.textContent=`.fab-row.top{margin:0 0 6px}.fln-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}.fln-steps span{padding:4px 8px;border-radius:999px;background:rgba(255,210,74,.16);border:1px solid rgba(255,210,74,.45);font-size:12px;font-weight:700}.fln-steps i{font-style:normal;opacity:.6;font-size:11px}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏭 새벽별반도체 클린룸 라인(v20.38)','공장 복도 동쪽 끝 문 → 스막룸(에어샤워) → 클린룸. 웨이퍼 입고부터 출하까지 공정 스무 곳이 서쪽에서 동쪽으로 한 줄이다(웨이퍼 가공 · 조립 · 검사 · 포장 출하). 설비 앞 표식에서 공정 카드(설비 · 하는 일 · 다섯 단계 · 지표 · 위험)를 보고 📝 문제 셋을 모두 맞히면 그 공정이 익힘(군용 칩 +3). 스무 곳을 다 익히면 동쪽 끝 🏁 라인 인증 평가(10문항 중 8) — 통과하면 부품 +20 · 공적 +20.'])}catch(e){}
+
+/* ===================== 250 · v20.40 👑 마스터모드 — 처음 화면에서 고르면 모든 부문 최고 상태로 새 판을 시작 ===================== */
+/* 사용자 요청(2026-12-04 20:14): "추가로 마스터모드도 만들어 주세요. 힘들게 다 키워서 죽었는데 처음level부터 시작하려니 막막하네요 ㅎ 따라서 최초 시작메뉴에서 마스터모드 클릭하면
+   게임 계급 대장부터 시작하고 / 팀원도 5명에 응급2명.사격1명.체력1명.정찰1명 각 최고레벨 및 패시브스킬 마스터상태이고 / 전체 모든 총기 보유 및 총알도 최대치로 / 드론도 마찬가지구요. 약도 최대치로.
+   / 가방배낭도 100칸으로 늘려주세요 / 모든 부문에서 최고 레벨로 시작하게 해 주세요. 체력.사기.신뢰 . 은도금 . 백신연구. 드론연구도 전부 최고레벨. 모든면에서 최고레벨로"
+   ■ 처음 화면 '👑 마스터모드' → 안내 판(무엇이 채워지는지 · 진행 중인 판이 있으면 지워진다는 경고) → '마스터모드로 시작'
+      경보 · 60초 챙기기 · 대피 이동은 건너뛰고 첫 대피소에서 자유 행동으로 시작한다(가족 · 난이도는 지난 설정 그대로)
+   ■ 채우는 것(mstApply — 부문마다 따로 try: 하나가 실패해도 나머지는 채운다)
+      🎖 계급 대장(Lv40 · 기강 100) · 가족 체력 100 · 사기 100 · 이웃 신뢰 100(최고 등급 '동네 대표'는 35부터) · 비축(물 120L · 식량 60일분 · 의약품 99회 · 전력 100%)
+      👥 팀 5명(가상 이름): ⛑ 응급 2 · 🎯 사격 1(부팀장) · 💪 체력 1 · 🔭 정찰 1 — 모두 Lv6(역할 스킬 5개 전부) · 위장 숙련 100 · 가방에 K2C1 · 5.56mm 300발 · 구급상자 3
+      🔫 무기 전 종류(ARMS에 있는 것 모두 — v20.40 기준 108종) · 탄 14종 가득(게임에 탄 상한이 없어 마스터 기준을 정했다: 소총 · 권총탄 9,999 · 산탄 · .38 2,000 · .50 1,000 · 유탄 300 · 로켓 100 등) · 조준경 5종 · 🥈 은도금 탄 일곱 구경 개발 + 999발씩 · 은도금 블레이드
+      무기는 108종 = 218칸이라 배낭 100칸에 다 들어가지 않는다 → 마스터 판에서는 '무기는 칸을 쓰지 않는다'(배낭 100칸은 물건 몫) — 배낭 화면 머리에 그렇게 적는다
+      🎒 배낭 100칸(마스터 판에서만) · 구급상자 30 · 수류탄 30 · 연막탄 20 · 방탄헬멧 · 방탄조끼 · 현금 봉투 999 …
+      🛸 드론 공방 3단계 · 다섯 종류 S급 100대씩 · 부품 999 · 🔬 드론연구 넷 모두 3단계 · 채집드론 3대 · 🧪 백신연구 3단계 · 🏚 아지트 개설 · 검증 첩보 30건 · 🏢 안전가옥 방어 설비 최대
+   ■ 배낭 화면: 물건 종류가 50가지를 넘어도 모두 놓이게 줄을 늘린다(66 — 예전엔 50번째 뒤는 안 보였다)
+   가상: 팀원 이름 · 직업은 지어낸 것 · 가족/팀 얼굴 규칙은 그대로(팀원은 54의 시민 모습) · 자동 점검도 그대로 쓴다(문 없음 — 누를 때만 작동) */
+const MST={err:0,last:null,n:{ask:0,start:0,apply:0}};
+/* [이름, 성별, 역할, 직업, 나이, 부팀장] — 지어낸 인물 */
+const MST_TEAM=[['한지우','f','응급','응급실 간호사 출신',31,0],['문채은','f','응급','구급대원 출신',29,0],['오세찬','m','사격','사격 교관 출신',34,1],['배태호','m','체력','구조대 출신',36,0],['류시온','m','정찰','수색대 출신',33,0]];
+const MST_AMMO={'556':9999,'762':9999,'545':9999,'9mm':9999,'45':9999,'12ga':2000,'38':2000,'50':1000,'40mm':300,pzf:100,rpg:100,flare:100,bolt:500,taser:200};
+/* 무기 놓는 순서(배낭 · 무기 바꾸기 목록이 종류별로 모이게) */const MST_CAT=['ar','smg','sg','sr','lmg','pst','lch','spc','mel'];
+const MST_SLV=999;
+const MST_INV=[['firstaid',30],['nade',30],['smoke',20],['helmet',1],['vest',1],['drone',5],['mask',10],['torch',1],['radio',1],['battery',20],['tools',1],['rope',1],['whistle',1],['lighter',1],['energy',20],['canfood',20],['drink',20],['gascan',5],['bleach',2],['blanket',2],['cash',999],['opt_dot',3],['opt_x2',3],['opt_x4',5],['opt_x6',3],['opt_x8',3]];
+const MST_BAG=100;
+function mstErr(e){if(MST.err<8){MST.err++;try{console.error('[250]',e)}catch(x){}}}
+function mstIs(){try{return !!(G&&G.flags&&G.flags.mst)}catch(e){return false}}
+/* 시민 모습 가운데 성별이 맞는 번호(겹치지 않게 · 내 얼굴과 지금 가족이 쓰는 모습은 건너뛴다 — 남는 게 없을 때만 쓴다) */
+function mstBan(){const B=new Set(['m_10','f_5']);try{for(const m of G.fam||[])if(m.id!=='me')B.add(String(famAvatar(m)))}catch(e){}return B}
+function mstLook(g,used,ban){try{const L=RBX_LOOK.civ;const pick=strict=>{for(let li=40;li<40+L.length;li++){const i=li%L.length,k=String(L[i]);if(used.has(i)||(g==='f')!==/^f/.test(k))continue;if(strict&&ban&&ban.has(k))continue;used.add(i);return li}return -1};let li=pick(true);if(li<0)li=pick(false);if(li>=0)return li}catch(e){}return 40+used.size*2}
+function mstApply(){if(!G)return null;const R={};const t=(k,f)=>{try{f();R[k]=1}catch(e){R[k]=0;mstErr(e)}};G.flags=G.flags||{};G.inv=G.inv||{};
+  t('fam',()=>{for(const m of G.fam){m.hp=100;m.c=[];m.crit=0}G.morale=100;G.trust=Math.max(G.trust|0,100);const r=G.res;r.water=Math.max(r.water||0,120);r.food=Math.max(r.food||0,60);r.meds=Math.max(r.meds||0,99);r.power=100});
+  t('rank',()=>{const S=rkS();S.r=RK_R.length-1;S.lv=RK_MAXLV;S.xp=rkXpAt(RK_MAXLV);S.disc=100;S.clean=1;S.brief=1;S.hold=0;S.brk=-1});
+  t('team',()=>{const used=new Set(),ban=mstBan();const mx=typeof TLV!=='undefined'?TLV.xp[TLV.xp.length-1]:350;G.team=MST_TEAM.map(([nm,g,role,job,age,vice],i)=>({id:'tm'+(i+1),nm,g,li:mstLook(g,used,ban),lk:'civ',job,role,age,hp:100,st:'ok',slot:i,since:0,kills:0,aid:-1,lv:6,xp:mx,uc:100,vice:vice?1:0,bag:{k:{k2c1:1,'ammo:556':300,firstaid:3}}}))});
+  t('arms',()=>{G.arms=G.arms||[];G.ammo=G.ammo||{};const ci=id=>{const i=MST_CAT.indexOf(ARMS[id].cat);return i<0?99:i};const ids=Object.keys(ARMS);ids.map((id,i)=>[id,i]).sort((a,b)=>ci(a[0])-ci(b[0])||a[1]-b[1]).forEach(x=>gunAdd(x[0],{force:true}));for(const am of Object.keys(AMMO))G.ammo[am]=Math.max(G.ammo[am]||0,MST_AMMO[am]||999);if(!G.eq||!ARMS[G.eq])G.eq=ARMS.k2c1?'k2c1':(G.arms[0]||{}).id||null});
+  t('inv',()=>{for(const [k,n] of MST_INV)G.inv[k]=Math.max(G.inv[k]||0,n);G.flags.cash10=1});
+  t('silver',()=>{const S=slvS();for(const r of SLV_AM){S.dev[r[0]]=1;S.inv[r[0]]=Math.max(S.inv[r[0]]|0,MST_SLV)}S.blade=1});
+  t('drone',()=>{const F=G.flags;if(!F.df)F.df={on:0,lv:1,parts:0,inv:[],made:0,sold:0,rev:0,ord:null,ordT:-1,fail:0};const D=F.df;D.on=1;D.lv=3;D.d100=1;if(D.found==null)D.found=0;D.made=Math.max(D.made|0,10);D.parts=Math.max(D.parts|0,999);const inv=[];for(const k of Object.keys(DF_T))for(let i=0;i<100;i++)inv.push({t:k,g:'S',turn:0,d100:1});D.inv=inv;D.rs={spd:3,bomb:3,dur:3,sig:3}});
+  t('col',()=>{const S=cldS();S.n=Math.max(S.n|0,CLD_P.max)});
+  t('hq',()=>{const S=ajtS();if(!S.on){S.on=1;S.onT=0}S.iv=Math.max(S.iv|0,30)});
+  t('vax',()=>{const S=dsbS();S.vx.lv=DSB_VX.length;S.vx.smp=12});
+  t('safe',()=>{const S=q14S();S.eq.bar=3;S.eq.tur=2;S.eq.door=1;S.rcHp=30});
+  MST.n.apply++;MST.last=R;return R}
+function mstStart(){try{const ov=document.getElementById('ov');if(ov)ov.remove();const o=Object.assign({},defaultSetup());try{clearTimers();SND.stopSiren()}catch(e){}store.set('sg.free',true);newGame(o);G.flags.mst=1;
+    try{setShelter((G.home&&G.home.sh||[])[0]||null,'bldg')}catch(e){G.loc='bldg';G.locName=null;G.shUG=true}
+    mstApply();MST.n.start++;toShelter();try{toast('👑 마스터모드 — 대장 · 팀 5명 · 무기 · 드론 · 연구 모두 최고 상태로 시작한다',4200)}catch(e){}return true}catch(e){mstErr(e);try{toast('마스터모드를 시작하지 못했다 — 다시 눌러 주세요',2600)}catch(x){}return false}}
+function mstAsk(){MST.n.ask++;let sv=null;try{sv=loadSave()}catch(e){}const old=document.getElementById('ov');if(old)old.remove();const d=document.createElement('div');d.className='overlay';d.id='ov';
+  d.innerHTML=`<div class="sheet mst-sheet"><div class="ov-head"><h2>👑 마스터모드</h2><button class="btn" data-a="close-ov">닫기</button></div>
+    <p class="small">처음부터 키우지 않고 <b>모든 부문 최고 상태</b>로 새 판을 시작한다. 경보 · 챙기기 · 대피 이동은 건너뛰고 첫 대피소에서 바로 시작.</p>
+    <ul class="mst-list"><li>🎖 계급 <b>대장</b>(Lv40) · 체력 · 사기 · 이웃 신뢰 최고</li><li>👥 팀 5명 — ⛑ 응급 2 · 🎯 사격 1 · 💪 체력 1 · 🔭 정찰 1 · 모두 최고 레벨 · 스킬 전부</li><li>🔫 무기 ${Object.keys(ARMS).length}종 전부 · 탄 가득 · 조준경 · 🥈 은도금 탄 · 블레이드</li><li>🎒 배낭 100칸(무기는 칸을 쓰지 않는다) · 💊 의약품 · 구급상자 가득</li><li>🛸 드론 다섯 종류 S급 100대씩 · 🔬 드론연구 · 🧪 백신연구 최고 단계</li></ul>
+    ${sv?`<p class="mst-warn">⚠ 진행 중인 판(T+${(sv.turn|0)*6}h${sv.flags&&sv.flags.mst?' · 마스터':''})이 있다 — 마스터모드로 시작하면 그 판은 <b>지워진다</b>.</p>`:''}
+    <div class="row"><button class="btn pri" data-mst="start">👑 마스터모드로 시작</button><button class="btn" data-a="close-ov">취소</button></div></div>`;document.body.appendChild(d)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mst]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(b.dataset.mst==='ask')mstAsk();else if(b.dataset.mst==='start')mstStart()}catch(x){mstErr(x)}},true);
+/* 처음 화면 단추 · 이어하기에 마스터 표시 */
+(function(){const base=window.vTitle;if(typeof base!=='function')return;window.vTitle=function(){let h=base.apply(this,arguments);try{if(typeof eduOn==='function'&&eduOn())return h;if(h.indexOf('data-mst="ask"')>=0)return h;
+    const b=`<button class="btn mst-btn" data-mst="ask">👑 마스터모드 <span class="small" style="font-weight:600">· 전 부문 최고</span></button>`;
+    /* '훈련 시작' 단추와 한 줄에 — 폰 가로 화면에서 굴리지 않고 보인다 */const m=/<button class="btn(?: pri)?" data-a="setup">[^<]*<\/button>/.exec(h);
+    if(m)h=h.slice(0,m.index)+'<div class="row mst-row">'+m[0]+b+'</div>'+h.slice(m.index+m[0].length);else h=h.replace(/(<p class="title-note)/,b+'$1');
+    try{const sv=loadSave();if(sv&&sv.flags&&sv.flags.mst)h=h.replace(/(data-a="resume">)이어하기/,'$1👑 이어하기')}catch(e){}}catch(e){mstErr(e)}return h}})();
+/* 배낭 100칸(마스터 판) · 무기는 칸을 쓰지 않는다 */
+(function(){const b=window.bagList;if(typeof b!=='function')return;window.bagList=function(){const L=b.apply(this,arguments);try{if(mstIs())for(const e of L)if(e.kind==='arm')e.slot=0}catch(e){}return L}})();
+(function(){const b=window.bagSide;if(typeof b!=='function')return;window.bagSide=function(){const r=b.apply(this,arguments);try{const c=document.getElementById('bagCnt');if(c&&mstIs()&&c.textContent.indexOf('👑')<0)c.textContent+=' · 👑 무기는 칸 제외'}catch(e){}return r}})();
+(function(){const b=window.bagCapN;if(typeof b!=='function')return;window.bagCapN=function(){const c=b.apply(this,arguments);try{if(mstIs())return c-BAG_CAP+MST_BAG}catch(e){}return c}})();
+try{const st=document.createElement('style');st.textContent=`.btn.mst-btn{background:linear-gradient(180deg,#3a2f12,#221a08);border:1px solid #d8b25c;color:#ffe6a6;font-weight:800}.btn.mst-btn .small{color:#e9d59a}.mst-row{display:flex;gap:10px}.mst-row>.btn{flex:1 1 0;min-width:0}
+.mst-sheet{max-width:560px}.mst-list{margin:6px 0 8px;padding-left:18px;font-size:13px;line-height:1.55}.mst-warn{margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(255,90,60,.16);border:1px solid rgba(255,90,60,.55);font-size:13px}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['👑 마스터모드(v20.40)','처음 화면의 👑 마스터모드로 시작하면 모든 부문이 최고 상태다 — 계급 대장(Lv40) · 팀 5명(응급 2 · 사격 · 체력 · 정찰 · 모두 Lv6) · 무기 전 종류와 탄 · 은도금 탄 · 블레이드 · 배낭 100칸(마스터 판에서는 무기가 칸을 쓰지 않는다) · 의약품 · 드론 S급 100대씩 · 드론연구 · 백신연구 최고 단계 · 아지트 · 안전가옥 설비. 경보와 대피 이동은 건너뛰고 첫 대피소에서 시작한다. 진행 중인 판은 지워지니 안내 판의 경고를 확인한다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
