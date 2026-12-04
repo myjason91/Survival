@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.40';
+const APP_VER='20.41';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -38395,6 +38395,159 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 try{const st=document.createElement('style');st.textContent=`.btn.mst-btn{background:linear-gradient(180deg,#3a2f12,#221a08);border:1px solid #d8b25c;color:#ffe6a6;font-weight:800}.btn.mst-btn .small{color:#e9d59a}.mst-row{display:flex;gap:10px}.mst-row>.btn{flex:1 1 0;min-width:0}
 .mst-sheet{max-width:560px}.mst-list{margin:6px 0 8px;padding-left:18px;font-size:13px;line-height:1.55}.mst-warn{margin:6px 0;padding:7px 10px;border-radius:10px;background:rgba(255,90,60,.16);border:1px solid rgba(255,90,60,.55);font-size:13px}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['👑 마스터모드(v20.40)','처음 화면의 👑 마스터모드로 시작하면 모든 부문이 최고 상태다 — 계급 대장(Lv40) · 팀 5명(응급 2 · 사격 · 체력 · 정찰 · 모두 Lv6) · 무기 전 종류와 탄 · 은도금 탄 · 블레이드 · 배낭 100칸(마스터 판에서는 무기가 칸을 쓰지 않는다) · 의약품 · 드론 S급 100대씩 · 드론연구 · 백신연구 최고 단계 · 아지트 · 안전가옥 설비. 경보와 대피 이동은 건너뛰고 첫 대피소에서 시작한다. 진행 중인 판은 지워지니 안내 판의 경고를 확인한다.'])}catch(e){}
+
+/* ===================== 251 · v20.41 🖼 이동 화면 그림 — 검은 화면 대신 가는 곳의 그림 한 장 + 읽을거리 ===================== */
+/* 사용자 요청(2026-12-04 21:46 · 검은 화면 사진): "지하통로 등 이동 시 이러한 검정배경으로 로딩시간이 소요됨에따라 검정화면을 기다리는 동안 심심하지 않게 다른 그림 같은 것으로 채워줄 수 있나요"
+   원인: 지하 장면(통로 · 지하 아지트 · 안전가옥 · 친위대 동 · 새벽별반도체)과 대피소 · 지상을 오갈 때 쓰는 ajtFade(178 · 212)는 새 장면을 다 짓고 두 번 그릴 때까지 '완전히 검은 막'만 보여 줬다
+   ■ ajtFade: 가는 곳을 알아내(넘겨받은 함수의 UI.screen='…' · outReturn · startOutside) 그곳의 그림(직접 그린 SVG — 외부 그림 파일 없음) + '○○로 이동 중' + 읽을거리 두 줄(그곳의 도움말 ↔ 반도체 용어 한 줄, 번갈아)
+      아지트 판을 열고 닫는 짧은 막(장면이 안 바뀜)은 예전처럼 검은 막 그대로
+      움직임은 transform · opacity만 쓴다 — 장면을 짓느라 화면이 멈춰도 그림은 계속 움직인다(천천히 다가가기 · 불빛 깜빡임 · 빛줄기 · 드론)
+   ■ 권역 이동 가림막(212 smoCover · 226 카드)과 구역 넘어가기(167)에도 같은 그림을 작게 얹는다
+   ■ 기다리는 시간을 늘리지 않는다(막이 걷히는 때는 예전과 같다) · 설정 sg.lda=false면 끈다
+   가상: 그림은 지어낸 풍경(실제 간판 · 상표 · 열차 도색 없음) · 사람은 실루엣만 */
+const LDA={err:0,n:{show:0,plain:0,cover:0,zn:0},i:0,last:null};
+function ldaErr(e){if(LDA.err<6){LDA.err++;try{console.error('[251]',e)}catch(x){}}}
+function ldaOn(){try{return store.get('sg.lda',true)!==false}catch(e){return true}}
+/* 가는 곳: [제목, 그림, 도움말들] */
+const LDA_D={
+  tun:['🚇 지하 통로로 이동 중','tun',['🗺 삼거리 안내도 — 서쪽 아지트 · 동쪽 안전가옥 · 남쪽 대피소','⏱ 통로에서는 시간이 흐르지 않는다 — 급할수록 지하로','🛺 전동 카트는 삼거리에 선다']],
+  dsb:['🏚 새벽별 지하 아지트로 이동 중','hq',['🔬 드론연구실에서 속도 · 폭장 · 내구 · 신호를 올린다','🎯 사격장에서 요원들과 연습 사격을 할 수 있다','📁 모은 첩보는 사령부에 올리면 공적이 된다']],
+  shz:['🏢 안전가옥으로 이동 중','safe',['🧱 진지 보강 · 🔫 자동 터렛 · 🚪 방호문은 부품으로 올린다','🎮 RCWS(원격 사격 체계)는 고쳐야 쓸 수 있다']],
+  gw:['🛡 친위대 동으로 이동 중','safe',['🗂 작전관실에서 대원을 불러 지시를 내리고 진도를 점검한다','🛡 친위대 휴게실에는 내 팀원들이 머문다']],
+  fab:['🏭 새벽별반도체로 이동 중','fab',['🧑‍🔬 클린룸 공정 20곳을 다 배우면 인증 시험을 볼 수 있다','📚 틀린 문제는 오답 노트에서 다시 푼다','🏭 전시에도 멈추지 않는 군사용 반도체 공장']],
+  town:['🏙 탕정 시내로 나가는 중','town',['🗺 미니맵 아래 \'지도\'를 누르면 큰 지도가 열린다','🏚 새벽별 아지트에서 총기 · 드론을 조립한다','🛂 시내 곳곳에 검문소가 섰다 — 무법은 계엄 치안대가 쫓는다']],
+  anx:['🚉 탕정역 광장으로 나가는 중','stn',['🧟 감염체는 머리가 약점이다','🚆 열차를 타면 아산역과 탕정역을 오갈 수 있다']],
+  sh:['🏠 대피소로 돌아가는 중','shel',['🏠 밖에서 구해 온 물 · 식량 · 의약품이 가족의 하루가 된다','😴 매트에서 자면 남은 시간이 지나고 체력이 회복된다','📻 대피소 라디오가 내가 밖에서 한 일을 전한다']],
+  east:['🗺 동쪽 구역으로 이동 중','map',[]],
+  go:['이동 중','town',['🌙 국군이 정면을 막는 동안 새벽별은 골목 · 지하 · 사람 속을 맡는다']]};
+/* 넘겨받은 함수에서 가는 곳을 읽는다 — 판만 여닫는 막은 null(그림 없음) */
+function ldaDest(fn){let s='';try{s=String(fn)}catch(e){}
+  try{if(typeof Q20!=='undefined'&&Q20.pendTun&&/startOutside\(/.test(s))return'tun'}catch(e){}
+  const K=[];s.replace(/UI\.screen\s*=\s*["'`](\w+)["'`]/g,(m,k)=>{K.push(k);return m});
+  if(K.length){let k=K[0];if(K.includes('anx')&&K.includes('outside')){let z=false;try{z=typeof DSB!=='undefined'&&DSB.from==='zone'&&typeof ANX!=='undefined'&&!!ANX.on}catch(e){}k=z?'anx':'outside'}return k==='outside'?'town':LDA_D[k]?k:'go'}
+  if(/outReturn\(/.test(s))return'sh';if(/startOutside\(/.test(s))return'town';if(/ajtPanel\(/.test(s))return null;return null}
+/* ---------- 그림(320×180 · 직접 그린 SVG) ---------- */
+const ldaR=(x,y,w,h,f,ex)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${ex?' '+ex:''}/>`;
+const ldaP=(d,f,ex)=>`<path d="${d}" fill="${f}"${ex?' '+ex:''}/>`;
+const ldaC=(x,y,r,f,ex)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${ex?' '+ex:''}/>`;
+function ldaStar(cx,cy,r,f){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.42:r;d+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1)}return ldaP(d+'Z',f)}
+/* 사람 실루엣(서 있는 뒷모습) */
+function ldaMan(x,y,k,f){return `<g transform="translate(${x} ${y}) scale(${k})" fill="${f}"><circle cx="0" cy="-38" r="5.5"/><path d="M-8-30q8-5 16 0l2 20h-4l1 10h-5l-2-9-2 9h-5l1-10h-4z"/></g>`}
+const LDA_ART={
+  tun(){let s=ldaR(0,0,320,180,'#080c11')+ldaP('M0 0H320L196 66H124Z','#0f161e')+ldaP('M0 180H320L196 112H124Z','#1a232d')+ldaP('M0 0L124 66V112L0 180Z','#141c26')+ldaP('M320 0L196 66V112L320 180Z','#111922')+ldaR(124,66,72,46,'#04070a');
+    for(const [x,y,w,h,t] of [[32,17,256,144,3],[67,37,186,104,2.4],[96,53,128,72,1.8]])s+=ldaR(x,y,w,h,'none',`stroke="#283544" stroke-width="${t}"`);
+    s+=`<path d="M0 30L124 74M0 44L124 79" stroke="#2c3a4a" stroke-width="3"/><path d="M320 24L196 71" stroke="#34424f" stroke-width="4"/>`;
+    s+=ldaR(138,19,44,5,'#ffdf9a','rx="2"')+ldaR(147,39,26,4,'#ffdf9a','rx="2"')+ldaR(152,55,16,3,'#ffdf9a','rx="1.5"')+ldaR(156,67,8,2,'#ffdf9a');
+    s+=ldaP('M153 180h14l-3-27h-8zM157 142h6l-1.6-15h-2.8zM158.6 121h2.8l-.6-8h-1.6z','#ffb224','opacity=".75"');
+    s+=ldaP('M264 58L238 70V130L264 143Z','#1c2835','stroke="#3b4c5f"')+ldaC(250,98,2.6,'#ffb224')+ldaR(150,70,20,8,'#39d98a','rx="1.5"');
+    s+=ldaP('M118 124L190 100V122Z','#ffe7a8','opacity=".09"')+ldaMan(110,164,1.25,'#04070a');return s},
+  hq(){let s=ldaR(0,0,320,180,'#0b1016')+ldaR(0,0,320,130,'#121a23')+ldaR(0,130,320,50,'#1a232d')+ldaR(0,128,320,3,'#27333f');
+    s+=ldaP('M160 0L118 96H202Z','#ffd98a','opacity=".05"')+ldaR(152,0,16,6,'#3a4856');
+    s+=ldaR(96,22,128,70,'#0b1a22','rx="4" stroke="#2f4c5c" stroke-width="2"')+`<path d="M104 70l22-18 16 8 20-22 22 14 18-10M110 34h30M150 82h40" stroke="#3fa9a0" stroke-width="1.6" fill="none"/><circle cx="162" cy="38" r="10" fill="none" stroke="#ffb224" stroke-width="1.2" opacity=".7"/>`+ldaC(162,38,2.6,'#ffb224')+ldaC(126,52,2.2,'#ff6b5a')+ldaC(184,52,2.2,'#39d98a');
+    s+=ldaC(40,44,18,'none','stroke="#ffb224" stroke-width="1.6" opacity=".8"')+ldaStar(40,44,12,'#ffb224');
+    for(const x of [8,40])s+=ldaR(x,88,28,40,'#232f3c','rx="3"')+ldaC(x+14,110,9,'#0c141b','stroke="#4f6276" stroke-width="2"')+ldaR(x+4,91,10,3,'#3fa9a0');
+    s+=ldaP('M262 130h12v-9h12v-9h12v-9h12v-9h10v36z','#202b37');
+    s+=ldaR(70,114,180,9,'#2a3643')+ldaR(78,123,6,22,'#202a34')+ldaR(236,123,6,22,'#202a34');
+    for(const [x,c] of [[92,'#3fa9a0'],[145,'#ffb224'],[198,'#3fa9a0']])s+=ldaR(x,95,30,19,'#0e2a31','rx="2" stroke="#3a4a5a"')+`<path d="M${x+4} 101h14M${x+4} 106h20M${x+4} 110h9" stroke="${c}" stroke-width="1.3"/>`;
+    s+=ldaC(120,134,9,'#05080b')+ldaP('M102 180q0-34 18-34t18 34z','#05080b')+ldaC(204,136,9,'#05080b')+ldaP('M186 180q0-32 18-32t18 32z','#05080b');return s},
+  fab(){let s=ldaR(0,0,320,180,'#0a1017')+ldaR(0,0,320,140,'#101922');for(let x=40;x<320;x+=40)s+=ldaR(x,0,1.5,140,'#19242f');s+=ldaR(0,140,320,40,'#18222c')+ldaR(0,139,320,2,'#2b3947');
+    for(let x=10;x<320;x+=44)s+=ldaR(x,4,26,5,'#dff3ff','rx="2" opacity=".55"');
+    const cx=104,cy=84,r=54;s+=ldaC(cx,cy,r,'#15303a','stroke="#6fd3c7" stroke-width="2"');let g='';for(let k=-4;k<=4;k++){const o=k*12,h=Math.sqrt(r*r-o*o)-2;g+=`M${cx+o} ${(cy-h).toFixed(1)}V${(cy+h).toFixed(1)}M${(cx-h).toFixed(1)} ${cy+o}H${(cx+h).toFixed(1)}`}
+    s+=`<path d="${g}" stroke="#2f6a70" stroke-width="1"/>`;for(const [i,j,c] of [[-2,-1,'#ffb224'],[1,0,'#ffb224'],[0,2,'#6fd3c7'],[2,-3,'#6fd3c7'],[-3,1,'#ff6b5a']])s+=ldaR(cx+i*12+1.5,cy+j*12+1.5,9,9,c,'opacity=".85"');
+    s+=ldaP(`M${cx-5} ${cy+r}l5-6 5 6z`,'#0a1017');
+    s+=ldaR(206,50,74,74,'#1c2733','rx="7" stroke="#7d8ea3" stroke-width="2"')+ldaR(223,67,40,40,'#0e1921','rx="3" stroke="#ffb224" stroke-width="1.6"')+ldaStar(243,87,9,'#ffb224');
+    for(let i=0;i<6;i++){const q=212+i*11.6;s+=ldaR(q,42,5,8,'#9aa9b8')+ldaR(q,124,5,8,'#9aa9b8')+ldaR(198,56+i*11.6,8,5,'#9aa9b8')+ldaR(280,56+i*11.6,8,5,'#9aa9b8')}
+    s+=ldaR(0,152,320,6,'#2a3643')+ldaR(150,144,34,9,'#ffb224','rx="2"')+ldaC(157,156,3.4,'#0a0f15')+ldaC(177,156,3.4,'#0a0f15')+ldaR(156,137,22,7,'#3a4856','rx="1"');return s},
+  town(){let s=ldaR(0,0,320,180,'#0a1220')+ldaR(0,70,320,110,'#111b2b');let q=7;const rn=()=>{q=(q*73+19)%997;return q/997};for(let i=0;i<34;i++)s+=ldaC((rn()*320).toFixed(0),(rn()*74).toFixed(0),rn()<.3?1.1:.7,'#e9f0ff',`opacity="${(.35+rn()*.6).toFixed(2)}"`);
+    s+=ldaC(262,34,13,'#f3e6b8')+ldaC(268,30,11.5,'#0a1220');
+    let x=0;while(x<320){const w=14+rn()*20,h=26+rn()*38;s+=ldaR(x.toFixed(0),(124-h).toFixed(0),(w+1).toFixed(0),h.toFixed(0)+40,'#131d2c');x+=w}
+    x=-4;while(x<320){const w=30+rn()*16|0,h=58+rn()*52|0,y=158-h;s+=ldaR(x,y,w,h+20,'#0a1019')+ldaR(x,y,w,2,'#1d2a3a');for(let yy=y+7;yy<150;yy+=9)for(let xx=x+4;xx<x+w-5;xx+=7)if(rn()<.42)s+=ldaR(xx,yy,4,5,rn()<.8?'#ffcf70':'#9fd8ff','opacity=".9"');x+=w+5+(rn()*8|0)}
+    s+=ldaR(0,158,320,22,'#080c11')+ldaR(0,157,320,2,'#263241');for(let i=6;i<320;i+=30)s+=ldaR(i,168,14,2,'#ffb224','opacity=".7"');
+    s+=ldaR(36,146,3,12,'#9aa9b8')+`<path d="M38 148L86 141" stroke="#e9eef3" stroke-width="3"/><path d="M46 147l8-1M62 144.6l8-1.2M78 142.3l7-1" stroke="#d6453a" stroke-width="3"/>`;return s},
+  shel(){let s=ldaR(0,0,320,180,'#0c1117')+ldaR(0,0,320,22,'#151d26')+ldaR(0,26,320,3,'#7a2e2e')+ldaR(0,122,320,58,'#1b232c')+ldaR(0,120,320,3,'#2a3440');
+    for(const x of [64,188])s+=ldaP(`M${x} 180l14-56h3l-10 56z`,'#e9eef3','opacity=".16"');
+    for(const x of [38,150,262]){s+=ldaR(x,22,26,110,'#2b3541')+ldaR(x,22,4,110,'#343f4c');for(let i=0;i<4;i++)s+=ldaP(`M${x} ${98+i*6}l26-6v6l-26 6z`,i%2?'#12171d':'#f2c230');s+=ldaR(x+6,52,14,9,'#2f6fd0','rx="1.5"')}
+    s+=ldaP('M70 150l66-4 10 14-70 6z','#2c5c8f')+ldaP('M176 152l52-2 8 14-56 4z','#8f4a3a');
+    s+=ldaR(282,128,24,20,'#b98a55')+ldaR(288,112,22,17,'#a57a48')+ldaR(282,136,24,2,'#8a6238');
+    for(let i=0;i<4;i++)s+=ldaR(238+i*7,132,5,14,'#9fd8ff','rx="2" opacity=".75"');
+    s+=ldaR(152,134,8,12,'#ffcf70','rx="2"')+ldaR(150,131,12,3,'#5a4a2a')+ldaR(150,146,12,3,'#5a4a2a');
+    s+=ldaC(108,128,7,'#06090d')+ldaP('M94 154q2-20 14-20t14 20z','#06090d')+ldaC(196,130,6.5,'#06090d')+ldaP('M183 156q2-19 13-19t13 19z','#06090d')+ldaC(172,141,4.6,'#06090d')+ldaP('M163 158q1-12 9-12t9 12z','#06090d');return s},
+  safe(){let s=ldaR(0,0,320,180,'#0b1016')+ldaR(0,0,320,148,'#131b24')+ldaR(0,148,320,32,'#1b242e')+ldaR(0,146,320,3,'#2a3643');
+    for(let i=0;i<4;i++)s+=ldaR(12+i*20,50,17,96,'#1f2a36','rx="1.5" stroke="#33414f"')+ldaR(18+i*20,60,5,2,'#6f8296');
+    s+=ldaR(106,30,108,118,'#1d2733','rx="6" stroke="#52647a" stroke-width="3"')+ldaR(114,38,92,102,'#18212b','rx="4"')+ldaC(160,90,19,'none','stroke="#93a6ba" stroke-width="3"')+`<path d="M141 90h38M160 71v38M147 77l26 26M173 77l-26 26" stroke="#93a6ba" stroke-width="2"/>`+ldaC(160,90,5,'#ffb224');
+    for(const [x,y] of [[120,44],[200,44],[120,134],[200,134]])s+=ldaC(x,y,2.6,'#6f8296');
+    s+=ldaP('M160 6l15 5v9q0 9-15 14-15-5-15-14v-9z','#ffb224')+ldaStar(160,19,6.5,'#131b24');
+    s+=ldaR(222,74,12,18,'#0e1820','rx="2" stroke="#3a4a5a"')+ldaC(228,80,1.8,'#39d98a');
+    s+=ldaP('M300 10h12v8h-12z','#2a3643')+ldaP('M292 18l12-3v8z','#3a4856')+ldaC(294,19,1.6,'#ff5a4a');
+    for(let r=0;r<3;r++)for(let i=0;i<4-r;i++)s+=ldaR(238+i*20+r*10,134-r*11,19,10,'#6b5d43','rx="5" stroke="#4a3f2c"');return s},
+  stn(){let s=ldaR(0,0,320,180,'#0a1220')+ldaR(0,96,320,84,'#141c26');let q=11;const rn=()=>{q=(q*73+19)%997;return q/997};for(let i=0;i<22;i++)s+=ldaC((rn()*320).toFixed(0),(rn()*40).toFixed(0),.8,'#e9f0ff',`opacity="${(.3+rn()*.6).toFixed(2)}"`);
+    s+=ldaP('M0 46L250 30V38L0 56Z','#263241')+ldaP('M0 56L250 38v3L0 60Z','#3a4a5c');for(const x of [30,100,170,236])s+=ldaR(x,40,5,100,'#2c3947');
+    s+=ldaR(52,58,40,13,'#12324a','rx="2" stroke="#4a7ea8"')+ldaR(58,63,20,3,'#9fd8ff');
+    s+=ldaR(0,84,214,44,'#aab6c2','rx="7"')+ldaP('M214 91q14 3 20 37h-20z','#aab6c2')+ldaR(0,112,232,5,'#3fa9a0')+ldaR(0,124,236,6,'#39424d');for(let i=0;i<5;i++)s+=ldaR(8+i*40,92,30,15,'#ffdf9a','rx="2" opacity=".9"');s+=ldaP('M214 94q9 2 13 15h-13z','#16202b');
+    s+=ldaR(0,130,320,4,'#55616d')+ldaR(0,140,320,40,'#1c2530');for(let i=0;i<320;i+=18)s+=ldaR(i,134,8,6,'#2a333d');s+=ldaR(0,144,320,3,'#f2c230','opacity=".8"');
+    for(let i=0;i<3;i++)s+=ldaR(258+i*20,108-((i%2)*0),19,26,'#59636e','stroke="#3b444d"')+ldaR(258+i*20,96,19,12,'#4e5862','stroke="#3b444d"');s+=`<path d="M256 94l6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5" stroke="#b8c4cf" stroke-width="1.2" fill="none"/>`;
+    s+=ldaR(244,60,3,36,'#55616d')+ldaC(245.5,58,4,'#39d98a');return s},
+  map(){let s=ldaR(0,0,320,180,'#0f1a22');for(let i=0;i<=320;i+=32)s+=ldaR(i,0,.8,180,'#182832');for(let i=0;i<=180;i+=30)s+=ldaR(0,i,320,.8,'#182832');
+    s+=`<path d="M-4 150q60-40 120-22t100-30 110-10" stroke="#1f4d66" stroke-width="12" fill="none" opacity=".7"/><path d="M0 60h90l40 34h190M130 94l-20 86M210 0v94" stroke="#3a4a5a" stroke-width="5" fill="none"/><path d="M0 60h90l40 34h190M130 94l-20 86M210 0v94" stroke="#8fa0b0" stroke-width="1" fill="none" stroke-dasharray="6 6"/>`;
+    for(const [x,y,w,h] of [[20,20,40,26],[110,22,60,40],[232,24,52,44],[18,96,70,40],[160,116,44,40],[236,118,60,36]])s+=ldaR(x,y,w,h,'#16242e','rx="3" stroke="#22343f"');
+    s+=`<path d="M44 60h46l40 34h120" stroke="#ffb224" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+    for(const [x,y,c] of [[44,60,'#39d98a'],[250,94,'#ff6b5a']])s+=ldaP(`M${x} ${y}q-9-12-9-18a9 9 0 0 1 18 0q0 6-9 18z`,c)+ldaC(x,y-18,3.4,'#0f1a22');
+    s+=ldaC(286,150,17,'#0f1a22','stroke="#8fa0b0" stroke-width="1.5"')+ldaP('M286 136l5 14-5 14-5-14z','#e9eef3')+ldaP('M286 136l5 14h-10z','#ff6b5a');return s}};
+/* 깜빡이는 불빛 [x%, y%, 크기%, 색, 늦춤(초)] · 움직이는 것 */
+const LDA_FX={tun:[[50,11,20,'#ffd98a',0],[50,22,13,'#ffd98a',.45],[50,31,9,'#ffd98a',.9],[50,41,7,'#39d98a',1.35]],hq:[[50.6,21,10,'#ffb224',0],[39.4,29,6,'#ff6b5a',.6],[57.5,29,6,'#39d98a',1.1],[50,58,16,'#3fa9a0',.3]],
+  fab:[[32.5,46.7,22,'#6fd3c7',0],[76,48.3,16,'#ffb224',.7]],town:[[82,19,16,'#f3e6b8',0],[22,62,7,'#ffcf70',.5],[61,58,7,'#ffcf70',1.2]],shel:[[48.8,77.5,34,'#ffcf70',0]],
+  safe:[[50,50,10,'#ffb224',0],[71.3,44.4,5,'#39d98a',.6],[91.9,10.5,4,'#ff5a4a',.2]],stn:[[76.7,32.2,8,'#39d98a',0],[20,55,26,'#ffdf9a',.8]],map:[[13.8,23.3,10,'#39d98a',0],[78.1,42.2,10,'#ff6b5a',.9]]};
+const LDA_DRONE='<svg viewBox="0 0 40 16" width="26" height="10"><path d="M2 3h12M26 3h12" stroke="#cfd8e0" stroke-width="1.6"/><path d="M8 3v4h24V3" stroke="#6f8296" stroke-width="2" fill="none"/><rect x="14" y="6" width="12" height="6" rx="2" fill="#2a3643"/><circle cx="20" cy="13" r="1.6" fill="#ff5a4a"/></svg>';
+function ldaPic(key,cls){const A=LDA_ART[key]||LDA_ART.town;let fx='';for(const [x,y,w,c,d] of LDA_FX[key]||[])fx+=`<i class="lda-glow" style="left:${x}%;top:${y}%;width:${w}%;--c:${c};animation-delay:${d}s"></i>`;
+  if(key==='town')fx+=`<i class="lda-sp lda-fly" style="top:20%">${LDA_DRONE}</i>`;if(key==='fab')fx+='<i class="lda-ring" style="left:32.5%;top:46.7%;width:36%"></i>';
+  return `<div class="lda-pic${cls?' '+cls:''}" data-art="${key}"><div class="lda-art"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${A()}</svg>${fx}</div><i class="lda-sw"></i></div>`}
+/* 반도체 용어 한 줄(새벽별반도체가 켜져 있을 때) */
+function ldaTerm(){try{if(typeof FAB_T==='undefined'||!FAB_T.length)return'';if(typeof fabOn==='function'&&!fabOn()&&!(navigator.webdriver&&store.get('sg.fab',true)!==false))return'';const t=FAB_T[(Math.random()*FAB_T.length)|0];let d=String(t[2]||'');const m=/^.*?[.!?](?=\s|$)/.exec(d);if(m)d=m[0];if(d.length>74)d=d.slice(0,72)+'…';return `🏭 <b>${clean(String(t[1]),30)}</b> — ${clean(d,90)}`}catch(e){return''}}
+function ldaHtml(dest){const D=LDA_D[dest]||LDA_D.go;const T=D[2]||[];const tip=T.length?T[LDA.i%T.length]:'';LDA.i++;const term=ldaTerm();const two=tip&&term;
+  return `<div class="lda-box" data-dest="${dest}">${ldaPic(D[1])}<div class="lda-cap"><b class="lda-t">${D[0]}<span class="lda-dots"><i></i><i></i><i></i></span></b>${tip||term?`<div class="lda-lines${two?' two':''}">${tip?`<p class="lda-l a">${tip}</p>`:''}${term?`<p class="lda-l b">${term}</p>`:''}</div>`:''}</div></div>`}
+/* 막이 다 걷히면 그림을 치운다(안 보이는 그림이 계속 움직이지 않게) */
+function ldaFadeEl(){let f=document.getElementById('ajtFade');if(!f){f=document.createElement('div');f.id='ajtFade';f.className='hq-fade';document.body.appendChild(f)}if(!f.ldaEv){f.ldaEv=1;f.addEventListener('transitionend',e=>{try{if(e.target===f&&!f.classList.contains('on')&&f.firstChild){f.innerHTML='';f.classList.remove('lda-on','lda-rot')}}catch(x){}})}return f}
+function ldaFill(dest){const f=ldaFadeEl();if(!dest){if(f.firstChild)f.innerHTML='';f.classList.remove('lda-on');LDA.n.plain++;LDA.last=null;return}
+  f.innerHTML=ldaHtml(dest);f.classList.add('lda-on');let rot=false;try{rot=!!SV3.rot}catch(e){}f.classList.toggle('lda-rot',rot);LDA.n.show++;LDA.last=dest}
+(function(){const b=window.ajtFade;if(typeof b!=='function')return;window.ajtFade=function(fn){try{ldaFill(ldaOn()?ldaDest(fn):null)}catch(e){ldaErr(e)}return b.apply(this,arguments)}})();
+/* 권역 이동 가림막(212 · 226): 글 위에 작은 그림 */
+function ldaCoverKey(txt){txt=String(txt||'');if(/아산역|탕정역/.test(txt)&&!/동쪽 구역/.test(txt))return'stn';if(/동쪽 구역/.test(txt))return'map';if(/시내|집 구역/.test(txt))return'town';return'town'}
+(function(){const b=window.smoCover;if(typeof b!=='function')return;window.smoCover=function(on,txt){const r=b.apply(this,arguments);try{const c=document.getElementById('smoCover');const box=c&&c.querySelector('.smo-box');if(box&&on){const old=box.querySelector('.lda-pic');if(old)old.remove();if(ldaOn()){box.insertAdjacentHTML('afterbegin',ldaPic(ldaCoverKey(txt),'sm'));c.classList.add('lda-cv');LDA.n.cover++}else c.classList.remove('lda-cv')}}catch(e){ldaErr(e)}return r}})();
+/* 구역 넘어가기(167) */
+(function(){const b=window.znOverlay;if(typeof b!=='function')return;window.znOverlay=function(on,txt){const r=b.apply(this,arguments);try{if(on&&ldaOn()){const o=document.getElementById('znOv');const box=o&&o.firstElementChild;if(box&&!box.querySelector('.lda-pic')){box.insertAdjacentHTML('afterbegin',ldaPic(ldaCoverKey(txt),'sm'));LDA.n.zn++}}}catch(e){ldaErr(e)}return r}})();
+try{const st=document.createElement('style');st.textContent=`.hq-fade.lda-on{display:flex;align-items:center;justify-content:center;background:#05070a}
+.lda-box{display:flex;flex-direction:column;align-items:center;gap:9px;width:min(600px,90vw);color:#dfe6eb;font:500 13px/1.45 system-ui,sans-serif;text-align:center}
+.lda-pic{position:relative;flex:none;width:min(380px,58vw,calc(56vh*16/9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 40px rgba(0,0,0,.6);background:#0a0f15}
+.lda-pic.sm{width:min(250px,40vw,calc(34vh*16/9));border-radius:11px;margin:0 auto}
+.lda-art{position:absolute;inset:0;animation:ldaKb 7s ease-in-out infinite alternate;will-change:transform}.lda-art svg{display:block;width:100%;height:100%}
+.lda-pic[data-art=tun] .lda-art{animation:ldaIn 3.4s linear infinite}
+@keyframes ldaKb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.5%,1%)}}
+@keyframes ldaIn{from{transform:scale(1)}to{transform:scale(1.25)}}
+.lda-glow{position:absolute;aspect-ratio:1;border-radius:50%;margin:0;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--c,#ffcf70) 0,transparent 68%);opacity:.14;animation:ldaGl 1.8s ease-in-out infinite;will-change:opacity;pointer-events:none}
+@keyframes ldaGl{0%,100%{opacity:.12}50%{opacity:.9}}
+.lda-sw{position:absolute;top:-10%;bottom:-10%;left:0;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-140%) skewX(-12deg);animation:ldaSw 3.2s ease-in-out infinite;will-change:transform;pointer-events:none}
+@keyframes ldaSw{0%{transform:translateX(-140%) skewX(-12deg)}60%,100%{transform:translateX(520%) skewX(-12deg)}}
+.lda-sp{position:absolute;left:0;width:100%;height:0;pointer-events:none;will-change:transform}.lda-sp svg{position:absolute;left:0;top:0}
+.lda-fly{animation:ldaFly 6.5s linear infinite}@keyframes ldaFly{0%{transform:translate(-12%,0)}50%{transform:translate(48%,-7px)}100%{transform:translate(108%,2px)}}
+.lda-ring{position:absolute;aspect-ratio:1;border-radius:50%;border:2px solid transparent;border-top-color:#9ff3e8;border-right-color:rgba(159,243,232,.35);margin:0;animation:ldaRing 2.4s linear infinite;will-change:transform;pointer-events:none}
+@keyframes ldaRing{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lda-cap{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+.lda-t{font:800 15px/1.3 system-ui,sans-serif;color:#ffd27a;letter-spacing:.01em}
+.lda-dots{display:inline-flex;gap:4px;margin-left:7px;vertical-align:middle}.lda-dots i{width:5px;height:5px;border-radius:50%;background:#ffb224;opacity:.25;animation:ldaDot 1.2s ease-in-out infinite;will-change:opacity}.lda-dots i:nth-child(2){animation-delay:.2s}.lda-dots i:nth-child(3){animation-delay:.4s}
+@keyframes ldaDot{0%,100%{opacity:.2}40%{opacity:1}}
+.lda-lines{display:grid;width:100%}.lda-l{grid-area:1/1;margin:0;font:500 12.5px/1.5 system-ui,sans-serif;color:#c3ced7;will-change:opacity}.lda-l b{color:#eaf6f4;font-weight:800}
+.lda-lines.two .lda-l.a{animation:ldaA 9s ease-in-out infinite}.lda-lines.two .lda-l.b{opacity:0;animation:ldaB 9s ease-in-out infinite}
+@keyframes ldaA{0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}@keyframes ldaB{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}
+.hq-fade.lda-rot .lda-box{transform:rotate(90deg);width:min(600px,90vh)}.hq-fade.lda-rot .lda-pic{width:min(380px,58vh,calc(56vw*16/9))}
+.smo-cover.rot .lda-pic.sm{width:min(250px,40vh,calc(34vw*16/9))}
+.smo-cover.lda-cv .smo-spin{width:18px;height:18px;border-width:2px}.smo-cover.lda-cv .smo-box{gap:7px}
+.zn-ov .lda-pic.sm{margin:0 auto 10px}
+.hq-fade:not(.on) .lda-box *,.smo-cover:not(.on) .lda-pic *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.lda-art,.lda-glow,.lda-sw,.lda-sp,.lda-ring,.lda-dots i,.lda-lines.two .lda-l{animation:none}.lda-lines.two .lda-l.b{display:none}}`;document.head.appendChild(st)}catch(e){}
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const K='<div class="s4-sec">교육용 모드</div>';if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="lda"')<0&&h.indexOf(K)>=0&&typeof s4Seg==='function'){const add=s4Seg('lda','이동 화면 그림','지하 통로 · 아지트 · 대피소를 오갈 때 검은 화면 대신 그곳의 그림과 읽을거리',[[1,'켬'],[0,'끔']],ldaOn()?1:0);h=h.replace(K,add+K)}}catch(e){ldaErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='lda')return;try{store.set('sg.lda',b.dataset.v==='1');toast(b.dataset.v==='1'?'이동 화면 그림 켬':'이동 화면 그림 끔 — 예전처럼 검은 화면',2200)}catch(x){}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🖼 이동 화면 그림(v20.41)','지하 통로 · 지하 아지트 · 안전가옥 · 친위대 동 · 새벽별반도체 · 대피소 · 지상을 오갈 때 검은 화면 대신 가는 곳의 그림과 읽을거리(그곳의 도움말 ↔ 반도체 용어 한 줄)가 뜬다. 탕정역 · 아산역 · 동쪽 구역으로 옮길 때도 작은 그림이 붙는다. 기다리는 시간은 예전과 같다. 설정·정보의 \'이동 화면 그림\'에서 끌 수 있다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
