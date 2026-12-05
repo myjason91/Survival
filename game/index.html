@@ -14644,7 +14644,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.53';
+const APP_VER='20.54';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -14682,10 +14682,28 @@ function s4Summary(){const my=store.get('sg.my',null),sv=store.get('sg.save',nul
     ['기록·배지',rec&&rec.runs?`${rec.runs}판`:'없음'],['지도 이름 붙이기',Array.isArray(pins)&&pins.length?`${pins.length}개`:'없음'],
     ['전투 기록·장비',ks.some(k=>/^cb\./.test(k))?'있음':'없음'],['오류 기록',`${ERRLOG.list().length}건`],['설정 항목',`${ks.filter(k=>/^sg\.(snd|mus|3d|qtier|qtierSet|hud2|free|a11y|edu|tips|tjmap|setup|rotation|position)/.test(k)).length}개`]]}
 function s4Ymd(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`}
-function s4Export(){const data={};s4Keys().forEach(k=>{try{data[k]=localStorage.getItem(k)}catch(e){}});
-  const blob=new Blob([JSON.stringify({app:'saengjon-of-tangjeong',v:1,ver:APP_VER,at:new Date().toISOString(),data},null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`작전In탕정-백업-${s4Ymd()}.json`;document.body.appendChild(a);a.click();
-  setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},2000);toast('백업 파일을 저장했다 — 가족 이름이 들어 있으니 다른 사람과 공유하지 말 것',3800);return Object.keys(data).length}
+/* v20.54: 아티팩트 화면에서는 페이지가 직접 파일을 내려받을 수 없다(화면이 막는다 — 예전에는 그런데도 "저장했다"고 떴다).
+   → 화면이 주는 저장 창구(claude.use('downloads'))로 넘기고, 저장이 끝났을 때만 "저장했다"고 한다 · 거절하면 "취소했다"
+   → 창구가 없거나 쓸 수 없으면 백업 글을 보여 주고 복사하게 한다(되돌릴 때는 '붙여 넣어 불러오기')
+   게임 주소 · 설치판 · 오프라인 파일(window.claude 없음)은 예전대로 파일 저장 */
+const S4X={art:false,dl:null,ready:false,n:{file:0,save:0,decl:0,text:0,paste:0}};
+try{const C=window.claude;if(C&&typeof C.use==='function'){S4X.art=true;Promise.resolve(C.use('downloads')).then(d=>{S4X.dl=d&&typeof d.save==='function'?d:null;S4X.ready=true},()=>{S4X.ready=true})}}catch(e){}
+function s4ExportText(){const data={};s4Keys().forEach(k=>{try{data[k]=localStorage.getItem(k)}catch(e){}});return {n:Object.keys(data).length,text:JSON.stringify({app:'saengjon-of-tangjeong',v:1,ver:APP_VER,at:new Date().toISOString(),data},null,1)}}
+function s4XCss(){if(document.getElementById('s4xCss'))return;const st=document.createElement('style');st.id='s4xCss';st.textContent='.s4x-ov{z-index:100050}.s4x-ov .sheet.s4x-sheet{max-width:min(640px,94vw);max-height:92vh;overflow:auto}.s4x-sheet textarea{width:100%;height:34vh;min-height:90px;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;background:#0e1420;color:#dfe7f5;border:1px solid #33415c;border-radius:10px;padding:8px;resize:none}.s4x-sheet .row{margin-top:8px}';document.head.appendChild(st)}
+/* 백업 글 창: mode 'out'(복사해 두기) · 'in'(붙여 넣어 불러오기) */
+function s4TextBox(mode,text,why){s4XCss();let o=document.getElementById('s4Exp');if(o)o.remove();o=document.createElement('div');o.id='s4Exp';o.className='overlay s4x-ov';const out=mode==='out';
+  o.innerHTML=`<div class="sheet s4x-sheet"><div class="ov-head"><b>${out?'백업 글':'붙여 넣어 불러오기'}</b><button class="btn" data-s4x="x">닫기</button></div><p class="s4-p">${out?'이 화면에서는 파일로 저장하지 못했다. 아래 글을 모두 복사해 메모 앱 등에 붙여 둔다 — 되돌릴 때는 설정의 \'붙여 넣어 불러오기\'.':'복사해 둔 백업 글을 아래 칸에 붙여 넣는다.'}</p><textarea id="s4ExpTa" ${out?'readonly':'placeholder="여기에 붙여 넣기"'} spellcheck="false"></textarea><div class="row"><button class="btn pri" data-s4x="${out?'copy':'load'}">${out?'전체 복사':'불러오기'}</button></div><p class="s4-p small mut">백업에는 가족 이름이 들어 있다. 다른 사람과 공유하지 말 것.</p></div>`;
+  document.body.appendChild(o);const ta=o.querySelector('#s4ExpTa');if(out){ta.value=text||'';S4X.n.text++;S4X.why=why||''}
+  o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4x]');if(!b)return;const k=b.dataset.s4x;if(k==='x'){o.remove();return}
+    if(k==='copy'){try{ta.focus();ta.select()}catch(x){}s4Copy(ta.value);return}
+    if(k==='load'){try{const r=s4Parse(String(ta.value||''));S4X.n.paste++;S4.imp=r.out;S4.conf={title:'백업 불러오기',text:`백업(${clean(String(r.at).slice(0,10),12)||'날짜 없음'})의 ${Object.keys(r.out).length}개 항목으로 지금 이 기기의 정보를 바꾼다. 지금 정보는 사라진다.`,yes:'불러오기',act:'imp'};o.remove();s4Re()}catch(err){toast('백업 글을 읽지 못했다 — '+clean(err.message||'',30),3200)}}});return o}
+function s4Export(){const E=s4ExportText();const name=`작전In탕정-백업-${s4Ymd()}.json`;
+  if(S4X.art){if(!S4X.dl){s4TextBox('out',E.text,'none');return E.n}
+    let p;try{p=S4X.dl.save({filename:name,data:E.text})}catch(e){p=Promise.reject(e)}
+    Promise.resolve(p).then(()=>{S4X.n.save++;toast('백업 파일을 저장했다 — 가족 이름이 들어 있으니 다른 사람과 공유하지 말 것',3800)},err=>{const c=err&&err.code;if(c==='declined'){S4X.n.decl++;toast('백업을 취소했다 — 저장되지 않았다',3000)}else if(c==='rate_limited')toast('저장 창이 이미 열려 있다 — 잠시 뒤에 다시 눌러 주세요',3000);else s4TextBox('out',E.text,c||'err')});return E.n}
+  const blob=new Blob([E.text],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();S4X.n.file++;
+  setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}a.remove()},2000);toast('백업 파일을 저장했다 — 가족 이름이 들어 있으니 다른 사람과 공유하지 말 것',3800);return E.n}
 /* 불러온 값은 문자열마다 꺾쇠·역따옴표를 없앤다(굵게·줄바꿈 등 게임이 쓰는 몇 가지 태그만 유지). 이름류(우리 가족·지도 이름)는 입력 때와 같은 clean() */
 function s4San(v,name,d){d=d||0;if(d>14)return null;if(typeof v==='string'){if(name)return clean(v,60);const keep=v.replace(/<(\/?)(b|i|em|small|br)\s*\/?>/g,'\u0001$1$2\u0002');return keep.replace(/[<>`]/g,'').replace(/\u0001(\/?)(b|i|em|small|br)\u0002/g,'<$1$2>').slice(0,6000)}
   if(Array.isArray(v))return v.slice(0,5000).map(x=>s4San(x,name,d+1));if(v&&typeof v==='object'){const o={};Object.keys(v).slice(0,3000).forEach(k=>{if(k==='__proto__'||k==='constructor'||k==='prototype')return;o[String(k).replace(/[<>&"'`\\]/g,'').slice(0,80)]=s4San(v[k],name,d+1)});return o}
@@ -14742,7 +14760,7 @@ function s4Html(){const a=A11Y.get();const v=S4.view;
     <div class="row"><button class="btn" data-s4="errcopy"${L.length?'':' disabled'}>복사</button><button class="btn" data-s4="errclear"${L.length?'':' disabled'}>지우기</button></div>`}
   if(v==='data'){const sm=s4Summary();return `${s4Head('이 기기에 저장된 정보',1)}<p class="s4-p">모든 정보는 이 기기 안에만 있다. 서버로 보내는 것은 없다.</p>
     <div class="s4-tbl">${sm.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
-    <div class="row"><button class="btn" data-s4="exp">파일로 백업</button><button class="btn" data-s4="imp">백업 불러오기</button></div>
+    <div class="row"><button class="btn" data-s4="exp">파일로 백업</button><button class="btn" data-s4="imp">백업 불러오기</button>${S4X.art?'<button class="btn" data-s4="imptext">붙여 넣어 불러오기</button>':''}</div>
     <div class="row"><button class="btn dngr" data-s4="wipe">모두 지우기</button></div>
     <p class="s4-p small mut">백업 파일에는 가족 이름이 들어 있다. 다른 사람과 공유하지 말 것.</p><input type="file" id="s4File" accept="application/json,.json" hidden>`}
   const nErr=ERRLOG.list().length;const lb=store.get('sg.bench',null);
@@ -14791,6 +14809,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-s4]');if(!
   if(a==='errcopy'){const L=ERRLOG.list();s4Copy(`[작전In탕정 오류 기록 v${APP_VER}] ${navigator.userAgent}\n`+L.map(x=>`${x.t}${x.n?' ×'+x.n:''} [${x.s}] ${x.m}${x.at?' @'+x.at:''}`).join('\n'));return}
   if(a==='errclear'){ERRLOG.clear();s4Re();return}
   if(a==='exp'){s4Export();return}
+  if(a==='imptext'){s4TextBox('in');return}
   if(a==='imp'){const f=$('#s4File');if(f){f.value='';f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;if(file.size>8e6){toast('파일이 너무 크다');return}const rd=new FileReader();rd.onload=()=>{try{const r=s4Parse(String(rd.result));S4.imp=r.out;S4.conf={title:'백업 불러오기',text:`백업(${clean(String(r.at).slice(0,10),12)||'날짜 없음'})의 ${Object.keys(r.out).length}개 항목으로 지금 이 기기의 정보를 바꾼다. 지금 정보는 사라진다.`,yes:'불러오기',act:'imp'};s4Re()}catch(err){toast('백업 파일을 읽지 못했다 — '+clean(err.message||'',30),3200)}};rd.readAsText(file)};f.click()}return}
   if(a==='wipe'){S4.conf={title:'모두 지우기',text:'우리 가족·집 정보, 진행 중인 훈련, 기록·배지, 지도 이름, 전투 기록, 설정을 이 기기에서 모두 지운다. 되돌릴 수 없다.',yes:'모두 지우기',danger:1,act:'wipe'};s4Re();return}
   if(a==='no'){S4.conf=null;S4.imp=null;s4Re();return}
@@ -38142,62 +38161,62 @@ FAB_T.push(
 [7,"유휴 원가","설비가 놀아도 나가는 고정비 가운데 생산에 쓰이지 못한 몫이에요. 가동률이 낮을수록 커져요."],
 [7,"예산","다음 기간의 수익·비용·투자를 숫자로 세운 계획이에요. 실적과 견줘 차이를 관리해요."]);
 const FAB_X=[
-[5,"테스트 설비 가동률이 60%까지 떨어졌습니다. 경영전략 관점에서 가장 먼저 볼 것은?",["비는 CAPA를 채울 새 고객·제품과 고정비 구조","설비를 더 사서 CAPA를 키운다","숙련 인력부터 줄인다","검사 항목을 줄여 시간을 아낀다"],"가동률이 낮으면 개당 고정비가 올라 원가 경쟁력이 떨어져요. 물량을 채울 길과 고정비 구조를 먼저 봐요."],
-[5,"한 고객이 매출의 70%를 차지합니다. 가장 큰 전략적 위험은?",["그 고객의 물량·정책 변화에 실적이 통째로 흔들린다","환율이 오른다","설비가 자주 선다","신입 교육이 길어진다"],"고객 집중도가 높으면 한 고객의 결정이 곧 회사 실적이 돼요. 고객과 제품을 나누는 것이 대책이에요."],
-[5,"범핑부터 조립·검사·출하까지 한꺼번에 맡는 '턴키'가 고객에게 주는 가장 큰 이점은?",["관리 창구가 하나로 줄고 공정 사이 이동·대기가 줄어 납기가 짧아진다","어떤 경우에도 가장 싸다","품질 검사가 필요 없어진다","칩 설계까지 대신해 준다"],"턴키의 핵심은 한 창구와 짧은 리드타임이에요. 값이 늘 가장 싼 것은 아니에요."],
+[5,"테스트 설비 가동률이 60%까지 떨어졌습니다. 경영전략 관점에서 가장 먼저 볼 것은?",["비는 CAPA를 채울 새 고객·제품과 고정비 구조","설비를 더 사서 CAPA를 먼저 키워 두는 방안","숙련 인력부터 줄여 인건비를 크게 낮추는 방안","검사 항목을 줄여 테스트 시간을 더 아끼는 방안과 일정"],"가동률이 낮으면 개당 고정비가 올라 원가 경쟁력이 떨어져요. 물량을 채울 길과 고정비 구조를 먼저 봐요."],
+[5,"한 고객이 매출의 70%를 차지합니다. 가장 큰 전략적 위험은?",["그 고객의 물량·정책 변화에 실적이 통째로 흔들린다","환율이 오르내릴 때마다 원화로 바꾼 매출이 크게 달라진다","설비가 자주 서서 납기를 맞추기가 점점 어려워진다","신입 교육 기간이 길어져 인력 운영이 빠듯해진다"],"고객 집중도가 높으면 한 고객의 결정이 곧 회사 실적이 돼요. 고객과 제품을 나누는 것이 대책이에요."],
+[5,"범핑부터 조립·검사·출하까지 한꺼번에 맡는 '턴키'가 고객에게 주는 가장 큰 이점은?",["관리 창구가 하나로 줄고 공정 사이 이동·대기가 줄어 납기가 짧아진다","어떤 경우에도 공정을 나눠 맡길 때보다 값이 가장 싸지고 품질도 저절로 오른다","공정마다 하던 품질 검사가 모두 필요 없어져 시간이 준다","칩 설계와 웨이퍼 제조까지 한 회사가 대신 맡아 주게 된다"],"턴키의 핵심은 한 창구와 짧은 리드타임이에요. 값이 늘 가장 싼 것은 아니에요."],
 [5,"원가우위 전략을 쓰는 후공정 회사의 세 가지 무기는?",["물량 규모 · 가동률 · 수율","광고 · 디자인 · 상표","소송 · 로비 · 환율","사옥 · 복지 · 채용"],"설비 고정비가 큰 업종이라 많이 만들고(규모), 쉬지 않고 돌리고(가동률), 버리는 것을 줄이는(수율) 것이 원가를 정해요."],
 [5,"SWOT에서 '주요 고객사가 외주 물량을 늘리기로 했다'는 어디에 들어가나?",["기회(O)","강점(S)","약점(W)","위협(T)"],"회사 밖에서 생긴 좋은 변화는 기회예요. 강점·약점은 회사 안의 일이에요."],
 [5,"SWOT에서 '특정 공정을 엔지니어 한 명만 다룰 줄 안다'는 어디에 들어가나?",["약점(W)","위협(T)","기회(O)","강점(S)"],"회사 안에 있는 나쁜 요인은 약점이에요. 위협은 밖에서 오는 것이에요."],
 [5,"5 Forces로 볼 때, 고객이 몇 안 되는 큰 회사이고 물량이 클수록 세지는 힘은?",["사는 쪽(구매자)의 교섭력","대는 쪽(공급자)의 교섭력","대체재의 위협","새 진입자의 위협"],"사는 쪽이 적고 클수록 값과 조건을 정하는 힘이 그쪽으로 가요."],
 [5,"전쟁이나 정전 같은 비상 때에도 군용 칩 라인을 이어 가려고 세우는 계획은?",["BCP(사업연속성계획)","BSC(균형성과표)","BEP(손익분기점)","MBO(목표관리)"],"BCP는 비상시에도 핵심 생산을 이어 가는 계획이에요. 대체 전원·대체 라인·비상 연락망이 들어가요."],
-[5,"수요 전망이 불확실할 때 큰 설비 투자를 정하는 좋은 방법은?",["좋을 때·보통·나쁠 때별로 가동률과 회수 기간을 따져 단계로 나눠 투자한다","가장 좋은 전망에 맞춰 한 번에 투자한다","경쟁사가 하면 따라 한다","불황에는 절대 투자하지 않는다"],"시나리오 플래닝이에요. 나쁜 경우에도 버틸 수 있는지 먼저 보고 투자를 나눠요."],
+[5,"수요 전망이 불확실할 때 큰 설비 투자를 정하는 좋은 방법은?",["좋을 때·보통·나쁠 때별로 가동률과 회수 기간을 따져 단계로 나눠 투자한다","가장 좋은 전망에 맞춰 한 번에 크게 투자해 경쟁사보다 먼저 CAPA를 차지한다","경쟁사가 투자하면 같은 규모로 곧바로 따라 한다","불황이 끝났다는 확신이 들 때까지 투자를 모두 미룬다"],"시나리오 플래닝이에요. 나쁜 경우에도 버틸 수 있는지 먼저 보고 투자를 나눠요."],
 [5,"설비에 10억 원을 투자해 해마다 2억 5천만 원의 현금이 더 들어온다면 단순 회수 기간은?",["4년","2년 6개월","10년","25년"],"회수 기간 = 투자액 ÷ 해마다 들어오는 현금 = 10억 ÷ 2.5억 = 4년이에요."],
-[5,"어떤 검사 공정을 밖에 맡길지(Make or Buy) 정할 때 원가 말고 꼭 봐야 할 것은?",["기술이 새는 위험 · 품질 관리 · 납기를 쥘 수 있는지","사무실 꾸밈새","회사 상징 색","구내식당 차림"],"밖에 맡기면 값은 싸질 수 있어도 기술·품질·납기를 직접 쥐기 어려워져요."],
+[5,"어떤 검사 공정을 밖에 맡길지(Make or Buy) 정할 때 원가 말고 꼭 봐야 할 것은?",["기술이 새는 위험 · 품질 관리 · 납기를 쥘 수 있는지","맡길 회사의 설립 연도와 대표의 출신 학교, 본사가 있는 도시","맡길 회사의 사옥 크기와 사무실 꾸밈새","맡길 회사의 상징 색과 광고 문구"],"밖에 맡기면 값은 싸질 수 있어도 기술·품질·납기를 직접 쥐기 어려워져요."],
 [5,"쌓인 생산량이 늘면서 숙련과 개선으로 불량과 원가가 줄어드는 현상은?",["학습곡선(경험곡선) 효과","채찍 효과","풍선 효과","낙수 효과"],"많이 만들어 볼수록 잘 만들게 돼요. 새 제품 초기의 낮은 수율이 시간이 가며 오르는 것도 이 때문이에요."],
 [5,"BSC(균형성과표)의 네 관점이 아닌 것은?",["경쟁사 관점","재무 관점","고객 관점","학습과 성장 관점"],"네 관점은 재무·고객·내부 프로세스·학습과 성장이에요."],
 [5,"한 제품을 두 사업장에서 모두 만들 수 있게 해 두는 '이원화'의 목적은?",["한쪽이 멈춰도 공급이 끊기지 않게 한다","개당 원가를 반으로 줄인다","재고를 두 배로 늘린다","인력을 줄인다"],"이원화는 공급 안정을 위한 보험이에요. 인증과 관리 비용이 더 드는 대신 끊길 위험을 줄여요."],
-[5,"불황 때 설비를 싸게 사 두는 '역주기 투자'의 가장 큰 위험은?",["불황이 길어지면 낮은 가동률로 감가상각비만 떠안는다","설비가 너무 빨리 들어온다","고객이 너무 많아진다","수율이 너무 높아진다"],"투자한 설비는 돌리든 말든 감가상각비가 나가요. 불황이 길면 그 고정비가 손익을 눌러요."],
-[5,"다음 중 차별화 전략은?",["남이 못 하는 첨단 패키지·검사 기술로 값을 더 받는다","같은 제품을 가장 싸게 만든다","한 고객에게만 납품한다","설비를 모두 빌려 쓴다"],"차별화는 '남과 다른 값어치'로 이기는 길이에요. 가장 싸게 만드는 것은 원가우위예요."],
-[5,"좋은 KPI의 조건으로 가장 알맞은 것은?",["전략 목표와 이어지고, 숫자로 잴 수 있고, 현장이 움직여 바꿀 수 있다","많을수록 좋다","달성할 수 없을 만큼 높아야 한다","해마다 모두 바꿔야 한다"],"지표는 적고 또렷해야 하고, 현장이 손댈 수 있는 것이어야 행동이 바뀌어요."],
-[5,"'규모의 경제'가 후공정에서 크게 나타나는 까닭은?",["설비·클린룸 같은 고정비가 커서 물량이 늘수록 개당 고정비가 준다","재료비가 물량과 상관없다","사람이 필요 없다","불량이 물량에 반비례한다"],"고정비가 클수록 물량의 힘이 커요. 같은 설비로 두 배를 만들면 개당 고정비는 반이 돼요."],
-[6,"핵심 설비를 다룰 줄 아는 사람이 한 조에 한 명뿐입니다. 가장 좋은 대책은?",["스킬 매트릭스로 빈칸을 찾아 교차 교육(다기능화)을 한다","그 사람의 휴가를 막는다","그 사람이 없으면 설비를 세운다","평가를 낮춰 긴장시킨다"],"한 사람에게 기대는 공정은 결원 한 번에 멈춰요. 누가 무엇을 할 수 있는지 표로 보고 빈칸을 교육으로 채워요."],
+[5,"불황 때 설비를 싸게 사 두는 '역주기 투자'의 가장 큰 위험은?",["불황이 길어지면 낮은 가동률로 감가상각비만 떠안는다","설비가 계획보다 너무 빨리 들어와 놓을 자리가 모자란다","고객이 너무 많아져 물량을 다 받지 못한다","수율이 너무 높아져 재고가 남는다"],"투자한 설비는 돌리든 말든 감가상각비가 나가요. 불황이 길면 그 고정비가 손익을 눌러요."],
+[5,"다음 중 차별화 전략은?",["남이 못 하는 첨단 패키지·검사 기술로 값을 더 받는다","같은 제품을 경쟁사보다 싸게 만들어 낮은 값으로 물량을 가져온다","한 고객에게만 납품해 관리 비용을 줄인다","설비를 모두 빌려 써서 투자를 줄인다"],"차별화는 '남과 다른 값어치'로 이기는 길이에요. 가장 싸게 만드는 것은 원가우위예요."],
+[5,"좋은 KPI의 조건으로 가장 알맞은 것은?",["전략 목표와 이어지고, 숫자로 잴 수 있고, 현장이 움직여 바꿀 수 있다","지표는 많을수록 좋으니 잴 수 있는 것은 모두 넣고 달마다 전부 보고받는다","달성할 수 없을 만큼 높게 잡아 긴장을 유지한다","해마다 모두 새로 바꿔 지루하지 않게 한다"],"지표는 적고 또렷해야 하고, 현장이 손댈 수 있는 것이어야 행동이 바뀌어요."],
+[5,"'규모의 경제'가 후공정에서 크게 나타나는 까닭은?",["설비·클린룸 같은 고정비가 커서 물량이 늘수록 개당 고정비가 준다","재료비가 물량과 상관없이 늘 같아서 많이 만들수록 재료비가 없어지는 셈이다","사람이 필요 없는 공정이라 인건비가 들지 않는다","불량이 물량에 반비례해 저절로 줄어든다"],"고정비가 클수록 물량의 힘이 커요. 같은 설비로 두 배를 만들면 개당 고정비는 반이 돼요."],
+[6,"핵심 설비를 다룰 줄 아는 사람이 한 조에 한 명뿐입니다. 가장 좋은 대책은?",["스킬 매트릭스로 빈칸을 찾아 교차 교육(다기능화)을 한다","그 사람의 휴가와 교육을 막아 늘 라인에 있게 하고 수당을 조금 더 준다","그 사람이 없는 날에는 설비를 세워 둔다","평가를 낮춰 긴장하게 만든다"],"한 사람에게 기대는 공정은 결원 한 번에 멈춰요. 누가 무엇을 할 수 있는지 표로 보고 빈칸을 교육으로 채워요."],
 [6,"라인 신입을 선배가 실제 작업을 하면서 가르치는 교육은?",["OJT","Off-JT","MBO","BSC"],"OJT는 일터에서 일을 하며 배우는 교육이에요. 교육장 강의는 Off-JT예요."],
-[6,"야간조 이직률이 주간조의 두 배입니다. 먼저 할 일은?",["퇴직 면담 · 근무 강도 · 교대 주기 같은 원인 자료를 확인한다","야간조 인원을 바로 줄인다","평가를 더 엄하게 한다","채용 공고만 늘린다"],"원인을 모른 채 사람만 다시 뽑으면 같은 일이 되풀이돼요. 숫자와 면담으로 까닭부터 찾아요."],
-[6,"직무기술서와 직무명세서의 차이는?",["기술서는 하는 일과 책임, 명세서는 필요한 자격과 역량을 적는다","기술서는 임금, 명세서는 휴가를 적는다","이름만 다른 같은 문서다","기술서는 회사가, 명세서는 고객이 쓴다"],"기술서는 '일'을, 명세서는 '사람'을 적어요. 둘 다 직무분석에서 나와요."],
+[6,"야간조 이직률이 주간조의 두 배입니다. 먼저 할 일은?",["퇴직 면담 · 근무 강도 · 교대 주기 같은 원인 자료를 확인한다","야간조 인원을 바로 줄이고 남는 물량은 주간조 연장근로로 모두 돌린다","야간조의 평가를 더 엄하게 한다","채용 공고만 늘려 빈자리를 채운다"],"원인을 모른 채 사람만 다시 뽑으면 같은 일이 되풀이돼요. 숫자와 면담으로 까닭부터 찾아요."],
+[6,"직무기술서와 직무명세서의 차이는?",["기술서는 하는 일과 책임, 명세서는 필요한 자격과 역량을 적는다","기술서는 받는 임금과 수당, 명세서는 휴가와 복지 제도를 자세히 적는다","이름만 다르고 내용은 같은 문서다","기술서는 회사가, 명세서는 고객이 쓴다"],"기술서는 '일'을, 명세서는 '사람'을 적어요. 둘 다 직무분석에서 나와요."],
 [6,"24시간 라인을 4개 조가 3교대로 돌릴 때(4조 3교대), 어느 때든 쉬고 있는 조는 몇 개인가?",["1개 조","0개 조","2개 조","3개 조"],"세 조가 아침·저녁·밤을 맡고 한 조는 쉬어요. 조가 돌아가며 쉬어서 휴식이 고르게 돌아가요."],
 [6,"상사와 목표를 함께 정하고 달성한 정도로 평가하는 제도는?",["MBO(목표관리)","OJT","CDP(경력개발)","BCP"],"MBO는 목표를 합의하고 그 결과로 평가해요. 목표가 또렷해야 평가도 납득이 돼요."],
 [6,"숙련 오퍼레이터가 한꺼번에 떠나면 현장에서 가장 먼저 나빠지기 쉬운 것은?",["수율 · 작업 불량 · 설비 조치 시간","회사 이름의 인지도","사무실 임차료","법인세"],"숙련은 설비 조치와 이상 감지에서 드러나요. 사람이 바뀌면 같은 설비에서도 불량과 정지 시간이 늘어요."],
-[6,"허즈버그의 2요인 이론에서 '급여와 작업 환경'은?",["위생요인 — 모자라면 불만이지만 넉넉해도 일할 맛이 크게 오르지는 않는다","동기요인 — 넉넉할수록 일할 맛이 계속 오른다","성과요인","역량요인"],"급여·환경은 불만을 막는 바탕이고, 일할 맛은 인정·성장·책임 같은 동기요인에서 와요."],
+[6,"허즈버그의 2요인 이론에서 '급여와 작업 환경'은?",["위생요인 — 모자라면 불만이지만 넉넉해도 일할 맛이 크게 오르지는 않는다","동기요인 — 넉넉할수록 일할 맛이 끝없이 오르고, 모자라도 불만은 생기지 않는다","성과요인 — 실적에 따라서만 달라진다","역량요인 — 교육으로만 채워진다"],"급여·환경은 불만을 막는 바탕이고, 일할 맛은 인정·성장·책임 같은 동기요인에서 와요."],
 [6,"라인 오퍼레이터의 급여는 손익계산서에서 주로 어디로 가나?",["제조원가의 노무비 → 매출원가","판관비","영업외비용","법인세"],"제품을 만드는 사람의 인건비는 제조원가(노무비)예요. 팔린 만큼 매출원가가 돼요."],
 [6,"인사팀·재무팀 직원의 급여는 손익계산서에서 어디로 가나?",["판관비","제조원가","영업외비용","재료비"],"만드는 일에 직접 들지 않는 관리 부서의 인건비는 판관비예요."],
-[6,"물량이 갑자기 30% 늘었습니다. 인력 대응 순서로 가장 알맞은 것은?",["다기능 인력 재배치·연장근로 → 단기 인력 → 채용(교육 기간을 넣어 미리)","무조건 정규직을 크게 뽑는다","품질 검사 인원을 빼서 생산에 넣는다","교육을 건너뛰고 바로 투입한다"],"먼저 가진 사람으로 버티고, 늘어난 물량이 이어질지 보면서 채용해요. 교육을 건너뛰면 불량으로 돌아와요."],
+[6,"물량이 갑자기 30% 늘었습니다. 인력 대응 순서로 가장 알맞은 것은?",["다기능 인력 재배치·연장근로 → 단기 인력 → 채용(교육 기간을 넣어 미리)","교육 기간과 상관없이 정규직을 먼저 크게 뽑고, 물량이 줄면 그때 다시 생각한다","품질 검사 인원을 빼서 생산 라인에 넣는다","교육을 건너뛰고 신입을 바로 투입한다"],"먼저 가진 사람으로 버티고, 늘어난 물량이 이어질지 보면서 채용해요. 교육을 건너뛰면 불량으로 돌아와요."],
 [6,"한 가지 좋은 인상 때문에 다른 평가 항목까지 다 좋게 주는 오류는?",["후광 효과","중심화 경향","최근 효과","대비 효과"],"후광 효과예요. 항목마다 따로 근거를 적게 하면 줄일 수 있어요."],
 [6,"평가 점수를 모두 '보통'에 몰아 주는 오류는?",["중심화 경향","후광 효과","관대화 경향","최근 효과"],"중심화 경향이에요. 잘한 사람과 못한 사람이 가려지지 않아 보상과 육성이 흐려져요."],
 [6,"핵심 자리가 비어도 바로 이어받을 사람을 미리 키우는 제도는?",["승계 계획","온보딩","근태 관리","직무급"],"승계 계획이에요. 핵심 기술자와 관리자 자리부터 후보를 정해 키워요."],
-[6,"클린룸 신입에게 정전기·방진복 교육을 투입 전에 꼭 하는 까닭은?",["눈에 안 보이는 불량과 사고는 사람의 습관으로 막아야 하기 때문","쉬는 시간을 채우려고","평가 점수를 주려고","설비 가동을 늦추려고"],"먼지와 정전기는 보이지 않아서 규칙이 몸에 배어야 막을 수 있어요. 그래서 투입 전 교육이 먼저예요."],
-[6,"'직무급'을 맞게 설명한 것은?",["맡은 일의 값어치와 어려움에 따라 임금을 정한다","근속 연수에 따라 저절로 오른다","회사 이익에 따라 다달이 바뀐다","나이에 따라 정한다"],"직무급은 '무슨 일을 하는가'로 임금을 정해요. 근속에 따라 오르는 것은 연공급이에요."],
-[6,"스킬 매트릭스로 알 수 있는 것은?",["누가 어떤 공정을 어느 수준으로 다루는지와 교육이 필요한 빈칸","설비의 감가상각비","고객별 매출","자재 재고"],"사람과 공정을 가로세로로 놓은 표예요. 빈칸이 많은 공정이 결원에 약한 공정이에요."],
-[6,"산업재해를 줄이는 순서로 가장 바람직한 것은?",["위험을 없애거나 설비로 막는다 → 절차와 교육 → 보호구","보호구 → 교육 → 끝","사고가 난 뒤에 벌을 준다","표어를 붙인다"],"위험 자체를 없애는 것이 가장 먼저고, 보호구는 마지막 방어선이에요."],
+[6,"클린룸 신입에게 정전기·방진복 교육을 투입 전에 꼭 하는 까닭은?",["눈에 안 보이는 불량과 사고는 사람의 습관으로 막아야 하기 때문","입사 첫 주의 비는 시간을 채우고 평가 점수를 매길 거리가 필요하기 때문","설비 가동 시작을 일부러 늦추려고","방진복 치수를 재는 김에 하려고"],"먼지와 정전기는 보이지 않아서 규칙이 몸에 배어야 막을 수 있어요. 그래서 투입 전 교육이 먼저예요."],
+[6,"'직무급'을 맞게 설명한 것은?",["맡은 일의 값어치와 어려움에 따라 임금을 정한다","근속 연수가 한 해 늘 때마다 임금이 저절로 오른다","회사 이익에 따라 다달이 바뀐다","나이에 따라 정한다"],"직무급은 '무슨 일을 하는가'로 임금을 정해요. 근속에 따라 오르는 것은 연공급이에요."],
+[6,"스킬 매트릭스로 알 수 있는 것은?",["누가 어떤 공정을 어느 수준으로 다루는지와 교육이 필요한 빈칸","설비마다 남은 감가상각비와 다음 정기 보전까지 남아 있는 가동 시간","고객별 매출과 이익","자재 창고의 재고 수량"],"사람과 공정을 가로세로로 놓은 표예요. 빈칸이 많은 공정이 결원에 약한 공정이에요."],
+[6,"산업재해를 줄이는 순서로 가장 바람직한 것은?",["위험을 없애거나 설비로 막는다 → 절차와 교육 → 보호구","보호구를 먼저 나눠 주고 → 교육을 한 번 한 뒤 → 서명을 받아 둔다","사고가 난 뒤에 원인을 찾아 벌을 준다","표어와 포스터를 많이 붙인다"],"위험 자체를 없애는 것이 가장 먼저고, 보호구는 마지막 방어선이에요."],
 [7,"손익계산서에서 이익이 나오는 순서로 맞는 것은?",["매출총이익 → 영업이익 → 경상이익 → 당기순이익","영업이익 → 매출총이익 → 당기순이익 → 경상이익","경상이익 → 영업이익 → 매출총이익 → 당기순이익","당기순이익 → 경상이익 → 영업이익 → 매출총이익"],"매출에서 원가를 빼면 매출총이익, 판관비를 빼면 영업이익, 영업외손익을 더하고 빼면 경상이익, 세금까지 빼면 당기순이익이에요."],
 [7,"제조원가의 3요소는?",["재료비 · 노무비 · 제조경비","매출 · 원가 · 이익","고정비 · 변동비 · 세금","판매비 · 관리비 · 이자"],"만드는 데 드는 돈은 재료·사람·그 밖의 경비 셋으로 나눠요."],
 [7,"테스트 설비의 감가상각비는 어디에 들어가나?",["제조경비(제조원가)","판관비","영업외비용","재료비"],"만드는 데 쓰는 설비의 감가상각비는 제조경비예요. 본사 건물의 감가상각비라면 판관비예요."],
 [7,"본사 영업팀 사무실의 임차료는 어디에 들어가나?",["판관비","제조원가","매출원가","영업외비용"],"만드는 일과 직접 관계없는 팔고 관리하는 비용은 판관비예요."],
 [7,"은행에서 빌린 돈의 이자는 어디에 들어가나?",["영업외비용","판관비","제조경비","매출원가"],"이자는 본업 밖의 비용이라 영업이익 아래, 경상이익 위에서 빠져요."],
-[7,"수율이 99%에서 97%로 떨어지면 원가에 어떤 일이 생기나?",["같은 양품을 내려고 더 많이 투입해야 하고, 버린 제품에 든 원가는 손실이 된다","아무 영향이 없다","판관비만 는다","매출이 는다"],"버린 제품에도 재료비와 가공비가 이미 들어갔어요. 그 값이 남은 양품의 원가에 얹혀요."],
-[7,"불량이 뒤 공정(예: 최종 검사 뒤)에서 발견될수록 손실이 큰 까닭은?",["앞 공정들의 재료비와 가공비가 이미 다 들어갔기 때문","뒤 공정 설비가 더 싸서","검사비가 들지 않아서","재고가 줄어서"],"공정을 지날수록 원가가 쌓여요. 그래서 불량은 앞에서 잡을수록 싸요."],
+[7,"수율이 99%에서 97%로 떨어지면 원가에 어떤 일이 생기나?",["같은 양품을 내려고 더 많이 투입해야 하고, 버린 제품에 든 원가는 손실이 된다","수율은 품질 지표일 뿐이라 원가에는 영향이 없고, 고객이 매기는 평가 점수에만 반영된다","제조원가는 그대로이고 판관비만 조금 는다","투입이 늘어난 만큼 매출도 함께 는다"],"버린 제품에도 재료비와 가공비가 이미 들어갔어요. 그 값이 남은 양품의 원가에 얹혀요."],
+[7,"불량이 뒤 공정(예: 최종 검사 뒤)에서 발견될수록 손실이 큰 까닭은?",["앞 공정들의 재료비와 가공비가 이미 다 들어갔기 때문","뒤 공정의 설비가 앞 공정의 설비보다 훨씬 싸서 손실이 커 보이기 때문","뒤 공정에서는 검사비가 들지 않아서","재고가 줄어들어서"],"공정을 지날수록 원가가 쌓여요. 그래서 불량은 앞에서 잡을수록 싸요."],
 [7,"공헌이익이란?",["매출액 − 변동비","매출액 − 고정비","매출액 − 매출원가","영업이익 − 이자"],"공헌이익은 고정비를 갚는 데 '이바지하는' 이익이에요. 이것이 고정비보다 커야 이익이 나요."],
 [7,"품질비용 가운데 '출하 뒤 고객 반품과 불만 처리에 드는 돈'은?",["외부 실패비용","예방비용","평가비용","내부 실패비용"],"고객에게 간 뒤에 생긴 실패라 외부 실패비용이에요. 넷 가운데 가장 비싸고 신뢰까지 깎아요."],
 [7,"품질비용 가운데 '작업자 교육과 공정 설계 검토에 드는 돈'은?",["예방비용","평가비용","내부 실패비용","외부 실패비용"],"불량이 생기기 전에 막으려고 쓰는 돈은 예방비용이에요. 여기에 쓴 돈이 실패비용을 줄여요."],
-[7,"실제 원가가 표준원가보다 많이 들었습니다. 가동률이 떨어져서 생긴 차이는?",["조업도 차이 — 고정비가 적은 물량에 나뉘어 생긴 차이","자재 값 차이","환율 차이","자재 사용량 차이"],"물량이 계획보다 적으면 같은 고정비가 적은 수량에 나뉘어 개당 원가가 올라요."],
-[7,"재공과 제품 재고가 계속 느는데 손익은 좋아 보입니다. 조심할 점은?",["현금이 재고에 묶이고, 팔지 못하면 나중에 손실로 돌아온다","재고는 자산이라 아무 문제가 없다","세금이 줄어든다","설비가 빨리 닳는다"],"재고는 아직 돈이 되지 않은 원가예요. 이익이 나도 현금이 마를 수 있어요."],
+[7,"실제 원가가 표준원가보다 많이 들었습니다. 가동률이 떨어져서 생긴 차이는?",["조업도 차이 — 고정비가 적은 물량에 나뉘어 생긴 차이","자재 값 차이 — 사 온 재료의 값이 표준보다 올라서 생긴 차이","환율 차이 — 원화 값이 바뀌어 생긴 차이","자재 사용량 차이 — 재료를 표준보다 더 써서 생긴 차이"],"물량이 계획보다 적으면 같은 고정비가 적은 수량에 나뉘어 개당 원가가 올라요."],
+[7,"재공과 제품 재고가 계속 느는데 손익은 좋아 보입니다. 조심할 점은?",["현금이 재고에 묶이고, 팔지 못하면 나중에 손실로 돌아온다","재고는 자산이므로 많이 쌓일수록 회사가 튼튼해지는 것이라 문제가 없다","재고가 늘면 세금이 줄어든다","재고가 늘면 설비가 빨리 닳는다"],"재고는 아직 돈이 되지 않은 원가예요. 이익이 나도 현금이 마를 수 있어요."],
 [7,"영업이익은 흑자인데 경상이익이 적자입니다. 먼저 의심할 것은?",["이자나 환율 손실 같은 영업외비용","재료비","판관비","매출원가"],"영업이익과 경상이익 사이에는 영업외손익만 있어요. 빌린 돈의 이자와 환율 손실을 먼저 봐요."],
 [7,"설비 투자가 큰 회사가 현금을 얼마나 벌어들이는지 보려고 영업이익에 감가상각비를 더해 보는 지표는?",["EBITDA","ROI","BEP","COQ"],"감가상각비는 비용이지만 현금이 나가지 않아요. 그래서 더해서 현금 창출력을 봐요."],
 [7,"다음 중 고정비는?",["설비 감가상각비","골드 와이어 사용량","기판","포장 트레이"],"만드는 양과 상관없이 나가는 돈이 고정비예요. 자재는 만드는 만큼 드는 변동비예요."],
 [7,"다음 중 변동비는?",["몰딩 컴파운드와 기판 같은 재료비","클린룸 건물 감가상각비","기본급","공장 임차료"],"만드는 양에 따라 늘고 주는 돈이 변동비예요."],
 [7,"테스트 공정의 간접비를 제품마다 나눌 때 가장 알맞은 배부 기준은?",["설비 사용 시간(테스트 시간)","직원 수","사무실 넓이","제품 색"],"테스트 원가는 설비를 얼마나 오래 쓰느냐에 달려 있어요. 원가를 일으키는 것을 기준으로 삼아요."],
 [7,"가동률이 오르면 개당 원가가 내려가는 가장 큰 까닭은?",["고정비가 더 많은 수량에 나뉘기 때문","재료비가 줄기 때문","판관비가 없어지기 때문","세금이 줄기 때문"],"고정비는 그대로인데 나눌 수량이 늘어요. 그래서 설비가 큰 업종은 가동률이 곧 원가예요."],
-[7,"'경상이익'을 맞게 설명한 것은?",["영업이익에 영업외수익을 더하고 영업외비용을 뺀 이익","매출액에서 매출원가를 뺀 이익","법인세까지 낸 뒤의 이익","판관비를 빼기 전의 이익"],"본업의 이익에 이자·환율 같은 본업 밖 손익을 더하고 뺀 값이에요. 지금 양식의 '법인세비용차감전순이익'에 가까워요."],
-[7,"테스트 신제품의 원가를 검토할 때 개당 원가를 가장 크게 좌우하는 두 가지는?",["테스트 시간(설비 사용 시간)과 수율","포장 상자 색과 라벨 글씨","사무실 넓이와 직원 수","회사 상징과 광고"],"테스트 원가는 설비를 쓴 시간에 비례하고, 수율이 낮으면 버린 만큼 양품의 원가가 올라요. 원가 검토는 이 둘부터 봐요."],
+[7,"'경상이익'을 맞게 설명한 것은?",["영업이익에 영업외수익을 더하고 영업외비용을 뺀 이익","매출액에서 매출원가와 판관비를 모두 뺀 뒤에 남는 이익","법인세까지 낸 뒤의 이익","판관비를 빼기 전의 이익"],"본업의 이익에 이자·환율 같은 본업 밖 손익을 더하고 뺀 값이에요. 지금 양식의 '법인세비용차감전순이익'에 가까워요."],
+[7,"테스트 신제품의 원가를 검토할 때 개당 원가를 가장 크게 좌우하는 두 가지는?",["테스트 시간(설비 사용 시간)과 수율","포장 상자의 색과 라벨에 찍는 글씨 크기","사무실 넓이와 직원 수","회사 상징과 광고"],"테스트 원가는 설비를 쓴 시간에 비례하고, 수율이 낮으면 버린 만큼 양품의 원가가 올라요. 원가 검토는 이 둘부터 봐요."],
 [7,"판관비에 들어가지 않는 것은?",["라인 설비의 수선비","영업 사원의 급여","본사 사무실 임차료","제품 운반비"],"라인 설비 수선비는 만드는 데 드는 제조경비예요. 나머지는 팔고 관리하는 비용이에요."]];
 /* ---------- v20.53 예상문제 43문항 덧붙임(57 → 100 · 사용자 선택 2026-12-05 "특정 시험 없음" — 실무 이해용 그대로 문항만 늘린다) ----------
    앞 57개의 번호는 그대로 둔다(저장된 숙련도 · 오답 주머니가 번호로 적혀 있다) — 뒤에만 붙인다 */
@@ -40161,6 +40180,148 @@ function jgfGive(why){if(!jgfOn())return 0;let S=null;try{S=cldS()}catch(e){S=nu
 function jgfTick(dt){JGF.t-=dt||0;if(JGF.t>0)return;JGF.t=2;try{if(!jgfOn()||!jgfIn())return;const S=cldS();if(S&&!S.gift)jgfGive('old')}catch(e){jgfErr(e)}}
 for(const nm of ['tjStep','dsbStep']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(dt){const r=b.apply(this,arguments);try{jgfTick(dt)}catch(e){jgfErr(e)}return r}}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🛸 합류 보상 — 채집드론 1대(v20.53)','새벽별에 합류하면(선서 직후) 채집드론 1대를 받는다 — 탕정역 착륙장에 대기하다가, 격파한 전차 잔해가 생기면 날아가 레이저로 분해하고 부품 상자를 들고 돌아온다(한 번에 부품 +9). 이미 합류한 판은 드론이 한 대도 없을 때만 1대를 받는다(이미 만든 사람은 그대로). 더 만들려면 아지트의 드론 조립 작업대(부품 14 · 1시간)나 가족 숙소의 조립 부탁(부품 12 · 다음 턴).'])}catch(e){}
+
+/* ===================== 265 · v20.54 🧥 주인공 트렌치코트 — 연 베이지 코트 · 안에 방탄조끼 · 양 어깨 위장 계급장 · 가일컷 ===================== */
+/* 사용자 요청(2026-12-05 14:24): "주인공 옷차림을 연 베이지 트렌치코트에 머리는 가일컷 형태로 해 주시고 옷 안에는 방탄조끼를 착용한 외형으로 해 주시고
+     트렌치코트 어깨 좌우로 위장계급장을 표기해 주세요. 모자는 없어도 됩니다"
+   바탕: 같은 얼굴의 아바타 military_m_2(175 · 245와 같다) — 245처럼 순찰모를 떼고(tcwCapless), 부착물은 바인드 자세(메시 공간) 좌표로 뼈에 붙인다(tcwAt)
+     · 몸 그림: 삼각형마다 바인드 위치로 갈라 칠한 한 장(손 = 검은 가죽 장갑 · 발 = 구두 · 다리 = 짙은 바지 · 나머지 = 연 베이지) — 원래 군복 무늬는 쓰지 않는다
+     · 몸 다듬기: 오른어깨를 감은 끈(몸 재질의 따로 떨어진 덩어리 110삼각형)을 걷어 낸다(trcMainOnly) · 등짐 자리는 등판(비막이)으로 덮는다 · 위팔의 소매 주머니 모양은 바탕 몸에 붙어 있어 그대로 남는다
+     · 코트: 깃(어깨에 눕힌 깃) · 앞섶 둘(열어 입음 · 왼섶 단추 셋) · 등판 · 견장 둘 · 허리끈(뒤 · 옆으로 두르고 왼쪽 끝에 버클) · 자락(골반에 붙는 허리 둘레 · 뒤 · 옆 + 허벅지뼈에 붙는 앞자락 둘 — 걸으면 다리를 따라 움직인다)
+     · 코트 안: 방탄조끼(어두운 판 · 레이저 절개 띠 · 낮은 탄창 주머니 둘 · 허리끈 높이까지 아랫단) · 짙은 셔츠 — 앞섶 사이로 보이는 몸 앞 가운데는 늘 어둡게 칠한다(코트 천이 비치지 않게)
+     · 견장 위 위장 계급장(위관 다이아몬드 · 영관 무궁화 · 장관 별 — 173 RK_R) — 진급 · 강등하면 그 자리에서 그림만 바꾼다
+     · 머리: 모자 없음 · 가일컷(옆가르마 · 앞머리를 세워 옆 · 뒤로 넘김 · 옆과 뒤는 짧게) — 두피에 맞춘 껍데기 한 장
+   설정 '내 모습': 트렌치코트(기본 — 새벽별 전투 · 숯빛 장교복이던 사람만 한 번 옮긴다) · 새벽별 전투 · 숯빛 장교복 · 챔피언 · 보통
+   · 자동 점검(webdriver)은 기본을 옮기지 않는다 · 이 판 점검은 직접 'coat'로 바꾼다 */
+const TRC={err:0,tex:{},geo:{},list:new Set(),n:{dress:0,re:0,undress:0}};
+const TRC_COL={coat:'#c9b68f',coat2:'#b29e77',lapel:'#bfab84',cuff:'#bca883',pants:'#2b2d33',shoe:'#1a1918',glove:'#17181a',vest:'#24272c',shirt:'#1d2025',hair:'#1b1614'};
+function trcErr(e){if(TRC.err<6){TRC.err++;try{console.error('[265]',e)}catch(x){}}}
+function trcOn(){try{return store.get('sg.meLook',null)==='coat'}catch(e){return false}}
+function trcRk(){try{return typeof agwRankNow==='function'?Math.max(0,agwRankNow()|0):0}catch(e){return 0}}
+try{if(!navigator.webdriver&&!store.get('sg.meLook2054',false)){store.set('sg.meLook2054',true);const v=store.get('sg.meLook',null);if(v==null||v==='tac'||v==='agent')store.set('sg.meLook','coat')}}catch(e){}
+function trcSS(e0,e1,v){const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)}
+function trcLerpT(tab,v){if(v<=tab[0][0])return tab[0][1];for(let i=1;i<tab.length;i++){if(v<=tab[i][0]){const a=tab[i-1],b=tab[i];return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])}}return tab[tab.length-1][1]}
+/* ---------- 그림 ---------- */
+let trcSd=11;function trcR(){trcSd=(trcSd*16807)%2147483647;return trcSd/2147483647}
+function trcCv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+/* 몸 그림: 몸 재질의 삼각형을 UV 평면에 칠한다 — 바인드 자세의 무게중심으로 부위를 가른다(손 · 발 · 다리 · 소매 끝 · 코트) */
+function trcBodyTex(geo,mi){const k='body:'+geo.uuid+':'+mi;if(TRC.tex[k])return TRC.tex[k];const P=geo.attributes.position,U=geo.attributes.uv,I=geo.index&&geo.index.array;if(!P||!U||!I)return null;const C=TRC_COL;
+  return TRC.tex[k]=trcCv(1024,1024,(x,W,H)=>{x.fillStyle=C.coat;x.fillRect(0,0,W,H);x.lineJoin='round';
+    for(const gr of geo.groups){if(gr.materialIndex!==mi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const a=I[t],b=I[t+1],c=I[t+2];const cx=(P.getX(a)+P.getX(b)+P.getX(c))/3,cy=(P.getY(a)+P.getY(b)+P.getY(c))/3,cz=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;const ax=Math.abs(cx);
+      const col=ax>.566?C.glove:cy<.115?C.shoe:(cy<1.0&&ax<.3)?C.pants:(cz>.0&&cy<1.57&&ax<(cy<1.08?.105:cy>1.40?.088:.072))?C.shirt:(ax>.515&&ax<=.566)?C.cuff:C.coat;if(col===C.coat)continue;
+      x.fillStyle=x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(U.getX(a)*W,(1-U.getY(a))*H);x.lineTo(U.getX(b)*W,(1-U.getY(b))*H);x.lineTo(U.getX(c)*W,(1-U.getY(c))*H);x.closePath();x.fill();x.stroke()}}
+    /* 천 결 */for(let i=0;i<16000;i++){x.fillStyle=trcR()<.5?'rgba(0,0,0,.035)':'rgba(255,255,255,.03)';x.fillRect(trcR()*W,trcR()*H,2,2)}})}
+/* 방탄조끼 앞판: 짙은 숯빛 · 레이저 절개 띠 */
+function trcVestTex(){if(TRC.tex.vest)return TRC.tex.vest;const t=trcCv(128,128,(x,W,H)=>{x.fillStyle=TRC_COL.vest;x.fillRect(0,0,W,H);for(let i=0;i<900;i++){x.fillStyle=trcR()<.5?'rgba(0,0,0,.1)':'rgba(255,255,255,.035)';x.fillRect(trcR()*W,trcR()*H,2,2)}
+    for(let r=0;r<4;r++){const y=r*32+12;x.fillStyle='rgba(255,255,255,.045)';x.fillRect(0,y-5,W,2);for(let c=0;c<4;c++){x.fillStyle='#0f1114';x.fillRect(c*32+7,y,18,5);x.fillStyle='rgba(255,255,255,.07)';x.fillRect(c*32+7,y+5,18,1)}}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(9.84,9.84);return TRC.tex.vest=t}
+/* 견장 위 위장 계급장: 코트보다 한 톤 짙은 천 · 박음질 · 은빛 계급(173 RK_R의 모양과 개수) — 가로가 견장 길이 방향 */
+function trcRankTex(r){r=Math.max(0,Math.min((typeof RK_R!=='undefined'?RK_R.length:10)-1,r|0));const k='rk'+r;if(TRC.tex[k])return TRC.tex[k];
+  return TRC.tex[k]=trcCv(256,104,(x,W,H)=>{x.fillStyle=TRC_COL.coat2;x.fillRect(0,0,W,H);for(let i=0;i<700;i++){x.fillStyle=trcR()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.04)';x.fillRect(trcR()*W,trcR()*H,2,2)}
+    x.strokeStyle='rgba(70,58,36,.75)';x.lineWidth=2;x.setLineDash([7,5]);x.strokeRect(7,7,W-14,H-14);x.setLineDash([]);
+    const I=(typeof RK_R!=='undefined'&&RK_R[r]&&RK_R[r].ins)||['d',1];const n=I[1]|0||1;const sp=n===1?0:n===2?58:n===3?52:44;const g=x.createLinearGradient(0,14,0,H-14);g.addColorStop(0,'#fbfcfd');g.addColorStop(1,'#9aa2ab');
+    for(let i=0;i<n;i++){const cx=W/2+(i-(n-1)/2)*sp,cy=H/2;x.fillStyle='rgba(40,32,18,.55)';x.save();x.translate(2,3);if(I[0]==='d')agwDiamond(x,cx,cy,30);else if(I[0]==='m')agwFlower(x,cx,cy,27);else agwStar(x,cx,cy,n>=4?21:n===3?24:n===2?28:34);x.restore();
+      x.fillStyle=g;if(I[0]==='d')agwDiamond(x,cx,cy,30);else if(I[0]==='m')agwFlower(x,cx,cy,27);else agwStar(x,cx,cy,n>=4?21:n===3?24:n===2?28:34)}})}
+/* 머리카락(위에서 내려다본 평면 그림): u = 좌우(오른쪽 0 → 왼쪽 1) · v = 앞뒤(뒤 0 → 앞 1). 왼쪽 가르마에서 오른쪽 · 뒤로 넘긴 결 · 앞머리 윤기 */
+function trcHairTex(){if(TRC.tex.hair)return TRC.tex.hair;return TRC.tex.hair=trcCv(512,512,(x,W,H)=>{x.fillStyle=TRC_COL.hair;x.fillRect(0,0,W,H);const PX=u=>u*W,PY=v=>(1-v)*H;
+    /* 가르마 선: 앞(u .665) → 정수리 뒤(u .60) */const part=v=>.60+.065*trcSS(.35,.95,v);
+    const strand=(u0,v0,u1,v1,bend)=>{x.beginPath();x.moveTo(PX(u0),PY(v0));x.quadraticCurveTo(PX((u0+u1)/2),PY((v0+v1)/2+bend),PX(u1),PY(v1));x.stroke()};
+    for(let i=0;i<1700;i++){const v=.08+trcR()*.9;const up=part(v);x.strokeStyle=trcR()<.6?`rgba(72,57,45,${.18+trcR()*.3})`:`rgba(5,4,4,${.25+trcR()*.4})`;x.lineWidth=.9+trcR()*1.6;
+      if(trcR()<.72){/* 넘긴 쪽: 가르마에서 오른쪽 · 뒤로 */const len=.2+trcR()*.5;strand(up-.004-trcR()*.05,v,up-len,v-.10-trcR()*.22,.05)}else{/* 가르마 왼쪽: 옆으로 빗어 내림 */const len=.08+trcR()*.3;strand(up+.006,v,Math.min(1,up+len),v-.03-trcR()*.1,.02)}}
+    /* 가르마(두피가 살짝 비친다) */x.strokeStyle='rgba(150,118,96,.55)';x.lineWidth=2.4;x.beginPath();for(let k=0;k<=20;k++){const v=.42+.5*k/20;k?x.lineTo(PX(part(v)),PY(v)):x.moveTo(PX(part(v)),PY(v))}x.stroke();
+    /* 앞머리 윤기 */const g=x.createRadialGradient(PX(.44),PY(.80),4,PX(.44),PY(.80),W*.26);g.addColorStop(0,'rgba(132,106,86,.34)');g.addColorStop(1,'rgba(132,106,86,0)');x.fillStyle=g;x.fillRect(0,0,W,H)})}
+/* ---------- 지오메트리 ---------- */
+/* 격자(행 = 점 배열) → 지오메트리(uv: 열 방향 u · 행 방향 v) */
+function trcGrid(rows,wrap){const nr=rows.length,nc=rows[0].length;const pos=[],uv=[],idx=[];for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const p=rows[j][i];pos.push(p.x,p.y,p.z);uv.push(nc>1?i/(nc-1):0,nr>1?1-j/(nr-1):0)}
+  for(let j=0;j<nr-1;j++)for(let i=0;i<nc-1;i++){const a=j*nc+i,b=a+1,c=a+nc,d=c+1;idx.push(a,c,b,b,c,d)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.userData.keep=1;return g}
+const TRC_V3=(x,y,z)=>new T.Vector3(x,y,z);
+/* 몸 앞면(가운데 x=0)의 z — 잰 값 · 옆으로 갈수록 뒤로 굽는다 */
+const TRC_ZF=[[1.02,.168],[1.10,.160],[1.18,.153],[1.26,.147],[1.34,.142],[1.42,.130],[1.48,.094],[1.52,.064]];
+function trcZf(y){return trcLerpT(TRC_ZF,y)}
+function trcSurf(x,y){return trcZf(y)-2.3*x*x}
+/* 머리카락 껍데기: 두피에 맞춘 타원체(가운데 C · 옆 a · 위 b · 앞 cF · 뒤 cB)를 방향마다 부풀린다 */
+const TRC_HD={cx:0,cy:1.70,cz:.01,a:.089,b:.103,cF:.118,cB:.10};
+function trcRimY(deg){const a=Math.abs(((deg+540)%360)-180);if(a<=25)return 1.772;if(a<=60)return 1.772-.026*trcSS(25,60,a);if(a<=80)return 1.746-.058*trcSS(60,80,a);if(a<=106)return 1.688+.020*trcSS(80,94,a);if(a<=142)return 1.708-.076*trcSS(106,142,a);return 1.632-.012*trcSS(142,180,a)}
+function trcHairK(deg,t){/* deg: 0 앞 · +90 왼쪽(가르마 쪽) · −90 오른쪽(넘긴 쪽) */const d=((deg+540)%360)-180;const top=Math.pow(1-t,.7);const gs=(v,c,s)=>Math.exp(-((v-c)/s)*((v-c)/s));
+  let k=1.045+.125*top;/* 앞머리를 세운다(조금 오른쪽) */k+=.30*gs(d,-14,52)*gs(t,.74,.27);/* 넘긴 쪽(오른쪽) 볼륨 */k+=.07*trcSS(20,-70,d)*trcSS(1,.35,t)*(Math.abs(d)<150?1:0);/* 가르마(왼쪽 52°): 골 */k-=.045*gs(d,52,6.5)*trcSS(.98,.6,t)*trcSS(0,.2,t);
+  /* 테두리는 두피 속으로 살짝 넣는다(틈이 보이지 않게) */k-=.06*trcSS(.82,1,t);return k}
+function trcHairGeo(){if(TRC.geo.hair)return TRC.geo.hair;const E=TRC_HD,NU=72,NV=18,rows=[];
+  for(let j=0;j<=NV;j++){const row=[];const t=j/NV;for(let i=0;i<=NU;i++){const deg=180+i/NU*360;const ph=deg*Math.PI/180;const tr=Math.acos(Math.max(-1,Math.min(1,(trcRimY(deg)-E.cy)/E.b)));const th=t*tr;const k=trcHairK(deg,t);const c=Math.cos(ph)>=0?E.cF:E.cB;
+      row.push(TRC_V3(E.cx+E.a*k*Math.sin(th)*Math.sin(ph),E.cy+E.b*k*Math.cos(th),E.cz+c*k*Math.sin(th)*Math.cos(ph)))}rows.push(row)}
+  const g=trcGrid(rows);/* 평면 uv(위에서 내려다봄) */const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,.5+P.getX(i)/.27,.5+(P.getZ(i)-E.cz)/.31);U.needsUpdate=true;return TRC.geo.hair=g}
+/* 자락 둘레: 높이 y에서 방향 deg의 점(0 앞 · +90 왼쪽) — 허리(1.062)에서 밑단(.50)으로 퍼진다 */
+const TRC_SK={top:1.062,hem:.50,zc:.008};
+function trcSkPt(deg,y,grow){const S=TRC_SK;const t=Math.max(0,Math.min(1,(S.top-y)/(S.top-S.hem)));const ph=deg*Math.PI/180;const rx=.205+.075*Math.pow(t,.8)+(grow||0),rzF=.190+.062*t+(grow||0),rzB=.165+.07*t+(grow||0);return TRC_V3(rx*Math.sin(ph),y,S.zc+(Math.cos(ph)>=0?rzF:rzB)*Math.cos(ph))}
+function trcSkGeo(key,d0,d1,y0,y1,grow){if(TRC.geo[key])return TRC.geo[key];const nd=Math.max(2,Math.round(Math.abs(d1-d0)/8)),ny=Math.max(1,Math.round(Math.abs(y0-y1)/.085));const rows=[];for(let j=0;j<=ny;j++){const y=y0+(y1-y0)*j/ny;const row=[];for(let i=0;i<=nd;i++)row.push(trcSkPt(d0+(d1-d0)*i/nd,y,grow));rows.push(row)}return TRC.geo[key]=trcGrid(rows)}
+/* 앞섶(왼쪽 s=+1 · 오른쪽 s=−1): 목 옆에서 허리까지 — 안쪽 가장자리는 조끼 위로 뜨고 바깥쪽은 몸에 붙는다 */
+function trcLapelGeo(s){const k='lap'+s;if(TRC.geo[k])return TRC.geo[k];const rows=[];const XIN=[[1.045,.082],[1.20,.080],[1.32,.072],[1.42,.056],[1.50,.040]],WD=[[1.045,.050],[1.20,.054],[1.32,.064],[1.40,.072],[1.46,.058],[1.50,.040]];
+  for(let j=0;j<=12;j++){const y=1.045+(1.50-1.045)*j/12;const xi=trcLerpT(XIN,y),w=trcLerpT(WD,y);const lift=y>1.44?.026:.040;const row=[];for(const [c,off,cv] of [[0,lift,0],[.34,lift,.35],[.7,.026,.8],[1,.006,1]]){const x=xi+c*w;row.push(TRC_V3(s*x,y,trcZf(y)-2.3*(x*x-xi*xi)*cv+off))}rows.push(s>0?row:row.slice().reverse())}
+  return TRC.geo[k]=trcGrid(rows)}
+/* 등판(어깨 뒤 비막이): 바탕 몸의 등짐 자리를 덮는다 — 깃 밑에서 허리끈 위까지 */
+function trcYokeGeo(){if(TRC.geo.yoke)return TRC.geo.yoke;const RX=[[1.07,.196],[1.115,.198],[1.20,.208],[1.28,.215],[1.36,.215],[1.44,.20],[1.50,.16]],RB=[[1.07,.182],[1.115,.192],[1.20,.214],[1.28,.230],[1.36,.230],[1.44,.19],[1.50,.135]];const rows=[];
+  for(let j=0;j<=8;j++){const y=1.50-(1.50-1.07)*j/8;const rx=trcLerpT(RX,y),rb=trcLerpT(RB,y);const row=[];for(let i=0;i<=18;i++){const ph=(100+160*i/18)*Math.PI/180;row.push(TRC_V3(rx*Math.sin(ph),y,-.02+rb*Math.cos(ph)))}rows.push(row)}return TRC.geo.yoke=trcGrid(rows)}
+/* 바탕 몸에 따로 붙어 있는 작은 덩어리(오른어깨를 감은 끈)를 걷어 낸다 — 몸 재질에서 가장 큰 덩어리만 남긴다 */
+function trcMainOnly(geo,mi){if(!geo||!geo.index||mi<0)return geo;const k='main:'+geo.uuid+':'+mi;if(TRC.geo[k])return TRC.geo[k];const P=geo.attributes.position,src=geo.index.array;const key=new Map(),id=new Int32Array(P.count);
+  for(let v=0;v<P.count;v++){const q=Math.round(P.getX(v)*2000)+','+Math.round(P.getY(v)*2000)+','+Math.round(P.getZ(v)*2000);let n=key.get(q);if(n==null){n=key.size;key.set(q,n)}id[v]=n}
+  const par=new Int32Array(key.size);for(let i=0;i<par.length;i++)par[i]=i;const find=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
+  const gs=geo.groups&&geo.groups.length?geo.groups:[{start:0,count:src.length,materialIndex:0}];const cnt=new Map();
+  for(const gr of gs){if(gr.materialIndex!==mi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const a=find(id[src[t]]),b=find(id[src[t+1]]);if(a!==b)par[a]=b;const c=find(id[src[t+1]]),d=find(id[src[t+2]]);if(c!==d)par[c]=d}}
+  for(const gr of gs){if(gr.materialIndex!==mi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const r=find(id[src[t]]);cnt.set(r,(cnt.get(r)||0)+1)}}
+  let big=-1,bn=0;for(const [r,n] of cnt)if(n>bn){bn=n;big=r}const out=[],groups=[];let cut=0;
+  for(const gr of gs){const st=out.length;for(let t=gr.start;t<gr.start+gr.count;t+=3){if(gr.materialIndex===mi&&find(id[src[t]])!==big){cut++;continue}out.push(src[t],src[t+1],src[t+2])}groups.push({start:st,count:out.length-st,materialIndex:gr.materialIndex})}
+  if(!cut)return TRC.geo[k]=geo;const g=new T.BufferGeometry();for(const n in geo.attributes)g.setAttribute(n,geo.attributes[n]);g.setIndex(new T.BufferAttribute(P.count>65535?new Uint32Array(out):new Uint16Array(out),1));for(const q of groups)g.addGroup(q.start,q.count,q.materialIndex);
+  if(!geo.boundingSphere)geo.computeBoundingSphere();g.boundingSphere=geo.boundingSphere.clone();g.userData.tcwCut=geo.userData.tcwCut|0;g.userData.trcCut=cut;g.userData.keep=1;return TRC.geo[k]=g}
+/* 깃: 목 뒤 · 옆을 돌아 어깨에 눕는다(앞은 열림) */
+function trcCollarGeo(){if(TRC.geo.col)return TRC.geo.col;const rows=[[],[],[]];for(let i=0;i<=30;i++){const deg=42+(318-42)*i/30;const ph=deg*Math.PI/180;const fr=trcSS(42,70,deg)*trcSS(318,290,deg);
+    rows[0].push(TRC_V3(.086*Math.sin(ph),1.566-.012*(1-fr),-.022+.080*Math.cos(ph)));rows[1].push(TRC_V3(.112*Math.sin(ph),1.552-.014*(1-fr),-.026+.100*Math.cos(ph)));rows[2].push(TRC_V3(.142*Math.sin(ph),1.522-.010*(1-fr),-.030+.124*Math.cos(ph)))}
+  return TRC.geo.col=trcGrid(rows)}
+/* ---------- 입히기 ---------- */
+function trcDress(h){if(!h||!h.mesh||!h.b||!h.mesh.skeleton)return false;if(h.trcD)return true;const r=trcRk();
+  const D={r,grp:[],mt:[],mats:h.mesh.material,geo0:h.mesh.geometry,has:{}};try{const C=TRC_COL;
+  const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];const hi=mats.findIndex(m=>/head/i.test(m.name||'')),bi=mats.findIndex(m=>/body/i.test(m.name||''));
+  try{let g1=tcwCapless(h.mesh.geometry,hi);g1=trcMainOnly(g1,bi);if(g1&&g1!==h.mesh.geometry)h.mesh.geometry=g1}catch(e){trcErr(e)}
+  const hm=typeof agwHeadMap==='function'?agwHeadMap():null;const bt=bi>=0?trcBodyTex(h.mesh.geometry,bi):null;
+  h.mesh.material=mats.map(m=>{const nm=m.name||'';if(/opacity|hair/i.test(nm))return m;const s=m.clone();if(/head/i.test(nm)){if(hm)s.map=hm;s.name=nm+'_trc';return s}if(bt){s.map=bt;s.color=new T.Color('#ffffff')}else s.color=new T.Color(C.coat);s.roughness=.86;s.metalness=0;s.name=nm+'_trc';return s});
+  const own=m=>{D.mt.push(m);return m};const at=b=>{const g=tcwAt(h,b,0,0,0);if(g)D.grp.push(g);return g};const has=k=>{D.has[k]=1};
+  const COAT=mat(C.coat,{r:.86,side:T.DoubleSide}),COAT2=mat(C.coat2,{r:.84,side:T.DoubleSide}),LAP=mat(C.lapel,{r:.85,side:T.DoubleSide}),DARK=mat(C.shirt,{r:.8}),BTN=mat('#4a3a26',{r:.5,m:.1}),MT=mat('#8d8a80',{r:.35,m:.7});
+  const VEST=own(new T.MeshStandardMaterial({map:trcVestTex(),roughness:.9})),HAIR=own(new T.MeshStandardMaterial({map:trcHairTex(),roughness:.55,metalness:.05,side:T.DoubleSide})),RKM=own(new T.MeshStandardMaterial({map:trcRankTex(r),roughness:.75}));D.rkM=RKM;
+  /* ── 머리: 가일컷(머리뼈) ── */
+  try{const hg=at(h.b.head);if(hg){has('hair');MM(trcHairGeo(),HAIR,0,0,0,{p:hg,cast:true})}}catch(e){trcErr(e)}
+  /* ── 가슴: 방탄조끼 · 셔츠 깃 · 앞섶 · 깃 · 견장(위장 계급장) ── */
+  try{const cg=at(h.b.chest);if(cg){
+    has('vest');MM(tcwPlateGeo(.184,.30,.036,.022),VEST,0,1.255,.155,{p:cg,cast:false,rx:-.1});
+    /* 조끼 앞: 낮은 탄창 주머니 둘 · 가운데 이름띠 자리(글자 없음) */for(const sx of [-.04,.04])MM(GG.box(.062,.08,.014,.005),DARK,sx,1.195,.174,{p:cg,cast:false,rx:-.1});MM(GG.box(.10,.022,.004),DARK,0,1.352,.158,{p:cg,cast:false,rx:-.1});
+    has('shirt');MM(GG.box(.12,.10,.012,.004),DARK,0,1.452,.106,{p:cg,cast:false,rx:-.56});
+    has('lapel');for(const s of [-1,1])MM(trcLapelGeo(s),LAP,0,0,0,{p:cg,cast:true});
+    /* 앞섶 단추(왼섶에 셋 — 열어 입어 채우지 않았다) */for(const y of [1.25,1.17,1.09]){const x=.112;MM(GG.cyl(.0105,.0105,.005,10),BTN,x,y,trcZf(y)-2.3*(x*x-.08*.08)+.028,{p:cg,cast:false,rx:Math.PI/2})}
+    has('collar');MM(trcCollarGeo(),COAT2,0,0,0,{p:cg,cast:true});
+    has('yoke');MM(trcYokeGeo(),COAT,0,0,0,{p:cg,cast:true});
+    /* 견장: 어깨 윗선(목 쪽 x .10 · y 1.545 → 어깨 끝 x .20 · y 1.491)을 따라 앞으로 살짝 기울여 얹는다 · 그 위에 위장 계급장 */has('epaulette');
+    for(const s of [-1,1]){const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-s*.495).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.30));const up=new T.Vector3(0,1,0).applyQuaternion(q);const cx=s*.156,cy=1.521,cz=-.022;
+      const bx=MM(GG.box(.116,.008,.046,.003),COAT2,cx,cy,cz,{p:cg,cast:false});bx.quaternion.copy(q);
+      const pl=MM(GG.pl(.104,.040),RKM,cx+up.x*.0052,cy+up.y*.0052,cz+up.z*.0052,{p:cg,cast:false});pl.quaternion.copy(q).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2));
+      const bt=MM(GG.cyl(.0075,.0075,.006,10),BTN,s*.108+up.x*.005,1.549+up.y*.005,cz+up.z*.005,{p:cg,cast:false});bt.quaternion.copy(q)}}}catch(e){trcErr(e)}
+  /* ── 허리(척추뼈): 조끼 아랫단 — 열린 앞섶 사이로 허리끈 높이까지 어둡게 ── */
+  try{const sg=at(h.b.spine);if(sg){has('vest2');MM(GG.box(.17,.10,.012,.004),VEST,0,1.088,.159,{p:sg,cast:false,rx:-.06})}}catch(e){trcErr(e)}
+  /* ── 골반: 허리 둘레 · 뒤 · 옆 자락 · 허리끈(뒤로 두르고 앞은 풀어 늘어뜨림) ── */
+  try{const pg=at(h.b.pelvis);if(pg){has('skirt');const S=TRC_SK;
+    MM(trcSkGeo('skTop',7,353,S.top,.90,0),COAT,0,0,0,{p:pg,cast:true});MM(trcSkGeo('skBack',42,318,.90,S.hem,0),COAT,0,0,0,{p:pg,cast:true});
+    has('belt');MM(trcSkGeo('belt',24,336,1.064,1.022,.007),COAT2,0,0,0,{p:pg,cast:false});
+    /* 끈 끝: 왼쪽에 버클 */{const b=trcSkPt(24,1.043,.012);const bk=MM(GG.box(.03,.05,.008,.003),MT,b.x,b.y,b.z,{p:pg,cast:false});bk.rotation.y=24*Math.PI/180}}}catch(e){trcErr(e)}
+  /* ── 허벅지뼈: 앞자락 둘 — 다리를 따라 움직인다 ── */
+  try{for(const [b,d0,d1,k] of [[h.b.hipL,6,52,'flL'],[h.b.hipR,308,354,'flR']]){const g=at(b);if(g){has('flap');MM(trcSkGeo(k,d0,d1,.955,TRC_SK.hem,.008),COAT,0,0,0,{p:g,cast:true})}}}catch(e){trcErr(e)}
+  try{if(typeof lk2Merge==='function'){lk2Merge(h,D);D.merged=1}}catch(e){trcErr(e)}
+  h.trcD=D;TRC.list.add(h);TRC.n.dress++;return true}catch(e){trcErr(e);try{h.mesh.material=D.mats;if(D.geo0)h.mesh.geometry=D.geo0}catch(x){}return false}}
+function trcUndress(h){const D=h&&h.trcD;if(!D)return;try{h.mesh.material=D.mats;if(D.geo0)h.mesh.geometry=D.geo0;for(const g of D.grp){g.removeFromParent();if(D.merged)g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData.keep)o.geometry.dispose()})}for(const m of D.mt)try{m.dispose()}catch(e){}}catch(e){trcErr(e)}h.trcD=null;TRC.list.delete(h);TRC.n.undress++}
+/* 진급 · 강등: 견장의 계급장 그림만 바꾼다 */
+(function(){const b=window.agwRank;if(typeof b!=='function')return;window.agwRank=function(){const r0=b.apply(this,arguments);try{const r=trcRk();for(const h of Array.from(TRC.list)){const D=h.trcD;if(!D||D.r===r)continue;if(!h.root||!h.root.parent){TRC.list.delete(h);continue}D.r=r;if(D.rkM){D.rkM.map=trcRankTex(r);D.rkM.needsUpdate=true}TRC.n.re++}}catch(e){trcErr(e)}return r0}})();
+(function(){const b=window.civHuman;if(typeof b!=='function')return;window.civHuman=function(i,pose,kind){if(kind!=='me'||!trcOn()||typeof RBX==='undefined'||!RBX.ok||typeof RBX_DATA==='undefined'||!RBX_DATA||!RBX_DATA.avatars||!RBX_DATA.avatars['military_m_2']||typeof tcwAt!=='function')return b.apply(this,arguments);
+  const k0=RBX_LOOK.me;RBX_LOOK.me='military_m_2';let h;try{h=b.apply(this,arguments)}finally{RBX_LOOK.me=k0}try{if(h&&h.rbx)trcDress(h)}catch(e){trcErr(e)}return h}})();
+/* 설정 '내 모습': 트렌치코트(기본) · 새벽별 전투 · 숯빛 장교복 · 챔피언 · 보통 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{const i=h.indexOf('data-k="melook"');if(i>=0&&h.indexOf('data-v="coat"')<0){const s=h.lastIndexOf('<div class="seg"',i);const e=h.indexOf('</div></div>',i);if(s>=0&&e>s){let cur='coat';try{cur=store.get('sg.meLook',null)||'agent'}catch(x){}
+      const seg=s4Seg('melook','내 모습 (밖 3인칭·대피소)','트렌치코트: 연 베이지 코트 · 안에 방탄조끼 · 양 어깨 위장 계급장 · 가일컷 / 새벽별 전투: 위장 전투복 · 방탄 헬멧 — 계급이 오를수록 장비가 는다 · 다음 장면부터',[['coat','트렌치코트'],['tac','새벽별 전투'],['agent','숯빛 장교복'],['champ','챔피언'],['std','보통']],cur);h=h.slice(0,s)+seg+h.slice(e+12)}}}catch(e){trcErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='melook'||b.dataset.v!=='coat')return;e.preventDefault();e.stopPropagation();try{store.set('sg.meLook','coat');toast('🧥 트렌치코트 — 다음에 밖에 나갈 때부터',2200);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){trcErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧥 주인공 트렌치코트(v20.54)','내 모습의 기본은 트렌치코트다 — 연 베이지 코트를 열어 입고, 안에 방탄조끼, 양 어깨 견장에 위장 계급장(진급 · 강등하면 그 자리에서 바뀐다), 모자 없이 가일컷. 걸으면 앞자락이 다리를 따라 움직인다. 예전 모습(새벽별 전투 · 숯빛 장교복 · 챔피언 · 보통)은 설정 \'내 모습\'에서 고른다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
