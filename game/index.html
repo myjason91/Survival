@@ -10786,15 +10786,17 @@ function bApplyOpts(){if(!BS)return;const S=bSel();BS.sens=S.sens||1;BS.auto=!!S
 /* 화질 단계: 해상도·그림자·후처리·장식물 */
 function bSetQual(t,force){if(!BS||(!force&&BS.qt===t))return;BS.qt=t;const r=R3.r;if(!r)return;const pr=Math.min(window.devicePixelRatio||1,t==='high'?1.75:t==='mid'?1.25:1);r.setPixelRatio(pr);
   r.shadowMap.enabled=t!=='low';if(BS.W.sun){BS.W.sun.castShadow=t!=='low';if(BS.W.sun.shadow&&BS.W.sun.shadow.map&&t==='mid'){}}
+  /* v20.56: 낮 지도는 그림자가 켜진 화질에서 하늘빛(반구광)을 1.5배로 — 건물 그늘(놀이터 등)이 검은 실루엣이 되지 않게. 밤 · 땅굴 · 실내는 그대로(어둠이 설정) */
+  if(BS.W.hemi&&BS.W.map&&BS.W.map.hemi){const M=BS.W.map;const day=!M.night&&!M.dark&&!M.inside&&!(BS.m&&(BS.m.night||BS.m.dark));BS.W.hemi.intensity=M.hemi[2]*(day&&t!=='low'?1.5:1)}
   BS.W.scene.traverse(o=>{if(o.userData&&o.userData.clutter)o.visible=t!=='low'});
   bComposer(t);bResize()}
-/* 후처리: 블룸(고) + 비네팅·대비(중·고). 저화질은 직접 렌더 */
-function bComposer(t){const r=R3.r;if(!r)return;if(BS.comp){BS.comp.dispose&&BS.comp.dispose();BS.comp=null}if(t==='low'||!T.EffectComposer)return;
-  try{const comp=new T.EffectComposer(r);comp.addPass(new T.RenderPass(BS.W.scene,BS.cam));
-    if(t==='high'){const bl=new T.UnrealBloomPass(new T.Vector2(BS.vw||960,BS.vh||540),.32,.5,.86);comp.addPass(bl);BS.bloomPass=bl}
-    const vg=new T.ShaderPass({uniforms:{tDiffuse:{value:null},str:{value:.42},dark:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader:'uniform sampler2D tDiffuse;uniform float str;uniform float dark;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 d=vUv-.5;float v=1.0-str*dot(d,d)*2.2;c.rgb*=v;c.rgb=(c.rgb-.5)*1.06+.5;c.rgb*=1.0-dark;gl_FragColor=c;}'});
-    comp.addPass(vg);BS.vigPass=vg;comp.addPass(new T.OutputPass());BS.comp=comp;comp.setSize(BS.vw||960,BS.vh||540)}catch(e){BS.comp=null}}
+/* 후처리 — v20.56: 합성기(EffectComposer)를 쓰지 않고 모든 화질에서 바로 그린다(생존 장면은 v9.5부터 이렇게 그린다).
+   합성기 경로의 두 문제: ① 비네트 패스의 대비 보정 (c−.5)×1.06+.5 가 톤 매핑 전의 선형 값에 걸려, 어두운 부분이 통째로 0.03씩 깎여 검게 눌렸다(중간 화질 — 나무 · 차 · 아군이 검은 실루엣)
+   ② 블룸이 물리 하늘(Sky)의 HDR 값을 화면 전체로 번지게 해 뿌옇게 바랬다(높은 화질). 처음 4초는 '높음'으로 시작했다가 자동으로 '중간'으로 내려가 '하다 보면 어두워지는' 느낌이 났다.
+   비네트와 체력이 낮을 때 어둡게 하기는 CSS 덧막(.b-shade)으로 그린다 — 화면 공간에서 계산되므로 색이 눌리지 않는다 */
+function bComposer(t){if(!BS)return;if(BS.comp){try{BS.comp.dispose&&BS.comp.dispose()}catch(e){}}BS.comp=null;BS.vigPass=null;BS.bloomPass=null;bVig()}
+function bVig(){const w=$('#b3dWrap');if(!w)return null;let v=w.querySelector('.b-shade');if(!v){v=document.createElement('div');v.className='b-shade';v.style.cssText='position:absolute;inset:0;pointer-events:none;--dk:0;background:linear-gradient(rgba(0,0,0,var(--dk)),rgba(0,0,0,var(--dk))),radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.28) 100%)';w.appendChild(v)}return v}
+function bVigDark(d){d=Math.round(Math.max(0,Math.min(.3,d||0))*100)/100;if(BS&&BS.vigDk===d)return;const v=bVig();if(!v)return;v.style.setProperty('--dk',String(d));if(BS)BS.vigDk=d}
 function bUnmount(){if(BS&&BS.comp){try{BS.comp.dispose()}catch(e){}BS.comp=null}document.body.classList.remove('fps');window.removeEventListener('resize',bResize);const r=R3.r;if(r&&r.domElement.parentNode)r.domElement.parentNode.removeChild(r.domElement);if(BS&&BS.W&&BS.cam)BS.W.scene.remove(BS.cam)}
 function bLocal(sx,sy){if(BS.rot)return{x:sy,y:BS.vh-sx};const F=$('#bFight');if(!F)return{x:sx,y:sy};const rc=F.getBoundingClientRect();return{x:sx-rc.left,y:sy-rc.top}}
 function bResize(){const F=$('#bFight'),wrap=$('#b3dWrap');if(!F||!wrap||!BS||!BS.cam)return;const port=window.innerWidth<window.innerHeight&&!(typeof pcOn==='function'&&pcOn());BS.rot=port;F.classList.toggle('rot',port);
@@ -11398,7 +11400,7 @@ function bRender(dt){
   if(BS.flashSp&&BS.flashSp.visible){}
   if(window.__noRender)BS.W.scene.updateMatrixWorld(true);
   bOverlay();bHudLive();
-  const r=R3.r;if(r&&!window.__noRender){r.toneMappingExposure=BS.W.map.exp||1;r.autoClear=true;if(BS.vigPass)BS.vigPass.uniforms.dark.value=BS.hp<30?.12*(1-BS.hp/30):0;if(BS.comp)BS.comp.render();else r.render(BS.W.scene,BS.cam);
+  const r=R3.r;if(r&&!window.__noRender){r.toneMappingExposure=BS.W.map.exp||1;r.autoClear=true;bVigDark(BS.hp<30?.12*(1-BS.hp/30):0);if(BS.comp)BS.comp.render();else r.render(BS.W.scene,BS.cam);
     /* 1인칭 총: 별도 장면을 깊이 초기화 후 덧그린다 (지형에 파묻히지 않음) */
     if(BS.vmScene){const q=BS.cam.quaternion.clone().invert();const sd=new T.Vector3(BS.W.map.sun.p[0],BS.W.map.sun.p[1],BS.W.map.sun.p[2]).normalize().applyQuaternion(q);BS.vmSun.position.copy(sd.multiplyScalar(5));
       let lit=1;if(BS.flareT>0)lit=1.6;if(BS.att.light&&BS.w==='pri'&&isDark())lit=1.3;BS.vmHemi.intensity=Math.max(1.5,BS.W.map.hemi[2]*1.2)*lit;BS.vmSun.intensity=Math.max(2.0,BS.W.map.sun.i*.9);BS.vmCam.aspect=BS.cam.aspect;BS.vmCam.updateProjectionMatrix();r.autoClear=false;r.clearDepth();r.render(BS.vmScene,BS.vmCam);r.autoClear=true}}
@@ -14644,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.55';
+const APP_VER='20.56';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -29180,7 +29182,7 @@ const HFX={err:0,n:{place:0,left:0}};
 function hfxErr(e){if(HFX.err<4){HFX.err++;try{console.error('[182]',e)}catch(x){}}}
 const HFX_SKIP=/(^|\s)(fr-note|sv3-hint|tj-attr|anx-attr|sv3-vig|sv3-flash|out-enc|toast|rk-ban)(\s|$)/;
 function hfxRects(el,self){const ER=el.getBoundingClientRect();const A=ER.width*ER.height;const L=[];
-  el.querySelectorAll('button,[data-g3],[data-a],[data-rk],[data-mot],.tj-mini,canvas.anx-mini,#oStat,#xBar,.owc-ammo,.gun-auto,.fr-acts>*,.mot-ping,.snk-btn,.rk-chip,.mole-chip,.tri-bar').forEach(e=>{if(e===self||self.contains(e)||e.contains(self))return;if(HFX_SKIP.test(e.className||''))return;if(e.closest&&e.closest('#oNote,.out-enc,.mis-panel'))return;
+  el.querySelectorAll('button,[data-g3],[data-a],[data-rk],[data-mot],.tj-mini,canvas.anx-mini,#oStat,#frStat,#xBar,.owc-ammo,.gun-auto,.fr-acts>*,.mot-ping,.snk-btn,.rk-chip,.mole-chip,.tri-bar').forEach(e=>{if(e===self||self.contains(e)||e.contains(self))return;if(HFX_SKIP.test(e.className||''))return;if(e.closest&&e.closest('#oNote,.out-enc,.mis-panel'))return;
     const b=e.getBoundingClientRect();if(b.width<6||b.height<6||b.width*b.height>A*.25)return;let st;try{st=getComputedStyle(e)}catch(x){return}if(st.display==='none'||st.visibility==='hidden'||+st.opacity<.05)return;L.push(b)});return{ER,L}}
 function hfxFree(L,x,y,w,h,ER){if(y+h>ER.bottom-6||x<ER.left+2||x+w>ER.right-2)return false;for(const b of L)if(x<b.right+4&&x+w>b.left-4&&y<b.bottom+4&&y+h>b.top-4)return false;return true}
 function hfxPlace(c,force){const el=SV3.el;if(!c||!el||c.parentNode!==el)return false;const{ER,L}=hfxRects(el,c);const w=c.offsetWidth,h=c.offsetHeight;if(!w||!h)return false;const R=c.getBoundingClientRect();
@@ -40206,7 +40208,7 @@ function trcLerpT(tab,v){if(v<=tab[0][0])return tab[0][1];for(let i=1;i<tab.leng
 let trcSd=11;function trcR(){trcSd=(trcSd*16807)%2147483647;return trcSd/2147483647}
 function trcCv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 /* 몸 그림: 몸 재질의 삼각형을 UV 평면에 칠한다 — 바인드 자세의 무게중심으로 부위를 가른다(손 · 발 · 다리 · 소매 끝 · 코트) */
-function trcBodyTex(geo,mi){const k='body:'+geo.uuid+':'+mi;if(TRC.tex[k])return TRC.tex[k];const P=geo.attributes.position,U=geo.attributes.uv,I=geo.index&&geo.index.array;if(!P||!U||!I)return null;const C=TRC_COL;
+function trcBodyTex(geo,mi,C,tag){C=C||TRC_COL;const k='body:'+geo.uuid+':'+mi+':'+(tag||'');if(TRC.tex[k])return TRC.tex[k];const P=geo.attributes.position,U=geo.attributes.uv,I=geo.index&&geo.index.array;if(!P||!U||!I)return null;
   return TRC.tex[k]=trcCv(1024,1024,(x,W,H)=>{x.fillStyle=C.coat;x.fillRect(0,0,W,H);x.lineJoin='round';
     for(const gr of geo.groups){if(gr.materialIndex!==mi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const a=I[t],b=I[t+1],c=I[t+2];const cx=(P.getX(a)+P.getX(b)+P.getX(c))/3,cy=(P.getY(a)+P.getY(b)+P.getY(c))/3,cz=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;const ax=Math.abs(cx);
       const col=ax>.566?C.glove:cy<.115?C.shoe:(cy<1.0&&ax<.3)?C.pants:(cz>.0&&cy<1.57&&ax<.102)?C.shirt:(ax>.515&&ax<=.566)?C.cuff:C.coat;if(col===C.coat)continue;
@@ -40259,8 +40261,8 @@ function trcLapelGeo(s){const k='lap'+s;if(TRC.geo[k])return TRC.geo[k];const ro
   for(let j=0;j<=12;j++){const y=1.045+(1.50-1.045)*j/12;const xi=trcLerpT(XIN,y),w=trcLerpT(WD,y);const lift=y>1.44?.026:.040;const row=[];for(const [c,off,cv] of [[0,lift,0],[.34,lift,.35],[.7,.026,.8],[1,.006,1]]){const x=xi+c*w;row.push(TRC_V3(s*x,y,trcZf(y)-2.3*(x*x-xi*xi)*cv+off))}rows.push(s>0?row:row.slice().reverse())}
   return TRC.geo[k]=trcGrid(rows)}
 /* 등판(어깨 뒤 비막이): 바탕 몸의 등짐 자리를 덮는다 — 깃 밑에서 허리끈 위까지 */
-function trcYokeGeo(){if(TRC.geo.yoke)return TRC.geo.yoke;const RX=[[1.07,.196],[1.115,.198],[1.20,.208],[1.28,.215],[1.36,.215],[1.44,.20],[1.50,.16]],RB=[[1.07,.182],[1.115,.192],[1.20,.214],[1.28,.230],[1.36,.230],[1.44,.19],[1.50,.135]];const rows=[];
-  for(let j=0;j<=8;j++){const y=1.50-(1.50-1.07)*j/8;const rx=trcLerpT(RX,y),rb=trcLerpT(RB,y);const row=[];for(let i=0;i<=18;i++){const ph=(100+160*i/18)*Math.PI/180;row.push(TRC_V3(rx*Math.sin(ph),y,-.02+rb*Math.cos(ph)))}rows.push(row)}return TRC.geo.yoke=trcGrid(rows)}
+function trcYokeGeo(gr){gr=gr||0;const yk='yoke'+gr;if(TRC.geo[yk])return TRC.geo[yk];const RX=[[1.07,.196],[1.115,.198],[1.20,.208],[1.28,.215],[1.36,.215],[1.44,.20],[1.50,.16]],RB=[[1.07,.182],[1.115,.192],[1.20,.214],[1.28,.230],[1.36,.230],[1.44,.19],[1.50,.135]];const rows=[];
+  for(let j=0;j<=8;j++){const y=1.50-(1.50-1.07)*j/8;const rx=trcLerpT(RX,y),rb=trcLerpT(RB,y);const row=[];for(let i=0;i<=18;i++){const ph=(100+160*i/18)*Math.PI/180;row.push(TRC_V3((rx+gr*.4)*Math.sin(ph),y,-.02+(rb+gr)*Math.cos(ph)))}rows.push(row)}return TRC.geo[yk]=trcGrid(rows)}
 /* 바탕 몸에 따로 붙어 있는 작은 덩어리(오른어깨를 감은 끈)를 걷어 낸다 — 몸 재질에서 가장 큰 덩어리만 남긴다 */
 function trcMainOnly(geo,mi){if(!geo||!geo.index||mi<0)return geo;const k='main:'+geo.uuid+':'+mi;if(TRC.geo[k])return TRC.geo[k];const P=geo.attributes.position,src=geo.index.array;const key=new Map(),id=new Int32Array(P.count);
   for(let v=0;v<P.count;v++){const q=Math.round(P.getX(v)*2000)+','+Math.round(P.getY(v)*2000)+','+Math.round(P.getZ(v)*2000);let n=key.get(q);if(n==null){n=key.size;key.set(q,n)}id[v]=n}
@@ -40323,6 +40325,152 @@ function trcUndress(h){const D=h&&h.trcD;if(!D)return;try{h.mesh.material=D.mats
       const seg=s4Seg('melook','내 모습 (밖 3인칭·대피소)','트렌치코트: 연 베이지 코트 · 안에 방탄조끼 · 양 어깨 위장 계급장 · 가일컷 / 새벽별 전투: 위장 전투복 · 방탄 헬멧 — 계급이 오를수록 장비가 는다 · 다음 장면부터',[['coat','트렌치코트'],['tac','새벽별 전투'],['agent','숯빛 장교복'],['champ','챔피언'],['std','보통']],cur);h=h.slice(0,s)+seg+h.slice(e+12)}}}catch(e){trcErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='melook'||b.dataset.v!=='coat')return;e.preventDefault();e.stopPropagation();try{store.set('sg.meLook','coat');toast('🧥 트렌치코트 — 다음에 밖에 나갈 때부터',2200);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){trcErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🧥 주인공 트렌치코트(v20.54)','내 모습의 기본은 트렌치코트다 — 연 베이지 코트를 열어 입고, 안에 방탄조끼(가슴에 새벽별 휘장), 양 어깨 견장에 위장 계급장(진급 · 강등하면 그 자리에서 바뀐다), 모자 없이 가일컷. 걸으면 앞자락이 다리를 따라 움직인다. 예전 모습(새벽별 전투 · 숯빛 장교복 · 챔피언 · 보통)은 설정 \'내 모습\'에서 고른다.'])}catch(e){}
+
+/* ===================== 266 · v20.56 🎖 적 외형 강화 — 북한군 간부(외투 · 정모 · 견장) · 정예(검은 방탄조끼 · 고글 · 무릎 보호대) · 병사 어깨 표식 · 황혼회 표식 핀 ===================== */
+/* 사용자 요청(2026-12-05 15:30): "북한군 및 그외 간부 황혼회도 더 멋지게 꾸며서 몰입감을 올려주세요"
+   고른 방향(16:1x 고르기 화면): 북한군 = "간부는 외투, 정예는 전술 장비" · 황혼회 = "정장 유지 + 표식만"
+   지킨 선: ① 표식 · 견장 · 정모 휘장은 모두 가상 디자인 — 실제 군의 계급장 · 휘장 · 깃발을 쓰지 않는다(견장 = 금색 가로줄 둘 · 정모 = 민무늬 금색 원판 · 어깨 표식 = 방패 안의 갈매기 둘)
+     ② 국적 · 민족을 떠올리게 하는 외형을 더하지 않는다 — 옷과 장구만 바꾼다 ③ 황혼회 표식은 206에 적힌 그대로 '수평선에 반쯤 걸린 해' ④ 시내의 점조직 세포원(254)은 위장이 설정이라 손대지 않는다
+   ■ 북한군 간부: look3('elite')로 나오던 분대장(123 lead · 101 · 154 · 59 · 109) → 누런 군복 바탕에 긴 국방색 외투(265의 자락 · 깃 · 등판을 빌린다 · 앞은 여밈) · 두 줄 금단추 · 가죽 허리띠와 멜빵 · 견장 · 정모
+        (m7 강하조 임무에서는 그대로 특수작전군 차림 — 낙하산을 타는 병력이다)
+   ■ 정예(특수작전군 · 저격수 · m7 강하조 = camo 'ksf'): 가슴 탄입대 대신 검은 방탄조끼(앞뒤 판 · 어깨끈 · 탄창 주머니 셋) · 철모에 올려 쓴 고글 · 무릎 보호대
+   ■ 병사 전부: 군복 그림의 양 위팔에 어깨 표식을 찍는다(그리기 호출이 늘지 않는다 — 수십 명이 나와도 같다)
+   ■ 황혼회(206의 14명 — 사진에도 그대로): 왼가슴에 표식 핀 · 재정등지기 '금고지기'는 서류 가방
+   · 장구는 처음 한 명을 만들 때 뼈 · 재질마다 합친 형상을 본으로 떠 두고 다음부터는 그 본을 나눠 쓴다(병사 한 명당 그리기 +3~6)
+   끄기: 설정 '적 외형 강화'(sg.foe) · 자동 점검(webdriver)은 문 __foeTest일 때만 */
+const FOE={err:0,geo:{},tex:{},tpl:{},mats:new Map(),uv:null,noOff:0,cvs:[],n:{officer:0,elite:0,stamp:0,pin:0,cas:0,tpl:0}};
+const FOE_COL={coat:'#5b5a3a',coat2:'#4a492f',cuff:'#52512f',pants:'#4f4e33',shoe:'#121110',glove:'#2a2118',leather:'#4a2f1c',gold:'#c9a54a',blk:'#17181a'};
+function foeErr(e){if(FOE.err<6){FOE.err++;try{console.error('[266]',e)}catch(x){}}}
+function foeOn(){try{if(navigator.webdriver&&!window.__foeTest)return false;if(typeof tcwAt!=='function'||typeof trcSkGeo!=='function')return false;return store.get('sg.foe',true)!==false}catch(e){return false}}
+/* 전투 모드(13 · 14 — 화면 이름이 b로 시작)의 '특수부대 조장'은 간부 차림으로 바꾸지 않는다: 거기서는 이름 그대로 특수부대다(정예 장구를 찬다) */
+function foeBat(){try{return typeof UI!=='undefined'&&['bfight','bload','bhub','bres','barm','bdex','binf','bbrief'].indexOf(UI.screen)>=0}catch(e){return false}}
+/* ---------- 그림 ---------- */
+function foeCv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+/* 어깨 표식(가상 — 방패 안의 갈매기 둘): 짙은 붉은 바탕 · 금 테 · 흰 갈매기 */
+function foeShield(x,cx,cy,w,h){x.save();x.translate(cx,cy);const W=w/2,H=h/2;x.beginPath();x.moveTo(-W,-H);x.lineTo(W,-H);x.lineTo(W,H*.25);x.quadraticCurveTo(W*.9,H*.8,0,H);x.quadraticCurveTo(-W*.9,H*.8,-W,H*.25);x.closePath();x.fillStyle='#6a1519';x.fill();x.lineWidth=Math.max(1.5,w*.09);x.strokeStyle='#c9a54a';x.stroke();
+  x.strokeStyle='#f1ede2';x.lineWidth=Math.max(1.5,w*.12);x.lineCap='round';x.lineJoin='round';for(const yy of [-H*.38,H*.1]){x.beginPath();x.moveTo(-W*.55,yy+H*.26);x.lineTo(0,yy-H*.02);x.lineTo(W*.55,yy+H*.26);x.stroke()}x.restore()}
+/* 견장(가상): 짙은 국방색 판 · 금 테 · 금 가로줄 둘 — 가로가 견장 길이 방향 */
+function foeBoardTex(){if(FOE.tex.board)return FOE.tex.board;return FOE.tex.board=foeCv(256,104,(x,W,H)=>{x.fillStyle='#3d3c26';x.fillRect(0,0,W,H);x.strokeStyle=FOE_COL.gold;x.lineWidth=7;x.strokeRect(5,5,W-10,H-10);x.fillStyle=FOE_COL.gold;for(const u of [.4,.6])x.fillRect(W*u-9,16,18,H-32);x.fillStyle='rgba(255,255,255,.25)';for(const u of [.4,.6])x.fillRect(W*u-9,16,6,H-32)})}
+/* 황혼회 표식(206의 설정 '수평선에 반쯤 걸린 해' — 우리 디자인): 짙은 남보라 원 · 금 테 · 주황 반원 · 수평선 · 짧은 햇살 다섯 */
+function foeDuskTex(lt){const k=lt?'dusk2':'dusk';if(FOE.tex[k])return FOE.tex[k];return FOE.tex[k]=foeCv(128,128,(x,W,H)=>{x.clearRect(0,0,W,H);x.fillStyle=lt?'#efe6d2':'#1a1630';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle=lt?'#8a6a2a':'#c9a54a';x.lineWidth=7;x.stroke();
+    x.save();x.beginPath();x.rect(0,0,W,72);x.clip();x.fillStyle='#e8842c';x.beginPath();x.arc(64,72,26,0,7);x.fill();x.restore();x.strokeStyle='#f0b45a';x.lineWidth=4;x.lineCap='round';for(let i=0;i<5;i++){const a=-Math.PI+Math.PI*(i+.5)/5;x.beginPath();x.moveTo(64+Math.cos(a)*32,72+Math.sin(a)*32);x.lineTo(64+Math.cos(a)*42,72+Math.sin(a)*42);x.stroke()}
+    x.strokeStyle=lt?'#5a4a2a':'#d9c9a0';x.lineWidth=5;x.beginPath();x.moveTo(20,74);x.lineTo(108,74);x.stroke()})}
+/* ---------- 군복 그림에 어깨 표식 찍기 ---------- */
+/* 위팔 바깥면의 uv를 처음 만든 병사의 지오메트리에서 잰다(바인드 무게중심 |x| .30~.37 · y 1.34~1.41 · 바깥을 보는 삼각형의 uv 평균 · u/v가 앞뒤 · 위아래로 얼마나 늘어나는지) */
+function foeArmUV(h){if(FOE.uv!==null)return FOE.uv;FOE.uv=false;try{const g=h.mesh.geometry,P=g.attributes.position,U=g.attributes.uv,N=g.attributes.normal,I=g.index.array;const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];const bi=mats.findIndex(m=>/body/i.test(m.name||''));if(bi<0||!N)return false;
+    const acc={L:[],R:[]};for(const gr of g.groups){if(gr.materialIndex!==bi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const a=I[t],b=I[t+1],c=I[t+2];const x=(P.getX(a)+P.getX(b)+P.getX(c))/3,y=(P.getY(a)+P.getY(b)+P.getY(c))/3,z=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;const ax=Math.abs(x);if(ax<.29||ax>.38||y<1.33||y>1.42||Math.abs(z+.02)>.06)continue;const nx=(N.getX(a)+N.getX(b)+N.getX(c))/3;if(nx*Math.sign(x)<.3)continue;
+        (x>0?acc.L:acc.R).push([(U.getX(a)+U.getX(b)+U.getX(c))/3,(U.getY(a)+U.getY(b)+U.getY(c))/3,y,z])}}
+    const fit=L=>{if(L.length<3)return null;let u=0,v=0,y=0,z=0;for(const q of L){u+=q[0];v+=q[1];y+=q[2];z+=q[3]}const n=L.length;u/=n;v/=n;y/=n;z/=n;let syv=0,syy=0,szu=0,szz=0;for(const q of L){syv+=(q[2]-y)*(q[1]-v);syy+=(q[2]-y)*(q[2]-y);szu+=(q[3]-z)*(q[0]-u);szz+=(q[3]-z)*(q[3]-z)}return {u,v,dvdy:syy>1e-6?syv/syy:.5,dudz:szz>1e-6?szu/szz:.7}};
+    const L=fit(acc.L),R=fit(acc.R);if(L&&R)FOE.uv={L,R}}catch(e){foeErr(e)}return FOE.uv}
+function foeStamp(h){try{if(!h||!h.mesh||!foeOn())return 0;const uv=foeArmUV(h);if(!uv)return 0;const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];let n=0;for(const m of mats){if(!/body/i.test(m.name||'')||!m.map)continue;const cv=m.map.image;if(!cv||!cv.getContext||cv.__foe)continue;cv.__foe=1;const x=cv.getContext('2d');const W=cv.width,H=cv.height;const bk=[];FOE.cvs.push({cv,map:m.map,bk});
+      for(const A of [uv.L,uv.R]){/* 가로 5cm · 세로 6.2cm */const w=Math.abs(A.dudz)*.05*W,hh=Math.abs(A.dvdy)*.062*H;const px=A.u*W,py=(m.map.flipY?(1-A.v):A.v)*H;{const r=Math.ceil(Math.max(w,hh,12)*.75)+3,x0=Math.max(0,Math.round(px-r)),y0=Math.max(0,Math.round(py-r));try{bk.push([x0,y0,x.getImageData(x0,y0,Math.min(W-x0,r*2),Math.min(H-y0,r*2))])}catch(e){}}x.save();x.translate(px,py);const up=(A.dvdy>0)===!!m.map.flipY;if(!up)x.rotate(Math.PI);foeShield(x,0,0,Math.max(10,w),Math.max(12,hh));x.restore()}
+      m.map.needsUpdate=true;n++;FOE.n.stamp++}return n}catch(e){foeErr(e);return 0}}
+/* 끄면 찍기 전 그림으로 되돌린다 */
+function foeUnstamp(){let n=0;for(const e of FOE.cvs){try{const x=e.cv.getContext('2d');for(const b of e.bk)x.putImageData(b[2],b[0],b[1]);e.cv.__foe=0;e.map.needsUpdate=true;n++}catch(x){foeErr(x)}}FOE.cvs=[];return n}
+/* ---------- 본(뼈 · 재질마다 합친 형상)을 떠서 나눠 쓴다 ---------- */
+function foeAt(h,D,bone){const g=tcwAt(h,bone,0,0,0);if(g)D.grp.push(g);return g}
+function foeTplTake(key,h,D){try{h.root.updateMatrixWorld(true);if(typeof lk2Merge!=='function')return null;lk2Merge(h,D);const T0=[];for(const g of D.grp){const b=g.parent;if(!b)continue;const ms=[];g.traverse(o=>{if(o.isMesh){o.geometry.userData.keep=1;ms.push({geo:o.geometry,mat:o.material,cast:o.castShadow})}});T0.push({bone:b.name,p:g.position.clone(),q:g.quaternion.clone(),s:g.scale.clone(),ms})}FOE.tpl[key]=T0;FOE.n.tpl++;return T0}catch(e){foeErr(e);return null}}
+function foeTplPut(key,h,D){const T0=FOE.tpl[key];if(!T0)return false;const B=h.mesh.skeleton.bones;for(const e of T0){const b=B.find(q=>q.name===e.bone);if(!b)continue;const g=new T.Group();g.position.copy(e.p);g.quaternion.copy(e.q);g.scale.copy(e.s);g.userData.foe=1;b.add(g);for(const m of e.ms){const mm=new T.Mesh(m.geo,m.mat);mm.castShadow=!!m.cast;mm.receiveShadow=true;g.add(mm)}D.grp.push(g)}return true}
+/* ---------- 북한군 간부: 외투 · 정모 · 견장 · 멜빵 ---------- */
+/* 바탕 머리에는 이마에 올려 쓴 고글이 붙어 있다(철모 밑에 숨는 것) — 정모를 쓰는 간부는 그 덩어리를 걷어 낸다: 머리 재질에서 서로 이어진 덩어리 가운데 맨 아래가 눈썹보다 높은 것(1.73m 위) */
+function foeNoGog(geo,hi){if(!geo||!geo.index||hi<0)return geo;const k='gog:'+geo.uuid+':'+hi;if(FOE.geo[k])return FOE.geo[k];const P=geo.attributes.position,src=geo.index.array;const key=new Map(),id=new Int32Array(P.count);
+  for(let v=0;v<P.count;v++){const q=Math.round(P.getX(v)*2000)+','+Math.round(P.getY(v)*2000)+','+Math.round(P.getZ(v)*2000);let n=key.get(q);if(n==null){n=key.size;key.set(q,n)}id[v]=n}
+  const par=new Int32Array(key.size);for(let i=0;i<par.length;i++)par[i]=i;const find=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
+  const gs=geo.groups&&geo.groups.length?geo.groups:[{start:0,count:src.length,materialIndex:0}];
+  for(const gr of gs){if(gr.materialIndex!==hi)continue;for(let t=gr.start;t<gr.start+gr.count;t+=3){const a=find(id[src[t]]),b=find(id[src[t+1]]);if(a!==b)par[a]=b;const c=find(id[src[t+1]]),d=find(id[src[t+2]]);if(c!==d)par[c]=d}}
+  const lo=new Map();for(const gr of gs){if(gr.materialIndex!==hi)continue;for(let t=gr.start;t<gr.start+gr.count;t++){const r=find(id[src[t]]);const y=P.getY(src[t]);const m=lo.get(r);if(m==null||y<m)lo.set(r,y)}}
+  const out=[],groups=[];let cut=0;for(const gr of gs){const st=out.length;for(let t=gr.start;t<gr.start+gr.count;t+=3){if(gr.materialIndex===hi&&lo.get(find(id[src[t]]))>1.73){cut++;continue}out.push(src[t],src[t+1],src[t+2])}groups.push({start:st,count:out.length-st,materialIndex:gr.materialIndex})}
+  if(!cut)return FOE.geo[k]=geo;const g=new T.BufferGeometry();for(const n in geo.attributes)g.setAttribute(n,geo.attributes[n]);g.setIndex(new T.BufferAttribute(P.count>65535?new Uint32Array(out):new Uint16Array(out),1));for(const q of groups)g.addGroup(q.start,q.count,q.materialIndex);
+  if(!geo.boundingSphere)geo.computeBoundingSphere();g.boundingSphere=geo.boundingSphere.clone();g.userData.trcCut=geo.userData.trcCut|0;g.userData.foeCut=cut;g.userData.keep=1;return FOE.geo[k]=g}
+/* 정모: 고글을 걷어 낸 맨머리(눈썹 위 가로 16 · 앞뒤 21cm)에 맞춘 띠 · 앞이 들린 넓은 윗판 · 짧은 챙 · 금색 턱끈과 민무늬 원판 — 틀은 머리뼈 틀을 11°쯤 뒤로 젖힌 것(바인드에서 머리가 앞으로 숙어 있다) */
+function foeCapShapes(){if(FOE.geo.cap)return FOE.geo.cap;const S={};const a=-.17;
+  S.o=kpaMerge([[new T.CylinderGeometry(.148,.112,.052,22),0,.138,0,a,0,0,.84,1,1],[new T.CylinderGeometry(.148,.148,.008,22),0,.168,-.005,a,0,0,.84,1,1]]);
+  S.b=kpaMerge([[new T.CylinderGeometry(.108,.108,.06,22),0,.105,.002,0,0,0,.815,1,1],[GG.box(.15,.007,.06,.003),0,.070,.136,.28]]);
+  S.g=kpaMerge([[GG.cyl(.016,.016,.006,14),0,.158,.132,2.0],[GG.box(.125,.007,.005),0,.086,.111]]);return FOE.geo.cap=S}
+/* 앞섶 여밈 선(가슴): 단추 두 줄 사이로 한 톤 짙은 겹침 가장자리 */
+function foeFrontGeo(){if(FOE.geo.front)return FOE.geo.front;const rows=[];for(let j=0;j<=10;j++){const y=1.085+(1.365-1.085)*j/10;rows.push([TRC_V3(.012,y,trcSurf(.012,y)+.0045),TRC_V3(.024,y,trcSurf(.024,y)+.0045)])}return FOE.geo.front=trcGrid(rows)}
+function foeStrapGeo(){if(FOE.geo.strap)return FOE.geo.strap;/* 멜빵: 오른어깨 → 가슴 → 왼허리 */const pts=[[-.128,1.512,.03],[-.10,1.468,.10],[-.062,1.40,.142],[-.012,1.31,.158],[.046,1.21,.166],[.10,1.12,.166],[.142,1.06,.158]];const rows=[];
+  for(let i=0;i<pts.length;i++){const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;const sx=-dy/L*.015,sy=dx/L*.015;rows.push([new T.Vector3(p[0]-sx,p[1]-sy,p[2]+.012),new T.Vector3(p[0]+sx,p[1]+sy,p[2]+.012)])}return FOE.geo.strap=trcGrid(rows)}
+function foeOfficerMats(h){const src=h.mesh.material;let out=FOE.mats.get(src);if(out)return out;const mats=Array.isArray(src)?src:[src];const bi=mats.findIndex(m=>/body/i.test(m.name||''));const C=FOE_COL;const bt=bi>=0?trcBodyTex(h.mesh.geometry,bi,{coat:C.coat,cuff:C.cuff,pants:C.pants,shoe:C.shoe,glove:C.glove,shirt:C.coat},'foe'):null;
+  out=mats.map(m=>{const nm=m.name||'';if(/knife/i.test(nm)){const s=m.clone();s.visible=false;return s}if(!/body/i.test(nm))return m;const s=m.clone();if(bt){s.map=bt;s.color=new T.Color('#ffffff')}else s.color=new T.Color(C.coat);s.roughness=.9;s.metalness=0;s.name=nm+'_foe';return s});FOE.mats.set(src,out);return out}
+function foeOfficer(h,sp){if(!h||!h.mesh||!h.b||h.foe)return false;const D={grp:[],has:{}};const C=FOE_COL;
+  try{/* 머리: 기본 전투모를 떼고 정모 */if(h.kpaHead){try{h.kpaHead.removeFromParent()}catch(e){}h.kpaHead=null}const S=foeCapShapes();const hg=new T.Group();hg.quaternion.copy(KPA_HQ).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.19));hg.position.set(.07,-.004,0);h.b.head.add(hg);
+    MM(S.o,mat(C.coat,{r:.9}),0,0,0,{p:hg,cast:true});MM(S.b,mat(C.blk,{r:.45,m:.1}),0,0,0,{p:hg,cast:false});MM(S.g,mat(C.gold,{r:.35,m:.75}),0,0,0,{p:hg,cast:false});h.kpaHead=hg;
+    /* 몸: 따로 떨어진 끈 덩어리를 걷어 내고 부위별 그림 */const mats0=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];const bi=mats0.findIndex(m=>/body/i.test(m.name||''));const hi=mats0.findIndex(m=>/head/i.test(m.name||''));const g1=foeNoGog(trcMainOnly(h.mesh.geometry,bi),hi);if(g1&&g1!==h.mesh.geometry)h.mesh.geometry=g1;h.mesh.material=foeOfficerMats(h);
+    if(!foeTplPut('officer',h,D)){const COAT=mat(C.coat,{r:.9,side:T.DoubleSide}),COAT2=mat(C.coat2,{r:.88,side:T.DoubleSide}),LE=mat(C.leather,{r:.6,side:T.DoubleSide}),GD=mat(C.gold,{r:.35,m:.75});
+      if(!FOE.mBoard)FOE.mBoard=new T.MeshStandardMaterial({map:foeBoardTex(),roughness:.7});
+      const cg=foeAt(h,D,h.b.chest);if(cg){MM(trcCollarGeo(),COAT2,0,0,0,{p:cg,cast:true});MM(trcYokeGeo(.022),COAT,0,0,0,{p:cg,cast:true});
+        /* 두 줄 금단추 */for(const y of [1.39,1.29,1.19,1.10])for(const s of [-1,1]){const x=s*.052;MM(GG.cyl(.0105,.0105,.006,10),GD,x,y,trcSurf(x,y)+.004,{p:cg,cast:false,rx:Math.PI/2})}
+        MM(foeStrapGeo(),LE,0,0,0,{p:cg,cast:false});MM(foeFrontGeo(),COAT2,0,0,0,{p:cg,cast:false});
+        /* 견장 */for(const s of [-1,1]){const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-s*.495).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.30));const up=new T.Vector3(0,1,0).applyQuaternion(q);const cx=s*.156,cy=1.524,cz=-.022;
+          const bx=MM(GG.box(.12,.01,.052,.003),COAT2,cx,cy,cz,{p:cg,cast:false});bx.quaternion.copy(q);const pl=MM(GG.pl(.108,.044),FOE.mBoard,cx+up.x*.0062,cy+up.y*.0062,cz+up.z*.0062,{p:cg,cast:false});pl.quaternion.copy(q).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2))}}
+      const pg=foeAt(h,D,h.b.pelvis);if(pg){const K=TRC_SK;MM(trcSkGeo('foTop',4,356,K.top,.90,0),COAT,0,0,0,{p:pg,cast:true});MM(trcSkGeo('foBack',44,316,.90,K.hem,0),COAT,0,0,0,{p:pg,cast:true});
+        MM(trcSkGeo('foBelt',1,359,1.068,1.018,.009),LE,0,0,0,{p:pg,cast:false});const b=trcSkPt(0,1.043,.014);MM(GG.box(.046,.05,.01,.003),GD,b.x,b.y,b.z,{p:pg,cast:false});/* 권총집(오른 허리) */const hp=trcSkPt(283,.965,.03);const hs=MM(GG.box(.04,.12,.062,.01),LE,hp.x,hp.y,hp.z,{p:pg,cast:false});hs.rotation.set(.12,0,.06)}
+      for(const [b,d0,d1,k] of [[h.b.hipL,3,52,'foFlL'],[h.b.hipR,308,357,'foFlR']]){const g=foeAt(h,D,b);if(g)MM(trcSkGeo(k,d0,d1,.955,TRC_SK.hem,.008),COAT,0,0,0,{p:g,cast:true})}
+      foeTplTake('officer',h,D)}
+    h.foe='officer';h.foeD=D;FOE.n.officer++;return true}catch(e){foeErr(e);return false}}
+/* ---------- 정예: 검은 방탄조끼 · 고글 · 무릎 보호대 ---------- */
+function foeGoggleShapes(){if(FOE.geo.gog)return FOE.geo.gog;const S={};S.s=kpaMerge([[new T.CylinderGeometry(.177,.181,.026,22,1,true),0,.052,-.008,0,0,0,1,1,1.1],[GG.box(.168,.058,.03,.012),0,.07,.178,-.2]]);S.l=kpaMerge([[GG.box(.066,.04,.008,.004),-.04,.072,.196,-.2],[GG.box(.066,.04,.008,.004),.04,.072,.196,-.2]]);return FOE.geo.gog=S}
+function foeElite(h,sp){if(!h||!h.mesh||!h.b||h.foe)return false;const D={grp:[],has:{}};
+  try{/* 가슴 탄입대를 걷는다 */if(h.kpaRig){try{h.kpaRig.removeFromParent()}catch(e){}h.kpaRig=null}
+    /* 고글: 철모에 올려 쓴다(철모와 같은 틀) */if(h.kpaHead&&sp.head!=='kpaCap'){const S=foeGoggleShapes();MM(S.s,mat('#1c1d1e',{r:.8,side:T.DoubleSide}),0,0,0,{p:h.kpaHead,cast:false});MM(S.l,mat('#2b4a52',{r:.15,m:.6}),0,0,0,{p:h.kpaHead,cast:false});D.has.goggle=1}
+    if(!foeTplPut('elite',h,D)){const BK=mat('#1d1e20',{r:.88,side:T.DoubleSide}),PD=mat('#2b2d31',{r:.7});
+      const cg=foeAt(h,D,h.b.chest);if(cg){const TL=-.1;MM(tcwPlateGeo(.25,.29,.045,.026),BK,0,1.268,.170,{p:cg,cast:true,rx:TL});/* 등: 판과 납작한 배낭을 한 덩어리로(몸의 등 굴곡 −.17~−.25를 덮는다) */MM(tcwPlateGeo(.27,.30,.035,.10),BK,0,1.30,-.212,{p:cg,cast:true,rx:.03});MM(GG.box(.19,.15,.03,.01),PD,0,1.27,-.272,{p:cg,cast:false});
+        const ff=grp(0,1.268,.170,cg);ff.rotation.x=TL;for(const i of [-1,0,1]){MM(GG.box(.07,.096,.04,.008),PD,i*.078,-.085,.038,{p:ff,cast:false});MM(GG.box(.056,.026,.022,.004),BK,i*.078,-.03,.036,{p:ff,cast:false})}
+        for(const s of [-1,1])MM(tcwStrapGeo(s),BK,0,0,0,{p:cg,cast:false})}
+      for(const [b,s] of [[h.b.kneeL,1],[h.b.kneeR,-1]]){const k=foeAt(h,D,b);if(k){MM(GG.box(.092,.118,.032,.012),PD,s*.116,.468,.122,{p:k,cast:false});MM(GG.box(.102,.018,.012),PD,s*.116,.43,.108,{p:k,cast:false})}}
+      foeTplTake('elite',h,D)}
+    h.foe='elite';h.foeD=D;FOE.n.elite++;return true}catch(e){foeErr(e);return false}}
+/* ---------- 연결 ---------- */
+/* 분대장으로 나오는 'elite'를 간부 차림으로(누런 군복 바탕 · 전투모 자리에 정모 · 탄입대 없음 · 무작위 차림 없음) */
+(function(){const b=window.look3;if(typeof b!=='function')return;window.look3=function(type,id){const L=b.apply(this,arguments);try{if(type==='elite'&&L&&L.camo==='ksf'&&!FOE.noOff&&foeOn()&&!foeBat()){const K=b.call(this,'rifle',id);if(K&&K.camo==='kpa')return Object.assign({},K,{head:'kpaCap',vest:null,kvOff:1,radio:0,foe:'officer',gun:L.gun})}}catch(e){foeErr(e)}return L}})();
+(function(){const b=window.makeSoldierRBX;if(typeof b!=='function')return;window.makeSoldierRBX=function(sp){const h=b.apply(this,arguments);try{if(h&&sp&&(sp.camo==='kpa'||sp.camo==='ksf')&&foeOn()){if(sp.foe==='officer')foeOfficer(h,sp);else if(sp.camo==='ksf')foeElite(h,sp);/* 군복 그림은 불러온 뒤에 바뀐다(30) — 그 뒤에 찍는다 */for(const t of [0,400,1600,4200])setTimeout(()=>foeStamp(h),t)}}catch(e){foeErr(e)}return h}})();
+/* 시내 저격수(59)는 'elite' 차림에 저격총을 든다 — 간부가 아니라 정예다 */
+(function(){const b=window.owcLook;if(typeof b!=='function')return;window.owcLook=function(type,id){if(type!=='sniper')return b.apply(this,arguments);FOE.noOff++;try{return b.apply(this,arguments)}finally{FOE.noOff--}}})();
+/* 이름: 시내의 'elite'는 이제 외투 차림의 지휘 군관이다(전투 모드의 표는 따로라 그대로) */
+function foeLabel(){try{if(typeof OWC_E==='undefined'||!OWC_E.elite)return;if(FOE.n0==null)FOE.n0=OWC_E.elite.n;OWC_E.elite.n=foeOn()?'적 지휘 군관':FOE.n0}catch(e){foeErr(e)}}
+foeLabel();
+/* ---------- 황혼회: 표식 핀 · 서류 가방 ---------- */
+/* 핀 자리: 왼가슴(머리 가운데에서 8cm 옆 · 몸통 꼭대기에서 19cm 아래) — 바인드 자세 지오메트리에 앞에서 광선을 쏴 처음 닿는 옷 겉면(머리카락 재질은 건너뜀)에 4mm 띄워 붙이고, 그 면을 따라 기울인다.
+   붙이는 뼈는 닿은 면의 정점이 가장 많이 따르는 뼈 — 가슴이 둥근 아바타에서 핀이 겉면 앞에 뜨거나(정점 깊이 최댓값을 쓰던 방식) 옷 속에 묻히지 않게 */
+function foePinSpot(h){const k='pin:'+h.key;if(FOE.geo[k]!==undefined)return FOE.geo[k];FOE.geo[k]=null;try{const A=typeof folkAnc==='function'?folkAnc(h):null;if(!A)return null;const g=h.mesh.geometry,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;if(!SI||!SW)return null;
+  const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];if(!FOE.rayM)FOE.rayM=new T.MeshBasicMaterial({side:T.DoubleSide});const bm=new T.Mesh(g,FOE.rayM);bm.updateMatrixWorld(true);
+  const x0=A.cx+.08,y0=A.ty1-.19;const rc=new T.Raycaster(new T.Vector3(x0,y0,1.5),new T.Vector3(0,0,-1),0,3);const hits=rc.intersectObject(bm,false);
+  const hit=hits.find(q=>{if(!q.face||q.face.normal.z<.15)return false;if(Array.isArray(h.mesh.material)&&g.groups&&g.groups.length){const gr=g.groups.find(G=>q.faceIndex*3>=G.start&&q.faceIndex*3<G.start+G.count);const m=gr?mats[gr.materialIndex]:null;if(m&&/head|hair/i.test(m.name||''))return false}return true});if(!hit)return null;
+  const dom=i=>{let bi=SI.getX(i),bw=SW.getX(i);if(SW.getY(i)>bw){bw=SW.getY(i);bi=SI.getY(i)}if(SW.getZ(i)>bw){bw=SW.getZ(i);bi=SI.getZ(i)}if(SW.getW(i)>bw){bw=SW.getW(i);bi=SI.getW(i)}return bi};
+  const cnt={};for(const v of [hit.face.a,hit.face.b,hit.face.c]){const d=dom(v);cnt[d]=(cnt[d]||0)+1}let bi=A.iS2,bn=0;for(const d in cnt)if(cnt[d]>bn){bn=cnt[d];bi=+d}
+  const n=hit.face.normal.clone().normalize();const e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),n));
+  FOE.geo[k]={x:hit.point.x+n.x*.004,y:hit.point.y+n.y*.004,z:hit.point.z+n.z*.004,i:bi,rx:e.x,ry:e.y,rz:e.z}}catch(e){foeErr(e)}return FOE.geo[k]}
+function foePin(h,lt){try{if(!h||!h.mesh||h.foePin||typeof lkPut!=='function')return false;const s=foePinSpot(h);if(!s)return false;if(!FOE.gPin)FOE.gPin=new T.CircleGeometry(.019,20);if(!FOE.mPin)FOE.mPin=new T.MeshStandardMaterial({map:foeDuskTex(),transparent:true,roughness:.4,metalness:.3,emissive:'#3a2208',emissiveIntensity:.35});if(!FOE.mPin2)FOE.mPin2=new T.MeshStandardMaterial({map:foeDuskTex(1),transparent:true,roughness:.55,metalness:.1});
+    const m=lkPut(h,s.i,FOE.gPin,lt?FOE.mPin2:FOE.mPin,s.x,s.y,s.z,1,1,1,s.rx||0,s.ry||0,s.rz||0);if(m){h.foePin=m;FOE.n.pin++}return !!m}catch(e){foeErr(e);return false}}
+/* 서류 가방: 왼손에 든다 — 바인드 자세에서 팔 방향으로 늘어뜨린 상자(팔을 내리면 곧게 선다) */
+function foeCase(h){try{if(!h||!h.b||!h.b.handL||!h.b.elL||h.foeCase)return false;const sk=h.mesh.skeleton;const bp=b=>{const i=sk.bones.indexOf(b);return new T.Vector3().setFromMatrixPosition(new T.Matrix4().copy(sk.boneInverses[i]).invert())};const H=bp(h.b.handL),E=bp(h.b.elL);const d=H.clone().sub(E).normalize();const lat=new T.Vector3(d.y,-d.x,0).normalize();const fw=new T.Vector3().crossVectors(lat,d).normalize();
+    const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(lat,d.clone().negate(),fw.clone().negate()));const c=H.clone().addScaledVector(d,.215);const g=tcwAt(h,h.b.handL,c.x,c.y,c.z,q);if(!g)return false;
+    MM(GG.box(.085,.27,.38,.012),mat('#2a1c12',{r:.55}),0,0,0,{p:g,cast:true});MM(GG.box(.012,.05,.12,.004),mat('#15100b',{r:.5}),0,.155,0,{p:g,cast:false});for(const z of [-.12,.12])MM(GG.box(.09,.03,.03,.004),mat(FOE_COL.gold,{r:.35,m:.75}),0,.09,z,{p:g,cast:false});h.foeCase=g;FOE.n.cas++;return true}catch(e){foeErr(e);return false}}
+(function(){const b=window.twDress;if(typeof b!=='function')return;window.twDress=function(h,c){const r=b.apply(this,arguments);try{if(h&&c&&foeOn()){/* 회주 · 등지기 · 현장책 = 황혼회 표식 핀 / 매수된 인사 = 같은 무늬의 '저녁등불 나눔재단' 후원 배지(밝은 바탕) */foePin(h,c.kind==='bought');if(c.id==='vault')foeCase(h)}}catch(e){foeErr(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&h.indexOf('data-k="foe"')<0){const i=h.indexOf('data-k="melook"');const e=i>=0?h.indexOf('</div></div>',i):-1;if(e>0){const seg=s4Seg('foe','적 외형 강화','북한군 간부는 외투 · 정모 · 견장, 정예는 검은 방탄조끼 · 고글, 병사는 어깨 표식 / 황혼회는 표식 핀 — 다음 장면부터',[[1,'켬'],[0,'끔']],store.get('sg.foe',true)!==false?1:0);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){foeErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='foe')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.foe',on);if(!on)foeUnstamp();foeLabel();toast(on?'🎖 적 외형 강화 — 다음 장면부터':'적 외형 강화를 껐다 — 다음 장면부터',2200);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){foeErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎖 적 외형 강화(v20.56)','북한군 분대장은 긴 국방색 외투 · 정모 · 견장 · 가죽 멜빵 차림이라 멀리서도 지휘관인 줄 알 수 있다. 특수작전군 · 저격수 · 강하조는 검은 방탄조끼 · 철모에 올려 쓴 고글 · 무릎 보호대를 찬다. 병사 군복의 양 위팔에는 어깨 표식이 붙는다. 황혼회 인물은 옷차림은 그대로이고 왼가슴에 \'수평선에 반쯤 걸린 해\' 표식 핀을 단다(재정등지기는 서류 가방). 표식 · 견장은 모두 가상 디자인이다. 끄려면 설정 \'적 외형 강화\'.'])}catch(e){}
+
+/* ===================== 267 · v20.56 🧹 대피소 상단 겹침 — 시내 전용 '신뢰 · 사기 · 오늘의 이웃 일' 칩을 대피소에서 걷어 낸다 ===================== */
+/* 사용자 사진(2026-12-05 17:35, 대피소 자유 행동 · 30시간째): 위쪽 상태 줄(가족 체력 · 식량 · 통신망 · 의약품 · 사기 · 신뢰) 위에 '🤝 낯선 이웃 · 🔥 사기 충천 · 📋 0/2' 칩이 겹쳐 보였다 → 같이 고치기로(고르기 화면)
+   원인: 이 칩(168 motChip · 182가 줄인 모양)은 시내(OUT.on)에서만 보이는 것인데, 만들어질 때 '빈 자리'를 찾는 규칙(182 hfxRects)이 대피소 상태 줄(#frStat)을 모른다 —
+         시내에서 만든 칩이 대피소 화면에 남거나 다시 그려지면 상태 줄 위 빈칸으로 여겨 그 자리에 앉는다(어떤 길로 남았는지는 재현하지 못함 — 문으로 · 서둘러 돌아오기는 칩을 바로 걷는다)
+   고침: ① 대피소 화면(또는 시내가 아닐 때)이면 칩과 등급표를 걷는다 — 칩을 그릴 때 · 대피소 상태 줄을 그릴 때마다 확인 ② 빈 자리 찾기에 #frStat를 넣는다(다른 칩도 상태 줄을 피한다)
+   대피소의 사기 · 신뢰는 상태 줄에 이미 있다(오늘의 이웃 일은 시내에서 다시 보인다)
+   ③ 같은 사진에서 상태 줄 오른쪽 끝(신뢰)이 가방 단추 밑에 깔렸다 — 시내에서는 104 gfxHudFit가 상태 줄 끝을 단추 앞에서 끊지만 대피소에서는 돌지 않고, 가방 단추도 셈에 없었다.
+      대피소에서도 상태 줄을 그릴 때마다 가방 · 상단 단추 앞에서 끊고, 넘치면 104와 같은 '좁은 줄'(이름표를 숨김 · 손가락으로 밀어 봄)로 바꾼다 */
+const SHH={n:{clean:0,fit:0},err:0};
+function shhErr(e){if(SHH.err<4){SHH.err++;try{console.error('[267]',e)}catch(x){}}}
+function shhClean(){try{const out=typeof OUT!=='undefined'&&OUT.on;const sh=typeof UI!=='undefined'&&UI.screen==='shelter';if(out&&!sh)return 0;let n=0;for(const id of ['motChip','motPanel']){const e=document.getElementById(id);if(e){e.remove();n++}}if(n)SHH.n.clean+=n;return n}catch(e){shhErr(e);return 0}}
+function shhFit(){try{if(typeof UI==='undefined'||UI.screen!=='shelter')return false;const el=SV3.el;if(!el)return false;const st=el.querySelector('.fr-stat');if(!st||st.hidden)return false;const er=el.getBoundingClientRect(),sr=st.getBoundingClientRect();if(!sr.height)return false;const W=el.clientWidth;let left=W;
+    for(const k of el.querySelectorAll('.bag-fab,.fr-bar>*,.mole-chip,.rk-chip')){if(!k.offsetWidth)continue;const cs=getComputedStyle(k);if(cs.visibility==='hidden'||cs.display==='none')continue;const r=k.getBoundingClientRect();if(r.bottom>sr.top+2&&r.top<sr.bottom-2&&r.left>sr.left+40)left=Math.min(left,r.left-er.left)}
+    const want=(left<W?Math.max(10,Math.round(W-left+6)):10)+'px';if(st.style.right!==want)st.style.right=want;const tight=st.scrollWidth>st.clientWidth+2;if(tight)st.classList.add('tight');else if(st.scrollWidth<st.clientWidth-90)st.classList.remove('tight');SHH.n.fit++;return true}catch(e){shhErr(e);return false}}
+(function(){const b=window.motChip;if(typeof b!=='function')return;window.motChip=function(){const r=b.apply(this,arguments);shhClean();return r}})();
+for(const fn of ['freeApply','freeStatus','freeBar']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);shhClean();shhFit();return r}})()}
+(function(){const b=window.setScreen;if(typeof b!=='function')return;window.setScreen=function(s){const r=b.apply(this,arguments);if(s==='shelter'){shhClean();for(const t of [120,600,1500])setTimeout(()=>{if(UI.screen==='shelter')shhFit()},t)}return r}})();
+addEventListener('resize',()=>{setTimeout(()=>{shhFit()},260)});
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
