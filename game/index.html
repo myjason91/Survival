@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.64';
+const APP_VER='20.65';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -44175,6 +44175,418 @@ fxeTermWhy=function(q){const W=fxe2TW0(q);try{if(!W||!q||!q.oi)return W;const t=
     const h2=h.replace('아홉 부서 응용 10문항(계산 2문항 포함) · 보기마다 풀이',`아홉 부서 예상문제 ${FAB_X.length.toLocaleString()}개에서 10문항(계산 2 포함) · 보기마다 풀이`);if(h2!==h)FXE2.n.hub++;h=h2}catch(e){fxe2Err(e)}return h}})();
 try{if(typeof HELP84!=='undefined'){const c=[0,1,2,3,4,5,6,7,8].map(k=>FAB_X.filter(x=>x[0]===k).length);
   HELP84.push(['📚 시험문제 2차(v20.64)',`새벽별반도체 예상문제가 <b>${FAB_X.length.toLocaleString()}문항</b>으로 늘었다 — 아홉 부서 모두 ${Math.min(...c)}문항 이상(기술 · 품질 · 생산관리 · 설비 · 제조 · 경영전략 · 인사 · 재무 · 원가회계). 새 문제도 답한 뒤 <b>보기 넷 하나하나</b>를 풀어 준다 — 정답인 이유, 오답이 답이 될 수 없는 이유, 💡 외우기. 정답 보기만 유난히 길어 눈치로 맞히는 일이 없도록 보기 길이를 고르게 맞췄다. 용어 문제에서 이름이 비슷한 용어가 오답으로 나오면 <b>헷갈리는 짝</b>이라고 짚어 준다. 부서 책상의 🎯 예상문제 칸에 그 부서 문항 수가 보인다.`])}}catch(e){}
+
+/* ===================== 282 · v20.65 🏚 적 기지 두 곳 — 시내 자리 · 겉모습 · 표식 · 해금 · 보상 · 대장 지시 (실내 CQB는 282a) ===================== */
+/* 사용자 요청(2026-12-06 15:13): "…적 기지 CQB(방 단위 정리 · 데이터 · 샘플 획득 · 우리 요인 구출)" · 고르기: 기지 = "둘 다 한 번에"(북한군 전방 지휘소 + 황혼회 비밀 별관)
+   · 구출 대상 = "셋 다 섞어서"(국가정보처 요원 · 백신 연구원 · 각료(가상)+경호원 — 모두 가상) · 방어조 = v20.61 특수조(275 잿빛 매 · 저녁 그림자 · 무명)
+   지킨 선: 모두 가상 — 실존 부대명 · 휘장 · 국기 · 기관 이름 없음(국가정보처는 가상) · 요인은 직함만 · 가족은 끌어들이지 않는다 · 아이는 나오지 않는다
+     · 실제 군사시설 자리가 아닌 빈 땅(건물 · 도로 없는 곳) · 신문 장면 없음 · 폭발물 방법 없음
+   ■ 자리(이 기기에 저장 sg.ebqSite1): 277 국군 기지와 같은 빈 땅 찾기(4m 칸 누적 합 + 도로 띠) — 출발점에서 450~1000m · 국군 기지 · 집 · 서로 300m 이상
+   ■ 겉모습(TJ.world에 한 번): 전방 지휘소 = 2층 콘크리트 건물 · 막은 창 · 위장망 · 모래주머니 · 철조망 · 무전 안테나 · 연료통
+     비밀 별관 = 1층 석조 별관(지하는 안 보인다) · 검은 창 · 낮은 담 · 정원등 · 현관 위 가상 문양(수평선에 반쯤 걸린 해)
+   ■ 표식(시내 · 지도): '🏚 … — 기습(CQB)' → 282a 작전 계획 카드 → 실내 · 장악한 기지는 4턴 뒤 다시 점령된다
+   ■ 해금: 2턴부터 · 교전 허용(owcAvail) · 설정 sg.ebq(기본 켬) · 교육용 모드 끔 */
+const EBQ={err:0,built:false,site:null,g:{},boxes:[],on:false,n:{site:0,build:0,enter:0,win:0,settle:0},S:null};
+const EBQ_DEF=[
+  {id:'kpa',n:'북한군 전방 지휘소',sh:'전방 지휘소',ico:'🦅',fk:'kpa',col:'#e05a3a',W:42,D:16,H:7.2,
+   intro:'북한군 «잿빛 매»가 지키는 전방 지휘소다. 1층 경계병을 넘어 2층 — 통신실 서버 · 의무실 냉장 보관함 · 감금실의 우리 요인 둘.',
+   floors:[{n:'1층',dir:1,rooms:[['N',2,7,'계단실','stair'],['N',7,15,'경계 초소','post'],['N',15,27,'무기고','armory'],['N',27,40,'막사','bunk'],['S',2,16,'현관 홀','lobby'],['S',16,40,'창고','store']]},
+           {n:'2층',dir:-1,rooms:[['N',2,7,'계단실','stair'],['N',7,17,'통신실','server'],['N',17,28,'지휘관실','cmd'],['N',28,40,'상황실','sit'],['S',2,16,'감금실','cell'],['S',16,40,'의무실','cold']]}],
+   foes:[[0,'post',[['rifle','경계병']]],[0,'armory',[['rifle','경계병']]],[0,'bunk',[['mg','기관총 사수']]],[0,'store',[['rifle','경계병']]],
+         [1,'server',[['rush','돌격수']]],[1,'cmd',[['lead','조장'],['gun','소총수']]],[1,'sit',[['mg','기관총 사수']]],[1,'cold',[['med','위생병']]],[1,'cell',[['gun','소총수']]]],
+   vip:['agent','doc']},
+  {id:'tw',n:'황혼회 비밀 별관',sh:'비밀 별관',ico:'🌇',fk:'tw',col:'#c08a3a',W:40,D:16,H:4.4,
+   intro:'황혼회 «저녁 그림자»와 복면 용병 «무명»이 지키는 별관이다. 1층 서재 서버 · 지하 실험실 냉장 보관함 · 감금실의 각료와 경호원.',
+   floors:[{n:'1층',dir:-1,rooms:[['N',2,7,'계단실','stair'],['N',7,22,'서재','server'],['N',22,40,'경비실','post'],['S',2,16,'현관 홀','lobby'],['S',16,40,'응접실','parlor']]},
+           {n:'지하',dir:1,rooms:[['N',2,7,'계단실','stair'],['N',7,22,'실험실','cold'],['N',22,40,'보관실','store'],['S',2,14,'감금실','cell'],['S',14,30,'집회실','rite'],['S',30,40,'발전실','power']]}],
+   foes:[[0,'post',[['gun','경비'],['gun','경비']]],[0,'lobby',[['gun','경비']]],[0,'parlor',[['rush','경비']]],
+         [1,'cold',[['med','저녁 그림자']]],[1,'store',[['gun','저녁 그림자']]],[1,'cell',[['lead','저녁 그림자 조장']]],[1,'rite',[['mg','무명'],['rpg','무명']]],[1,'power',[['gun','무명']]]],
+   vip:['min','guard']}];
+const EBQ_VIP={agent:{t:'국가정보처 요원',keys:['m_5','f_2','m_14'],say:['살았다… 놈들 통신 일지를 봤습니다. 서버부터 챙기세요.','국가정보처입니다 — 신분 확인은 나가서.']},
+  doc:{t:'백신 연구원',keys:['medical_m_1','f_4','m_1'],say:['냉장 보관함의 시료… 그게 백신의 열쇠예요!','다리가 풀렸어요 — 따라갈게요.']},
+  min:{t:'각료(가상)',keys:['business_m_1','m_20'],say:['고맙네… 정말 고맙네.','경호원부터 챙겨 주게 — 나를 감싸다 다쳤어.']},
+  guard:{t:'경호원',keys:['m_1','m_14','m_20'],say:['각료님 먼저! 저는 뒤를 맡겠습니다.','문 쪽은 제가 봅니다.']}};
+function ebqErr(e){EBQ.err++;if(EBQ.err<6)try{console.error('[282]',e)}catch(x){}}
+function ebqOn(){try{return store.get('sg.ebq',true)!==false&&(typeof owcAvail!=='function'||owcAvail())&&(G.turn|0)>=2}catch(e){return false}}
+function ebqDef(id){return EBQ_DEF.find(d=>d.id===id)||null}
+function ebqS(){if(!G)return null;let S=G.flags.ebq;if(!S||typeof S!=='object'||S.v!==1)S=G.flags.ebq={v:1,kpa:{clr:-99,win:0,try:0},tw:{clr:-99,win:0,try:0},vip:0,data:0,smp:0,kills:0};return S}
+function ebqHeld(id){const S=ebqS();if(!S||!S[id])return 0;const left=(S[id].clr|0)+4-(G.turn|0);return left>0?left:0}
+function ebqToW(B,u,v){const c=Math.cos(B.yaw),s=Math.sin(B.yaw);return{x:B.x+c*u+s*v,z:B.z-s*u+c*v}}
+/* ---------- 자리: 277과 같은 빈 땅 찾기(두 곳) ---------- */
+function ebqSite(){const O=typeof TJ!=='undefined'?TJ.occ:null;if(!O)return null;try{const c=store.get('sg.ebqSite1',null);if(c&&c.v===1&&c.kpa&&c.tw&&isFinite(c.kpa.x)&&isFinite(c.tw.x))return c}catch(e){}
+  const C=4,N=Math.floor(O.n/C),W1=N+1;const B=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let occ=0;for(let b=0;b<C&&!occ;b++){const base=(j*C+b)*O.n+i*C;for(let a=0;a<C;a++)if(O.b[base+a]){occ=1;break}}B[j*N+i]=occ}
+  const R=new Uint8Array(N*N);const mark=(x,z,r)=>{const i0=Math.floor((x-r-O.x0)/C),i1=Math.floor((x+r-O.x0)/C),j0=Math.floor((z-r-O.z0)/C),j1=Math.floor((z+r-O.z0)/C);for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++)R[j*N+i]=1};
+  for(const [t,w,p] of TJ_DATA.roads||[]){const r=(+w||6)/2+3;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/2));for(let q=0;q<=n;q++){const u=q/n;mark(ax+(bx-ax)*u,az+(bz-az)*u,r)}}}
+  const I=new Int32Array(W1*W1);for(let j=0;j<N;j++){let row=0;for(let i=0;i<N;i++){row+=(B[j*N+i]||R[j*N+i])?1:0;I[(j+1)*W1+i+1]=I[j*W1+i+1]+row}}
+  const sum=(i0,j0,i1,j1)=>I[j1*W1+i1]-I[j0*W1+i1]-I[j1*W1+i0]+I[j0*W1+i0];
+  const roadD=(x,z)=>{let bd=1e9;for(const [t,w,p] of TJ_DATA.roads||[]){if(t===3)continue;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const vx=bx-ax,vz=bz-az;const L2=vx*vx+vz*vz||1;let u=((x-ax)*vx+(z-az)*vz)/L2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(x-ax-vx*u,z-az-vz*u)-(+w||6)/2;if(d<bd)bd=d}}return bd};
+  let A=null;try{A=tjStartPt()}catch(e){}let H=null;try{H=tjHomeLobby()}catch(e){}const sx=A?A.x:0,sz=A?A.z:0;const Rm=TJ_DATA.R-60;let K=null;try{K=typeof RKB!=='undefined'?RKB.site:null}catch(e){}
+  const out={v:1};const taken=[];
+  for(const D of EBQ_DEF){let best=null,bs=1e9;const FW=D.W+10,FD=D.D+14;
+    for(const rot of [0,1]){const ex=rot?FD:FW,ez=rot?FW:FD;const wc=Math.ceil(ex/C),dc=Math.ceil(ez/C);
+      for(let j=0;j+dc<N;j+=2)for(let i=0;i+wc<N;i+=2){if(sum(i,j,i+wc,j+dc))continue;const cx=O.x0+(i+wc/2)*C,cz=O.z0+(j+dc/2)*C;if(Math.abs(cx)+ex/2>Rm||Math.abs(cz)+ez/2>Rm)continue;
+        const ds=Math.hypot(cx-sx,cz-sz);if(ds<450||ds>1000)continue;if(H&&Math.hypot(cx-H[0],cz-H[1])<300)continue;if(K&&Math.hypot(cx-K.x,cz-K.z)<300)continue;if(taken.some(t=>Math.hypot(cx-t.x,cz-t.z)<300))continue;
+        const sc=Math.abs(ds-(D.id==='kpa'?640:820))/10;if(sc>bs+40)continue;
+        /* 현관 쪽: 앞(−v) 방향이 길에 가장 가까운 쪽 */let gy=null,gd=1e9;for(const yaw of rot?[Math.PI/2,-Math.PI/2]:[0,Math.PI]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);const hd=D.D/2+9;const d=roadD(cx+fx*hd,cz+fz*hd);if(d<gd){gd=d;gy=yaw}}
+        const s2=sc+(gd<25?0:gd<70?20:55);if(s2<bs){bs=s2;best={x:+cx.toFixed(1),z:+cz.toFixed(1),yaw:gy,road:+gd.toFixed(1)}}}}
+    if(!best)return null;out[D.id]=best;taken.push(best)}
+  try{store.set('sg.ebqSite1',out)}catch(e){}EBQ.n.site++;return out}
+/* ---------- 겉모습 ---------- */
+function ebqTex(k,w,h,draw){const key='ebq_'+k;if(TEX[key])return TEX[key];const c=cvs(w,h),x=c.getContext('2d');try{draw(x,w,h)}catch(e){ebqErr(e)}return TEX[key]=mkTex(c)}
+function ebqWinTex(dark){return ebqTex('win'+(dark?1:0),128,64,(x,w,h)=>{x.fillStyle=dark?'#4a4a44':'#d8d4c8';x.fillRect(0,0,w,h);for(let i=0;i<4;i++){const px=6+i*31;x.fillStyle=dark?'#1c1e1c':'#0e1418';x.fillRect(px,12,24,38);if(dark){x.fillStyle='#6a5a3e';x.fillRect(px+2,16,20,6);x.fillRect(px+2,30,20,6)}else{x.fillStyle='rgba(255,210,140,.18)';x.fillRect(px,12,24,10)}}})}
+function ebqSunTex(){return ebqTex('sun',256,128,(x,w,h)=>{x.fillStyle='#1c1a17';x.fillRect(0,0,w,h);x.strokeStyle='#b8924a';x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#d8a84a';x.beginPath();x.arc(w/2,86,34,Math.PI,0);x.fill();x.fillRect(40,86,w-80,4);for(let i=0;i<7;i++){const a=Math.PI+(i+.5)*Math.PI/7;x.fillRect(w/2+Math.cos(a)*44-2,86+Math.sin(a)*44-2,4,4)}})}
+function ebqBuildOne(root,D,B){const g=new T.Group();g.name='ebq_'+D.id;g.position.set(B.x,0,B.z);g.rotation.y=B.yaw;root.add(g);EBQ.g[D.id]=g;
+  const box=(w,h,d,m,u,y,v,o)=>MM(GG.box(w,h,d),m,u,y,v,Object.assign({p:g},o||{}));const kpa=D.id==='kpa';
+  const M={pad:mat(kpa?'#7a7564':'#8a8678',{r:.95}),body:mat(kpa?'#7f8270':'#cfc6b4',{r:.9}),trim:mat(kpa?'#5a5d4c':'#8a7a62',{r:.85}),roof:mat(kpa?'#4e5244':'#5a4a3e',{r:.9}),door:mat('#2a2622',{r:.6,m:.2}),
+    win:mat('#ffffff',{map:ebqWinTex(kpa),r:.8}),sand:mat('#a8946a',{r:1}),net:mat('#4e5a3a',{r:1,side:T.DoubleSide,t:1,op:.85}),steel:mat('#3a3c3e',{r:.5,m:.5}),drum:mat('#5a6a3a',{r:.7}),hedge:mat('#3e5a32',{r:1}),lamp:mat('#fff0c8',{e:'#ffd890',ei:.9})};
+  box(D.W+10,.06,D.D+14,M.pad,0,.03,0,{cast:false});box(D.W,D.H,D.D,M.body,0,D.H/2,0);box(D.W+.4,.3,D.D+.4,M.trim,0,D.H+.15,0);
+  /* 창 띠(앞 · 뒤) */const rows=kpa?[2,5.6]:[2.1];for(const y of rows)for(let u=-D.W/2+3;u<D.W/2-2;u+=4){for(const s of [-1,1]){if(s<0&&Math.abs(u-(-D.W/2+9))<3)continue;MM(GG.pl(3.2,1.4),M.win,u,y,s*(D.D/2+.03),{p:g,cast:false,ry:s<0?Math.PI:0})}}
+  /* 현관(앞 = −v 쪽 · 실내 현관 x 9 자리) */const du=-D.W/2+9;box(1.8,2.4,.2,M.door,du,1.2,-D.D/2-.08);box(3.2,.18,1.6,M.trim,du,.09,-D.D/2-.8);
+  if(kpa){/* 지붕 위 위장망 · 무전 안테나 · 모래주머니 · 철조망 · 연료통 */const net=MM(GG.pl(D.W*.7,D.D*.8),M.net,4,D.H+.9,0,{p:g,cast:false,rx:-Math.PI/2});net.rotation.z=.04;
+    MM(GG.cyl(.06,.08,9,6),M.steel,D.W/2-4,D.H+4.5,D.D/2-3,{p:g});for(const s of [-1,1])box(2.6,1.1,.7,M.sand,du+s*2.6,.55,-D.D/2-2.2);box(.7,1.1,2.4,M.sand,du-3.9,.55,-D.D/2-1);
+    for(let u=-D.W/2-3;u<D.W/2+3;u+=1.2)MM(GG.cyl(.35,.35,.5,8),M.steel,u,.4,D.D/2+5,{p:g,rz:Math.PI/2,cast:false});for(let i=0;i<5;i++)MM(GG.cyl(.3,.3,.9,10),M.drum,D.W/2+2+(i%3)*.7,.45,-D.D/2+2+Math.floor(i/3)*.7,{p:g})}
+  else{/* 낮은 담 · 정원등 · 현관 위 가상 문양 · 기와 같은 낮은 지붕 */const hw=D.W/2+4,hd=D.D/2+6;box(D.W+8,1.4,.4,M.hedge,0,.7,hd);box(.4,1.4,D.D+12,M.hedge,-hw,.7,0);box(.4,1.4,D.D+12,M.hedge,hw,.7,0);/* 앞 담은 현관 앞을 비운다 */box((du-2)-(-hw),1.4,.4,M.hedge,(-hw+du-2)/2,.7,-hd);box(hw-(du+2),1.4,.4,M.hedge,(du+2+hw)/2,.7,-hd);
+    MM(GG.pl(2.2,1.1),mat('#ffffff',{map:ebqSunTex(),r:.6}),du,2.95,-D.D/2-.04,{p:g,cast:false,ry:Math.PI});box(D.W+1.2,.5,D.D+1.2,M.roof,0,D.H+.55,0);
+    for(const s of [-1,1]){MM(GG.cyl(.05,.06,2.6,6),M.steel,du+s*4,1.3,-hd+.6,{p:g});box(.34,.34,.34,M.lamp,du+s*4,2.7,-hd+.6,{cast:false})}}
+  EBQ.n.build++;return g}
+function ebqSolids(D,B){const out=[];const add=(u,v,w,d,h)=>{const ax=Math.abs(Math.cos(B.yaw)),az=Math.abs(Math.sin(B.yaw));const c=ebqToW(B,u,v);const sx=w*ax+d*az,sz=w*az+d*ax;out.push(new T.Box3(new T.Vector3(c.x-sx/2,0,c.z-sz/2),new T.Vector3(c.x+sx/2,h,c.z+sz/2)))};
+  add(0,0,D.W,D.D,D.H+1);if(D.id==='kpa'){const du=-D.W/2+9;add(du-2.6,-D.D/2-2.2,2.6,.7,1.1);add(du+2.6,-D.D/2-2.2,2.6,.7,1.1)}else{const hw=D.W/2+4,hd=D.D/2+6;add(0,hd,D.W+8,.4,1.4);add(-hw,0,.4,D.D+12,1.4);add(hw,0,.4,D.D+12,1.4);
+    /* 앞 담은 현관 앞을 비운다 */const du=-D.W/2+9;add((-hw+du-2)/2,-hd,(du-2)-(-hw),.4,1.4);add((du+2+hw)/2,-hd,hw-(du+2),.4,1.4)}return out}
+/* 1m 점유 격자(25 tjOccBuild)에 건물 몸체를 칠한다 — 행인 · 사건 자리 · 다른 기지 자리 찾기가 이 건물을 빈 땅으로 보지 않게(현관 앞 마당은 비워 둔다) */
+function ebqOccMark(D,B){const O=typeof TJ!=='undefined'?TJ.occ:null;if(!O)return 0;const c=ebqToW(B,0,0);const ax=Math.abs(Math.cos(B.yaw)),az=Math.abs(Math.sin(B.yaw));const hx=(D.W*ax+D.D*az)/2+.5,hz=(D.W*az+D.D*ax)/2+.5;let n=0;
+  for(let j=Math.floor(c.z-hz-O.z0);j<=Math.floor(c.z+hz-O.z0);j++)for(let i=Math.floor(c.x-hx-O.x0);i<=Math.floor(c.x+hx-O.x0);i++){if(i<0||j<0||i>=O.n||j>=O.n)continue;if(!O.b[j*O.n+i]){O.b[j*O.n+i]=1;n++}}return n}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&!EBQ.built&&store.get('sg.ebq',true)!==false){EBQ.built=true;EBQ.site=ebqSite();if(EBQ.site){EBQ.boxes=[];for(const D of EBQ_DEF){const B=EBQ.site[D.id];if(!B)continue;ebqBuildOne(r,D,B);EBQ.boxes.push(...ebqSolids(D,B));EBQ.n.occ=(EBQ.n.occ|0)+ebqOccMark(D,B)}}}}catch(e){ebqErr(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(sc){const r=b.apply(this,arguments);try{if(EBQ.boxes.length&&typeof TOWN!=='undefined'&&TOWN.solids){for(const bx of EBQ.boxes){const i=TOWN.solids.indexOf(bx);if(i>=0)TOWN.solids.splice(i,1)}for(const bx of EBQ.boxes)TOWN.solids.push(bx)}}catch(e){ebqErr(e)}return r}})();
+/* ---------- 시내 표식 ---------- */
+function ebqDoor(D){const B=EBQ.site&&EBQ.site[D.id];if(!B)return null;return ebqToW(B,-D.W/2+9,-D.D/2-3.2)}
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{if(Array.isArray(L)&&EBQ.site&&OUT.on&&!OUT.drv&&!OUT.ride&&ebqOn()){for(const D of EBQ_DEF){const p=ebqDoor(D);if(!p)continue;const held=ebqHeld(D.id);
+      L.push({id:'ebq_'+D.id,k:'ebq',ebq:D.id,x:p.x,z:p.z,r:3,g:held?'🏳':'🏚',n:held?`${D.n} — 장악`:`${D.n} — 기습(CQB)`,s:held?`다시 점령까지 ${held}턴`:`${D.fk==='kpa'?'잿빛 매':'저녁 그림자 · 무명'} · 데이터 · 샘플 · 요인 구출`,h:0,nomap:0})}}}catch(e){ebqErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='ebq'&&!OUT.busy&&!OUT.enc){const D=ebqDef(c.ebq);const held=D?ebqHeld(D.id):0;if(!D)return;
+    if(held){outNote(`<b>🏳 ${D.n} — 우리가 장악했다</b><div>국가정보처 정리반이 안을 비우는 중이다. 적이 다시 들어오기까지 ${held}턴.</div>`,3600);return}
+    try{if(typeof ebqPlanCard==='function'){ebqPlanCard(D.id);return}}catch(e){ebqErr(e)}return}return b.apply(this,arguments)}})();
+/* ---------- 보상 · 정산(282a가 부른다) ---------- */
+function ebqSettle(R){const S=ebqS();const D=ebqDef(R.id);if(!S||!D)return '';EBQ.n.settle++;const T=[];const st=S[D.id];st.try=(st.try|0)+1;S.kills=(S.kills|0)+(R.kills|0);
+  const xp=(R.data?8:0)+(R.smp?6:0)+R.vip.length*10+(R.clear?12:0);
+  /* 데이터 = 검증 첩보 +2(178 ajtIntel — 221이 대장 지시 셈에도 더한다) · 시료 = 백신 연구 시료 +1(211 dsbS().vx · 최대 12) + 대장 지시 셈 */
+  try{if(R.data){S.data=(S.data|0)+1;if(typeof ajtIntel==='function')ajtIntel(2,true,'적 기지 서버 데이터');else{const Q=typeof q13S==='function'?q13S():null;if(Q&&Q.c)Q.c.iv=(Q.c.iv|0)+2}T.push('💾 데이터 — 검증 첩보 +2')}}catch(e){ebqErr(e)}
+  try{if(R.smp){S.smp=(S.smp|0)+1;const Q=typeof q13S==='function'?q13S():null;if(Q&&Q.c)Q.c.smp=(Q.c.smp|0)+1;try{const A=typeof dsbS==='function'?dsbS():null;if(A&&A.on&&A.vx)A.vx.smp=Math.min(12,(A.vx.smp|0)+1)}catch(e){}if(G.res)G.res.meds=(G.res.meds|0)+2;T.push('🧪 시료 — 백신 시료 +1 · 의약품 +2')}}catch(e){ebqErr(e)}
+  try{if(R.vip.length){S.vip=(S.vip|0)+R.vip.length;mor(2*R.vip.length);trust(R.vip.length);T.push(`🔓 요인 ${R.vip.length}명 구출(${R.vip.join(' · ')}) — 사기 +${2*R.vip.length}`)}}catch(e){ebqErr(e)}
+  try{if(R.clear){st.clr=G.turn|0;st.win=(st.win|0)+1;EBQ.n.win++;let am='556';try{am=q13Am()}catch(e){}const n=30+10*(R.kills|0);gunAmmoAdd(am,n);if(typeof ajtPartsAdd==='function')ajtPartsAdd(4);T.push(`🏳 기지 장악 — 노획 탄 ${n} · 부품 +4`)}}catch(e){ebqErr(e)}
+  try{if(xp>0&&typeof rkGain==='function'&&rkGain(xp,`${D.n} 기습`))T.push(`공적 +${xp}`)}catch(e){ebqErr(e)}
+  return T.join(' · ')}
+/* ---------- 대장 지시(221)에 한 줄 ---------- */
+try{if(typeof Q13_ORD!=='undefined'&&!Q13_ORD.some(o=>o.id==='ebq'))Q13_ORD.push({id:'ebq',ic:'🏚',t:'적 기지 기습',d:'북한군 전방 지휘소 또는 황혼회 비밀 별관 — 요인을 구출해 데리고 나와라.',g:1,dl:3,cnt:()=>{const S=ebqS();return S?S.vip|0:0},av:()=>ebqOn()&&!!EBQ.site,rw:{xp:35,parts:6,meds:2},
+  say:'놈들 기지 두 곳에 우리 사람이 잡혀 있다. 방 하나하나 비우고 — 산 채로 데려와.',fin:'요인이 무사히 돌아왔다. 국가정보처가 자네에게 빚을 졌군.'})}catch(e){ebqErr(e)}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏚 적 기지 기습(v20.65)','시내 두 곳 — <b>🦅 북한군 전방 지휘소</b>(2층)와 <b>🌇 황혼회 비밀 별관</b>(지하) — 표식을 누르면 작전 계획(⚡ 정면 돌파 · 🤫 은밀 침투 · 💥 섬광탄 돌입)을 고르고 들어간다(작전 1시간 · 총이 있어야 한다). 방마다 적이 자리를 지키며 문을 보고, 총성이 나면 그 층 적이 문을 겨누거나 복도로 찾아온다. 무장한 팀원이 내 발자국을 따라오며 쏜다 · 가족은 밖에 둔다. 목표 셋: 💾 서버 데이터(내려받는 동안 증원을 버틴다) · 🧪 냉장 보관함의 시료 · 🔓 감금실의 요인 둘(문을 따면 따라온다) — 현관으로 나오면 작전을 마치고 정산(받은 피해의 40%만 실제 체력). 전멸시키면 기지를 장악하고, 4턴 뒤 다시 점령된다. 모두 가상의 부대 · 인물이다.'])}catch(e){}
+
+/* ===================== 282a · v20.65 🏚 적 기지 실내 CQB — 따로 그린 화면 'ebq' · 방 단위 근접전 · 💾 데이터 · 🧪 시료 · 🔓 요인 구출 → 호위 탈출 ===================== */
+/* 278 국군 본관과 같은 틀(층마다 X로 70m 띄운 복도 · 북/남 방 · 문 폭 1.5m · 계단실)을 작게(복도 40m · 방 9~10개) — 101 실내 근접전과 같은 규칙
+   ■ 작전 계획(시내 표식 → #oEnc 카드): ⚡ 정면 돌파 — 적이 있는 방에 처음 들어설 때 2초 '집중'(적 조준이 두 배 느리다)
+     · 🤫 은밀 침투 — 경보 전엔 적이 나를 1.2초 넘게 봐야 알아채고 조준도 느리다 · 소음기 무기는 총성이 4m만 퍼진다
+     · 💥 섬광탄 돌입 — 섬광탄 3개(앞쪽 문으로 이어진 방 · 그 방 적 4초 기절 · 둘레 7m 1.5초)
+   ■ 적: 방마다 자리를 지키며 문을 본다(경계 전엔 앞쪽 140°만 보고, 1.6m 안이면 등 뒤도 느낀다) → 보면 조준(0.62초 ÷ 난이도) → 3점사(기관총 5발)
+     · 총성 · 쓰러진 동료 → 그 층 경보: 기관총 · 조장은 제 방 문을 겨누고, 나머지는 복도를 거쳐 찾아온다
+     맞힐 확률 = 0.36 × 난이도 × 거리 × (숙이면 0.6) × (움직이면 0.75) × (움찔하면 0.5) — 101과 같다 · 버팀 체력 100 → 나오면 받은 피해의 40%만 실제 체력
+   ■ 팀: 요인(구출 뒤) · 팀원 순서로 내 발자국(0.35m 간격)을 그대로 밟아 문으로만 따라오고 — 무장한 팀원은 1.6~2.8초마다 보이는 적을 쏜다(40% · 체력 −1.3) · 적도 가끔 팀원을 쏜다(54 tmHurt)
+   ■ 목표: 💾 서버(18초 · 시작하면 그 층 계단실에서 증원 2~3명) · 🧪 냉장 보관함(2초) · 🔓 감금실 문(4초 · 맞으면 끊긴다) → 요인이 쇠창살 문으로 나와 따라온다 · 🚪 현관 = 작전 마침
+   ■ 지킨 선: 요인은 맞지 않는다(적이 겨누지 않고 내 총에도 잡히지 않는다) · 가족은 들어오지 않는다(밖에 둔다 · 가족이 있으면 추격조도 오지 않는다) · 신문 장면 없음 · 모든 부대 · 인물 · 문양은 가상 */
+const EBI={err:0,on:false,D:null,W:null,Wc:{},fl:0,spots:[],mk:null,sig:'',uiT:0,near:[],en:[],vip:[],tm:[],trail:[],tb:0,hp:100,hp0:100,cr:false,crK:0,plan:'',fb:0,alarm:[0,0],noiseT:-9,kills:0,t:0,
+  obj:{data:0,dl:-1,smp:0,cell:0},act:null,focusT:0,rooms:{},cleared:0,reinf:0,hurtT:-9,ftT:2,pend:null,back:null,last:null,stat:{dmg:0,tk:0,tmHit:0},
+  n:{enter:0,leave:0,shot:0,hit:0,stair:0,dl:0,vip:0,smp:0,flash:0,stun:0,reinf:0,team:0,plan:0,alarm:0,quiet:0,abort:0,chase:0,fx:0,loot:0,focus:0}};
+const EBI_FX=70,EBI_L=40,EBI_HD=7.4,EBI_CW=1.5;
+const EBI_NO=/^(m_10|m_12|f_5|mc_1|fc_1|military_m_2|m_3|f_14|m_8)$/;
+function ebiErr(e){EBI.err++;if(EBI.err<8)try{console.error('[282a]',e)}catch(x){}}
+function ebiX(fl,x){return fl*EBI_FX+x}
+/* ---------- 질감 ---------- */
+function ebiScrTex(k,title,lines,col){return ebqTex('scr_'+k,512,288,(x,w,h)=>{x.fillStyle='#0b1410';x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,255,160,.16)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}
+  x.fillStyle=col||'#7dffa8';x.font='800 30px system-ui,sans-serif';x.fillText(title,18,42);x.font='600 21px system-ui,sans-serif';x.fillStyle='#d6f5e0';(lines||[]).forEach((t,i)=>x.fillText(t,18,86+i*34))})}
+function ebiMapTex(){return ebqTex('map',512,320,(x,w,h)=>{x.fillStyle='#d8cfb4';x.fillRect(0,0,w,h);x.strokeStyle='#8a7a5a';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,i*40);x.bezierCurveTo(w*.3,i*40+20,w*.6,i*40-20,w,i*40+10);x.stroke()}
+  x.strokeStyle='#c0392b';x.lineWidth=4;x.beginPath();x.moveTo(60,260);x.lineTo(200,170);x.lineTo(330,190);x.lineTo(440,90);x.stroke();x.fillStyle='#1f3157';for(const [px,py] of [[120,90],[260,240],[400,200]])x.fillRect(px-8,py-8,16,16);x.fillStyle='#2a2a2a';x.font='800 22px system-ui,sans-serif';x.fillText('작전 지도(가상)',16,30)})}
+function ebiPlankTex(){return ebqTex('plank',128,64,(x,w,h)=>{x.fillStyle='#1a1c1a';x.fillRect(0,0,w,h);x.fillStyle='#6a5a3e';for(let i=0;i<3;i++){x.save();x.translate(w/2,12+i*20);x.rotate((i-1)*.06);x.fillRect(-w/2+4,-6,w-8,12);x.restore()}})}
+/* ---------- 실내 짓기(278 방식 · 기지마다 한 번 짓고 다시 쓴다) ---------- */
+function ebiBuild(D){const sc=new T.Scene();const tw=D.id==='tw';sc.background=new T.Color(tw?'#1c1a18':'#20221e');sc.fog=new T.Fog(sc.background,30,80);
+  const W={sc,boxes:[],fb:[],floors:[],spots:[],cells:[],rooms:[]};
+  /* 빛: 228 지하 거점 · 278 본관과 같은 결(반구 + 고른 바탕 + 약한 방향광) — 천장 · 벽 · 바닥이 서로 갈라져 보이게 */
+  sc.add(new T.HemisphereLight('#f2f2ee','#5a5852',2.1));sc.add(new T.AmbientLight('#d0ccc2',.8));const dl=new T.DirectionalLight('#fff1dc',.7);dl.position.set(20,40,10);sc.add(dl);
+  const M0=q20Mats();const plaster=mat('#d3c7b1',{r:.92});
+  /* 지휘소 = 콘크리트(무늬) · 별관 1층 = 회벽 + 나무 바닥 + 붉은 복도 깔개 · 별관 지하 = 콘크리트 */
+  const cm=M0.wall&&M0.wall.map,fm=M0.flr&&M0.flr.map;const M=Object.assign({},M0,{floorK:mat('#7c8084',{map:fm,r:.88}),floorT:mat('#6e5440',{r:.72}),corK:mat('#5b605d',{r:.85}),corT:mat('#5e2b25',{r:.95}),wallK:mat('#e6e8e3',{map:cm,r:.95}),wallT:plaster,ceilK:mat('#b0b2ae',{r:.95}),ceilT:mat('#b9b0a2',{r:.95}),
+    plank:mat('#ffffff',{map:ebiPlankTex(),r:.9}),winM:mat('#1c2026',{r:.3,m:.2}),desk:mat('#6a5a46',{r:.75}),olive:mat('#4e5440',{r:.9}),bed:mat('#5a6048',{r:.95}),sheet:mat('#c8c6bc',{r:.95}),rack:mat('#2a2e32',{r:.5,m:.4}),gun:mat('#1d2022',{r:.4,m:.5}),
+    crate:mat('#5e5638',{r:.9}),step:mat('#6f6e66',{r:.9}),sand:mat('#a8946a',{r:1}),scr:mat('#0d1824',{e:'#2c5878',ei:.5}),bars:mat('#3a3c3e',{r:.4,m:.7}),fridge:mat('#e8eef0',{r:.35,m:.1}),frost:mat('#bfe6ff',{e:'#7fd0ff',ei:.55,r:.2,t:1,op:.55}),
+    red:mat('#7a1f1a',{r:.7}),gold:mat('#c8a050',{r:.4,m:.6}),rug:mat('#5a2420',{r:1}),drum:mat('#5a6a3a',{r:.7}),book:mat('#5a3e2a',{r:.85}),
+    led:[mat('#ffb03c',{e:'#ffb03c',ei:1}),mat('#3cff7a',{e:'#3cff7a',ei:1})],lampM:mat('#f4f8f0',{e:'#e8f4e8',ei:.9}),day:mat('#d4dde2',{e:'#c8d4da',ei:.85})});
+  D.floors.forEach((F,fl)=>{const G0=new T.Group();G0.name='ebiF'+fl;sc.add(G0);const i0=W.boxes.length;const K=q20Kit(G0,W.boxes);const X=x=>ebiX(fl,x);W.floors.push({D:G0,n:F.n});
+    const warm=tw&&fl===0;M.floor=warm?M.floorT:M.floorK;M.cor=warm?M.corT:M.corK;M.wall=warm?M.wallT:M.wallK;M.ceil=warm?M.ceilT:M.ceilK;
+    K.box(EBI_L,.1,EBI_HD*2,M.floor,X(EBI_L/2),-.05,0);K.box(EBI_L,.1,EBI_HD*2,M.ceil,X(EBI_L/2),3.1,0);K.box(EBI_L,.02,EBI_CW*2,M.cor,X(EBI_L/2),.01,0);
+    const ent=fl===0?[X(9)]:[];K.wall(X(0),-EBI_HD,X(EBI_L),-EBI_HD,[],M.wall);K.wall(X(0),EBI_HD,X(EBI_L),EBI_HD,ent,M.wall);K.wall(X(0),-EBI_HD,X(0),EBI_HD,[],M.wall);K.wall(X(EBI_L),-EBI_HD,X(EBI_L),EBI_HD,[],M.wall);
+    /* 현관 문틈 너머 바깥 빛 */if(fl===0)MM(GG.pl(1.6,2.32),M.day,X(9),1.16,EBI_HD+.3,{p:G0,cast:false,ry:Math.PI});
+    /* 창: 지휘소 = 판자로 막음 · 별관 1층 = 검은 유리 · 지하 = 없음 — 칸막이 벽 1.2m 안은 건너뛴다 */const under=tw&&fl===1;const parts={N:[],S:[]};for(const r of F.rooms){parts[r[0]].push(r[1],r[2])}
+    if(!under)for(let x=4;x<EBI_L;x+=4.5)for(const [sd,z] of [['N',-EBI_HD+.13],['S',EBI_HD-.13]]){if(fl===0&&sd==='S'&&Math.abs(x-9)<3)continue;if(parts[sd].some(px=>Math.abs(px-x)<1.2))continue;K.box(2,1.1,.04,tw?M.winM:M.plank,X(x),1.75,z)}
+    const dn=[],ds=[];for(const r of F.rooms){(r[0]==='N'?dn:ds).push(X((r[1]+r[2])/2))}K.wall(X(0),-EBI_CW,X(EBI_L),-EBI_CW,dn,M.wall);K.wall(X(0),EBI_CW,X(EBI_L),EBI_CW,ds,M.wall);
+    const edge=new Set();for(const r of F.rooms){for(const ex of [r[1],r[2]]){if(ex<=.01||ex>=EBI_L-.01)continue;const key=r[0]+ex;if(edge.has(key))continue;edge.add(key);if(r[0]==='N')K.wall(X(ex),-EBI_HD,X(ex),-EBI_CW,[],M.wall);else K.wall(X(ex),EBI_CW,X(ex),EBI_HD,[],M.wall)}
+      const cx=X((r[1]+r[2])/2),zz=r[0]==='N'?-EBI_CW+.13:EBI_CW-.13;if(r[4]!=='stair')MM(GG.pl(1.4,.32),mat('#ffffff',{map:rkbSignTex(r[3],'','#2a2622','#e8e0cc'),r:.6}),cx,2.62,zz,{p:G0,cast:false,ry:r[0]==='N'?0:Math.PI});
+      W.rooms.push({fl,side:r[0],a:r[1],b:r[2],n:r[3],k:r[4],cx,x0:X(r[1]),x1:X(r[2]),z0:r[0]==='N'?-EBI_HD:EBI_CW,z1:r[0]==='N'?-EBI_CW:EBI_HD});try{ebiFurnish(W,G0,K,M,D,fl,r)}catch(e){ebiErr(e)}}
+    for(let x=5;x<EBI_L;x+=7)K.box(1.1,.05,.24,M.lampM,X(x),3.02,0);for(let x=5;x<EBI_L;x+=8)for(const z of [-4.6,4.6])K.box(1,.05,.4,M.lampM,X(x),3.02,z);
+    W.fb.push([i0,W.boxes.length]);G0.visible=fl===0});
+  W.spots.push({id:'out',k:'out',fl:0,x:ebiX(0,9),z:EBI_HD-1.1,r:1.4,g:'🚪',n:'현관 — 작전 마침',s:'밖으로 · 정산'});return W}
+/* 방 꾸미기: zOut(f) = 바깥벽 앞 0.4m에서 복도 쪽으로 f m · 복도 벽 쪽 1.4m는 비운다(문으로 오가는 길) · 벽에 붙는 판(dec)은 벽면 3cm 앞 */
+function ebiFurnish(W,G0,K,M,D,fl,r){const [side,a,b,name,k]=r;const X=x=>ebiX(fl,x);const back=side==='N'?1:-1;const wz=side==='N'?-EBI_HD+.4:EBI_HD-.4;const wf=side==='N'?-EBI_HD+.14:EBI_HD-.14;const cx=X((a+b)/2);const face=side==='N'?0:Math.PI;
+  const zOut=f=>wz+back*f;const dec=(w,h,m,x,y)=>K.box(w,h,.04,m,x,y,wf+back*.03,{ry:face});
+  const spot=(id,g,n,s,x,z,rr)=>W.spots.push({id:id+fl+'_'+a,k:id,fl,x,z,r:rr||1.7,g,n,s});
+  if(k==='stair'){for(let i=0;i<8;i++){const h=.18+i*.18;K.box(2.2,h,.32,M.step,X(a+2.6),h/2,zOut(3.8-i*.32),{solid:1})}MM(GG.pl(1.6,.5),mat('#ffffff',{map:rkbSignTex('계단','⬆ ⬇'),r:.6}),X(a+.14),2.2,zOut(2.4),{p:G0,cast:false,ry:Math.PI/2});
+    const F=D.floors[fl];const to=fl===0?1:0;const T2=D.floors[to];const up=fl===0?F.dir>0:T2.dir<0;spot('stair',up?'⬆':'⬇',`${T2.n}으로`,T2.rooms.filter(q=>q[4]!=='stair').map(q=>q[3]).slice(0,3).join(' · '),X(a+2.6),zOut(4.6),1.6);return}
+  if(k==='lobby'){if(D.id==='kpa'){K.box(2.6,1.1,.7,M.sand,X(a+3),.55,zOut(2.9),{solid:1});K.box(2.6,1.1,.7,M.sand,X(b-3),.55,zOut(2.9),{solid:1});for(let i=0;i<3;i++)K.box(.6,.7,.6,M.crate,X(b-1),.35,zOut(.5+i*.75),{solid:1})}
+    else{K.box(3.2,.02,4,M.rug,cx,.02,zOut(3));K.box(2.6,1,.6,M.desk,X(b-2.6),.5,zOut(1.6),{solid:1});dec(1.6,.8,mat('#ffffff',{map:ebqSunTex(),r:.6}),X(b-2.6),2.1);q20PPlant(G0,M,X(a+1),zOut(.5),1.2)}return}
+  if(k==='post'){K.box(2.4,.78,.8,M.desk,cx,.39,zOut(1),{solid:1});K.box(.5,.3,.3,M.olive,cx-.6,.93,zOut(1));for(let i=0;i<2;i++)dec(1.2,.75,rkiGlow(ebiScrTex('cctv'+i,'감시 화면 '+(i+1),['정문 · 이상 없음','복도 · 순찰'],'#9fd8ff')),cx-.7+i*1.4,1.75);q20PChair(G0,M,cx,zOut(1.75),face+Math.PI);return}
+  if(k==='armory'){const rk=mat('#5d6458',{r:.7,m:.1});const n=Math.floor((b-a-2)/2.6);for(let i=0;i<n;i++){const rx=X(a+1.8+i*2.6);K.box(2.2,1.7,.08,rk,rx,.85,zOut(.12),{solid:1});for(let j=0;j<5;j++)K.box(.06,1,.07,M.gun,rx-.8+j*.4,.95,zOut(.3))}
+    for(let i=0;i<3;i++)K.box(.9,.5,.6,M.crate,X(a+2+i*1.1),.25,zOut(2.4),{solid:1});spot('loot','🔫','탄약 상자','층을 비우면 챙긴다',X(a+2.2),zOut(3.3),1.6);return}
+  if(k==='bunk'){const n=Math.floor((b-a-1.5)/2.4);for(let i=0;i<n;i++){const bx=X(a+1.6+i*2.4);for(const lv of [0,1]){K.box(.95,.12,2,M.bed,bx,.45+lv*1.2,zOut(1.1),{solid:lv?0:1});K.box(.9,.1,1.9,M.sheet,bx,.56+lv*1.2,zOut(1.1))}
+      for(const [px,pz] of [[-.45,.12],[.45,.12],[-.45,2.08],[.45,2.08]])K.box(.05,1.8,.05,M.steel,bx+px,.9,zOut(pz))}return}
+  if(k==='store'||k==='power'){const n=Math.floor((b-a-2)/2.2);for(let i=0;i<n;i++){if(k==='power'&&i>1)break;K.box(1.2,1.1,1,M.crate,X(a+1.6+i*2.2),.55,zOut(.8),{solid:1});if(i%2)K.box(1,.8,.9,M.crate,X(a+1.6+i*2.2),1.5,zOut(.8))}
+    if(k==='power'){K.box(2.4,1.6,1.4,M.olive,X(b-3.4),.8,zOut(1.2),{solid:1});for(let i=0;i<3;i++)K.cyl(.3,.3,.9,M.drum,X(b-1),.45,zOut(.5+i*.7));K.box(b-a-1,.12,.12,M.pipe,cx,2.7,zOut(.15))}return}
+  if(k==='server'){const n=Math.min(5,Math.floor((b-a-3)/1.3));for(let i=0;i<n;i++){const rx=X(a+1.6+i*1.3);K.box(.9,2,.8,M.rack,rx,1,zOut(.5),{solid:1});for(let j=0;j<6;j++)K.box(.6,.04,.02,M.led[j%2],rx,.4+j*.26,zOut(.92))}
+    if(D.id==='tw')for(let i=0;i<2;i++)K.box(1.6,2.2,.42,M.book,X(b-5.6+i*1.8),1.1,zOut(.2),{solid:1});
+    K.box(1.8,.76,.8,M.desk,X(b-2.2),.38,zOut(2.4),{solid:1});K.box(.6,.36,.05,M.scr,X(b-2.2),1.04,zOut(2.15));spot('server','💾','서버 — 데이터 내려받기','18초 · 그동안 증원이 온다',X(b-2.2),zOut(3.4),1.8);return}
+  if(k==='cmd'){q20PTable(G0,M,cx+1,zOut(2),1.9,1,.78,M.desk,face);K.solid(cx+.05,zOut(1.5),cx+1.95,zOut(2.5),.8);q20PChair(G0,M,cx+1,zOut(1.15),face);dec(3.4,1.9,mat('#ffffff',{map:ebiMapTex(),r:.8}),cx-1.8,1.7);K.box(.8,1,.6,M.rack,X(b-1),.5,zOut(.35),{solid:1});return}
+  if(k==='sit'){dec(4,2.1,rkiGlow(ebiScrTex('sit'+D.id,'상황판',['검문소 이동 · 2분대','특수조 대기 · 2층','교대 · 22시'],'#ffd27a')),cx,1.75);for(let i=0;i<2;i++){const dx=cx-1.6+i*3.2;K.box(1.6,.76,.8,M.desk,dx,.38,zOut(1.9),{solid:1});q20PChair(G0,M,dx,zOut(2.7),face+Math.PI)}return}
+  if(k==='cold'){for(const fx of [a+1.6,a+3.2]){K.box(1.4,2,.8,M.fridge,X(fx),1,zOut(.45),{solid:1});K.box(1.2,1.6,.04,M.frost,X(fx),1.1,zOut(.87))}
+    K.box(3,.9,.8,M.sheet,X(a+6.5),.45,zOut(.5),{solid:1});if(b-a>16)for(let i=0;i<3;i++)K.box(.95,.55,2,M.sheet,X(a+10+i*2.4),.28,zOut(1.1),{solid:1});else if(b-a>12)K.box(.9,.5,2,M.sheet,X(b-2),.5,zOut(1.3),{solid:1});
+    spot('cold','🧪','냉장 보관함 — 시료 챙기기','2초 · 상자째',X(a+2.4),zOut(1.9),1.6);return}
+  if(k==='parlor'){for(const s of [-1,1]){q20PSofa(G0,M,cx+s*2,zOut(1),face,2.4,M.red);K.solid(cx+s*2-1.2,zOut(.57),cx+s*2+1.2,zOut(1.43),.7)}q20PTable(G0,M,cx,zOut(2.2),1.4,.7,.42,M.desk);K.box(5,.02,3,M.rug,cx,.02,zOut(1.8));q20PPlant(G0,M,X(b-1),zOut(.5),1.3);return}
+  if(k==='rite'){const L=b-a-6;for(let rr=0;rr<3;rr++){const z=zOut(2.3+rr*1.1);K.box(L,.08,.42,M.wood,cx,.45,z,{solid:1});K.box(L,.45,.06,M.wood,cx,.7,z+back*.2)}K.box(2.4,.95,.8,M.red,cx,.47,zOut(.6),{solid:1});dec(2.6,1.4,mat('#ffffff',{map:ebqSunTex(),r:.6}),cx,2.05);
+    for(const s of [-1,1])K.cyl(.05,.08,1.2,M.gold,cx+s*1.6,.6,zOut(.6));return}
+  if(k==='cell'){/* 쇠창살: 바깥벽에서 2.6m — 안쪽(바깥벽 쪽)이 감방 · 가운데 문 1.2m · 창살은 하나의 InstancedMesh(그리기 한 번) */const zb=zOut(2.6);const x0=X(a+.3),x1=X(b-.3);const gx=cx;const xs=[];for(let x=x0;x<=x1+1e-6;x+=.24){if(Math.abs(x-gx)<.62)continue;xs.push(x)}
+    const im=new T.InstancedMesh(GG.box(.05,3.05,.05),M.bars,xs.length);const m4=new T.Matrix4();xs.forEach((x,i)=>{m4.makeTranslation(x,1.52,zb);im.setMatrixAt(i,m4)});im.instanceMatrix.needsUpdate=true;im.castShadow=false;G0.add(im);
+    K.box(x1-x0,.08,.08,M.bars,(x0+x1)/2,2.9,zb);K.box(x1-x0,.08,.08,M.bars,(x0+x1)/2,.9,zb);
+    const sl=(xa,xb)=>W.boxes.push(new T.Box3(new T.Vector3(Math.min(xa,xb),0,zb-.06),new T.Vector3(Math.max(xa,xb),3.05,zb+.06)));sl(x0,gx-.62);sl(gx+.62,x1);
+    const gate=new T.Group();for(let x=-.5;x<=.51;x+=.25)gate.add(MM(GG.box(.05,2.3,.05),M.bars,x,1.15,0,{cast:false}));gate.add(MM(GG.box(1.2,.08,.08),M.bars,0,2.25,0,{cast:false}));gate.add(MM(GG.box(1.2,.08,.08),M.bars,0,.9,0,{cast:false}));gate.position.set(gx,0,zb);G0.add(gate);
+    const gb=new T.Box3(new T.Vector3(gx-.62,0,zb-.06),new T.Vector3(gx+.62,3.05,zb+.06));W.boxes.push(gb);K.box(b-a-1,.45,.5,M.crate,cx,.22,zOut(.35));
+    W.cells.push({fl,gate,gb,gx,zb,side,back,a,b,open:false});spot('cell','🔓','감금실 문 — 따기','4초 · 맞으면 끊긴다',gx,zb+back*1.1,1.5);return}}
+/* ---------- 좌표 도우미 ---------- */
+function ebiRoomAt(x,z,fl){const W=EBI.W;if(!W)return null;fl=fl==null?EBI.fl:fl;for(const r of W.rooms)if(r.fl===fl&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return r;return null}
+function ebiDoorZ(r){return r.side==='N'?-EBI_CW:EBI_CW}
+function ebiFree(x,z,pad){const W=EBI.W;const [i0,i1]=W.fb[EBI.fl]||[0,W.boxes.length];for(let i=i0;i<i1;i++){const b=W.boxes[i];if(b.max.y<.3)continue;if(x>b.min.x-pad&&x<b.max.x+pad&&z>b.min.z-pad&&z<b.max.z+pad)return false}
+  for(const c of W.cells){if(c.fl!==EBI.fl)continue;const b=c.gb;if(x>b.min.x-pad&&x<b.max.x+pad&&z>b.min.z-pad&&z<b.max.z+pad)return false}return true}
+const _eb=[new T.Vector3(),new T.Vector3()];
+function ebiLos(ax,ay,az,bx,by,bz,fl){const W=EBI.W;if(!W)return false;const o=_eb[0].set(ax,ay,az),d=_eb[1].set(bx-ax,by-ay,bz-az);const L=d.length();if(L<.01)return true;d.multiplyScalar(1/L);const [i0,i1]=W.fb[fl]||[0,W.boxes.length];
+  for(let i=i0;i<i1;i++){const t=aptwRayBox(o,d,W.boxes[i]);if(t!=null&&t>.05&&t<L-.05)return false}for(const c of W.cells){if(c.fl!==fl||c.open)continue;const t=aptwRayBox(o,d,c.gb);if(t!=null&&t>.05&&t<L-.05)return false}return true}
+/* 길: 방 안 → 문 안쪽 0.9m → 복도 → 목표 방 문 → 목표 */
+function ebiPath(ax,az,bx,bz){const ra=ebiRoomAt(ax,az),rb=ebiRoomAt(bx,bz);const P=[];const inZ=r=>r.side==='N'?-EBI_CW-.9:EBI_CW+.9,doorZ=r=>r.side==='N'?-EBI_CW+.5:EBI_CW-.5;
+  if(ra&&rb&&ra===rb)return [[bx,bz]];if(ra){P.push([ax,inZ(ra)]);P.push([ra.cx,inZ(ra)]);P.push([ra.cx,doorZ(ra)]);P.push([ra.cx,0])}
+  if(rb){P.push([rb.cx,0]);P.push([rb.cx,doorZ(rb)]);P.push([rb.cx,inZ(rb)])}P.push([bx,bz]);return P}
+/* ---------- 적 ---------- */
+function ebiAvKeys(){let L=[];try{L=typeof sfqAvKeys==='function'?sfqAvKeys():[]}catch(e){}const vip=new Set(EBI.vip.map(v=>v.h&&v.h.key));L=L.filter(k=>!EBI_NO.test(k)&&!vip.has(k));return L.length?L:['m_20']}
+function ebiFoe(role,rn,i,x,z,ry,fl,room,o){o=o||{};const D=EBI.D;let fk=D.fk;if(D.id==='tw'&&/무명/.test(rn))fk='merc';const F=(typeof SFQ_F!=='undefined'&&SFQ_F[fk])||{arms:{drn:'ak74'},ico:'⚔'};
+  const ak=role==='rifle'||role==='gun'||role==='rpg'?'drn':role;let wk=F.arms[ak]||F.arms.drn||'ak74';if(typeof ARMS==='undefined'||!ARMS[wk])wk=null;
+  let sp=null;try{sp=fk==='kpa'?owcLook(role==='mg'?'mg':role==='lead'?'elite':'rifle',900+i*7):Object.assign({},look3('civ',1300+i*17),{gun:null});if(sp&&!sp.camo&&!sp.police&&typeof isSeed==='function')sp.seed=isSeed(sp.seed||1300+i);if(wk&&sp)sp.gun=wk}catch(e){ebiErr(e)}
+  let h=null;const keys=ebiAvKeys();try{if(typeof SFQ!=='undefined')SFQ.av=fk==='kpa'?null:keys[(i+3)%keys.length];h=makeHuman(sp)}catch(e){ebiErr(e)}finally{try{if(typeof SFQ!=='undefined')SFQ.av=null}catch(e){}}if(!h)return null;
+  if(fk!=='kpa')try{sfqDress(h,F,i)}catch(e){ebiErr(e)}
+  h.root.position.set(x,0,z);h.root.rotation.y=ry;h.lookKeep=true;EBI.W.sc.add(h.root);h.root.visible=fl===EBI.fl;try{h.setPose(o.pose||'idle',true)}catch(e){}
+  const hp=role==='lead'?3.4:role==='mg'?2.6:2;const nm=`${F.ico||'⚔'} ${rn}`;
+  const a={h,kind:'en',side:'en',ebi:1,i,hp,nm,tagL:nm,fl,room,home:{x,z},st:o.st||'hold',t:0,aimP:0,burst:0,shotT:0,los:false,losT:Math.random()*.2,flinch:0,stunT:0,seenT:0,path:null,pi:0,pathT:0,role,cnt:0,wx:null,wz:null};
+  OUT.npcs.push(a);EBI.en.push(a);try{GUN.hits=[]}catch(e){}return a}
+function ebiSpawnFoes(){const D=EBI.D,W=EBI.W;let i=0;const fl0=EBI.fl;
+  for(const [fl,k,L] of D.foes){const r=W.rooms.find(q=>q.fl===fl&&q.k===k);if(!r)continue;EBI.fl=fl;const dz=ebiDoorZ(r);
+    L.forEach(([role,rn],j)=>{let best=null;
+      if(k==='lobby'){/* 로비 경비: 복도 문 1m 옆에서 복도를 본다 — 현관으로 들어온 나에게 등을 보인다 */const x=r.cx+(j%2?1:-1),z=dz+(r.side==='N'?-1.1:1.1);if(ebiFree(x,z,.4))best={x,z}}
+      for(let t=0;t<60&&!best;t++){let x,z;if(k==='cell'){const c=W.cells.find(q=>q.fl===fl);x=r.x0+1+Math.random()*(r.x1-r.x0-2);z=c?c.zb+c.back*(1.1+Math.random()*1.1):(r.z0+r.z1)/2}else{x=r.x0+1.1+Math.random()*(r.x1-r.x0-2.2);z=r.z0+1+Math.random()*(r.z1-r.z0-2)}
+        if(Math.abs(x-r.cx)<1&&Math.abs(z-dz)<2.2)continue;if(ebiFree(x,z,.45))best={x,z}}
+      if(!best)best={x:r.cx+(i%2?1.4:-1.4),z:dz+(r.side==='N'?-2.6:2.6)};
+      const ry=Math.atan2(r.cx-best.x,dz-best.z);ebiFoe(role,rn,i++,best.x,best.z,ry,fl,r)})}
+  EBI.fl=fl0}
+function ebiShot(a,d){const h=a.h;const mz=owcMuz(h,new T.Vector3()).clone();try{owcNpcFlash(mz)}catch(e){}try{owcShotSnd('rifle',mz)}catch(e){}EBI.n.shot++;const tp=new T.Vector3(FP3.pos.x,FP3.eye-.25,FP3.pos.z);
+  const p=.36*owcDiff()*clamp(1.25-d/11,.35,1)*(EBI.crK>.6?.6:1)*(FP3.moving>.3?.75:1)*(a.flinch>0?.5:1);const hit=Math.random()<p;const end=hit?tp:tp.clone().add(new T.Vector3((Math.random()-.5)*1.6,(Math.random()-.3)*.9,(Math.random()-.5)*1.6));
+  try{owcTracer(mz,end,1)}catch(e){}if(hit){EBI.n.hit++;ebiHurt((9+Math.random()*5)*(G&&G.diff==='train'?.72:G&&G.diff==='hard'?1.15:1))}else{if(Math.random()<.6)try{bSnap()}catch(e){}try{owcImpact(end,'#d8d2c4',null)}catch(e){}}}
+/* 그 층 경보: 기관총 · 조장(그리고 둘 중 하나)은 제 방 문을 겨누고, 돌격수 · 나머지는 복도를 거쳐 찾아온다 */
+function ebiAlarm(fl,x,z){if(!EBI.alarm[fl])EBI.n.alarm++;EBI.alarm[fl]=1;for(const a of EBI.en){if(a.fl!==fl||a.dead||a.h.dead||a.stunT>0)continue;if(a.st!=='hold'&&a.st!=='watch')continue;const q=a.h.root.position;const d=Math.hypot(q.x-x,q.z-z);
+  if(a.role!=='rush'&&(a.role==='mg'||a.role==='lead'||a.i%2===0)&&d>6){a.st='watch';if(a.room){a.wx=a.room.cx;a.wz=ebiDoorZ(a.room)}}else{a.st='hunt';a.pathT=Math.random()*.6}}}
+/* 소음기 총성 · 조용히 쓰러뜨림: R m 안에서 자리를 지키던 적만 소리 난 쪽으로 온다(경보는 울리지 않는다) */
+function ebiNoise(x,z,R){for(const a of EBI.en){if(a.fl!==EBI.fl||a.dead||a.h.dead||a.stunT>0||a.st!=='hold')continue;const q=a.h.root.position;if(Math.hypot(q.x-x,q.z-z)<R){a.st='hunt';a.pathT=0}}}
+function ebiFoeStep(a,dt){const h=a.h,P=h.root.position;if(a.fl!==EBI.fl||a.gone)return;try{h.update(dt)}catch(e){}
+  if(a.dead||h.dead){if(!a.cnt){a.cnt=1;EBI.kills++;EBI.uiT=0;let quiet=false;try{const W0=gunW();quiet=!!(W0&&W0.quiet&&EBI.t-EBI.noiseT<.6)}catch(e){}if(quiet){EBI.n.quiet++;ebiNoise(P.x,P.z,5)}else ebiAlarm(a.fl,P.x,P.z)}return}
+  a.t+=dt;a.flinch=Math.max(0,a.flinch-dt*3);
+  if(a.stunT>0){a.stunT-=dt;if(h.pose!=='crouch')try{h.setPose('crouch')}catch(e){}if(a.stunT<=0){a.st='aim';a.aimP=0;try{h.setPose('aim')}catch(e){}}return}
+  const tp=FP3.pos;const d=Math.hypot(tp.x-P.x,tp.z-P.z);a.losT-=dt;if(a.losT<=0){a.losT=.18;a.los=d<28&&ebiLos(P.x,1.45,P.z,tp.x,FP3.eye-.15,tp.z,a.fl)}
+  const alarmed=!!EBI.alarm[a.fl];const sneak=EBI.plan==='sneak'&&!alarmed;const slow=(EBI.focusT>0?2:1)*(sneak?1.5:1);
+  const toAim=pre=>{a.st='aim';a.aimP=pre||0;try{h.setPose('aim')}catch(e){}if(!EBI.alarm[a.fl])ebiAlarm(a.fl,P.x,P.z)};
+  const walk=sp=>{const w=a.path&&a.path[a.pi];if(!w)return false;const dx=w[0]-P.x,dz=w[1]-P.z,L=Math.hypot(dx,dz);if(L<.18){a.pi++;return true}const s=Math.min(L,sp*dt);P.x+=dx/L*s;P.z+=dz/L*s;owcFace(h,w[0],w[1],dt,12);if(h.pose!=='run')try{h.setPose('run')}catch(e){}return true};
+  if(a.st==='hold'||a.st==='watch'){let see=a.los&&d<(sneak?16:24);
+    /* 경계 전: 앞쪽 140°만 본다(1.6m 안이면 등 뒤도 느낀다) */if(see&&a.st==='hold'&&d>1.6){const ry=h.root.rotation.y;const c=(Math.sin(ry)*(tp.x-P.x)+Math.cos(ry)*(tp.z-P.z))/(d||1);if(c<.34)see=false}
+    if(see){a.seenT+=dt;if(!sneak||a.seenT>1.2||d<3){toAim(sneak?-.8:0);return}}else a.seenT=Math.max(0,a.seenT-dt);
+    if(a.st==='watch'){owcFace(h,a.wx!=null?a.wx:tp.x,a.wz!=null?a.wz:tp.z,dt,4);if(h.pose!=='aim')try{h.setPose('aim')}catch(e){}}return}
+  if(a.st==='hunt'){if(a.los&&d<20){toAim(0);return}a.pathT-=dt;if(a.pathT<=0||!a.path||a.pi>=a.path.length){a.pathT=.8;a.path=ebiPath(P.x,P.z,tp.x,tp.z);a.pi=0}if(!walk(2.6)){if(h.pose!=='aim')try{h.setPose('aim')}catch(e){}owcFace(h,tp.x,tp.z,dt,6)}return}
+  if(a.st==='aim'){owcFace(h,tp.x,tp.z,dt,11);if(!a.los){a.st=EBI.alarm[a.fl]?'hunt':'hold';a.pathT=0;return}a.aimP+=dt/(.62/(owcDiff()+.25)*(a.flinch>0?1.7:1)*slow);if(a.aimP>=1){a.st='fire';a.burst=a.role==='mg'?5:3;a.shotT=0}return}
+  if(a.st==='fire'){owcFace(h,tp.x,tp.z,dt,11);a.shotT-=dt;if(a.shotT<=0){ebiShot(a,d);if(!EBI.on)return;a.burst--;a.shotT=a.role==='mg'?.1:.14;if(a.burst<=0){a.st=a.los?'aim':'hunt';a.aimP=.15;a.pathT=0}}return}}
+/* 적이 팀원을 쏜다: 나를 못 보는 적이 가끔 10m 안 · 보이는 팀원에게 */
+function ebiFoeTeam(dt){EBI.ftT-=dt;if(EBI.ftT>0||!EBI.tm.length)return;EBI.ftT=2.4+Math.random()*1.6;const S=EBI.en.filter(a=>a.fl===EBI.fl&&!a.dead&&!a.h.dead&&!a.los&&a.stunT<=0&&a.st!=='hold');if(!S.length)return;const a=S[Math.floor(Math.random()*S.length)];const P=a.h.root.position;
+  const L=EBI.tm.filter(m=>(m.d.st==='ok'||m.d.st==='hurt')&&m.h.root.visible&&Math.hypot(m.h.root.position.x-P.x,m.h.root.position.z-P.z)<10&&ebiLos(P.x,1.4,P.z,m.h.root.position.x,1.1,m.h.root.position.z,EBI.fl));if(!L.length)return;const m=L[0];const q=m.h.root.position;owcFace(a.h,q.x,q.z);
+  try{const mz=owcMuz(a.h,new T.Vector3()).clone();owcNpcFlash(mz);owcTracer(mz,new T.Vector3(q.x,1.1,q.z),1);owcShotSnd('rifle',mz)}catch(e){}if(Math.random()<.26*owcDiff()){try{tmHurt(m,26+Math.random()*16,'적 기지 근접전 중 총상')}catch(e){ebiErr(e)}EBI.stat.tmHit++}}
+/* ---------- 나 ---------- */
+function ebiHurt(n){if(!EBI.on)return;n=Math.round(n);if(n<=0)return;EBI.hp=Math.max(0,EBI.hp-n);EBI.stat.dmg+=n;EBI.hurtT=EBI.t;vib([90,30,60]);try{SND.tone(70,.18,'sine',.3);if(EBI.hp<35&&SND.heart)SND.heart()}catch(e){}try{sv3Shake(.25)}catch(e){}
+  const v=$('#ebiHit');if(v){v.classList.remove('on');void v.offsetWidth;v.classList.add('on')}EBI.uiT=0;if(EBI.act&&EBI.act.k==='cell'){EBI.act=null;toast('🔓 맞았다 — 문 따기가 끊겼다',1400)}if(EBI.hp<=0)ebiLeave('down')}
+/* ---------- 팀 · 요인: 내 발자국 줄을 그대로 밟는다(문으로만 지난다) ---------- */
+function ebiTeamList(){try{return typeof TEAM!=='undefined'&&TEAM.list?TEAM.list.filter(m=>m&&m.h&&m.h.root&&m.d&&(m.d.st==='ok'||m.d.st==='hurt')&&!(m.zbOut>0)).slice(0,4):[]}catch(e){return []}}
+function ebiTeamIn(){EBI.tm=[];const p=FP3.pos;for(const m of ebiTeamList()){try{const k=EBI.tm.length;EBI.W.sc.add(m.h.root);m.h.root.visible=true;m.h.root.position.set(p.x+(k%2?.8:-.8),0,p.z+1.1+Math.floor(k/2)*.9);m.h.root.rotation.y=Math.PI;
+    m.ebiArmed=typeof taBest==='function'?!!taBest(m.d):true;m.ebiT=1+Math.random()*1.5;m.ebiShotT=0;m.eti=EBI.tb;m.eq=null;try{m.h.setPose('idle')}catch(e){}EBI.tm.push(m)}catch(e){ebiErr(e)}}EBI.n.team=EBI.tm.length}
+function ebiTeamOut(B){const sc=OUT.scene;for(const m of EBI.tm){try{if(m.h&&EBI.W&&m.h.root.parent===EBI.W.sc){if(typeof TEAM!=='undefined'&&TEAM.list.includes(m)&&sc){sc.add(m.h.root);m.h.root.position.set(B.x+(Math.random()-.5)*2,0,B.z+(Math.random()-.5)*2);m.h.root.visible=m.d.st!=='kia'&&m.d.st!=='away';try{m.h.root.traverse(o=>{if(o.isMesh)o.visible=true})}catch(e){}}else m.h.root.removeFromParent()}}catch(e){ebiErr(e)}}EBI.tm=[]}
+/* 줄 순서: 요인(바로 뒤 — 호위 대상은 가까이) → 팀원(뒤를 맡는다) · 간격 = 발자국 3 + 3칸씩(1.05m · 2.1m …) */
+function ebiFollowers(){return EBI.vip.filter(v=>v.free).map(v=>({h:v.h,o:v,v})).concat(EBI.tm.filter(m=>m.d.st==='ok'||m.d.st==='hurt').map(m=>({h:m.h,o:m,m})))}
+function ebiNearTi(P){const T0=EBI.trail;let bi=T0.length-1,bd=1e9;for(let i=T0.length-1;i>=Math.max(0,T0.length-80);i--){const q=T0[i];const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd){bd=d;bi=i}}return EBI.tb+bi}
+function ebiFollow(dt){const T0=EBI.trail,p=FP3.pos;const last=T0[T0.length-1];if(!last||Math.hypot(last.x-p.x,last.z-p.z)>.35){T0.push({x:p.x,z:p.z});if(T0.length>240){T0.shift();EBI.tb++}}const cam=SV3.cam.position;
+  ebiFollowers().forEach((f,k)=>{const o=f.o,h=f.h;if(!h||!h.root)return;const P=h.root.position;let w=null,qm=false;
+    /* 먼저 걸을 길(감방 → 쇠창살 문 → 문 밖)이 있으면 그 길부터 — 다 걸으면 가장 가까운 내 발자국에 붙는다 */if(o.eq){while(o.eq.length&&Math.hypot(o.eq[0].x-P.x,o.eq[0].z-P.z)<.3)o.eq.shift();if(o.eq.length){w=o.eq[0];qm=true}else{o.eq=null;o.eti=ebiNearTi(P)}}
+    if(!w&&!o.eq){if(o.eti==null||o.eti<EBI.tb)o.eti=EBI.tb;const lim=EBI.tb+T0.length-1-(3+k*3);while(o.eti<lim){const q=T0[o.eti-EBI.tb];if(q&&Math.hypot(q.x-P.x,q.z-P.z)<.45)o.eti++;else break}if(o.eti<=lim)w=T0[o.eti-EBI.tb]}
+    const dMe=Math.hypot(P.x-p.x,P.z-p.z);const dw=w?Math.hypot(w.x-P.x,w.z-P.z):0;
+    if(w&&(qm?dw>.05:(dw>.3&&dMe>1.1))){const sp=(dMe>4?4.4:3.2);const s=Math.min(dw,sp*dt);P.x+=(w.x-P.x)/dw*s;P.z+=(w.z-P.z)/dw*s;h.root.rotation.y=Math.atan2(w.x-P.x,w.z-P.z);if(h.pose!=='run')try{h.setPose('run')}catch(e){}}
+    else if(!(f.m&&f.m.ebiShotT>0)){const want=f.m&&f.m.ebiArmed?'aim':'idle';if(h.pose!==want)try{h.setPose(want)}catch(e){}if(f.m)h.root.rotation.y+=Math.atan2(Math.sin(FP3.yaw+Math.PI-h.root.rotation.y),Math.cos(FP3.yaw+Math.PI-h.root.rotation.y))*Math.min(1,dt*4);else owcFace(h,p.x,p.z,dt,4)}
+    try{if(dMe<26)h.update(dt)}catch(e){}/* 카메라 바로 앞이면 잠깐 숨긴다(화면을 가리지 않게) */const hid=Math.hypot(P.x-cam.x,P.z-cam.z)<.7;if(hid!==!!o.ebiHid){o.ebiHid=hid;try{h.root.traverse(q=>{if(q.isMesh)q.visible=!hid})}catch(e){}}})}
+function ebiTeamFire(dt){/* 🤫 은밀 침투: 경보 전엔 팀원도 쏘지 않는다 · 그 밖엔 팀원 총성도 그 층 경보 */if(EBI.plan==='sneak'&&!EBI.alarm[EBI.fl])return;for(const m of EBI.tm){if(!m.ebiArmed||(m.d.st!=='ok'&&m.d.st!=='hurt'))continue;m.ebiShotT=Math.max(0,(m.ebiShotT||0)-dt);m.ebiT-=dt;if(m.ebiT>0)continue;m.ebiT=1.6+Math.random()*1.2;const P=m.h.root.position;
+    const L=EBI.en.filter(a=>a.fl===EBI.fl&&!a.dead&&!a.h.dead&&!a.gone&&Math.hypot(a.h.root.position.x-P.x,a.h.root.position.z-P.z)<16&&ebiLos(P.x,1.3,P.z,a.h.root.position.x,1.3,a.h.root.position.z,EBI.fl));if(!L.length)continue;const a=L[0];const q=a.h.root.position;
+    m.h.root.rotation.y=Math.atan2(q.x-P.x,q.z-P.z);m.ebiShotT=.6;if(!EBI.alarm[EBI.fl])ebiAlarm(EBI.fl,P.x,P.z);try{m.h.setPose('aim')}catch(e){}try{owcTracer(new T.Vector3(P.x,1.3,P.z),new T.Vector3(q.x,1.2,q.z),0);owcShotSnd('rifle',new T.Vector3(P.x,1.3,P.z))}catch(e){}
+    if(Math.random()<.4){a.hp-=1.3;a.flinch=1;if(a.st==='hold'){a.st='aim';a.aimP=0}if(a.hp<=0){try{humanDie(a.h,null)}catch(e){}a.dead=1;try{GUN.hits=[]}catch(e){}EBI.stat.tk++;try{bubSay(m.h,'하나 잡았어요!',1.6,'ok')}catch(e){}}}}}
+function ebiVipKeys(type,used){let ban=null;try{ban=typeof mstBan==='function'?mstBan():null}catch(e){}const team=new Set();try{for(const d of G.team||[])if(d&&d.rk)team.add(String(d.rk))}catch(e){}
+  const A=(typeof RBX_DATA!=='undefined'&&RBX_DATA.avatars)||null;const ok=k=>(!A||A[k])&&!EBI_NO.test(k)&&!(ban&&ban.has(k))&&!team.has(k)&&!used.includes(k);const L=(EBQ_VIP[type].keys||[]).filter(ok);return L.length?L:['m_20','m_1','m_5','business_m_1'].filter(ok)}
+function ebiVips(){const D=EBI.D,W=EBI.W;const c=W.cells[0];if(!c)return;const used=[];D.vip.forEach((type,i)=>{const V=EBQ_VIP[type];const k=ebiVipKeys(type,used)[0];let h=null;try{if(k)h=makeHumanRBX(k,{pose:'sit',seed:70+i})}catch(e){ebiErr(e)}
+  if(!h&&!(typeof RBX!=='undefined'&&RBX.ok))try{h=civHuman(70+i*3,'sit')}catch(e){}if(!h)return;if(h.key)used.push(h.key);
+  /* 감방 의자(바깥벽 앞)에 앉아 쇠창살 쪽을 본다 */const x=c.gx+(i?1.3:-1.3),z=c.zb-c.back*2.25;h.root.position.set(x,0,z);h.root.rotation.y=c.back>0?0:Math.PI;h.lookKeep=true;W.sc.add(h.root);h.root.visible=c.fl===EBI.fl;try{h.update(0,true)}catch(e){}
+  EBI.vip.push({h,type,t:V.t,fl:c.fl,free:false,sayT:3+i*3,eti:null,eq:null})})}
+function ebiCellOpen(c){c.open=true;c.gate.position.x=c.gx+1.25;const W=EBI.W;const i=W.boxes.indexOf(c.gb);if(i>=0){W.boxes.splice(i,1);W.fb=W.fb.map(([a,b])=>[a>i?a-1:a,b>i?b-1:b])}try{SND.tone(320,.2,'square',.05);SND.tone(240,.25,'square',.05,.15)}catch(e){}
+  let k=0;for(const v of EBI.vip){if(v.fl!==c.fl||v.free)continue;v.free=true;EBI.n.vip++;try{v.h.setPose('idle')}catch(e){}const P=v.h.root.position;
+    /* 감방 안 → 쇠창살 문 → 문 밖 1m → 내 발자국 줄 */v.eq=[{x:(P.x+c.gx)/2,z:c.zb-c.back*.8},{x:c.gx,z:c.zb-c.back*.3},{x:c.gx,z:c.zb+c.back*1}];v.eti=null;const V=EBQ_VIP[v.type];const kk=k++;setTimeout(()=>{try{if(EBI.on&&v.h)bubSay(v.h,`${v.t}: ${V.say[0]}`,3.2,'ok')}catch(e){}},400+kk*1700)}
+  const L=EBI.vip.filter(v=>v.free);outNote(`<b>🔓 감금실을 열었다 — 요인 ${L.length}명</b><div>${L.map(v=>v.t).join(' · ')} — 내 뒤를 따라온다. 현관까지 데리고 나간다.</div>`,4200)}
+/* ---------- 작전 계획 카드(시내 표식 → 표준 카드 #oEnc) ---------- */
+function ebiFirearm(){try{const ok=W=>W&&W.mag&&!W.flare&&W.cat!=='mel'&&W.cat!=='lch';if(GUN.eq&&ok(ARMS[GUN.eq]))return GUN.eq;const a=gunArms().find(q=>ok(ARMS[q.id]));return a?a.id:null}catch(e){return null}}
+function ebqPlanCard(id){const D=ebqDef(id);const el=$('#oEnc');if(!D||!el||EBI.on)return false;
+  let busy='';try{if(typeof OWC!=='undefined'&&OWC.on)busy='교전 중이다';else if(typeof IS!=='undefined'&&IS.on)busy='사건이 벌어지는 중이다';else if(typeof SFQ!=='undefined'&&SFQ.sq)busy='특수조와 싸우는 중이다'}catch(e){}
+  if(busy){outNote(`<b>${D.ico} ${D.n}</b><div>${busy} — 먼저 정리하고 들어간다.</div>`,3000);return false}
+  if(!ebiFirearm()){outNote(`<b>${D.ico} ${D.n}</b><div>총이 있어야 기습할 수 있다 — 소총이나 권총을 챙겨 오자.</div>`,3200);return false}
+  const S=ebqS();const st=(S&&S[id])||{};const tm=ebiTeamList();const armed=tm.filter(m=>typeof taBest!=='function'||!!taBest(m.d)).length;const nF=D.foes.reduce((s,f)=>s+f[2].length,0);const rooms=D.floors.reduce((s,F)=>s+F.rooms.filter(q=>q[4]!=='stair').length,0);
+  const short=OUT.timed&&OUT.h<1;EBI.pend=id;OUT.enc={id:'ebq-card',cat:'적 기지 기습',title:D.n,noLog:1};FP3.lock=true;FP3.mv.x=FP3.mv.y=0;const dis=short?'disabled':'';
+  el.hidden=false;el.innerHTML=`<div class="sheet"><div class="lead"><div class="badge red">${ic('pin')}</div><div><div class="eyebrow">적 기지 기습 · ${D.floors.map(F=>F.n).join(' · ')} · 방 ${rooms}곳 · 적 약 ${nF}명</div><h2>${D.ico} ${D.n}</h2></div></div>
+    <p>${D.intro}</p><p>${tm.length?`팀원 ${tm.length}명(무장 ${armed})이 뒤를 따른다`:'혼자 들어간다'} · 작전 1시간 · 도전 ${st.try|0}번 · 장악 ${st.win|0}번</p>${short?'<p class="mis-note">남은 외출 시간이 1시간도 안 된다 — 다음 외출에 오자.</p>':''}
+    <div class="choices"><button class="choice" data-g3="ebqgo" data-v="breach" ${dis}><span class="k">A</span><span class="ct"><b>⚡ 정면 돌파</b><small>적이 있는 방에 들어설 때 2초 집중 — 그동안 적의 조준이 느리다</small></span></button>
+    <button class="choice" data-g3="ebqgo" data-v="sneak" ${dis}><span class="k">B</span><span class="ct"><b>🤫 은밀 침투</b><small>경보 전엔 적이 늦게 알아챈다 · 소음기 무기면 총성이 거의 퍼지지 않는다</small></span></button>
+    <button class="choice" data-g3="ebqgo" data-v="flash" ${dis}><span class="k">C</span><span class="ct"><b>💥 섬광탄 돌입</b><small>섬광탄 3개 — 앞 방 적이 4초 동안 눈을 감싸 쥔다</small></span></button>
+    <button class="choice" data-g3="ebqgo" data-v="no"><span class="k">✕</span><span class="ct"><b>지금은 들어가지 않는다</b><small>표식은 남는다</small></span></button></div></div>`;EBI.n.plan++;return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3=ebqgo]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;const el=$('#oEnc');if(el){el.hidden=true;el.innerHTML=''}OUT.enc=null;FP3.lock=false;
+  const v=b.dataset.v;if(v!=='no'&&EBI.pend)try{ebiEnter(EBI.pend,v)}catch(x){ebiErr(x)}},true);
+/* ---------- 들어가기 · 나가기 ---------- */
+function ebiExitPt(D){const B=EBQ.site&&EBQ.site[D.id];if(!B)return{x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw};/* 현관 앞 8.5m — 3인칭 카메라(뒤 3.8m)가 건물 벽 밖에 있게 */const p=ebqToW(B,-D.W/2+9,-D.D/2-8.5);return{x:p.x,z:p.z,yaw:B.yaw}}
+function ebiEnter(id,plan){const D=ebqDef(id);if(!D||EBI.on||!OUT.on)return false;if(OUT.timed&&OUT.h<1){toast('남은 외출 시간이 모자란다',1800);return false}if(OUT.timed)OUT.h=Math.max(0,OUT.h-1);
+  try{if(typeof GUN!=='undefined'&&GUN.on)gunHolster(true)}catch(e){}EBI.D=D;EBI.plan=plan||'breach';EBI.fb=EBI.plan==='flash'?3:0;EBI.back=ebiExitPt(D);EBI.n.enter++;try{SND.tone(160,.14,'sine',.05)}catch(e){}
+  const go=()=>{UI.screen='ebq';render()};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+function vEbq3(){const D=EBI.D;if(!D||!OUT.on){setTimeout(()=>{try{if(UI.screen==='ebq'){UI.screen=OUT.on?'outside':'shelter';render()}}catch(e){}},0);return ''}
+  if(!EBI.Wc[D.id])EBI.Wc[D.id]=ebiBuild(D);const W=EBI.W=EBI.Wc[D.id];SV3.scene=W.sc;
+  for(const c of W.cells){if(c.open){c.open=false;c.gate.position.x=c.gx;if(!W.boxes.includes(c.gb))W.boxes.push(c.gb)}}for(const s of W.spots)s.used=0;
+  const html=`${hud()}<div class="fr-bar" id="ebiBar"></div><div class="fr-stat" id="oStat"></div><div class="fr-acts" id="oActs"></div><div class="fr-note" id="oNote" hidden></div><div class="out-enc" id="oEnc" hidden></div>${SV3_JOY}${SV3_JUMP()}<div class="sv3-vig" id="sv3Vig"></div><div class="sv3-flash" id="sv3Flash"></div>`;
+  sv3Mount('ebq',html);SV3.el.classList.add('fr-on','ebq-on');FP3.attach(SV3.el);
+  EBI.on=true;EBI.t=0;EBI.hp=EBI.hp0=100;EBI.cr=false;EBI.crK=0;EBI.alarm=D.floors.map(()=>0);EBI.kills=0;EBI.en=[];EBI.vip=[];EBI.tm=[];EBI.tb=0;EBI.obj={data:0,dl:-1,smp:0,cell:0};EBI.act=null;EBI.focusT=0;EBI.rooms={};EBI.cleared=0;EBI.reinf=0;EBI.stat={dmg:0,tk:0,tmHit:0};EBI.hurtT=-9;EBI.ftT=2;EBI.noiseT=-9;EBI.sig='~';EBI.uiT=0;EBI.fl=0;
+  FP3.pos.set(ebiX(0,9),0,EBI_HD-2.8);FP3.yaw=0;FP3.pitch=-.02;FP3.eye=1.55;FP3.boxes=W.boxes;FP3.bounds=[-1,-EBI_HD+.4,ebiX(D.floors.length-1,EBI_L)+1,EBI_HD-.4];FP3.speed=2.4;FP3.surface='concrete';FP3.nav=null;FP3.lock=false;FP3.onTap=null;FP3.occ=null;FP3.noWalk=false;FP3.mv.x=FP3.mv.y=0;
+  EBI.trail=[{x:FP3.pos.x,z:FP3.pos.z}];try{SV3.cam.far=90;SV3.cam.near=.05;SV3.cam.updateProjectionMatrix()}catch(e){}SV3.exp=1.3;
+  /* 예광탄 줄(48 OWC.pool)을 이 장면으로 — 나갈 때 시내로 돌려놓는다 */try{if(typeof owcPoolInit==='function'){owcPoolInit();for(const r of OWC.pool)if(r.m){W.sc.add(r.m);r.on=false;r.m.visible=false}}}catch(e){ebiErr(e)}
+  if(!EBI.mk)EBI.mk=new Map();EBI.spots=W.spots;ebiVips();ebiSpawnFoes();ebiFloor(0);ebiTeamIn();
+  try{const id=ebiFirearm();if(id&&typeof gunEquip==='function'){GUN.sheathed=false;gunEquip(id,true)}}catch(e){ebiErr(e)}
+  ebiUI();outStat();ebiBar();SV3.step=ebiStep;
+  const P={breach:'⚡ 정면 돌파',sneak:'🤫 은밀 침투',flash:'💥 섬광탄 돌입'}[EBI.plan];outNote(`<b>${D.ico} ${D.n} — ${D.floors[0].n} 현관</b><div>${P} · 적 ${EBI.en.length}명 · 목표 💾 데이터 · 🧪 시료 · 🔓 요인 ${D.vip.length}명. 문 모서리부터 한 방씩 — 현관으로 나오면 작전을 마친다.</div>`,5200);return ''}
+function ebiFloor(fl){const W=EBI.W;if(!W)return;EBI.fl=fl;W.floors.forEach((F,i)=>{F.D.visible=i===fl});for(const a of EBI.en)if(a.h&&!a.gone)a.h.root.visible=a.fl===fl;for(const v of EBI.vip)v.h.root.visible=v.free?true:v.fl===fl;EBI.sig='~';EBI.near=[];EBI.uiT=0;EBI.focusT=0}
+function ebiStair(){const to=EBI.fl===0?1:0;EBI.n.stair++;EBI.act=null;const go=()=>{if(!EBI.on)return;ebiFloor(to);const r=EBI.W.rooms.find(q=>q.fl===to&&q.k==='stair');const dz=r?ebiDoorZ(r):-EBI_CW;const sg=dz>0?1:-1;const x=r?r.cx:ebiX(to,4.5);const zc=sg;
+    FP3.pos.set(x,0,zc);FP3.yaw=sg>0?0:Math.PI;FP3.mv.x=FP3.mv.y=0;EBI.tb+=EBI.trail.length;EBI.trail=[{x,z:zc+sg*1.2},{x,z:zc}];
+    const L=EBI.tm.map(m=>({h:m.h,o:m})).concat(EBI.vip.filter(v=>v.free).map(v=>({h:v.h,o:v})));L.forEach((f,k)=>{f.h.root.position.set(x+(k%2?.45:-.45),0,zc+sg*(1.7+Math.floor(k/2)*.55));f.h.root.visible=true;f.o.eti=EBI.tb;f.o.eq=null});for(const v of EBI.vip)if(v.free)v.fl=to;
+    const F=EBI.D.floors[to];outNote(`<b>${EBI.D.ico} ${F.n}</b><div>${F.rooms.filter(q=>q[4]!=='stair').map(q=>q[3]).join(' · ')}</div>`,2600)};if(typeof ajtFade==='function')ajtFade(go);else go()}
+function ebiClearFoes(){for(const a of EBI.en){try{a.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(a.h)}catch(e){}a.gone=1}OUT.npcs=(OUT.npcs||[]).filter(x=>!x.ebi);EBI.en=[];
+  for(const v of EBI.vip){try{v.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(v.h)}catch(e){}}EBI.vip=[];try{GUN.hits=[]}catch(e){}
+  try{if(EBI.mk){EBI.mk.forEach(s=>{if(s.parent)s.parent.remove(s)});EBI.mk.clear()}}catch(e){}const u=document.getElementById('ebiUI');if(u)u.remove()}
+function ebiPoolHome(){const W=EBI.W;try{if(typeof OWC!=='undefined'&&OWC.pool&&OUT.scene&&W)for(const r of OWC.pool)if(r.m&&r.m.parent===W.sc){OUT.scene.add(r.m);r.on=false;r.m.visible=false}}catch(e){ebiErr(e)}
+  try{if(typeof OWC!=='undefined'&&OWC.fxL&&W)OWC.fxL=OWC.fxL.filter(f=>{if(f.el&&f.el.parent===W.sc){f.el.parent.remove(f.el);try{f.el.material.dispose()}catch(e){}return false}return true})}catch(e){}}
+function ebiGunOff(){try{if(typeof GUN!=='undefined'&&GUN.on){gunHolster(true);GUN.sheathed=false}}catch(e){}}
+function ebiLeave(why){if(!EBI.on)return;const D=EBI.D;EBI.on=false;EBI.n.leave++;FP3.lock=false;FP3.noWalk=false;EBI.act=null;
+  const R={id:D.id,why,data:EBI.obj.data?1:0,smp:EBI.obj.smp?1:0,vip:why==='down'?[]:EBI.vip.filter(v=>v.free).map(v=>v.t),kills:EBI.kills,clear:why!=='down'&&EBI.en.length>0&&EBI.en.every(a=>a.dead||a.h.dead),dmg:EBI.stat.dmg};EBI.last=R;
+  const loss=Math.round((EBI.hp0-EBI.hp)*.4);let txt='';FX=[];try{if(loss>0)hurt('me',loss)}catch(e){ebiErr(e)}
+  if(why==='down'){try{const S=ebqS();if(S&&S[D.id])S[D.id].try=(S[D.id].try|0)+1;mor(-3)}catch(e){ebiErr(e)}}else{try{txt=ebqSettle(R)}catch(e){ebiErr(e)}}try{if(OUT.fx)OUT.fx.push(...FX)}catch(e){}
+  ebiClearFoes();ebiGunOff();const B=EBI.back||ebiExitPt(D);
+  const go=()=>{FP3.pos.set(B.x,0,B.z);FP3.yaw=B.yaw||0;FP3.pitch=0;FP3.eye=1.55;FP3.mv.x=FP3.mv.y=0;if(OUT.me)OUT.me.root.position.set(B.x,0,B.z);ebiTeamOut(B);ebiPoolHome();UI.screen='outside';render();try{if(typeof tmRegroup==='function')tmRegroup()}catch(e){}try{outStat()}catch(e){}
+    outNote(why==='down'?`<b>쓰러졌다 — 팀원이 끌어냈다</b><div>${D.n}에서 물러났다. 요인은 아직 안에 있다 — 몸을 추스르고 다시.${loss>0?` · 실제 체력 −${loss}`:''}</div>`:`<b>${D.ico} ${D.n} — 작전 마침</b><div>${txt||'얻은 것 없이 물러났다.'}${R.vip.length?' · 국가정보처 차량이 요인을 넘겨받았다':''}${loss>0?` · 받은 피해 ${R.dmg} → 실제 체력 −${loss}`:''}</div>`,6400);
+    try{if(R.vip.length&&!(typeof FAM!=='undefined'&&FAM.list&&FAM.list.length)&&Math.random()<(window.__ebiChaseP!=null?window.__ebiChaseP:.35))setTimeout(()=>ebiChase(D),8000)}catch(e){}};
+  if(typeof ajtFade==='function')ajtFade(go);else go()}
+/* 다른 길로 화면이 바뀌면(메뉴 · 3D 끔 등) 조용히 정리 — 보상 없이 피해만 */
+function ebiAbort(){if(!EBI.on)return;const D=EBI.D;EBI.on=false;EBI.n.abort++;EBI.act=null;FP3.lock=false;FP3.noWalk=false;FP3.eye=1.55;try{FX=[];const loss=Math.round((EBI.hp0-EBI.hp)*.4);if(loss>0)hurt('me',loss);if(OUT.fx)OUT.fx.push(...FX)}catch(e){ebiErr(e)}
+  ebiClearFoes();ebiGunOff();const B=EBI.back||ebiExitPt(D);try{FP3.pos.set(B.x,0,B.z);FP3.yaw=B.yaw||0;if(OUT.me)OUT.me.root.position.set(B.x,0,B.z)}catch(e){}ebiTeamOut(B);ebiPoolHome();try{if(OUT.on&&typeof tmRegroup==='function')tmRegroup()}catch(e){}}
+/* 요인을 데리고 나오면 35%: 추격조(275) — 가족이 함께 있으면 오지 않는다 */
+function ebiChase(D){try{if(!OUT.on||UI.screen!=='outside'||EBI.on||OUT.enc||typeof sfqStart!=='function'||typeof SFQ==='undefined'||SFQ.sq||(typeof IS!=='undefined'&&IS.on))return false;if(typeof FAM!=='undefined'&&FAM.list&&FAM.list.length)return false;if(typeof sfqOn==='function'&&!sfqOn())return false;
+  const site=typeof sfqSite==='function'?sfqSite():null;if(!site)return false;const fk=D.fk==='kpa'?'kpa':'tw';outNote(`<b>📻 추격조 — 요인을 되찾으러 온다</b><div>«${SFQ_F[fk].sh}» 무전이 잡혔다. 엄폐물부터 찾는다.</div>`,3200);
+  setTimeout(()=>{try{if(OUT.on&&UI.screen==='outside'&&!EBI.on&&!SFQ.sq&&!(typeof IS!=='undefined'&&IS.on)&&sfqStart(fk,site,{seed:7}))EBI.n.chase++}catch(e){ebiErr(e)}},2600);return true}catch(e){ebiErr(e);return false}}
+/* ---------- 섬광탄: 앞쪽 6m 안 문으로 이어진 방(없으면 내가 선 방) ---------- */
+function ebiFlash(){if(!EBI.on||EBI.fb<=0)return false;EBI.fb--;EBI.n.flash++;const p=FP3.pos;const fx=-Math.sin(FP3.yaw),fz=-Math.cos(FP3.yaw);const me=ebiRoomAt(p.x,p.z);let room=null,bd=1e9;
+  for(const r of EBI.W.rooms){if(r.fl!==EBI.fl||r.k==='stair'||r===me)continue;const dx=r.cx-p.x,dz=ebiDoorZ(r)-p.z;const d=Math.hypot(dx,dz);if(d>6||(dx*fx+dz*fz)/(d||1)<.2)continue;if(d<bd){bd=d;room=r}}if(!room&&me&&me.k!=='stair')room=me;
+  const tgt=room?{x:room.cx,z:(room.z0+room.z1)/2}:{x:p.x+fx*5,z:p.z+fz*5};let n=0;
+  for(const a of EBI.en){if(a.fl!==EBI.fl||a.dead||a.h.dead)continue;const q=a.h.root.position;const inR=room&&ebiRoomAt(q.x,q.z)===room;const t=inR?4:Math.hypot(q.x-tgt.x,q.z-tgt.z)<7?1.5:0;if(t>0){a.stunT=Math.max(a.stunT,t);a.st='stun';n++}}EBI.n.stun+=n;
+  try{SND.boom(false,.35);SND.tone(2600,.5,'sine',.08)}catch(e){}try{owcImpact(new T.Vector3(tgt.x,1,tgt.z),'#ffffff',null)}catch(e){}const fl=$('#sv3Flash');if(fl){fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}ebiAlarm(EBI.fl,tgt.x,tgt.z);
+  toast(n?`💥 섬광탄${room?' — '+room.n:''} — ${n}명이 눈을 감싸 쥐었다`:`💥 섬광탄${room?' — '+room.n:''} — 아무도 없었다`,1700);EBI.uiT=0;return true}
+/* ---------- 할 일 ---------- */
+function ebiDo(c){if(!c||!EBI.on)return;if(c.k==='out'){EBI.act=null;ebiLeave('exit');return}if(c.k==='stair'){ebiStair();return}
+  if(c.k==='server'){if(EBI.obj.data){toast('💾 이미 내려받았다',1200);return}if(EBI.obj.dl>=0){toast('💾 내려받는 중…',1000);return}EBI.obj.dl=0;EBI.n.dl++;ebiAlarm(EBI.fl,c.x,c.z);ebiReinf(c.fl);outNote('<b>💾 데이터 내려받기 — 18초</b><div>경보가 울렸다. 계단 쪽에서 증원이 온다 — 서버 방을 지킨다.</div>',3600);return}
+  if(c.k==='cold'){if(EBI.obj.smp){toast('🧪 시료는 챙겼다',1200);return}EBI.act={k:'cold',t:0,dur:2,x:FP3.pos.x,z:FP3.pos.z,n:'🧪 시료 상자 챙기는 중'};return}
+  if(c.k==='cell'){const cl=EBI.W.cells.find(q=>q.fl===EBI.fl);if(!cl||cl.open){toast('🔓 문은 열려 있다',1000);return}EBI.act={k:'cell',t:0,dur:4,x:FP3.pos.x,z:FP3.pos.z,n:'🔓 감금실 문 따는 중',cell:cl};return}
+  if(c.k==='loot'){if(EBI.en.some(a=>a.fl===EBI.fl&&!a.dead&&!a.h.dead)){toast('🔫 이 층에 적이 남아 있다',1200);return}if(c.used){toast('🔫 이미 챙겼다',1000);return}c.used=1;EBI.n.loot++;let am='556';try{am=q13Am()}catch(e){}try{gunAmmoAdd(am,40);gunAmmoUI()}catch(e){}toast('🔫 탄약 상자 — 탄 40',1600);return}}
+function ebiReinf(fl){const W=EBI.W;const r=W.rooms.find(q=>q.fl===fl&&q.k==='stair');if(!r)return;const n=2+(Math.random()<.5?1:0);const dz=ebiDoorZ(r);
+  for(let i=0;i<n;i++){const a=ebiFoe(i?'gun':'rush',EBI.D.fk==='kpa'?'증원 · 잿빛 매':'증원 · 저녁 그림자',40+i,r.cx+(i-1)*.7,dz+(r.side==='N'?-1.8:1.8),0,fl,r,{st:'hunt',pose:'run'});if(a){a.pathT=1.2+i*1.1;EBI.reinf++}}EBI.n.reinf+=n}
+function ebiActStep(dt){const A=EBI.act;if(!A)return;if(Math.hypot(FP3.pos.x-A.x,FP3.pos.z-A.z)>.9){EBI.act=null;toast('움직여서 끊겼다',900);return}A.t+=dt;if(A.t<A.dur)return;EBI.act=null;
+  if(A.k==='cold'){EBI.obj.smp=1;EBI.n.smp++;try{SND.tone(660,.12,'sine',.05);SND.tone(880,.14,'sine',.05,.1)}catch(e){}outNote('<b>🧪 시료 상자를 챙겼다</b><div>냉장 상자째 — 백신 연구에 쓴다.</div>',3000)}
+  if(A.k==='cell'){EBI.obj.cell=1;ebiCellOpen(A.cell)}EBI.uiT=0}
+/* ---------- 화면 ---------- */
+function ebiUI(){let el=$('#ebiUI');if(!EBI.on){if(el)el.remove();return}if(!SV3.el)return;if(!el){el=document.createElement('div');el.id='ebiUI';el.className='aw-ui';SV3.el.appendChild(el);
+    el.innerHTML=`<div class="aw-top"><b id="ebiT"></b><span id="ebiC"></span><i class="aw-hp"><i id="ebiHp"></i></i><em id="ebiHpN"></em></div><div class="ebi-obj" id="ebiObj"></div><div class="aw-btns"><button class="aw-b" data-ebi="cr" id="ebiCr"><b>⤓</b><span>숙이기</span></button><button class="aw-b" data-ebi="fb" id="ebiFb" hidden><b>💥</b><span id="ebiFbN"></span></button></div><div class="aw-hit" id="ebiHit"></div><div class="aw-tip" id="ebiTip"></div>`}
+  const D=EBI.D;const live=EBI.en.filter(a=>!a.dead&&!a.h.dead);const here=live.filter(a=>a.fl===EBI.fl).length;const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+  set('#ebiT',`${D.ico} ${D.sh} · ${D.floors[EBI.fl].n}`);set('#ebiC',`적 ${here}${live.length>here?` · 다른 층 ${live.length-here}`:''}`);set('#ebiHpN',String(Math.max(0,Math.round(EBI.hp))));
+  const hp=$('#ebiHp');if(hp){const w=Math.max(0,EBI.hp)+'%';if(hp.style.width!==w){hp.style.width=w;hp.style.background=EBI.hp<30?'#e0503a':EBI.hp<60?'#e6a23a':'#2ccf7c'}}
+  const dl=EBI.obj.data?'💾 ✔':EBI.obj.dl>=0?`💾 ${Math.round(EBI.obj.dl*100)}%`:'💾 데이터';const vf=EBI.vip.filter(v=>v.free).length;set('#ebiObj',`${dl} · ${EBI.obj.smp?'🧪 ✔':'🧪 시료'} · 🔓 요인 ${vf}/${EBI.vip.length}${EBI.cleared?' · 🏳 장악':''}`);
+  const fb=$('#ebiFb');if(fb){fb.hidden=EBI.plan!=='flash';set('#ebiFbN',`섬광 ${EBI.fb}`);fb.classList.toggle('on',EBI.fb>0)}const c=$('#ebiCr');if(c)c.classList.toggle('on',EBI.cr);
+  const A=EBI.act;set('#ebiTip',A?`${A.n} — ${Math.max(0,A.dur-A.t).toFixed(1)}초(움직이면 끊긴다)`:EBI.focusT>0?'⚡ 집중 — 적의 조준이 느리다':EBI.plan==='sneak'&&!EBI.alarm[EBI.fl]&&here?'🤫 아직 들키지 않았다 — 등 뒤로 다가가라':here?'문 모서리에서 — 들어오는 문을 겨눈다':'이 층은 조용하다 — 목표를 챙긴다')}
+function ebiMarks(){const acts=$('#oActs');if(!acts)return;const p=FP3.pos;const sc=SV3.scene;const seen=new Set();
+  EBI.spots.forEach(c=>{if(c.fl!==EBI.fl)return;c.d=Math.hypot(c.x-p.x,c.z-p.z);if(c.d>12||c.d<.6)return;seen.add(c.id);let s=EBI.mk.get(c.id);if(!s||s.parent!==sc){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,false),transparent:true,depthWrite:false,fog:false}));s.scale.set(.34,.34,1);s.renderOrder=5;sc.add(s);EBI.mk.set(c.id,s)}s.position.set(c.x,1.45,c.z);s.visible=true});
+  EBI.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});if(OUT.enc||OUT.busy){if(acts.innerHTML)acts.innerHTML='';EBI.sig='';return}
+  const near=EBI.spots.filter(c=>c.fl===EBI.fl&&c.d<c.r).sort((a,b)=>a.d-b.d).slice(0,2);EBI.near=near;const sig=near.map(c=>c.id+ebiSub(c)).join('|');if(sig===EBI.sig)return;EBI.sig=sig;
+  acts.innerHTML=near.map((c,i)=>`<button class="fr-act" data-ebi="act" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${ebiSub(c)}</small></span></button>`).join('')}
+function ebiSub(c){if(c.k==='out'){const f=EBI.vip.filter(v=>v.free).length;const g=`${EBI.obj.data?'💾 ':''}${EBI.obj.smp?'🧪 ':''}${f?`요인 ${f} `:''}`.trim();return `${g||'아직 얻은 것 없음'} · 정산`}if(c.k==='server')return EBI.obj.data?'내려받음':EBI.obj.dl>=0?`${Math.round(EBI.obj.dl*100)}%`:c.s;if(c.k==='cold')return EBI.obj.smp?'챙김':c.s;
+  if(c.k==='cell'){const cl=EBI.W.cells.find(q=>q.fl===EBI.fl);return cl&&cl.open?'열림':c.s}if(c.k==='loot')return c.used?'챙김':c.s;return c.s||''}
+function ebiBar(){const b=$('#ebiBar');if(!b||!EBI.D)return;const H=Math.max(0,OUT.h);const html=`<span class="fr-h${OUT.timed&&H<=1?' low':''}">⏱ ${OUT.timed?`남은 외출 ${H.toFixed(1)}h`:'걷기 무제한'}</span><span>${EBI.D.ico} <b>${EBI.D.sh} ${EBI.D.floors[EBI.fl].n}</b></span>`;if(b._h!==html){b._h=html;b.innerHTML=html}}
+/* ---------- 매 프레임 ---------- */
+function ebiStep(dt){if(!OUT.on||!EBI.on)return;EBI.t+=dt;const busy=OUT.enc||OUT.busy;if(!busy){const run=Math.hypot(FP3.mv.x,FP3.mv.y)>.7&&!EBI.cr;FP3.speed=(run?4:2.2)*(EBI.cr?.6:1);FP3.step(dt)}else{FP3.mv.x=FP3.mv.y=0;FP3.step(0)}
+  EBI.crK+=((EBI.cr?1:0)-EBI.crK)*Math.min(1,dt*9);FP3.eye=1.55-.62*EBI.crK;
+  try{if(typeof GUN!=='undefined'){if(GUN.on)gunStep(dt);else{if(GUN.eq&&!GUN.sheathed&&gunFpOk()&&!busy&&G.eq===GUN.eq)gunEquip(GUN.eq,true);if(typeof gunFxStep==='function')gunFxStep(dt)}}}catch(e){ebiErr(e)}
+  /* ⚡ 정면 돌파: 적이 있는 방에 처음 들어서면 2초 집중 */const rm=ebiRoomAt(FP3.pos.x,FP3.pos.z);if(rm){const key=rm.fl+'_'+rm.side+rm.a;if(!EBI.rooms[key]){EBI.rooms[key]=1;if(EBI.plan==='breach'&&EBI.en.some(a=>a.fl===rm.fl&&!a.dead&&!a.h.dead&&ebiRoomAt(a.h.root.position.x,a.h.root.position.z)===rm)){EBI.focusT=2;EBI.n.focus++;EBI.uiT=0}}}if(EBI.focusT>0)EBI.focusT-=dt;
+  for(const a of EBI.en){if(!EBI.on)return;try{ebiFoeStep(a,dt)}catch(e){ebiErr(e)}}if(!EBI.on)return;
+  try{ebiFollow(dt)}catch(e){ebiErr(e)}try{ebiTeamFire(dt)}catch(e){ebiErr(e)}try{ebiFoeTeam(dt)}catch(e){ebiErr(e)}try{ebiActStep(dt)}catch(e){ebiErr(e)}
+  for(const v of EBI.vip){if(v.free||v.fl!==EBI.fl)continue;try{v.h.update(dt)}catch(e){}v.sayT-=dt;if(v.sayT<=0&&Math.hypot(v.h.root.position.x-FP3.pos.x,v.h.root.position.z-FP3.pos.z)<6){v.sayT=14;try{bubSay(v.h,`${v.t}: 여기요! 문 좀 열어 주세요!`,2.6,'')}catch(e){}}}
+  if(EBI.obj.dl>=0&&!EBI.obj.data){EBI.obj.dl=Math.min(1,EBI.obj.dl+dt/18);if(EBI.obj.dl>=1){EBI.obj.data=1;try{SND.tone(660,.12,'sine',.05);SND.tone(990,.16,'sine',.05,.12)}catch(e){}outNote('<b>💾 데이터를 모두 내려받았다</b><div>통신 일지 · 배치도 · 연락망 — 정보과가 검증한다.</div>',3200)}}
+  if(!EBI.cleared&&EBI.en.length&&EBI.en.every(a=>a.dead||a.h.dead)){EBI.cleared=1;outNote(`<b>🏳 ${EBI.D.sh} — 적을 모두 무력화했다</b><div>남은 목표를 챙겨 현관으로 나간다. 장악한 기지는 4턴 동안 우리가 쥔다.</div>`,4200)}
+  try{if(typeof bubStep==='function')bubStep(dt)}catch(e){}
+  EBI.uiT-=dt;if(EBI.uiT<=0){EBI.uiT=.25;ebiUI();ebiMarks();ebiBar()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ebi]');if(!b)return;e.preventDefault();e.stopPropagation();if(!EBI.on)return;const k=b.dataset.ebi;try{
+  if(k==='act'){if(!OUT.enc&&!OUT.busy)ebiDo((EBI.near||[])[+b.dataset.i]);return}if(k==='cr'){EBI.cr=!EBI.cr;EBI.uiT=0;return}if(k==='fb'){ebiFlash();return}}catch(x){ebiErr(x)}},true);
+SV3.screens.push('ebq');SV3.views=Object.assign(SV3.views||{},{ebq:vEbq3});
+/* ---------- 총: 이 화면의 적만 맞는다 · 벽 · 가구 · 쇠창살이 총알을 막는다 · 총성은 시내로 새지 않는다 ---------- */
+function ebiInScene(h){try{let o=h&&h.root;const sc=EBI.W&&EBI.W.sc;while(o){if(o===sc)return true;o=o.parent}}catch(e){}return false}
+(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(){const r=b.apply(this,arguments);try{if(EBI.on&&GUN.hitMap){const L=[],M=new Map();GUN.hitMap.forEach((t,m)=>{if(t&&t.a&&t.a.ebi&&t.kind==='en'&&ebiInScene(t.h)){L.push(m);M.set(m,t)}});GUN.hits=L;GUN.hitMap=M}}catch(e){ebiErr(e)}return r}})();
+(function(){const b=window.gunNoise;if(typeof b!=='function')return;window.gunNoise=function(){if(EBI.on)return 0;return b.apply(this,arguments)}})();
+(function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(o,d,maxD){if(!EBI.on||!EBI.W)return b.apply(this,arguments);gunHitList();GUN.ray=GUN.ray||new T.Raycaster();GUN.ray.set(o,d);GUN.ray.far=maxD;let best=null,bd=maxD;
+  try{const hs=GUN.ray.intersectObjects(GUN.hits,false);for(const h of hs){const t=GUN.hitMap.get(h.object);if(!t||t.h.dead)continue;best={pt:h.point,tgt:t,d:h.distance};bd=h.distance;break}}catch(e){}
+  const W=EBI.W;const [i0,i1]=W.fb[EBI.fl]||[0,W.boxes.length];for(let i=i0;i<i1;i++){const t=aptwRayBox(o,d,W.boxes[i]);if(t!=null&&t>.04&&t<bd){bd=t;best={pt:o.clone().addScaledVector(d,t),wall:1,inside:1,d:t}}}
+  for(const c of W.cells){if(c.fl!==EBI.fl||c.open)continue;const t=aptwRayBox(o,d,c.gb);if(t!=null&&t>.04&&t<bd){bd=t;best={pt:o.clone().addScaledVector(d,t),wall:1,inside:1,d:t}}}return best}})();
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){const r=b.apply(this,arguments);try{if(EBI.on&&r){EBI.noiseT=EBI.t;const W0=gunW();if(W0&&W0.quiet)ebiNoise(FP3.pos.x,FP3.pos.z,4);else if(!EBI.alarm[EBI.fl])ebiAlarm(EBI.fl,FP3.pos.x,FP3.pos.z)}}catch(e){ebiErr(e)}return r}})();
+/* 숙이면 총 화면 눈높이도 0.62m 내려간다(101과 같다) */
+(function(){const b=window.gunStep;if(typeof b!=='function')return;window.gunStep=function(dt){const r=b.apply(this,arguments);try{if(EBI.on&&GUN.on&&GUN.fp&&SV3.cam&&EBI.crK>.01){SV3.cam.position.y-=.62*EBI.crK;SV3.cam.updateMatrixWorld(true)}}catch(e){ebiErr(e)}return r}})();
+/* 탄착 · 피 · 총구 불꽃 조각(49 → 시내 장면)을 이 장면으로 */
+for(const fn of ['owcImpact','owcBlood','owcNpcFlash']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const L=(typeof OWC!=='undefined'&&OWC.fxL)||null;const n0=L?L.length:0;const r=b.apply(this,arguments);
+  try{if(EBI.on&&EBI.W&&OWC.fxL===L&&L){const sc=EBI.W.sc;for(let i=n0;i<L.length;i++){const f=L[i];if(f&&f.el&&f.el.parent!==sc){sc.add(f.el);EBI.n.fx++}}}}catch(e){ebiErr(e)}return r}})()}
+/* 3D가 꺼졌거나 다른 길로 화면이 바뀌면 정리 */
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){try{if(UI.screen==='ebq'&&!SV3.handles('ebq')){ebiAbort();UI.screen=OUT.on?'outside':'shelter'}else if(EBI.on&&UI.screen!=='ebq')ebiAbort()}catch(e){ebiErr(e)}return b.apply(this,arguments)}})();
+try{if(typeof HS_ROOTS!=='undefined'&&!HS_ROOTS.includes('#ebiUI'))HS_ROOTS.push('#ebiUI')}catch(e){}
+/* ---------- 모양(폰 가로) ---------- */
+try{const st=document.createElement('style');st.textContent=`.ebi-obj{position:absolute;left:10px;top:142px;padding:4px 9px;border-radius:10px;background:rgba(10,12,16,.66);border:1px solid rgba(255,190,120,.35);color:#f1efe9;font:700 11.5px var(--sans,system-ui);pointer-events:none;white-space:nowrap}
+@media (max-height:420px){.ebi-obj{top:126px}}
+/* 총을 든 1인칭: 할 일 버튼(65 기본 right 10px)이 오른쪽 숙이기 · 섬광 단추 줄과 겹치지 않게 그 왼쪽으로 */.sv3.ebq-on.gun-fp .fr-acts{right:78px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
