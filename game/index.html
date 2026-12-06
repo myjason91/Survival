@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.56';
+const APP_VER='20.57';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -40471,6 +40471,164 @@ function shhFit(){try{if(typeof UI==='undefined'||UI.screen!=='shelter')return f
 for(const fn of ['freeApply','freeStatus','freeBar']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);shhClean();shhFit();return r}})()}
 (function(){const b=window.setScreen;if(typeof b!=='function')return;window.setScreen=function(s){const r=b.apply(this,arguments);if(s==='shelter'){shhClean();for(const t of [120,600,1500])setTimeout(()=>{if(UI.screen==='shelter')shhFit()},t)}return r}})();
 addEventListener('resize',()=>{setTimeout(()=>{shhFit()},260)});
+
+/* ===================== 268 · v20.57 📈 지루함 지표 — 빈 시간 · 같은 교전 연달아 · 메뉴 시간 · 그만두기 직전 60초 · 딜레마 노출 ===================== */
+/* 사용자 요청(2026-12-06 13:32): "제안부문 전부 개선 부탁드립니다" — 제안 ① '지루함 계측'
+   13:31 사용자가 보낸 플레이 기록을 보니 161 '어디서 노는지 · 그만둔 곳 · 딜레마 선택'이 이미 있었다 → 새로 만들지 않고 빠진 지표만 더한다
+   · 빈 시간: 밖(시내 · 역 구역)에서 교전 · 돌발 사건 · 카드 · 메뉴가 아니고, 30초 넘게 아무 '일'(교전 시작/끝 · 내 사격 · 다침 · 돌발 사건 · 물건 얻고 잃기 · 카드 · 상호작용)이 없던 시간
+     → 밖 시간 중 비율 · 가장 긴 구간 · 2분 넘게 빈 구간 수 (30초까지는 걷는 중으로 보고 빼지 않는다 — 30초가 넘는 순간부터 그 30초도 함께 센다)
+   · 같은 교전 연달아: 교전이 끝날 때 종류를 이어 본다 — 가장 길게 이어진 종류 · 바로 앞과 같은 종류였던 비율
+   · 메뉴 · 카드 시간: 밖에서 지도 · 카드 · 판(설정 · 가방 · 현황판 · 각종 …Panel)이 열린 시간
+   · 그만두기 직전 60초: 교전 중 · 진 직후(2분 안) · 돌발 사건 · 메뉴 · 빈 시간 · 그 밖 · 대피소(밖이 아닐 때)
+   · 딜레마: 나옴 · 마주함(카드) · 고름 · 놓침 — 시내 / 역 구역(269) · 마지막 딜레마 뒤 밖 시간
+   이 기기에만 저장(sg.brl) · 네트워크 전송 없음 · 개인정보 없음 · 설정 '플레이 기록' 끔이면 쌓지 않음 · '기록 지우기'로 함께 지움 · 자동 점검(webdriver)은 문 __brlTest일 때만 */
+const BRL={err:0,act:0,shot:0,hurt:0,loss:-1e9,ring:[],idle:0,area:null,now:0};
+function brlErr(e){BRL.err++;if(BRL.err<4)try{console.error('[268]',e)}catch(x){}}
+function brlOn(){try{if(navigator.webdriver&&!window.__brlTest)return false;return store.get('sg.plog',true)!==false}catch(e){return false}}
+function brlBlank(){return {v:1,since:new Date().toISOString().slice(0,10),out:{town:0,anx:0},idle:{town:0,anx:0},long:0,n2m:0,menu:0,rep:{last:'',lastN:'',run:0,max:0,maxN:'',same:0,n:0},quit:{},dlm:{town:{offer:0,meet:0,pick:0,miss:0},anx:{offer:0,meet:0,pick:0,miss:0}},dlmAt:-1}}
+function brlLoad(){let D=null;try{D=store.get('sg.brl',null)}catch(e){}if(!D||D.v!==1)D=brlBlank();return D}
+BRL.D=brlLoad();
+function brlSave(){try{store.set('sg.brl',BRL.D)}catch(e){}}
+function brlT(){return BRL.now}
+function brlMark(){BRL.act=BRL.now}
+/* 지금 있는 곳(밖만): 역 구역 · 시내(운전 · 드론 · 아파트 전투 · 열차는 빼고 센다) */
+function brlArea(){try{if(typeof OUT==='undefined'||!OUT.on)return null;if(typeof ANX!=='undefined'&&ANX.on){if(typeof TRN!=='undefined'&&TRN.ride)return null;return'anx'}if(OUT.drv)return null;if(typeof DFR!=='undefined'&&DFR.B)return null;if(typeof APT!=='undefined'&&APT.on)return null;return'town'}catch(e){return null}}
+const BRL_MENU=['bagOv','orgOv','rvlOv','wstOv','infOv','znOv'];
+function brlMenu(){try{if(OUT.mapOpen)return true;const s=document.getElementById('set84');if(s&&!s.hidden&&s.offsetParent!==null)return true;const el=typeof SV3!=='undefined'&&SV3.el;if(!el)return false;for(const p of el.querySelectorAll('[id$="Panel"]'))if(p.offsetParent!==null&&!p.hidden)return true;for(const id of BRL_MENU){const p=document.getElementById(id);if(p&&!p.hidden&&p.offsetParent!==null)return true}return false}catch(e){return false}}
+function brlFight(){try{if(typeof IS!=='undefined'&&IS.on)return true;if(typeof OWC!=='undefined'&&OWC.on)return true;if(typeof US!=='undefined'&&US.cur)return true;if(typeof SPY!=='undefined'&&SPY.chase)return true;return BRL.now-BRL.shot<20||BRL.now-BRL.hurt<20}catch(e){return false}}
+function brlEvent(){try{return typeof EVD!=='undefined'&&!!EVD.cur&&!(typeof ANX!=='undefined'&&ANX.on)}catch(e){return false}}
+/* 1초마다: 상태 한 칸(그만두기 직전 60초용) · 빈 시간 · 메뉴 시간 */
+function brlTick(){BRL.now+=1;if(!brlOn())return;const D=BRL.D;const a=brlArea();let st='off';
+  if(a){D.out[a]=(D.out[a]||0)+1;const menu=brlMenu()||!!OUT.enc;const fight=brlFight();const ev=brlEvent();if(OUT.enc||OUT.busy)brlMark();
+    if(fight){st='fight';brlMark()}else if(menu){st='menu';D.menu++;brlMark()}else if(ev){st='event'}else st='move';
+    const quiet=st==='move'&&BRL.now-BRL.act>30;if(quiet){if(BRL.idle===0){BRL.idle=30;D.idle[a]=(D.idle[a]||0)+30}else{BRL.idle++;D.idle[a]=(D.idle[a]||0)+1}st='idle'}else brlIdleEnd();
+    if(st==='event')brlMark()}else brlIdleEnd();
+  BRL.area=a;BRL.ring.push(st);if(BRL.ring.length>60)BRL.ring.shift();if(BRL.now%15===0)brlSave()}
+function brlIdleEnd(){if(BRL.idle>0){const D=BRL.D;if(BRL.idle>D.long)D.long=BRL.idle;if(BRL.idle>=120)D.n2m++;BRL.idle=0}}
+/* 교전 끝: 종류 잇기 · 진 시각 */
+function brlFightEnd(k,nm,win){if(!brlOn()||!k)return;const R=BRL.D.rep;R.n++;if(R.last===k){R.run++;R.same++}else{R.last=k;R.lastN=nm||k;R.run=1}if(R.run>R.max){R.max=R.run;R.maxN=nm||k}if(!win)BRL.loss=BRL.now;brlMark();brlSave()}
+/* 그만둘 때: 직전 60초를 한 낱말로 */
+function brlQuitWhy(){const L=BRL.ring;if(!BRL.area&&(!L.length||L[L.length-1]==='off'))return'shelter';if(L.includes('fight'))return'fight';if(BRL.now-BRL.loss<120)return'lost';if(L.includes('event'))return'event';const m=L.filter(s=>s==='menu').length;if(m>=L.length/2&&m>0)return'menu';if(BRL.idle>=30)return'idle';return'other'}
+function brlQuit(){if(!brlOn())return;const w=brlQuitWhy();const D=BRL.D;D.quit[w]=(D.quit[w]||0)+1;brlIdleEnd();brlSave()}
+/* 딜레마: kind = offer · meet · pick · miss / area = town · anx */
+function brlDlm(kind,area){if(!brlOn())return;const D=BRL.D;const A=D.dlm[area]||(D.dlm[area]={offer:0,meet:0,pick:0,miss:0});A[kind]=(A[kind]||0)+1;if(kind==='offer')D.dlmAt=(D.out.town||0)+(D.out.anx||0);brlMark();brlSave()}
+(function(){setInterval(()=>{try{if(document.visibilityState==='visible')brlTick()}catch(e){brlErr(e)}},1000);
+  document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden')brlQuit()}catch(e){brlErr(e)}});window.addEventListener('pagehide',()=>{try{brlSave()}catch(e){}})})();
+/* 일 표시(빈 시간 끊기) */
+for(const fn of ['isStart','evFire','evEnd','res','gunShoot','isHurt']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);try{if(fn==='gunShoot')BRL.shot=BRL.now;else if(fn==='isHurt')BRL.hurt=BRL.now;brlMark()}catch(e){}return r}})()}
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){let k='',nm='';try{if(typeof IS!=='undefined'&&IS.on){k='is_'+IS.k;nm=(IS.o&&IS.o.nm)||IS.k}}catch(e){}const r=b.apply(this,arguments);try{if(k)brlFightEnd(k,nm,why==='win')}catch(e){brlErr(e)}return r}})();
+(function(){const b=window.owcEnd;if(typeof b!=='function')return;window.owcEnd=function(win){let k='';try{if(typeof OWC!=='undefined'&&OWC.on&&!OWC.done)k=OWC.k||''}catch(e){}const r=b.apply(this,arguments);try{if(k)brlFightEnd('owc_'+k,(typeof OWC_E!=='undefined'&&OWC_E[k]&&OWC_E[k].n)||k,!!win)}catch(e){brlErr(e)}return r}})();
+/* 시내 딜레마(160): 무전으로 나옴 · 카드 · 놓침 · 고름 */
+try{if(typeof EVK!=='undefined')for(const k of Object.keys(EVK)){if(k.indexOf('dlm_')!==0)continue;const E=EVK[k];for(const [fn,kind] of [['announce','offer'],['engage','meet'],['miss','miss']]){const b=E[fn];if(typeof b!=='function')continue;E[fn]=function(){const r=b.apply(this,arguments);try{brlDlm(kind,'town')}catch(e){}return r}}}}catch(e){brlErr(e)}
+(function(){const b=window.dlmPick;if(typeof b!=='function')return;window.dlmPick=function(){const r=b.apply(this,arguments);try{brlDlm('pick','town')}catch(e){}return r}})();
+/* ---------- 보여 주기 ---------- */
+function brlPct(a,b){return b>0?Math.round(a/b*100):0}
+function brlMin(s){return s<60?Math.round(s)+'초':(Math.round(s/6)/10)+'분'}
+const BRL_Q={fight:'교전 중',lost:'진 직후',event:'돌발 사건',menu:'메뉴',idle:'빈 시간',other:'그 밖',shelter:'대피소'};
+function brlLines(){const D=BRL.D;const ot=D.out.town||0,oa=D.out.anx||0,all=ot+oa;const it=D.idle.town||0,ia=D.idle.anx||0;const R=D.rep;const Q=Object.keys(BRL_Q).filter(k=>D.quit[k]).map(k=>`${BRL_Q[k]} ${D.quit[k]}`).join(' · ')||'아직 없음';
+  const dl=a=>{const A=D.dlm[a]||{};return `나옴 ${A.offer|0} · 마주함 ${A.meet|0} · 고름 ${A.pick|0} · 놓침 ${A.miss|0}`};const since=D.dlmAt>=0?brlMin(all-D.dlmAt):'—';
+  return {head:`${clean(D.since,12)}부터 · 밖 ${brlMin(all)}`,
+    idle:`빈 시간(30초 넘게 아무 일 없음): 시내 ${brlPct(it,ot)}%(${brlMin(it)}) · 역 구역 ${brlPct(ia,oa)}%(${brlMin(ia)}) · 가장 긴 ${brlMin(D.long)} · 2분 넘게 빈 구간 ${D.n2m}회`,
+    menu:`메뉴 · 카드: ${brlMin(D.menu)}(밖 시간의 ${brlPct(D.menu,all)}%)`,
+    rep:`같은 교전 연달아: 가장 길게 ${R.max}번(${clean(R.maxN||'—',20)}) · 바로 앞과 같은 종류 ${brlPct(R.same,Math.max(1,R.n-1))}%(교전 ${R.n}번)`,
+    quit:`그만두기 직전 60초: ${Q}`,
+    dlm:`딜레마: 시내 ${dl('town')} / 역 구역 ${dl('anx')} · 마지막 딜레마 뒤 밖 ${since}`}}
+(function(){const b=window.plogText;if(typeof b!=='function')return;window.plogText=function(){let t=b.apply(this,arguments);try{const L=brlLines();t+=`\n[지루함 지표 v20.57] ${L.head}\n${L.idle}\n${L.menu}\n${L.rep}\n${L.quit}\n${L.dlm}`}catch(e){brlErr(e)}return t}})();
+(function(){const b=window.plogShow;if(typeof b!=='function')return;window.plogShow=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('set84');const row=o&&o.querySelector('.s84 .row');if(!row)return r;const L=brlLines();
+  row.insertAdjacentHTML('beforebegin',`<div class="s4-sec pst-sec">지루함 지표 <small class="mut">v20.57 · ${L.head}</small></div><p class="s4-p small">${L.idle}</p><p class="s4-p small">${L.menu}</p><p class="s4-p small">${L.rep}</p><p class="s4-p small">${L.quit}</p><p class="s4-p small">${L.dlm}</p>`)}catch(e){brlErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3=plogwipe]');if(!b)return;try{BRL.D=brlBlank();brlSave()}catch(x){}},true);
+
+/* ===================== 269 · v20.57 ⚖ 딜레마가 실제로 나오게 · 판돈이 보이게 ===================== */
+/* 사용자 요청(2026-12-06 13:32): "제안부문 전부 개선 부탁드립니다" — 제안 ④ '판돈 설계: 가족 원칙은 그대로, 되돌릴 수 없는 선택으로 긴장'
+   근거(사용자 플레이 기록 13:31): 10판 · 472분에 딜레마 선택 1번(물탱크 독 소문)
+   원인 ① 시내 딜레마(160 · 10종)는 돌발 감독(57)이 90~380m 밖 자리에 띄우고 110~240초 안에 가야 카드가 나온다 — 그 사이 교전(치안대 추격 등)이 시작되면 감독이 멈추고(evBlock),
+          가지 못한 딜레마는 '놓침'으로 그 판에서 사라진다
+        ② 감독은 역 구역(플레이 37%)에서 돌지 않는다 — 역 구역은 걸음 함수가 따로다(155 anxStep)
+   고침 ① 시내 딜레마 자리를 40~160m로 당기고(자리가 없으면 예전 범위) 시간 한도를 150초 + 거리/2.2(최대 260초)로
+        ② 시내에서 싸우지 않고 사건도 없는 시간이 5분 쌓이도록 딜레마가 안 나오면 딜레마 무게 ×12 · 다음 돌발까지 15초(딜레마가 나오면 다시 0부터)
+        ③ 역 구역 딜레마 4종(새 · 카드만 — 그 자리에서 사람이 말을 건다): 역 구역에서 싸우지 않은 시간 4분마다 한 번 · 25초 넘게 총을 쏘거나 다치지 않았을 때만
+           먼저 '🗣 누가 말을 건다 [듣기] [나중에]' — 듣기를 누르면 카드, 나중에 · 그냥 두면 2분 뒤 다시(소모되지 않는다)
+        ④ 판돈이 보이게: 딜레마 카드 머리에 '되돌릴 수 없다' · 돌발 현황판에 '⏳ 돌아올 결과'(어떤 선택 · 몇 시간 뒤) · '돌아온 결과' 최근 5개
+   지킨 선: 가상 인물 · 실존 기관 없음 · 가족 · 아이는 해를 입지 않는다 · 폭력 없음(교육용 모드에서도 나온다) · 한 판에 같은 딜레마는 한 번(160과 같은 장부 G.dlm.seen)
+   끄기: 설정 '딜레마'(sg.dilemma — 160과 같은 스위치) · 자동 점검(webdriver)은 문 __dl2Test(160의 __dlmTest도 함께)일 때만 */
+const DL2={err:0,town:0,anx:0,boost:false,ask:null,askT:0,shotT:-1e9,hurtT:-1e9,n:{boost:0,ask:0,open:0,pick:0,later:0}};
+const DL2_GAP=300,DL2_AGAP=240,DL2_RE=120;
+function dl2Err(e){DL2.err++;if(DL2.err<5)try{console.error('[269]',e)}catch(x){}}
+function dl2On(){try{if(navigator.webdriver&&!window.__dl2Test)return false;return typeof dlmOn==='function'&&dlmOn()}catch(e){return false}}
+function dl2Now(){return performance.now()/1000}
+function dl2F(){const F=G.flags||(G.flags={});if(!F.dl2||F.dl2.v!==1)F.dl2={v:1,back:[]};return F.dl2}
+/* ---------- ① ② 시내: 가까이 · 넉넉히 · 5분마다 ---------- */
+function dl2TownAvail(){try{return DLM_LIST.some(D=>dlmAvail(D))}catch(e){return false}}
+try{for(const k of Object.keys(EVK)){if(k.indexOf('dlm_')!==0)continue;const E=EVK[k];
+  const w0=E.w;E.w=function(){const w=typeof w0==='function'?w0.apply(this,arguments):(w0||0);return w>0&&DL2.boost&&dl2On()?w*12:w};
+  const s0=E.site;E.site=function(){if(dl2On()){try{const q=evPickSite(null,40,160);if(q)return q}catch(e){dl2Err(e)}}return s0?s0.apply(this,arguments):evPickSite()};
+  const l0=E.lim;E.lim=function(d){const a=l0?l0.apply(this,arguments):150;return dl2On()?Math.max(a,Math.round(Math.min(260,150+(d||0)/2.2))):a};
+  const a0=E.announce;E.announce=function(){DL2.town=0;DL2.boost=false;return a0.apply(this,arguments)}}}catch(e){dl2Err(e)}
+function dl2Town(dt){if(!dl2On()||!OUT.on||(typeof ANX!=='undefined'&&ANX.on))return;if(typeof evFreq==='function'&&evFreq()===3)return;if(typeof evBlock==='function'&&evBlock())return;if(EVD.cur||OUT.enc||OUT.mapOpen||OUT.siren)return;
+  DL2.town+=dt;if(DL2.town>=DL2_GAP&&!DL2.boost&&dl2TownAvail()){DL2.boost=true;DL2.n.boost++;if(EVD.nextT>15)EVD.nextT=15}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{dl2Town(dt)}catch(e){dl2Err(e)}return r}})();
+/* 딜레마 카드 머리: 되돌릴 수 없다 */
+(function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){try{if(dl2On()&&E&&/^dlm-/.test(E.id||'')&&!/되돌릴/.test(E.cat||''))E.cat=(E.cat||'딜레마')+' · 되돌릴 수 없다'}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- ③ 역 구역 딜레마 4종 ---------- */
+const DL2_ANX=[
+ {k:'anx_list',n:'배급소 명부',ico:'📋',t0:1,edu:1,
+  card:()=>({art:'person',title:'"명부 정리 좀 도와주실래요?"',text:'역 앞 구호 배급소. 자원봉사자 한 씨가 땀을 닦으며 종이 명부를 내민다. 한 시간만 거들면 줄이 훨씬 빨라진다고 한다. 명부에는 이미 떠난 사람들 몫이 그대로 남아 있다 — 지금은 아무도 모른다.',
+   lesson:'배급 명부는 공동체 신뢰의 장부다. 빈 이름의 몫을 챙기면 오늘은 배부르지만, 드러나면 배급소 전체가 의심받는다. 정직은 느리게 돌아오는 대신 오래 남는다.',
+   choices:[{t:'한 시간 정직하게 돕는다',s:'밖 시간 −1시간 · 신뢰 +2',go(){dlmTime(1);trust(2);return '줄이 눈에 띄게 빨라졌다. 한 씨가 명부 끝에 "대피소 우선" 도장을 찍어 준다.'},later:{n:2}},
+    {t:'돕고, 빈 이름 몫을 조용히 챙긴다',s:'밖 시간 −1시간 · 식량 +3 · 드러날 수 있다',go(){dlmTime(1);res('food',3);return '봉투 세 개를 가방 깊숙이 넣었다. 한 씨는 눈치채지 못했다.'},later:{n:2}},
+    {t:'바쁘다며 지나간다',s:'시간을 지킨다',go(){return '한 씨가 다른 사람을 부른다. 줄은 그대로다.'},later:{n:2}}]}),
+  due:[v=>{res('food',2);return '배급소에서 "대피소 우선" 줄 표를 보내왔다 — 식량 +2'},v=>{if(Math.random()<.6){trust(-3);return '명부를 맞춰 보다 빈 이름 몫이 사라진 게 드러났다. "그 대피소 사람이 거들었었지" — 신뢰 −3'}mor(-1);return '아무도 몰랐다. 그런데 배급 줄에 설 때마다 마음이 무겁다 — 사기 −1'},v=>{res('food',-1);return '배급이 늦어져 우리 몫이 한 끼 줄었다는 소식 — 식량 −1'}]},
+ {k:'anx_lost',n:'주인 없는 보관함',ico:'🧳',t0:1,edu:1,
+  card:()=>({art:'person',title:'"유실물 보관함이 열려 있다"',text:'승강장 유실물 보관함 문이 떨어져 있다. 안에 지갑 하나, 약통 하나, 낡은 사진첩. 약통 라벨에는 "혈압약 · 아침저녁". 역 안내소 자원봉사자는 자리를 비웠다.',
+   lesson:'전시에 약은 돈보다 귀하다. 주인을 찾아 주는 데 드는 시간은 손해 같지만, 소문은 공동체 안에서 가장 빨리 퍼지는 화폐다.',
+   choices:[{t:'약통을 챙긴다',s:'의약품 +1',go(){res('meds',1);return '약통을 주머니에 넣었다. 사진첩 속 노부부가 웃고 있다.'},later:{n:2}},
+    {t:'역 안내소에 통째로 맡긴다(20분)',s:'밖 시간 −20분 · 신뢰 +1',go(){dlmTime(1/3);trust(1);return '안내소 칠판에 "유실물 보관 중 — 혈압약 있음"이 적혔다.'},later:{n:2}},
+    {t:'문을 받쳐 닫아 두고 간다',s:'손대지 않는다',go(){return '보관함 문을 받쳐 닫아 두었다.'},later:{n:2}}]}),
+  due:[v=>{if(Math.random()<.5){trust(-2);return '승강장 기둥에 "혈압약 찾습니다" 쪽지가 붙었다. 누가 가져갔는지 다들 수군거린다 — 신뢰 −2'}mor(-1);return '쪽지는 붙지 않았다. 사진첩 속 얼굴이 자꾸 떠오른다 — 사기 −1'},v=>{res('food',2);return '사진첩 주인 할머니가 대피소를 물어물어 찾아왔다. 보자기 속에 떡이 들어 있다 — 식량 +2'},v=>{return '다음 날 보관함은 텅 비어 있었다. 누가 가져갔는지는 알 수 없다.'}]},
+ {k:'anx_stair',n:'멈춘 에스컬레이터',ico:'🧓',t0:1,edu:1,
+  card:()=>({art:'person',title:'"열차가 10분 뒤에 떠나요"',text:'멈춘 에스컬레이터 앞에서 노부부가 짐 보따리 둘을 내려다본다. 피란 열차는 10분 뒤 떠난다. 승강장까지 계단 마흔 칸. 다른 사람들은 바쁘게 지나간다.',
+   lesson:'도움에는 비용이 든다 — 내 시간, 내 체력. 그러나 "누군가 도와줬다"는 기억은 피란길 전체의 분위기를 바꾼다.',
+   choices:[{t:'보따리를 들고 계단을 오른다(1시간)',s:'밖 시간 −1시간 · 사기 +1',go(){dlmTime(1);mor(1);return '보따리 둘을 지고 계단을 올랐다. 할아버지가 열차 창문에서 손을 흔든다.'},later:{n:3}},
+    {t:'반대편 엘리베이터 길을 알려 준다(10분)',s:'밖 시간 −10분',go(){dlmTime(1/6);return '반대편 끝 엘리베이터를 가리켰다. 노부부가 천천히 걸어간다.'},later:{n:2}},
+    {t:'내 길을 간다',s:'시간을 지킨다',go(){return '등 뒤에서 할머니의 한숨 소리가 들린다.'},later:{n:2}}]}),
+  due:[v=>{trust(2);return '그 노부부가 아산역 배급소에서 "탕정 대피소 사람들 참 착하다"고 말하고 다닌다 — 신뢰 +2'},v=>{if(Math.random()<.5){mor(1);return '노부부가 간신히 그 열차에 탔다는 이야기를 들었다 — 사기 +1'}mor(-1);return '노부부는 그 열차를 놓쳤다고 한다 — 사기 −1'},v=>{mor(-1);return '그날 승강장에 짐을 두고 간 노부부 이야기가 돌았다 — 사기 −1'}]},
+ {k:'anx_seat',n:'웃돈 좌석표',ico:'🎫',t0:1,edu:1,
+  card:()=>({art:'person',title:'"좌석표 한 장, 현금 봉투 둘"',text:`역 광장 구석에서 한 남자가 아산 방면 구호 열차 좌석표를 판다. 줄을 서면 공짜로 받는 표다. 줄은 세 시간째 그대로이고, 대피소에는 오래 걷지 못하는 이웃 어르신이 있다. 우리 현금 봉투는 ${(G.inv&&G.inv.cash)|0}장.`,
+   lesson:'웃돈 거래는 급한 사람을 돕는 것처럼 보이지만 줄 선 모두의 몫을 깎는다. 반대로 원칙만 지키다 정말 급한 사람을 놓칠 수도 있다.',
+   choices:[{t:'현금 봉투 둘을 주고 산다',s:'현금 −2 · 신뢰 +1',need:()=>((G.inv&&G.inv.cash)|0)>=2,go(){dlmCash(-2);trust(1);return '표를 받아 쥐었다. 남자는 금세 사람들 사이로 사라진다.'},later:{n:2}},
+    {t:'역 경비 초소에 알린다',s:'신뢰 +1 · 그가 기억한다',go(){trust(1);return '경비 초소 사람들이 광장으로 걸어간다. 남자가 나를 한 번 쳐다본다.'},later:{n:2}},
+    {t:'줄을 선다(3시간)',s:'밖 시간 −3시간',go(){dlmTime(3);return '줄은 더디다. 해가 기울 무렵 공짜 표 한 장을 받았다.'},later:{n:2}}]}),
+  due:[v=>{if(Math.random()<.5){trust(2);return '어르신이 그 표로 아산 병원 가는 열차를 탔다 — 대피소가 고마워한다 · 신뢰 +2'}trust(-1);mor(-1);return '검표에서 그 표가 위조로 드러났다. 어르신은 다음 열차를 기다린다 — 신뢰 −1 · 사기 −1'},v=>{trust(1);mor(-1);return '광장 웃돈 거래가 사라졌다. 줄 선 사람들은 고마워했지만, 대피소 문 앞에 누가 "고자질"이라고 써 두었다 — 신뢰 +1 · 사기 −1'},v=>{trust(1);return '어르신이 그 공짜 표로 무사히 떠났다 — 신뢰 +1'}]}];
+try{DL2_ANX.forEach(D=>{DLM_BY[D.k]=D})}catch(e){dl2Err(e)}
+function dl2AnxAvail(){try{const S=dlmS();return DL2_ANX.filter(D=>!(dlmEdu()&&!D.edu)&&(G.turn||0)>=(D.t0||1)&&!S.seen[D.k])}catch(e){return []}}
+function dl2CalmAnx(){if(typeof ANX==='undefined'||!ANX.on||!OUT.on)return false;if(OUT.enc||OUT.busy||OUT.mapOpen||OUT.ending)return false;if(typeof TRN!=='undefined'&&TRN.ride)return false;const t=dl2Now();if(t-DL2.shotT<25||t-DL2.hurtT<25)return false;if(typeof brlMenu==='function'&&brlMenu())return false;return true}
+function dl2Anx(dt){if(!dl2On()||typeof ANX==='undefined'||!ANX.on||!OUT.on)return;
+  if(DL2.ask){DL2.askT-=dt;const n=document.getElementById('oNote');const live=n&&!n.hidden&&n.querySelector('[data-dl2]');if(DL2.askT<=0||!live)dl2AskOff();return}
+  if(!dl2CalmAnx())return;DL2.anx+=dt;if(DL2.anx>=DL2_AGAP&&dl2AnxAvail().length)dl2Ask()}
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){const r=b.apply(this,arguments);try{dl2Anx(dt)}catch(e){dl2Err(e)}return r}})();
+function dl2Ask(D){const L=dl2AnxAvail();D=D||L[Math.floor(Math.random()*L.length)];if(!D)return false;DL2.ask=D;DL2.askT=18;DL2.n.ask++;try{if(typeof brlDlm==='function')brlDlm('offer','anx')}catch(e){}
+  outNote(`<b>🗣 누가 말을 건다</b><div>${D.ico} ${D.n} — 딜레마 · 정답 없음</div><div class="dl2-ask" style="pointer-events:auto;display:flex;gap:6px;justify-content:center;margin-top:6px"><button class="btn sm pri" data-dl2="open" style="pointer-events:auto">듣기</button><button class="btn sm" data-dl2="later" style="pointer-events:auto">나중에</button></div>`,18000);return true}
+function dl2AskOff(later){DL2.ask=null;DL2.anx=DL2_AGAP-DL2_RE;if(later)DL2.n.later++}
+function dl2Open(D){if(!D)return false;DL2.ask=null;DL2.anx=0;const S=dlmS();S.seen[D.k]=G.turn||1;DL2.n.open++;try{if(typeof DLM!=='undefined')DLM.n.fire++}catch(e){}try{if(typeof brlDlm==='function')brlDlm('meet','anx')}catch(e){}
+  const n=document.getElementById('oNote');if(n){n.classList.add('out');n.hidden=true}const C=D.card();
+  outEncShow({id:'dlm-'+D.k,cat:'딜레마 · 정답 없음 · 되돌릴 수 없다',art:C.art||'person',tone:C.tone||'',title:C.title,text:C.text,lesson:C.lesson,src:'생존 수첩 · 전시 공동체',
+    choices:C.choices.map((c,i)=>({t:c.t,s:(c.s||'')+(c.later?` · ⏳ ${c.later.n*6}시간 뒤`:''),ok:null,need:c.need,go:()=>dl2Pick(D,c,i)}))});return true}
+function dl2Pick(D,c,i){const P=dlmS();P.picks.push({k:D.k,i,turn:G.turn||0});DL2.n.pick++;try{if(typeof DLM!=='undefined')DLM.n.pick++}catch(e){}try{if(typeof pstDlm==='function')pstDlm(D.k,i)}catch(e){}try{if(typeof brlDlm==='function')brlDlm('pick','anx')}catch(e){}
+  let r='';try{r=c.go()||''}catch(e){dl2Err(e)}if(c.later)try{delay(c.later.n,'dlm',{k:D.k,i})}catch(e){dl2Err(e)}const hh=c.later?c.later.n*6:0;try{save()}catch(e){}
+  return `${r}<br><span class="dlm-later">⏳ 이 선택은 ${hh?`약 ${hh}시간 뒤`:'곧'} 돌아온다 · 되돌릴 수 없다</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dl2]');if(!b)return;e.preventDefault();e.stopPropagation();try{const D=DL2.ask;if(b.dataset.dl2==='open')dl2Open(D);else{dl2AskOff(true);const n=document.getElementById('oNote');if(n){n.classList.add('out');n.hidden=true}}}catch(x){dl2Err(x)}},true);
+/* 싸움 기척: 내 사격 · 다침 */
+for(const fn of ['gunShoot','isHurt','zbHurtMe']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);try{if(fn==='gunShoot')DL2.shotT=dl2Now();else DL2.hurtT=dl2Now()}catch(e){}return r}})()}
+/* ---------- ④ 판돈이 보이게: 돌아올 결과 · 돌아온 결과 ---------- */
+(function(){try{const f0=DELAY.dlm&&DELAY.dlm.f;if(typeof f0!=='function')return;DELAY.dlm.f=function(v){const t=f0.apply(this,arguments);try{if(t&&v&&v.k){const F=dl2F();const D=DLM_BY[v.k];F.back.push({k:v.k,n:D?D.n:v.k,ico:D?D.ico:'⏳',t:String(t).replace(/^⏳ 그때 그 선택\([^)]*\) — /,'').slice(0,90),turn:G.turn||0});if(F.back.length>5)F.back.splice(0,F.back.length-5)}}catch(e){dl2Err(e)}return t}}catch(e){dl2Err(e)}})();
+function dl2Pending(){try{return (G.delayed||[]).filter(d=>d&&d.key==='dlm'&&d.v&&DLM_BY[d.v.k]).map(d=>{const D=DLM_BY[d.v.k];const h=Math.max(0,((d.at|0)-(G.turn|0))*6);return {n:D.n,ico:D.ico,h}}).sort((a,b)=>a.h-b.h)}catch(e){return []}}
+function dl2BoardHtml(){const P=dl2Pending();const B=dl2F().back.slice().reverse();if(!P.length&&!B.length)return'';
+  return `<div class="dl2-stake"><b>⚖ 선택의 대가</b>${P.length?`<div class="dl2-pend">⏳ 돌아올 결과 ${P.length}건: ${P.slice(0,4).map(x=>`${x.ico} ${clean(x.n,14)} <small>${x.h?`약 ${x.h}시간 뒤`:'곧'}</small>`).join(' · ')}</div>`:''}${B.length?`<div class="dl2-back">돌아온 결과: ${B.map(x=>`<span>${x.ico} ${clean(x.t,60)}</span>`).join('')}</div>`:''}</div>`}
+function dl2Inject(open){try{if(!open||!dl2On())return;const p=document.getElementById('misPanel');if(!p)return;const old=p.querySelector('.dl2-stake');if(old)old.remove();const h=dl2BoardHtml();if(!h)return;const note=p.querySelector('.mis-note');if(note)note.insertAdjacentHTML('beforebegin',h);else p.insertAdjacentHTML('beforeend',h)}catch(e){dl2Err(e)}}
+/* 현황판은 두 이름으로 열린다(57 evBoard · misPanel — 132 · 53이 misPanel을 따로 감쌌다) → 둘 다 뒤에 붙인다 */
+for(const fn of ['evBoard','misPanel']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(open){const r=b.apply(this,arguments);dl2Inject(open);return r}})()}
+try{const st=document.createElement('style');st.textContent='.dl2-stake{margin:8px 0;padding:8px 10px;border:1px solid rgba(224,168,58,.45);border-radius:10px;background:rgba(224,168,58,.08);font-size:12px;line-height:1.5}.dl2-stake b{color:#e0a83a}.dl2-pend{margin-top:3px}.dl2-back span{display:block;margin-top:3px;color:#cfd6dc}.dlm-later{color:#e0a83a;font-size:12px}';document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['⚖ 딜레마 · 선택의 대가(v20.57)','정답 없는 선택(딜레마)은 결과가 몇 시간 뒤 돌아오고 되돌릴 수 없다. 시내에서는 싸우지 않은 시간이 5분쯤 쌓이면 가까운 곳(40~160m)에 딜레마 상황이 생기고, 역 구역에서는 조용한 때에 사람이 직접 말을 건다(듣기 / 나중에). 돌발 현황판의 \'⚖ 선택의 대가\'에서 돌아올 결과와 돌아온 결과를 본다. 끄려면 설정 \'딜레마\'.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
