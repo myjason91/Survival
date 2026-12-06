@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.59';
+const APP_VER='20.60';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -38869,6 +38869,12 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['👥 팀원 만렙 50 · 🧱 �
       레벨이 높을수록 빠르고(Lv1 ×1.0 → Lv6 ×0.7 → Lv50 ×0.4) 내 회복량이 크다(Lv1 +25 → Lv6 +50 → Lv50 +80) · 다친 응급 팀원은 1.4배 느리다
       나를 치료한 뒤 그 팀원은 6초(Lv50 3초) 쉰다 · 치료하는 동안은 사격하지 않는다 · 환자가 2.4m 넘게 멀어지면 다시 따라간다 · 나를 붙잡지 않는다
       약품을 쓰지 않는다(대원 구급낭) · 턴마다 한 번 제한 없음 — 팀 화면의 손 치료(54)는 그대로 남는다
+   v20.60 고침(2026-12-06 16:08 사용자 제보: "플레이 중 제가 다치면 저희 친위대 대원이 저를 지혈 및 약도 맥여서 치료해 줘야되는데 잘 작동하지 않는 것 같네요")
+     재현(점검 장비): 응급 대원이 있으면 시내 · 교전 중 모두 치료됐지만 ① '응급' 역할 대원이 없으면 아무도 오지 않았다 ② 내가 2.4m만 움직여도 치료가 처음부터 다시(교전 중엔 거의 끝나지 않는다)
+       ③ 쓰러진 팀원이 늘 먼저라 내가 위험해도 기다렸다 ④ 나를 치료한 뒤 6초 쉰다
+     → 응급 대원이 없거나 바쁘면 가장 가까운 친위대(팀원)가 대신 와서 지혈 · 약(1.5배 느리게 · 회복 ×0.6)
+       · 나를 치료할 땐 4.5m 안이면 이어서(진행은 그대로 · 멀어졌다 돌아와도 처음부터가 아니다) · 내 체력 40 밑이거나 피를 흘리면 나부터 · 나를 치료한 뒤 쉬는 시간 3초
+       · 끝나면 말풍선 '지혈 끝 — 진통제 드세요' + 짧은 알림 '⛑ 이름 — 치료 · 체력 +N'
    끄기: 설정 '자동 간호'(sg.acr) · 자동 점검은 문 __acrTest
    가상: 치료는 놀이의 규칙이다 — 실제 응급처치 순서는 생존 수첩의 응급처치 편을 따른다 */
 const ACR={err:0,jobs:[],chk:0,told:0,meNeed:0,n:{call:0,done:0,me:0,bleed:0,crit:0,hurt:0,self:0,abort:0}};
@@ -38881,8 +38887,8 @@ function acrMedOk(m){try{return !!(m&&m.h&&m.h.root.visible&&m.d&&m.d.role==='�
 function acrLv(m){try{return typeof tlvLv==='function'?tlvLv(m.d):1}catch(e){return 1}}
 function acrMs(m){try{return typeof tlvM==='function'?tlvM(m.d):0}catch(e){return 0}}
 /* 걸리는 시간 배율 · 내 회복량 · 쉬는 시간 */
-function acrK(m){return Math.max(.4,1-.06*(Math.min(acrLv(m),6)-1)-.3*acrMs(m))*(m.d.st==='hurt'?1.4:1)}
-function acrAmt(m){return Math.round(25+5*(Math.min(acrLv(m),6)-1)+30*acrMs(m))}
+function acrK(m){return Math.max(.4,1-.06*(Math.min(acrLv(m),6)-1)-.3*acrMs(m))*(m.d.st==='hurt'?1.4:1)*(m.acrSub&&m.d.role!=='응급'?1.5:1)}
+function acrAmt(m){return Math.round((25+5*(Math.min(acrLv(m),6)-1)+30*acrMs(m))*(m.acrSub&&m.d.role!=='응급'?.6:1))}
 function acrRest(m){return 6-3*acrMs(m)}
 function acrPos(who){return who==='me'?FP3.pos:who.h.root.position}
 function acrSay(m,t,cls){try{if(typeof bubSay==='function')bubSay(m.h,t,2.2,cls||'ok')}catch(e){}}
@@ -38892,21 +38898,25 @@ function acrPatients(){const L=[];let T=[];try{T=tmLive()}catch(e){return L}
   for(const m of T){try{if(!m.h||!m.h.root.visible||m.zbOut>0||m.carried||m.amb||m.vault)continue;const d=m.d;if(d.st==='crit'&&m.bleed!=null)L.push({who:m,k:'crit',pr:0,need:4});else if(d.st==='hurt'||(d.st==='ok'&&d.hp<60))L.push({who:m,k:'hurt',pr:3,need:3})}catch(e){}}
   try{const me=M('me');if(me&&me.hp>0){const bleed=typeof WND!=='undefined'&&WND.on&&!(WND.treat>0)&&typeof wndActive==='function'&&wndActive();
       /* 80 밑으로 떨어지면 시작해 95까지 이어서 치료한다 */if(me.hp<ACR_ME)ACR.meNeed=1;else if(me.hp>=ACR_FULL)ACR.meNeed=0;
-      if(bleed&&acrZone())L.push({who:'me',k:'bleed',pr:1,need:3});else if(ACR.meNeed&&!(bleed&&typeof MED!=='undefined'&&MED.m))L.push({who:'me',k:'me',pr:2,need:2.5})}else ACR.meNeed=0}catch(e){}
+      const urg=me.hp<40||bleed;if(bleed&&acrZone())L.push({who:'me',k:'bleed',pr:urg?-1:1,need:3,urg});else if(ACR.meNeed&&!(bleed&&typeof MED!=='undefined'&&MED.m))L.push({who:'me',k:'me',pr:urg?-1:2,need:2.5,urg})}else ACR.meNeed=0}catch(e){}
   const busy=new Set(ACR.jobs.map(j=>j.who));return L.filter(p=>!busy.has(p.who)).sort((a,b)=>a.pr-b.pr)}
 function acrFree(){let T=[];try{T=tmLive()}catch(e){}return T.filter(m=>acrMedOk(m)&&!m.acr&&!((m.acrCd||0)>0))}
+/* v20.60: 대신 올 친위대 — 응급 역할이 아니어도 멀쩡하면(60m 안 · 가장 가까운) */
+function acrMedNear(q){let T=[];try{T=tmLive()}catch(e){return false}return T.some(m=>{try{if(!acrMedOk(m))return false;const a=m.h.root.position;return Math.hypot(a.x-q.x,a.z-q.z)<60}catch(e){return false}})}
+function acrSub(q){let T=[];try{T=tmLive()}catch(e){return null}let best=null,bd=60;for(const m of T){try{if(!(m&&m.h&&m.h.root.visible&&m.d&&(m.d.st==='ok'||m.d.st==='hurt')&&!(m.zbOut>0)&&!m.vault&&!m.carry&&!m.carried&&!m.farm&&!m.amb&&!m.medic&&!m.acr&&!((m.acrCd||0)>0)))continue;const a=m.h.root.position;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d<bd){bd=d;best=m}}catch(e){}}return best}
 function acrAssign(){const P=acrPatients();if(!P.length)return 0;let n=0;const F=acrFree();
-  for(const p of P){if(!F.length)break;const q=acrPos(p.who);let bi=-1,bd=1e9;for(let i=0;i<F.length;i++){const m=F[i];if(m===p.who)continue;const a=m.h.root.position;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d<60&&d<bd){bd=d;bi=i}}
-    let m=null,self=false;if(bi>=0)m=F.splice(bi,1)[0];else if(p.k==='hurt'&&F.includes(p.who)&&!ACR.jobs.length){m=p.who;F.splice(F.indexOf(m),1);self=true}if(!m)continue;
-    const J={m,who:p.who,k:self?'self':p.k,ph:self?'treat':'go',t:0,need:(self?4:p.need)*acrK(m)};m.acr=1;ACR.jobs.push(J);ACR.n.call++;n++;
-    acrSay(m,self?'제 상처부터 감을게요.':p.who==='me'?(p.k==='bleed'?'피 나요! 제가 지혈할게요!':'다쳤잖아요 — 치료할게요!'):p.k==='crit'?`${p.who.d.nm} 씨! 버텨요, 갑니다!`:`${p.who.d.nm} 씨, 상처 봅시다!`);
+  for(const p of P){if(!F.length&&p.who!=='me')continue;const q=acrPos(p.who);let bi=-1,bd=1e9;for(let i=0;i<F.length;i++){const m=F[i];if(m===p.who)continue;const a=m.h.root.position;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d<60&&d<bd){bd=d;bi=i}}
+    let m=null,self=false,sub=false;if(bi>=0)m=F.splice(bi,1)[0];else if(p.k==='hurt'&&F.includes(p.who)&&!ACR.jobs.length){m=p.who;F.splice(F.indexOf(m),1);self=true}
+    /* v20.60: 60m 안에 응급 대원이 없거나, 내가 위급(체력 40 밑 · 출혈)한데 응급 대원이 바쁘면 가장 가까운 친위대(팀원)가 대신 — 위급하지 않으면 쉬는 응급 대원을 기다린다 */if(!m&&p.who==='me'&&(p.urg||!acrMedNear(q))){m=acrSub(q);sub=!!m}if(!m)continue;m.acrSub=sub?1:0;
+    const J={m,who:p.who,k:self?'self':p.k,ph:self?'treat':'go',t:0,sub,need:(self?4:p.need)*acrK(m)};m.acr=1;ACR.jobs.push(J);ACR.n.call++;n++;
+    acrSay(m,self?'제 상처부터 감을게요.':p.who==='me'?(sub?'응급 대원 대신 제가 갑니다 — 버텨요!':p.k==='bleed'?'피 나요! 제가 지혈할게요!':'다쳤잖아요 — 치료할게요!'):p.k==='crit'?`${p.who.d.nm} 씨! 버텨요, 갑니다!`:`${p.who.d.nm} 씨, 상처 봅시다!`);
     if(!ACR.told){ACR.told=1;try{outNote('<b>⛑ 자동 간호</b><div>응급 팀원이 다친 사람(나 · 팀원)을 스스로 찾아 달려가 치료한다 — 나는 싸움에만 집중하면 된다. 설정에서 끌 수 있다.</div>',4200)}catch(e){}}}
   return n}
-function acrRelease(J,why){const i=ACR.jobs.indexOf(J);if(i>=0)ACR.jobs.splice(i,1);const m=J.m;try{m.acr=0;if(why!=='done')ACR.n.abort++;if(m.d&&m.d.st!=='crit'&&m.d.st!=='kia')acrPose(m,'idle')}catch(e){}}
+function acrRelease(J,why){const i=ACR.jobs.indexOf(J);if(i>=0)ACR.jobs.splice(i,1);const m=J.m;try{m.acr=0;m.acrSub=0;if(why!=='done')ACR.n.abort++;if(m.d&&m.d.st!=='crit'&&m.d.st!=='kia')acrPose(m,'idle')}catch(e){}}
 function acrStill(J){try{const w=J.who;if(J.k==='self')return J.m.d.st==='hurt'||J.m.d.hp<60;if(w==='me'){const me=M('me');if(!me||me.hp<=0)return false;if(J.k==='bleed')return !!(WND.on&&!(WND.treat>0));return me.hp<ACR_FULL}
     if(!w.h||!w.h.root.visible||w.zbOut>0||w.d.st==='kia'||w.d.st==='away')return false;return J.k==='crit'?w.d.st==='crit':(w.d.st==='hurt'||w.d.hp<60)}catch(e){return false}}
 function acrDone(J){const m=J.m,w=J.who;ACR.n.done++;try{
-    if(J.k==='me'){const a=acrAmt(m);FX=[];heal('me',a);try{OUT.fx.push(...FX);outStat()}catch(e){}ACR.n.me++;m.acrCd=acrRest(m);acrSay(m,'됐어요 — 조심해요!')}
+    if(J.k==='me'){const a=acrAmt(m);FX=[];heal('me',a);try{OUT.fx.push(...FX);outStat()}catch(e){}ACR.n.me++;if(J.sub)ACR.n.sub=(ACR.n.sub|0)+1;m.acrCd=Math.min(3,acrRest(m));acrSay(m,J.sub?'지혈하고 진통제 먹였어요 — 버텨요!':'지혈 끝 — 진통제 드세요, 조심해요!');try{toast(`⛑ ${clean(m.d.nm,12)} — 치료 · 체력 +${a}`,1600)}catch(e){}}
     else if(J.k==='bleed'){try{wndClear()}catch(e){}try{OUT.busy=false}catch(e){}ACR.n.bleed++;m.acrCd=1.5;acrSay(m,'지혈했어요. 천천히 움직여요.');try{outNote(`<b>⛑ ${clean(m.d.nm,12)} — 지혈했다</b><div>지혈대와 압박붕대로 출혈을 멈췄다.</div>`,2600)}catch(e){}}
     else{const t=J.k==='self'?m:w,d=t.d;if(J.k==='crit'){d.st='hurt';d.hp=Math.max(d.hp,40);t.bleed=null;try{tmLie(t,false)}catch(e){}ACR.n.crit++;try{outNote(`<b>⛑ ${clean(m.d.nm,12)} — ${clean(d.nm,12)} 씨를 살렸다</b><div>지혈대를 감고 상처를 눌렀다. 피가 멎었다 — 부축을 받아 일어난다.</div>`,3600)}catch(e){}acrSay(m,'피 멎었어요 — 일어나요!')}
       else{d.st='ok';d.hp=Math.max(d.hp,85);if(J.k==='self')ACR.n.self++;else ACR.n.hurt++;acrSay(m,J.k==='self'?'됐다 — 다시 갑니다!':`${d.nm} 씨, 다 됐어요!`)}
@@ -38921,12 +38931,12 @@ function acrStep(dt){if(!dt)return;let T=[];try{T=typeof TEAM!=='undefined'?TEAM
       if(J.k==='self'){acrPose(m,'kneel');J.t+=dt;if(J.t>=J.need)acrDone(J);continue}
       const P=m.h.root.position,q=acrPos(J.who);let tx=q.x,tz=q.z;const ax=P.x-q.x,az=P.z-q.z,ad=Math.hypot(ax,az)||1;/* 환자 옆 0.85m(내 쪽에서 다가간 방향) */tx+=ax/ad*.85;tz+=az/ad*.85;
       const dx=tx-P.x,dz=tz-P.z,L=Math.hypot(dx,dz),D=Math.hypot(P.x-q.x,P.z-q.z);
-      if(J.ph==='go'||D>2.4){J.ph='go';if(D>70){acrRelease(J,'far');continue}
+      const tol=J.who==='me'?4.5:2.4;if(J.ph==='go'||D>tol){J.ph='go';if(D>70){acrRelease(J,'far');continue}
         if(L>.25){const sp=(D>6?4.8:D>2?3.4:1.8)*(m.d.st==='hurt'?.7:1);const s=Math.min(L,sp*dt);let nx=P.x+dx/L*s,nz=P.z+dz/L*s;let free=true;try{free=typeof pedFree!=='function'||pedFree(nx,nz)||D<3}catch(e){}
           if(!free){const a=Math.atan2(dx,dz);for(const da of [.6,-.6,1.2,-1.2]){const qx=P.x+Math.sin(a+da)*s,qz=P.z+Math.cos(a+da)*s;try{if(pedFree(qx,qz)){nx=qx;nz=qz;free=true;break}}catch(e){}}}
           if(free){P.x=nx;P.z=nz}else{J.stuck=(J.stuck||0)+dt;if(J.stuck>4){/* 길이 막혔다 — 닿은 것으로 본다(멀지 않을 때만) */if(D<8)J.ph='treat';else{acrRelease(J,'stuck');continue}}}
           try{tmTurn(m,Math.atan2(dx,dz),dt,8)}catch(e){}acrPose(m,D>2?'run':'walk')}
-        if(L<=.45||D<=1.15){J.ph='treat';J.t=0;acrPose(m,'kneel')}continue}
+        if(L<=.45||D<=(J.who==='me'?1.6:1.15)){J.ph='treat';if(!(J.who==='me'&&J.t>0))J.t=0;acrPose(m,'kneel')}continue}
       try{tmTurn(m,Math.atan2(q.x-P.x,q.z-P.z),dt,8)}catch(e){}acrPose(m,'kneel');J.t+=dt;if(J.t>=J.need)acrDone(J)}catch(e){acrErr(e);acrRelease(J,'err')}}}
 function acrClear(){for(const J of ACR.jobs.slice())acrRelease(J,'stop');ACR.jobs=[]}
 /* 치료하러 가는 동안은 대열 이동을 멈춘다(내가 직접 옮긴다) */
