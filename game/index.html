@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.65';
+const APP_VER='20.66';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -44587,6 +44587,333 @@ try{if(typeof HS_ROOTS!=='undefined'&&!HS_ROOTS.includes('#ebiUI'))HS_ROOTS.push
 try{const st=document.createElement('style');st.textContent=`.ebi-obj{position:absolute;left:10px;top:142px;padding:4px 9px;border-radius:10px;background:rgba(10,12,16,.66);border:1px solid rgba(255,190,120,.35);color:#f1efe9;font:700 11.5px var(--sans,system-ui);pointer-events:none;white-space:nowrap}
 @media (max-height:420px){.ebi-obj{top:126px}}
 /* 총을 든 1인칭: 할 일 버튼(65 기본 right 10px)이 오른쪽 숙이기 · 섬광 단추 줄과 겹치지 않게 그 왼쪽으로 */.sv3.ebq-on.gun-fp .fr-acts{right:78px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 283 · v20.66 📺 작전 실시간 관람 — 작전관실(B2) 모니터로 위임한 조의 교전을 본다 · 🚁 드론 지원 · 🎯 저격 지원 · ↩ 철수 · 전사(가끔) · 보충 대원 ===================== */
+/* 사용자 요청(2026-12-06 15:33): 작전관실(B2) 지시 하달 → 대원 교전을 모니터로 실시간(작은 별도 전투 장면 → 렌더 타깃 · 낮은 해상도/프레임) · 전사 모션
+   · 철수/드론 지원/저격 지원 명령(고르기) · 전사 빈도 = '어느 작전에서나 가끔'
+   ■ 명단(G.gw.ros): 조마다 셋 — 호출부호(가상) 2조 매 · 송골 · 참매 / 3조 늑대 · 이리 · 승냥이 / 5조 올빼미 · 부엉이 · 소쩍
+     · 전사하면 보충 대원(가상 호출부호)이 그 자리를 채워 다음 작전부터 나간다 · 조장이 쓰러지면 다음 대원이 조장(232 GW_SQ의 얼굴 · 조장 이름을 명단에 맞춘다)
+   ■ 전사(가끔): 하달할 때 18% 확률로 그 작전의 '위기'(어느 단계 · 누구)가 정해진다 → 위기 1분쯤 전에 무전 '적 증원, 위험합니다' → 그 단계에 닿으면 대원 하나가 전사
+     · 관람 중이면 화면에서 쓰러지고(드론 영상이 다가간다), 아니면 무전 · 위기 전에 🚁 드론 지원(55%) · 🎯 저격 지원(45%)이 위기를 넘길 수 있다 · ↩ 철수하면 위기도 없다 · 사격 숙달은 위기가 없다
+   ■ 관람 장면(따로 그린 작은 시가지 · 렌더 타깃 384×216): 조 셋(왼쪽 방벽) vs 적 파도(오른쪽 — 지시에 따라 감염체 · 황혼회 · 무명 · 북한군 · 사격장은 표적)
+     · 관람 중 10fps · 작전관실 안 4fps · 모니터가 안 보이는 곳에선 그리지 않는다 · 드론 영상처럼 천천히 선회 · 글자 덧판(LIVE · 조 · 지시 · 진척 · 대원 체력 · 사건)
+   ■ 📺 작전관실 서쪽 벽(진도 현황판 옆) 모니터 · 표식 '📺 작전 영상 — 실시간 관람' → 모니터 앞에 선다(걸음 잠금) · 오른쪽 판: 지시 고르기 · 대원 상태
+     · 🚁 드론 지원(부품 1 · 진척 +6% · 60초) · 🎯 저격 지원(부품 1 · 진척 +5% · 60초) · ↩ 철수 · 닫기 · 진도 점검 판 줄마다 📺
+   ■ 바로잡음: 호출한 대원의 얼굴이 요원 복장(175)과 함께 내 얼굴로 바뀌던 것 — 대원은 저마다 제 얼굴(복장은 그대로)
+   지킨 선: 대원 · 조 · 호출부호 모두 가상 · 얼굴 금지 목록(가족 · 팀 · 내 얼굴) · 아이 없음 · 신문 장면 없음 · 관람 장면엔 피 웅덩이를 남기지 않는다(쓰러지는 동작 + 무전 한 줄)
+   끄기: 설정 '작전 실시간 관람(v20.66)' · 자동 점검(webdriver)은 __opvTest일 때만 */
+const OPV={err:0,on:false,watch:false,seq:null,want:null,kind:'',sc:null,cam:null,rt:null,men:[],foes:[],pool:null,trc:[],fl:[],pf:[],act:[],t:0,simT:0,rT:0,hudT:0,panT:0,noiT:0,wave:0,waveT:0,kiaQ:null,msg:'',msgT:0,end:null,endMsg:null,prev:null,drone:null,cd:{},foc:null,cv:{x:.5,z:2.2,r:19,h:10.5},
+  n:{build:0,start:0,stop:0,render:0,wave:0,kill:0,kia:0,kiaLive:0,save:0,drone:0,snipe:0,quit:0,watch:0,shot:0,hit:0,fate:0,hud:0,warn:0,done:0,make:0,revive:0,blood:0,see:0,face:0}};
+const OPV_CS={s2:['매','송골','참매'],s3:['늑대','이리','승냥이'],s5:['올빼미','부엉이','소쩍']};
+const OPV_RES={s2:['황조롱이','새매','물수리','개구리매','말똥가리'],s3:['여우','삵','담비','오소리','너구리'],s5:['쏙독새','수리부엉','칡부엉','솔부엉','두견']};
+const OPV_KEYS=['m_20','m_5','f_8','m_14','f_15','m_1','f_2','f_13','f_3','f_1','f_4','construction_m_1'];
+const OPV_NO=/^(m_10|m_12|f_5|mc_1|fc_1|military_m_2|m_3|f_14|m_8)$/;
+const OPV_KIA_P=.18;
+const OPV_SQC=[[-8.7,-1.2],[-9.2,2.5],[-8.4,5.8]];
+const OPV_ENC=[[6.4,-2.6],[6.6,1.6],[8.1,5.4],[9.6,-.6],[10.2,3.4]];
+const OPV_MON={x:2.17,y:1.75,z:-8.85,w:2.0,h:1.125};
+const OPV_SEAT={x:OPV_MON.x+1.6,z:OPV_MON.z-.72,eye:1.75,pitch:.05};
+const OPV_TH=[0,.25,.5,.75];
+function opvErr(e){OPV.err++;if(OPV.err<8)try{console.error('[283]',e)}catch(x){}}
+function opvOn(){try{if(navigator.webdriver&&!window.__opvTest)return false;return typeof gwOn==='function'&&gwOn()&&store.get('sg.opv',true)!==false}catch(e){return false}}
+/* ---------- 명단 · 전사 · 보충 ---------- */
+function opvRos(id){const S=typeof gwS==='function'?gwS():null;if(!S)return null;S.ros=S.ros||{};const Q=GW_SQ.find(q=>q.id===id);if(!Q)return null;let R=S.ros[id];
+  if(!Array.isArray(R)||!R.length){if(!Q.k0){Q.k0=Q.k.slice();Q.seed0=Q.seed.slice();Q.ld0=Q.ld}R=S.ros[id]=[0,1,2].map(i=>({cs:OPV_CS[id][i],key:Q.k0[i],seed:Q.seed0[i],since:0}))}return R}
+function opvSync(){for(const Q of GW_SQ){if(!Q.k0){Q.k0=Q.k.slice();Q.seed0=Q.seed.slice();Q.ld0=Q.ld}const R=opvRos(Q.id);if(!R||!R.length)continue;Q.k=R.map(m=>m.key);Q.seed=R.map(m=>m.seed);Q.ld=R[0].cs}}
+function opvFallen(){const S=typeof gwS==='function'?gwS():null;if(!S)return [];return Array.isArray(S.fallen)?S.fallen:(S.fallen=[])}
+function opvWhen(t){try{t=t==null?(G.turn|0):t;return `${dayOf(t)}일차 ${clockAt(t)}`}catch(e){return ''}}
+function opvBan(){const B=new Set();try{const M=typeof mstBan==='function'?mstBan():null;if(M)M.forEach(k=>B.add(String(k)))}catch(e){}try{for(const d of G.team||[])if(d&&d.rk)B.add(String(d.rk))}catch(e){}
+  try{for(const m of (typeof TEAM!=='undefined'&&TEAM.list)||[])if(m&&m.h&&m.h.key)B.add(m.h.key)}catch(e){}try{for(const f of (typeof FAM!=='undefined'&&FAM.list)||[])if(f&&f.h&&f.h.key)B.add(f.h.key)}catch(e){}return B}
+function opvRecruit(id,R){const S=gwS();const used=new Set(R.map(m=>m.cs).concat(opvFallen().map(f=>f.cs)));for(const q in (S.ros||{}))for(const m of S.ros[q]||[])used.add(m.cs);
+  let cs=(OPV_RES[id]||[]).find(c=>!used.has(c));if(!cs){const base=(OPV_RES[id]||['새벽'])[0];let k=2;while(used.has(base+k))k++;cs=base+k}
+  const keysNow=new Set();for(const q in (S.ros||{}))for(const m of S.ros[q]||[])keysNow.add(m.key);const ban=opvBan();const A=(typeof RBX_DATA!=='undefined'&&RBX_DATA.avatars)||null;
+  const ok=OPV_KEYS.filter(k=>(!A||A[k])&&!OPV_NO.test(k)&&!ban.has(k));const fresh=ok.filter(k=>!keysNow.has(k));const L=fresh.length?fresh:ok.length?ok:['m_20'];
+  return {cs,key:L[Math.floor(Math.random()*L.length)],seed:700+Math.floor(Math.random()*200),since:(G.turn|0)+1}}
+function opvCrewCs(d,i){try{const c=d&&Array.isArray(d.crew)?d.crew:null;if(c&&c[i])return c[i].cs;const R=opvRos(d.sq)||[];return (R[i]||R[0]||{}).cs||'대원'}catch(e){return '대원'}}
+function opvKia(o,d,Q,i,how){try{if(!d||d.kiaDone)return null;const R=opvRos(Q.id);if(!R||!R.length)return null;const cs0=opvCrewCs(d,i);let j=R.findIndex(m=>m.cs===cs0);if(j<0)j=Math.max(0,Math.min(R.length-1,i|0));
+  const m=R[j];const D=q13Def(o.id);const S=gwS();S.fallN=(S.fallN|0)+1;const rec={n:S.fallN,cs:m.cs,sq:Q.id,sqn:Q.n,op:D?D.t:'작전',ic:D?D.ic:'🌟',turn:G.turn|0,at:opvWhen(),how:how||'radio',ld:j===0?1:0};opvFallen().push(rec);
+  R.splice(j,1);const nx=opvRecruit(Q.id,R);R.push(nx);opvSync();d.kia=null;d.kiaDone=1;d.lost=m.cs;OPV.n.kia++;if(how==='live')OPV.n.kiaLive++;try{FX=[];mor(-2);if(OUT&&OUT.fx)OUT.fx.push(...FX)}catch(e){}try{save()}catch(e){}
+  try{outNote(`<b>📻 ${Q.n} — '${m.cs}'${j===0?' 조장':''} 전사</b><div>'${D?D.ic+' '+D.t:'작전'}' 중. 대장실 천장 🌟 추모의 별에 이름이 오른다 · 사기 −2${j===0?` · 조장은 '${R[0].cs}'${opvJ(R[0].cs,'이가')} 잇는다`:''} · 보충 대원 '${nx.cs}'${opvJ(nx.cs,'이가')} 다음 작전부터 합류한다.</div>`,6400)}catch(e){}
+  try{if(typeof stcSync==='function')stcSync()}catch(e){}try{if(typeof gwScrDraw==='function')gwScrDraw(true)}catch(e){}return rec}catch(e){opvErr(e);return null}}
+function opvJ(w,pair){try{return josa(String(w),pair).slice(String(w).length)}catch(e){return pair==='이가'?'가':pair==='은는'?'는':'를'}}
+function opvPick(){const r=Math.random();return r<.2?0:r<.6?1:2}
+function opvDanger(d){return !!(d&&d.kia&&!d.kiaDone&&!d.done&&d.kiaWarn)}
+/* 호출한 대원: 요원 복장(175)은 입히되 얼굴은 제 얼굴로(내 얼굴로 바꾸지 않는다) */
+function opvOwnFace(fn){const f=window.agwHeadMap;if(typeof f!=='function')return fn();window.agwHeadMap=function(){return null};OPV.n.face++;try{return fn()}finally{window.agwHeadMap=f}}
+(function(){const b=window.gwCall;if(typeof b!=='function')return;window.gwCall=function(){const a=arguments,t=this;try{if(opvOn())opvSync()}catch(e){opvErr(e)}return opvOwnFace(()=>b.apply(t,a))}})();
+/* 하달: 그때 조원 명단을 적어 두고 · 가끔 위기를 정한다 */
+(function(){const b=window.gwGive;if(typeof b!=='function')return;window.gwGive=function(seq){const on=opvOn();try{if(on)opvSync()}catch(e){}const r=b.apply(this,arguments);try{if(r&&on){const S=gwS();const d=S&&S.dlg[seq];const o=q13S().ord.find(x=>x.seq===seq);
+  if(d&&o){d.crew=(opvRos(d.sq)||[]).map(m=>({cs:m.cs,key:m.key,seed:m.seed}));if(o.id!=='rng'&&Math.random()<(window.__opvKiaP!=null?window.__opvKiaP:OPV_KIA_P)){d.kia={st:1+Math.floor(Math.random()*3),i:opvPick()};OPV.n.fate++}try{save()}catch(e){}}}}catch(e){opvErr(e)}return r}})();
+/* 진척 · 위기: 1분쯤 전에 무전 · 그 단계에 닿으면(관람 중이면 화면에서, 아니면 무전) */
+(function(){const b=window.gwTick;if(typeof b!=='function')return;window.gwTick=function(dt){const r=b.apply(this,arguments);try{if(!opvOn()||!G)return r;
+  for(const {o,d,D,Q} of gwDlgList()){if(!d.kia||d.kiaDone||d.done)continue;const th=OPV_TH[d.kia.st]||.25;
+    if(!d.kiaWarn&&(d.stage|0)<d.kia.st&&d.p>=th-.08){d.kiaWarn=1;OPV.n.warn++;try{outNote(`<b>📻 ${Q.n} — 적 증원, 위험합니다!</b><div>'${D.ic} ${D.t}' ${Math.round(d.p*100)}% · 작전관실 📺 작전 영상에서 🚁 드론 · 🎯 저격 지원을 보낼 수 있다(부품 1).</div>`,4600)}catch(e){}try{save()}catch(e){}}
+    if((d.stage|0)<d.kia.st)continue;if(OPV.kiaQ&&OPV.kiaQ.seq===o.seq)continue;
+    if(OPV.on&&OPV.seq===o.seq&&!OPV.end&&GW.on)OPV.kiaQ={seq:o.seq,i:d.kia.i,t:0,o,d,Q,hit:0};else opvKia(o,d,Q,d.kia.i,'radio')}}catch(e){opvErr(e)}return r}})();
+/* ---------- 지원 · 철수 ---------- */
+/* 위임이 끝났나(완수 — 대장 지시가 '완료'로 넘어가면 목록에서 빠진다) */function opvFin(seq){try{const S=gwS();const d=S&&S.dlg[seq];const o=q13S().ord.find(q=>q.seq===seq);return !!((d&&d.done)||(o&&(o.st==='done'||o.st==='paid')))}catch(e){return false}}
+function opvCur(){try{return gwDlgList().find(x=>x.o.seq===OPV.seq)||null}catch(e){return null}}
+function opvCd(seq,k){const s=OPV.cd[seq+':'+k];return s==null?0:Math.max(0,Math.ceil(60-(gwNow()-s)))}
+function opvSup(kind){const x=opvCur();if(!x||OPV.end)return false;const {o,d,Q}=x;const nm=kind==='drone'?'🚁 드론 지원':'🎯 저격 지원';const left=opvCd(o.seq,kind);
+  if(left>0){toast(`${nm} — ${left}초 뒤에 다시`,1400);return false}const have=typeof ajtParts==='function'?ajtParts():0;if(have<1){outNote(`<b>${nm}</b><div>부품이 모자란다(1 필요 · 지금 ${have}).</div>`,2200);return false}
+  ajtPartsAdd(-1);OPV.cd[o.seq+':'+kind]=gwNow();d.p=Math.min(1,d.p+(kind==='drone'?.06:.05));let saved=null;
+  if(d.kia&&!d.kiaDone&&Math.random()<(window.__opvSaveP!=null?window.__opvSaveP:(kind==='drone'?.55:.45))){saved=d.kia;d.kia=null;d.kiaWarn=0;OPV.n.save++}
+  OPV.act.push({k:kind,t:0,n:0});OPV.n[kind==='drone'?'drone':'snipe']++;const who=saved?opvCrewCs(d,saved.i):'';
+  OPV.msg=saved?`${nm} — '${who}' 위기를 넘겼다`:`${nm} — 투입`;OPV.msgT=3.2;
+  outNote(`<b>${nm} — ${Q.n}</b><div>부품 1 · 진척 +${kind==='drone'?6:5}%${saved?` · '${who}'에게 닥친 위기를 넘겼다`:''}.</div>`,3000);try{save()}catch(e){}try{gwScrDraw(true)}catch(e){}OPV.panT=0;return true}
+function opvQuit(){const x=opvCur();if(!x||OPV.end)return false;OPV.kiaQ=null;OPV.n.quit++;try{gwDlgCancel(x.o.seq)}catch(e){opvErr(e)}OPV.end={k:'quit',t:0};OPV.msg='↩ 철수 — 조가 물러난다';OPV.msgT=3.4;OPV.panT=0;return true}
+/* ---------- 장면 ---------- */
+function opvNoiseTex(){const t=q20Tex('opv_noise',192,108,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<w*h;i++){const v=34+Math.random()*120|0;d.data[i*4]=v;d.data[i*4+1]=v;d.data[i*4+2]=v+8;d.data[i*4+3]=255}x.putImageData(d,0,0)});
+  if(!t.userData.opv){t.userData.opv=1;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true}return t}
+function opvGroundTex(){return q20Tex('opv_gnd',256,256,(x,w,h)=>{x.fillStyle='#6b6d66';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?30:200},${Math.random()<.5?30:190},${Math.random()<.5?28:180},.07)`;x.fillRect(Math.random()*w,Math.random()*h,3,3)}
+  x.strokeStyle='rgba(30,30,28,.35)';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(Math.random()*w,Math.random()*h);x.lineTo(Math.random()*w,Math.random()*h);x.stroke()}})}
+function opvBuild(){const sc=new T.Scene();sc.background=new T.Color('#9aaab3');sc.fog=new T.Fog('#9aaab3',34,82);OPV.sc=sc;OPV.n.build++;
+  sc.add(new T.HemisphereLight('#eef2f4','#5c5a52',1.25));sc.add(new T.AmbientLight('#cfcabe',.35));const dl=new T.DirectionalLight('#fff3df',.85);dl.position.set(-12,20,8);sc.add(dl);
+  const B=(w,h,d,m,x,y,z,o)=>MM(GG.box(w,h,d),m,x,y,z,Object.assign({p:sc,cast:false,recv:false},o||{}));
+  const gt=opvGroundTex();const g2=gt.clone();g2.wrapS=g2.wrapT=T.RepeatWrapping;g2.repeat.set(8,6);g2.needsUpdate=true;B(72,.1,48,mat('#ffffff',{map:g2,r:.95}),2,-.05,2);B(72,.02,7,mat('#3e403f',{r:.9}),2,.01,10.5);
+  for(let x=-30;x<34;x+=6)B(2.6,.025,.18,mat('#d8d2b8',{r:.8}),x,.03,10.5);
+  /* 뒤 건물(창 · 높이 여럿) */const wt=typeof ebqWinTex==='function'?ebqWinTex(false):null;const bm=[mat('#a9a495',{r:.9}),mat('#8f948c',{r:.9}),mat('#b5aa98',{r:.9})];
+  for(let i=0;i<6;i++){const w=8+(i%3)*2,h=7+((i*5)%4)*3,x=-22+i*9.6;B(w,h,6,bm[i%3],x,h/2,-14);if(wt)for(let y=2;y<h-1;y+=3)MM(GG.pl(w-1.2,1.3),mat('#ffffff',{map:wt,r:.8}),x,y,-10.97,{p:sc,cast:false})}
+  /* 엄폐물: 우리 쪽 콘크리트 방벽 · 적 쪽 부서진 차 · 모래주머니 */const con=mat('#a3a39b',{r:.95}),car=mat('#4a3f3a',{r:.8,m:.2}),car2=mat('#39424a',{r:.8,m:.2}),sand=mat('#a8946a',{r:1}),blk=mat('#1d1f21',{r:.6});
+  for(const [x,z] of [[-7.6,-1.2],[-8.1,2.5],[-7.4,5.8]])B(.55,1.0,2.4,con,x,.5,z);
+  B(1.9,1.25,4.2,car,5.4,.62,-2.6,{ry:.18});B(1.9,.55,2.2,blk,5.4,1.5,-2.5,{ry:.18});B(1.9,1.25,4.2,car2,5.6,.62,1.8,{ry:-.12});B(1.9,.55,2.2,blk,5.6,1.5,1.9,{ry:-.12});
+  for(let i=0;i<4;i++)B(1.0,.42,.6,sand,7.3,.21+(i>1?.42:0),4.8+(i%2)*1.0);B(1.0,.42,.6,sand,8.6,.21,-.6);B(1.0,.42,.6,sand,9.2,.21,3.3);
+  /* 가로등 둘 · 버려진 상자 */for(const x of [-14,12])B(.16,6,.16,mat('#3c3f42',{r:.6,m:.4}),x,3,8.2);B(1.2,.8,.9,mat('#7a6a4a',{r:.95}),-3,.4,-6.5);B(.9,.6,.8,mat('#6a5c40',{r:.95}),-1.8,.3,-6.9);
+  /* 드론(지원 때만) */const dg=new T.Group();const dm=mat('#2b2f33',{r:.5,m:.4});dg.add(MM(GG.box(.9,.22,.9),dm,0,0,0,{cast:false}));for(const [a,b2] of [[.6,.6],[.6,-.6],[-.6,.6],[-.6,-.6]]){dg.add(MM(GG.box(.7,.06,.1),dm,a*.5,0,b2*.5,{cast:false,ry:Math.atan2(b2,a)}));dg.add(MM(GG.cyl(.3,.3,.02,12),mat('#5a6066',{r:.5,t:1,op:.5}),a,.1,b2,{cast:false}))}
+  dg.visible=false;sc.add(dg);OPV.drone=dg;
+  /* 예광 · 섬광 · 연기 풀 */const tg=new T.BoxGeometry(.09,.09,1);const mF=new T.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,fog:false}),mE=new T.MeshBasicMaterial({color:'#ff8a5a',transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,fog:false});
+  for(let i=0;i<18;i++){const m=new T.Mesh(tg,i<10?mF:mE);m.visible=false;m.frustumCulled=false;sc.add(m);OPV.trc.push({m,en:i>=10,on:false,t:0})}
+  for(let i=0;i<8;i++){const s=new T.Sprite(new T.SpriteMaterial({map:flashTex(),color:'#ffe0a0',transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));s.visible=false;sc.add(s);OPV.fl.push({s,on:false,t:0,life:.08,s0:.5})}
+  const pt=typeof puffTex==='function'?puffTex():null;if(pt)for(let i=0;i<6;i++){const s=new T.Sprite(new T.SpriteMaterial({map:pt,color:'#8a8478',transparent:true,depthWrite:false,fog:false}));s.visible=false;sc.add(s);OPV.pf.push({s,on:false,t:0,life:1.4,s0:1,vy:.6})}
+  OPV.cam=new T.PerspectiveCamera(44,16/9,.5,150);OPV.cam.position.set(-10,13,18);OPV.cam.lookAt(2,.6,2);return sc}
+function opvFlash(p,size,col,life){const f=OPV.fl.find(q=>!q.on)||OPV.fl[0];f.on=true;f.t=0;f.life=life||.08;f.s0=size||.5;f.s.material.color.set(col||'#ffe0a0');f.s.material.opacity=1;f.s.position.copy(p);f.s.scale.setScalar(f.s0);f.s.visible=true}
+function opvPuff(x,y,z,s){const f=OPV.pf.find(q=>!q.on);if(!f)return;f.on=true;f.t=0;f.s0=s||1.4;f.s.position.set(x,y,z);f.s.scale.setScalar(f.s0);f.s.material.opacity=.75;f.s.visible=true}
+function opvTracer(a,b,en){const r=OPV.trc.find(q=>!q.on&&q.en===!!en)||OPV.trc.find(q=>!q.on);if(!r)return;const d=b.clone().sub(a);const L=d.length();if(L<.2)return;r.on=true;r.t=0;r.m.visible=true;r.m.scale.set(1,1,L);r.m.position.copy(a).addScaledVector(d,.5);r.m.lookAt(b);OPV.n.shot++}
+function opvMuz(h){try{return owcMuz(h,new T.Vector3()).clone()}catch(e){const p=h.root.position;return new T.Vector3(p.x,1.35,p.z)}}
+function opvDetach(h){try{if(h&&typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(h)}catch(e){}/* 주 장면 몫(먼 거리 단순화 · 열상 · 행렬 건너뛰기)에 끼지 않게 — 관람 장면은 스스로 갱신한다 */}
+function opvSafeKey(){const ban=opvBan();return OPV_KEYS.find(k=>!OPV_NO.test(k)&&!ban.has(k))||'m_20'}
+function opvFoeKeys(){const ban=opvBan();const sq=new Set(OPV.men.map(m=>m.h&&m.h.key));let L=[];try{L=typeof sfqAvKeys==='function'?sfqAvKeys():[]}catch(e){}L=L.filter(k=>!OPV_NO.test(k)&&!ban.has(k)&&!sq.has(k));return L.length?L:['m_20']}
+function opvKind(o){const id=o&&o.id;return id==='rng'?'range':id==='def'||id==='kill'||id==='smp'?'zb':id==='op'?'tw':id==='ebq'?((o.seq|0)%2?'kpa':'tw'):id==='vip'?'merc':'kpa'}
+function opvMakeMan(m,i){const ban=opvBan();const key=(m.key&&!OPV_NO.test(m.key)&&!ban.has(m.key))?m.key:opvSafeKey();let h=null;
+  try{if(typeof SFQ!=='undefined')SFQ.av=key;const sp=Object.assign({},look3('civ',m.seed||600+i),{gun:'k2c1',nameTag:null});if(typeof isSeed==='function')sp.seed=isSeed(sp.seed||600+i);h=makeHuman(sp)}catch(e){opvErr(e)}finally{try{if(typeof SFQ!=='undefined')SFQ.av=null}catch(e){}}
+  if(!h)return null;opvDetach(h);OPV.n.make++;/* 새벽별 요원 복장(175) — 얼굴은 제 얼굴 */try{if(typeof agwSuit==='function')opvOwnFace(()=>agwSuit(h))}catch(e){opvErr(e)}
+  const c=OPV_SQC[i%3];h.root.position.set(c[0],0,c[1]);h.root.rotation.y=Math.PI/2;h.lookKeep=true;OPV.sc.add(h.root);try{h.setPose('kneel',true)}catch(e){}
+  return {h,cs:m.cs,ri:i,hp:100,st:'cover',t:.8+Math.random()*1.6,shotT:0,side:'sq',dead:false}}
+function opvZb(seed){if(typeof zbMake!=='function')return null;const L=typeof smoSafeCiv==='function'?smoSafeCiv():((typeof RBX_LOOK!=='undefined'&&RBX_LOOK.civ)||[]);const ban=opvBan();const ok=[];L.forEach((k,j)=>{if(!OPV_NO.test(k)&&!ban.has(k))ok.push(j)});if(!ok.length)return null;
+  const h=zbMake('civ',ok[seed%ok.length]);if(h&&OPV_NO.test(h.key||'')){try{h.root.removeFromParent()}catch(e){}opvDetach(h);return null}return h}
+function opvMakeFoe(kind,i){let h=null;const seed=2000+i*7+(OPV.seq|0)*3;
+  try{if(kind==='kpa')h=makeHuman(owcLook(i===0?'elite':i%3===2?'mg':'rifle',seed));else if(kind==='zb')h=opvZb(seed+i);
+    else{const F=SFQ_F[kind==='merc'?'merc':'tw'];const keys=opvFoeKeys();SFQ.av=keys[(i+(OPV.seq|0))%keys.length];const sp=Object.assign({},look3('civ',seed),{gun:kind==='merc'?'ak47':'m4',nameTag:null});if(typeof isSeed==='function')sp.seed=isSeed(seed);try{h=makeHuman(sp)}finally{SFQ.av=null}if(h)try{sfqDress(h,F,i)}catch(e){}}}catch(e){opvErr(e)}
+  if(!h)return null;opvDetach(h);OPV.n.make++;h.lookKeep=true;h.root.visible=false;OPV.sc.add(h.root);return {h,kind,hp:2,st:'adv',cov:{x:0,z:0},t:0,shotT:1,side:'en',dead:true,i}}
+function opvTarget(i){const g=new T.Group();const w=mat('#e8e2d0',{r:.8}),r=mat('#b33a2a',{r:.7});g.add(MM(GG.box(.08,1.4,.08),mat('#4a3a2a',{r:.9}),0,.7,0,{cast:false}));const bd=new T.Group();bd.position.y=1.0;bd.add(MM(GG.box(.06,.9,.62),w,0,.25,0,{cast:false}));bd.add(MM(GG.box(.07,.3,.3),r,.005,.35,0,{cast:false}));g.add(bd);
+  g.position.set(9+i*1.6,0,-2.4+i*2.2);g.visible=false;OPV.sc.add(g);return {g,bd,tgt:1,hp:1,st:'up',dead:true,t:0,side:'en',i,h:{root:g,dead:false}}}
+function opvRevive(f,x,z){if(f.tgt){f.dead=false;f.hp=1;f.st='up';f.t=0;f.bd.rotation.z=0;f.g.visible=true;return}const h=f.h;
+  if(h.dead){h.dead=false;h.deadT=0;h.deadDir=null;h.look=null;OPV.n.revive++}h.root.rotation.set(0,-Math.PI/2,0);h.root.position.set(x,0,z);h.root.visible=true;try{h.setPose(f.kind==='zb'?'limp':'run',true)}catch(e){}
+  f.dead=false;f.hp=f.kind==='zb'?1.5:2;f.st='adv';f.t=0;f.shotT=.4+Math.random();const c=OPV_ENC[f.i%OPV_ENC.length];f.cov={x:c[0]+(Math.random()-.5)*.6,z:c[1]+(Math.random()-.5)*.6}}
+function opvClearFoes(){for(const f of OPV.foes){try{(f.g||f.h.root).removeFromParent()}catch(e){}if(!f.tgt)opvDetach(f.h)}OPV.foes=[];OPV.pool=null}
+function opvWave(x){const k=OPV.kind;if(!OPV.pool||OPV.pool.k!==k){opvClearFoes();OPV.pool={k}}const st=x?x.d.stage|0:0;
+  const n=k==='range'?5:Math.min(5,3+(st>=2?1:0)+(k==='zb'?1:0)+(x&&opvDanger(x.d)?1:0));
+  for(let i=0;i<n;i++){let f=OPV.foes[i];if(!f){f=k==='range'?opvTarget(i):opvMakeFoe(k,i);if(!f)continue;OPV.foes.push(f)}opvRevive(f,17+Math.random()*2.5,-3+Math.random()*10)}
+  for(let i=n;i<OPV.foes.length;i++){const f=OPV.foes[i];f.dead=true;(f.g||f.h.root).visible=false}OPV.wave++;OPV.n.wave++;OPV.waveT=4}
+function opvStart(seq){const x=gwDlgList().find(q=>q.o.seq===seq);if(!x)return false;if(!OPV.sc)opvBuild();opvStop(false);opvSync();OPV.on=true;OPV.seq=seq;OPV.want=seq;OPV.kind=opvKind(x.o);OPV.t=0;OPV.end=null;OPV.endMsg=null;OPV.wave=0;OPV.waveT=1.2;OPV.msg='';OPV.msgT=0;OPV.act=[];OPV.kiaQ=null;OPV.foc=null;
+  const d=x.d;const crew=Array.isArray(d.crew)&&d.crew.length?d.crew:(opvRos(x.Q.id)||[]);OPV.men=crew.map((m,i)=>m.cs===d.lost?null:opvMakeMan(m,i)).filter(Boolean);OPV.n.start++;OPV.rT=99;OPV.hudT=99;OPV.panT=0;return true}
+function opvStop(applyKia){const K=OPV.kiaQ;OPV.kiaQ=null;for(const m of OPV.men){try{m.h.root.removeFromParent()}catch(e){}opvDetach(m.h)}OPV.men=[];opvClearFoes();OPV.act=[];
+  for(const r of OPV.trc){r.on=false;r.m.visible=false}for(const f of OPV.fl){f.on=false;f.s.visible=false}for(const f of OPV.pf){f.on=false;f.s.visible=false}if(OPV.drone)OPV.drone.visible=false;
+  if(OPV.sc)for(let i=OPV.sc.children.length-1;i>=0;i--){const c=OPV.sc.children[i];if(c.name==='blood')OPV.sc.remove(c)}if(OPV.on)OPV.n.stop++;OPV.on=false;OPV.end=null;
+  if(applyKia&&K&&K.d&&!K.d.kiaDone)opvKia(K.o,K.d,K.Q,K.i,'radio')}
+/* ---------- 시뮬(10Hz) ---------- */
+function opvLive(L){return L.filter(a=>!a.dead)}
+function opvHurtMan(m,n){if(m.dead)return;m.hp=Math.max(25,m.hp-n);/* 전사는 위기표로만 — 맞아도 25에서 멈춘다 */if(m.st==='cover'||m.st==='fire'){m.st='hurt';m.t=.7;try{m.h.setPose('crouch')}catch(e){}}}
+function opvKillFoe(f,dir){if(f.dead)return;f.dead=true;OPV.n.kill++;if(f.tgt){f.st='down';f.t=0;return}try{humanDie(f.h,dir||{x:1,z:0})}catch(e){f.h.dead=true}}
+function opvFocus(x,z,t){OPV.foc={x,z,t:t||4}}
+function opvSim(dt){OPV.t+=dt;const F=OPV.foc;if(F){F.t-=dt;if(F.t<=0)OPV.foc=null}const tg=OPV.foc?{x:OPV.foc.x,z:OPV.foc.z,r:9.5,h:5.8}:{x:.5,z:2.2,r:19,h:10.5};const kk=1-Math.exp(-dt*1.5);const C=OPV.cv;for(const k of ['x','z','r','h'])C[k]+=(tg[k]-C[k])*kk;
+  if(OPV.end){OPV.end.t+=dt;for(const m of OPV.men){if(m.dead||m.gone)continue;if(OPV.end.t>.3){if(m.st!=='run'){m.st='run';try{m.h.setPose('run')}catch(e){}}const P=m.h.root.position;P.x-=4.2*dt;m.h.root.rotation.y=-Math.PI/2;if(P.x<-26){m.gone=true;m.h.root.visible=false}}}
+    for(const f of opvLive(OPV.foes))if(!f.tgt&&f.st==='fire'){f.st='cover';f.t=0;f.cT=9;try{f.h.setPose('crouch')}catch(e){}}
+    if(OPV.end.t>3.4){const k=OPV.end.k;opvStop(false);OPV.want=null;OPV.endMsg={t:4.5,k};return}opvAnim(dt);return}
+  const x=opvCur();if(!x){OPV.kiaQ=null;const fin=opvFin(OPV.seq);OPV.end={k:fin?'done':'quit',t:0};if(fin)OPV.n.done++;OPV.msg=fin?'작전 완수 — 귀환합니다':'↩ 철수 — 조가 물러난다';OPV.msgT=3.4;return}
+  if(x.d.done){OPV.end={k:'done',t:0};OPV.n.done++;OPV.msg='작전 완수 — 귀환합니다';OPV.msgT=3.6;return}
+  if(!opvLive(OPV.foes).length){OPV.waveT-=dt;if(OPV.waveT<=0)opvWave(x)}
+  const foes=opvLive(OPV.foes),men=opvLive(OPV.men);
+  if(!foes.length)for(const m of men)m.hp=Math.min(100,m.hp+6*dt);
+  /* 우리 조: 엄폐(무릎) ↔ 사격(일어선다) · 쏠 땐 0.3초마다 · 38% 명중 */
+  for(const m of men){const P=m.h.root.position;m.t-=dt;
+    if(m.st==='exposed')continue;
+    if(m.st==='hurt'){if(m.t<=0){m.st='cover';m.t=1+Math.random();try{m.h.setPose('kneel')}catch(e){}}continue}
+    if(m.st==='cover'){if(m.t<=0&&foes.length){m.st='fire';m.t=1+Math.random()*.9;m.shotT=0;try{m.h.setPose('aim')}catch(e){}}else if(m.t<=0)m.t=.5;continue}
+    if(m.st==='fire'){const t0=foes.slice().sort((a,b)=>a.h.root.position.distanceTo(P)-b.h.root.position.distanceTo(P))[0];if(t0){const q=t0.h.root.position;owcFace(m.h,q.x,q.z,dt,14);m.shotT-=dt;if(m.shotT<=0){m.shotT=.3;const a=opvMuz(m.h);const b=new T.Vector3(q.x,t0.tgt?1.35:1.2,q.z);if(Math.random()>.38)b.add(new T.Vector3((Math.random()-.5)*1.2,(Math.random()-.4)*.8,(Math.random()-.5)*1.2));else{t0.hp-=1;OPV.n.hit++;if(t0.hp<=0)opvKillFoe(t0,{x:1,z:0})}opvTracer(a,b,false);opvFlash(a,.5)}}
+      if(m.t<=0||!t0){m.st='cover';m.t=1.2+Math.random()*1.6;try{m.h.setPose('kneel')}catch(e){}}}}
+  /* 적 */
+  for(const f of foes){if(f.tgt)continue;const P=f.h.root.position;f.t+=dt;
+    if(f.kind==='zb'){const t=men.length?men.reduce((a,b)=>Math.abs(b.h.root.position.z-P.z)<Math.abs(a.h.root.position.z-P.z)?b:a):null;const tx=-6.9,tz=t?t.h.root.position.z:P.z;const dx=tx-P.x,dz=tz-P.z,L=Math.hypot(dx,dz);
+      if(L>.4){const s=Math.min(L,1.7*dt);P.x+=dx/L*s;P.z+=dz/L*s;owcFace(f.h,tx,tz,dt,6)}else if(t){f.shotT-=dt;if(f.shotT<=0){f.shotT=1;opvHurtMan(t,4)}}continue}
+    if(f.st==='adv'){const dx=f.cov.x-P.x,dz=f.cov.z-P.z,L=Math.hypot(dx,dz);if(L<.25){f.st='cover';f.t=0;f.cT=1+Math.random()*1.5;try{f.h.setPose('crouch')}catch(e){}}else{const s=Math.min(L,2.8*dt);P.x+=dx/L*s;P.z+=dz/L*s;owcFace(f.h,f.cov.x,f.cov.z,dt,10)}continue}
+    const tm=men.length?men[(f.i+Math.floor(OPV.t/3))%men.length]:null;if(tm)owcFace(f.h,tm.h.root.position.x,tm.h.root.position.z,dt,8);
+    if(f.st==='cover'){if(f.t>f.cT&&tm){f.st='fire';f.t=0;f.fT=.9+Math.random()*.8;f.shotT=0;try{f.h.setPose('aim')}catch(e){}}continue}
+    if(f.st==='fire'){f.shotT-=dt;if(f.shotT<=0&&tm){f.shotT=.35;const a=opvMuz(f.h);const q=tm.h.root.position;const b=new T.Vector3(q.x,1.0,q.z);if(Math.random()<.14)opvHurtMan(tm,8+Math.random()*6);else b.add(new T.Vector3((Math.random()-.5)*1.5,(Math.random()-.2)*1.1,(Math.random()-.5)*1.5));opvTracer(a,b,true);opvFlash(a,.5,'#ffc890')}
+      if(f.t>f.fT){f.st='cover';f.t=0;f.cT=1.2+Math.random()*1.8;try{f.h.setPose('crouch')}catch(e){}}}}
+  /* 위기(전사): 대원이 일어서 쏘다가 집중 사격에 쓰러진다 → 2.4초 뒤 기록 */
+  const K=OPV.kiaQ;if(K){K.t+=dt;const m=OPV.men.find(q=>q.ri===K.i)||null;
+    if(m&&!m.dead){if(!K.up){K.up=1;m.st='exposed';try{m.h.setPose('aim')}catch(e){}const q=m.h.root.position;opvFocus(q.x+1.5,q.z,5)}
+      if(!K.hit&&K.t>=.8){K.hit=1;const q=m.h.root.position;const sh=foes.filter(f=>!f.tgt);for(let k=0;k<4;k++){const s=sh[k%Math.max(1,sh.length)];const a=s?opvMuz(s.h):new T.Vector3(16,1.4,q.z+2);opvTracer(a,new T.Vector3(q.x,1.25,q.z),true)}
+        m.hp=0;m.dead=true;try{humanDie(m.h,{x:-1,z:0})}catch(e){}const o2=men.find(q=>q!==m&&!q.dead);OPV.msg=o2?`📻 '${o2.cs}': '${m.cs}' 피격!`:`⚠ '${m.cs}' 피격!`;OPV.msgT=2.6}}
+    if(K.t>=2.4){OPV.kiaQ=null;const rec=opvKia(K.o,K.d,K.Q,K.i,'live');if(rec){OPV.msg=`'${rec.cs}' — 전사`;OPV.msgT=4.5}}}
+  /* 지원 */
+  for(const A of OPV.act){A.t+=dt;if(A.k==='drone'){const D=OPV.drone;const L0=opvLive(OPV.foes);if(!A.tp){let cx=8,cz=2;if(L0.length){cx=L0.reduce((s,f)=>s+f.h.root.position.x,0)/L0.length;cz=L0.reduce((s,f)=>s+f.h.root.position.z,0)/L0.length}A.tp={x:cx,z:cz}}D.visible=true;
+      if(A.t<1.8){const u=A.t/1.8;D.position.set(-22+(A.tp.x+22)*u,10-1*u,-4+(A.tp.z+4)*u);D.rotation.y+=dt*2}else if(A.t<2.3){if(!A.drop){A.drop=1;OPV.msg='🚁 드론 — 투하';OPV.msgT=2;opvFocus(A.tp.x,A.tp.z,3.2)}}
+      else if(!A.boom){A.boom=1;const p=new T.Vector3(A.tp.x,.6,A.tp.z);opvFlash(p,4.2,'#ffd8a0',.35);for(let k=0;k<4;k++)opvPuff(A.tp.x+(Math.random()-.5)*2,.8+Math.random(),A.tp.z+(Math.random()-.5)*2,1.6+Math.random());for(const f of opvLive(OPV.foes)){const q=f.h.root.position;if(Math.hypot(q.x-A.tp.x,q.z-A.tp.z)<4.6)opvKillFoe(f,{x:Math.sign(q.x-A.tp.x)||1,z:0})}OPV.msg='🚁 드론 지원 — 명중';OPV.msgT=2.4}
+      else{const u=Math.min(1,(A.t-2.3)/1.8);D.position.set(A.tp.x+u*20,9+u*4,A.tp.z+u*6);if(u>=1){D.visible=false;A.done=1}}}
+    else if(A.k==='snipe'){const T3=[.6,1.4,2.2];while(A.n<3&&A.t>=T3[A.n]){A.n++;const L0=opvLive(OPV.foes).sort((a,b)=>a.h.root.position.x-b.h.root.position.x);const f=L0[0];if(f){const q=f.h.root.position;opvTracer(new T.Vector3(-26,7,-12),new T.Vector3(q.x,1.4,q.z),false);opvKillFoe(f,{x:1,z:0});OPV.msg='🎯 저격 — 명중';OPV.msgT=1.6}}if(A.t>2.6)A.done=1}}
+  OPV.act=OPV.act.filter(a=>!a.done);opvAnim(dt)}
+function opvAnim(dt){const cp=typeof RBX!=='undefined'?RBX.camPos:null;try{if(typeof RBX!=='undefined')RBX.camPos=null;/* 주 카메라 절두체로 거르지 않는다 */
+    for(const m of OPV.men)if(!m.gone)try{m.h.update(dt)}catch(e){}for(const f of OPV.foes){if(f.tgt){if(f.st==='down'&&f.t<.4){f.t+=dt;f.bd.rotation.z=-Math.min(1,f.t/.35)*1.45}continue}if(!f.h.root.visible)continue;try{f.h.update(dt)}catch(e){}}}finally{if(typeof RBX!=='undefined')RBX.camPos=cp}
+  /* 쓰러진 자리 피 웅덩이(177)는 관람 장면에 남기지 않는다 */for(let i=OPV.sc.children.length-1;i>=0;i--){const c=OPV.sc.children[i];if(c.name==='blood'){OPV.sc.remove(c);OPV.n.blood++}}
+  for(const r of OPV.trc){if(!r.on)continue;r.t+=dt;if(r.t>.13){r.on=false;r.m.visible=false}}for(const f of OPV.fl){if(!f.on)continue;f.t+=dt;if(f.t>f.life){f.on=false;f.s.visible=false}else f.s.material.opacity=1-f.t/f.life}
+  for(const f of OPV.pf){if(!f.on)continue;f.t+=dt;if(f.t>f.life){f.on=false;f.s.visible=false}else{f.s.position.y+=f.vy*dt;f.s.scale.setScalar(f.s0*(1+f.t*.9));f.s.material.opacity=.75*(1-f.t/f.life)}}
+  if(OPV.msgT>0)OPV.msgT-=dt}
+/* ---------- 그리기: 렌더 타깃 · 글자 덧판 ---------- */
+function opvRender(){const R=typeof R3!=='undefined'?R3.r:null;if(!R||!OPV.sc||!OPV.cam)return false;if(!OPV.rt){OPV.rt=new T.WebGLRenderTarget(384,216,{depthBuffer:true});OPV.rt.texture.colorSpace=T.SRGBColorSpace}
+  const C=OPV.cv;const a=Math.sin(OPV.t*.11)*.32-.62;const c=OPV.cam;c.position.set(C.x+Math.sin(a)*C.r,C.h+Math.sin(OPV.t*.07)*.4,C.z+Math.cos(a)*C.r);c.lookAt(C.x,.5,C.z);c.updateMatrixWorld(true);
+  const sm=R.shadowMap.autoUpdate,ac=R.autoClear,prev=R.getRenderTarget();try{R.shadowMap.autoUpdate=false;R.setRenderTarget(OPV.rt);R.autoClear=true;R.clear();R.render(OPV.sc,c)}finally{R.setRenderTarget(prev);R.shadowMap.autoUpdate=sm;R.autoClear=ac}OPV.n.render++;return true}
+function opvHud(){const W=GW.W;const M=W&&W.opv;if(!M)return;const c=M.c,x=c.getContext('2d');const w=c.width,h=c.height;x.clearRect(0,0,w,h);const X=OPV.on?opvCur():null;OPV.n.hud++;x.textAlign='left';
+  x.strokeStyle='rgba(220,255,220,.55)';x.lineWidth=2;const k=18;for(const [px,py,sx,sy] of [[10,10,1,1],[w-10,10,-1,1],[10,h-10,1,-1],[w-10,h-10,-1,-1]]){x.beginPath();x.moveTo(px,py+sy*k);x.lineTo(px,py);x.lineTo(px+sx*k,py);x.stroke()}
+  x.fillStyle='rgba(0,0,0,.08)';for(let y=0;y<h;y+=3)x.fillRect(0,y,w,1);
+  if(!OPV.on){const E=OPV.endMsg;const t1=E?(E.k==='done'?'작전 완수':'작전 철수'):'NO SIGNAL',t2=E?(E.k==='done'?'조가 귀환한다 — 대장실에 보고하면 보상':'조가 물러났다 — 지시는 다시 맡길 수 있다'):'맡긴 작전이 없다 — 대원 호출 → 지시 하달';
+    x.fillStyle='rgba(8,10,12,.6)';x.fillRect(w/2-196,h/2-38,392,76);x.fillStyle=E&&E.k==='done'?'#9fe0b0':'#e8e8e8';q20Font(x,30,900);x.textAlign='center';x.fillText(t1,w/2,h/2+4);q20Font(x,14,700);x.fillStyle='#b8c0c8';x.fillText(t2,w/2,h/2+28);x.textAlign='left';M.t.needsUpdate=true;return}
+  const blink=Math.floor(performance.now()/500)%2===0;x.fillStyle='rgba(6,8,10,.5)';x.fillRect(14,14,262,28);if(blink){x.fillStyle='#ff3a2a';x.beginPath();x.arc(28,28,7,0,Math.PI*2);x.fill()}
+  const Q=X?X.Q:null,D=X?X.D:null,d=X?X.d:null;x.fillStyle='#fff';q20Font(x,16,900);x.fillText('LIVE',40,34);x.fillStyle='#cfe8d6';q20Font(x,14,700);x.fillText(Q?`UAV-3 · ${Q.n} '${Q.ld}'`:'UAV-3',86,34);
+  x.textAlign='right';x.fillStyle='rgba(6,8,10,.5)';x.fillRect(w-226,14,212,28);x.fillStyle='#ffd27a';q20Font(x,15,800);x.fillText(D?`${D.t} ${Math.round(d.p*100)}%`:'귀환 중',w-22,34);x.textAlign='left';
+  const tt=Math.floor(OPV.t);x.fillStyle='rgba(220,255,220,.7)';q20Font(x,12,700);x.fillText(`REC ${String(Math.floor(tt/60)).padStart(2,'0')}:${String(tt%60).padStart(2,'0')}`,16,58);
+  x.strokeStyle='rgba(220,255,220,.35)';x.lineWidth=1.5;x.beginPath();x.moveTo(w/2-14,h/2);x.lineTo(w/2-5,h/2);x.moveTo(w/2+5,h/2);x.lineTo(w/2+14,h/2);x.moveTo(w/2,h/2-14);x.lineTo(w/2,h/2-5);x.moveTo(w/2,h/2+5);x.lineTo(w/2,h/2+14);x.stroke();
+  let y=h-22;x.fillStyle='rgba(6,8,10,.5)';x.fillRect(14,h-24-OPV.men.length*20,196,OPV.men.length*20+12);for(const m of OPV.men.slice().reverse()){x.fillStyle=m.dead?'#ff8a7a':'#e8f0ea';q20Font(x,13,800);x.fillText(`'${m.cs}'`,22,y);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(98,y-10,96,8);x.fillStyle=m.dead?'#7a2a22':m.hp<50?'#e8a23a':'#3fcf7c';x.fillRect(98,y-10,96*Math.max(0,m.hp)/100,8);y-=20}
+  const nf=opvLive(OPV.foes).length;x.textAlign='right';x.fillStyle='rgba(6,8,10,.5)';x.fillRect(w-150,h-38,136,24);x.fillStyle='#cfd6dc';q20Font(x,13,700);x.fillText(`${OPV.kind==='range'?'표적':'적'} ${nf} · ${OPV.watch?10:4}fps`,w-22,h-21);x.textAlign='left';
+  let msg=OPV.msgT>0?OPV.msg:'';if(!msg&&d&&opvDanger(d)&&blink)msg='⚠ 적 증원 접근 — 위험';
+  if(msg){q20Font(x,21,900);const tw=x.measureText(msg).width;x.fillStyle='rgba(8,10,12,.64)';x.fillRect(w/2-tw/2-14,64,tw+28,36);x.fillStyle=/전사|피격|위험/.test(msg)?'#ff9a8a':'#ffe7a8';x.textAlign='center';x.fillText(msg,w/2,89);x.textAlign='left'}
+  M.t.needsUpdate=true}
+/* ---------- 모니터(작전관실 서쪽 벽 · 진도 현황판 옆) ---------- */
+function opvMonitor(W){if(!W||W.opv)return;const D=W.sc.getObjectByName('gwS')||W.sc;const {x,y,z,w,h}=OPV_MON;
+  MM(GG.box(.06,h+.12,w+.12),mat('#111315',{r:.5}),x-.06,y,z,{p:D,cast:false});MM(GG.box(.1,.05,.5),mat('#2a2e33',{r:.5,m:.4}),x-.02,y-h/2-.1,z,{p:D,cast:false});
+  const scr=new T.Mesh(GG.pl(w,h),new T.MeshBasicMaterial({map:opvNoiseTex(),toneMapped:false}));scr.position.set(x,y,z);scr.rotation.y=Math.PI/2;D.add(scr);
+  const c=cvs(512,288);const t=mkTex(c);const ovl=new T.Mesh(GG.pl(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));ovl.position.set(x+.006,y,z);ovl.rotation.y=Math.PI/2;ovl.renderOrder=3;D.add(ovl);
+  W.opv={scr,ovl,c,t,live:false};opvHud()}
+(function(){const b=window.gwBuild;if(typeof b!=='function')return;window.gwBuild=function(){const W=b.apply(this,arguments);try{if(opvOn())opvMonitor(W)}catch(e){opvErr(e)}return W}})();
+/* 모니터가 보이는 곳(작전관실 안)에서만 그린다 */function opvSeen(){const p=FP3.pos;return GW.on&&p.x>2&&p.x<14.6&&p.z<-1.4&&p.z>-10.6}
+function opvTick(dt){if(!opvOn())return;const W=GW.W;if(!W||!W.opv)return;const L=gwDlgList().filter(q=>!q.d.done);
+  if(OPV.endMsg){OPV.endMsg.t-=dt;if(OPV.endMsg.t<=0)OPV.endMsg=null}
+  if(!OPV.on&&!OPV.endMsg&&L.length){const want=L.find(q=>q.o.seq===OPV.want)||L[0];opvStart(want.o.seq)}
+  if(OPV.on){OPV.simT+=dt;let k=0;while(OPV.simT>=.1&&k<5){OPV.simT-=.1;k++;opvSim(.1);if(!OPV.on)break}if(k>=5)OPV.simT=0}
+  const M=W.opv;OPV.rT+=dt;const fps=OPV.watch?10:4;if(OPV.on&&OPV.rT>=1/fps&&(OPV.watch||opvSeen())){OPV.rT=Math.min(OPV.rT-1/fps,1/fps);opvRender()}else if(OPV.rT>2)OPV.rT=2
+  const live=OPV.on&&!!OPV.rt&&OPV.n.render>0;if(M.live!==live){M.live=live;M.scr.material.map=live?OPV.rt.texture:opvNoiseTex();M.scr.material.needsUpdate=true}
+  if(!live&&(OPV.watch||opvSeen())){OPV.noiT+=dt;if(OPV.noiT>.12){OPV.noiT=0;opvNoiseTex().offset.set(Math.random(),Math.random())}}
+  OPV.hudT+=dt;if(OPV.hudT>.25&&(OPV.watch||opvSeen())){OPV.hudT=0;opvHud()}if(OPV.watch){OPV.panT-=dt;if(OPV.panT<=0){OPV.panT=.3;opvPanel()}}}
+/* ---------- 📺 관람(모니터 앞에 선다) ---------- */
+function opvWatch(on){if(on){if(!GW.on||OPV.watch)return false;const L=gwDlgList().filter(q=>!q.d.done);if(!L.length&&!OPV.on){outNote('<b>📺 작전 영상</b><div>맡긴 작전이 없다 — 📣 대원 호출 → 📋 지시 하달 뒤에 본다.</div>',2800);return false}
+    if(L.length&&(!OPV.on||!L.some(x=>x.o.seq===OPV.seq)))opvStart((L.find(q=>q.o.seq===OPV.want)||L[0]).o.seq);OPV.watch=true;OPV.prev={x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw,pitch:FP3.pitch,eye:FP3.eye};
+    try{gwPanel(null)}catch(e){}/* 모니터를 왼쪽에 — 오른쪽은 판 */FP3.pos.set(OPV_SEAT.x,0,OPV_SEAT.z);FP3.yaw=Math.PI/2;FP3.pitch=OPV_SEAT.pitch;FP3.eye=OPV_SEAT.eye;FP3.lock=true;FP3.mv.x=FP3.mv.y=0;GW.panel='opv';try{SV3.el.classList.add('opv-watch')}catch(e){}OPV.n.watch++;OPV.panT=0;OPV.rT=99;OPV.hudT=99;opvPanel();return true}
+  if(!OPV.watch)return false;OPV.watch=false;const P=OPV.prev;if(P){FP3.pos.set(P.x,0,P.z);FP3.yaw=P.yaw;FP3.pitch=P.pitch;FP3.eye=P.eye||1.55}FP3.lock=false;if(GW.panel==='opv')GW.panel=null;const p=document.getElementById('opvPanel');if(p)p.remove();try{SV3.el.classList.remove('opv-watch')}catch(e){}GW.sig='~';return true}
+function opvPanel(){if(!OPV.watch||!SV3.el)return;let p=document.getElementById('opvPanel');if(!p||p.parentNode!==SV3.el){if(p)p.remove();p=document.createElement('div');p.id='opvPanel';p.className='mis-panel opv-panel';SV3.el.appendChild(p)}
+  const L=gwDlgList().filter(q=>!q.d.done);const X=OPV.on&&!OPV.end?opvCur():null;const parts=typeof ajtParts==='function'?ajtParts():0;let h=`<div class="mis-head"><b>📺 작전 영상</b><button class="btn sm" data-opv="x">닫기</button></div>`;
+  if(L.length>1)h+=`<div class="opv-tabs">${L.map(({o,D,Q})=>`<button class="btn sm${o.seq===OPV.seq?' pri':''}" data-opv="sel" data-v="${o.seq}">${D.ic} ${Q.n.replace('새벽별 ','')}</button>`).join('')}</div>`;
+  if(X){const {o,d,D,Q}=X;const pc=Math.round(d.p*100);const dg=opvDanger(d);h+=`<div class="opv-op"><b>${D.ic} ${D.t}${dg?' <em>⚠ 위험</em>':''}</b><small>${Q.n} '${Q.ld}' · ${pc}% · 기한 ${Math.max(0,(o.dl|0)-(G.turn|0))}턴${d.iss?` · ⚠ ${d.iss}`:''}</small><i class="gw-bar"><i style="width:${pc}%"></i></i></div>`;
+    h+=`<div class="opv-men">${OPV.men.map(m=>`<span class="${m.dead?'dead':''}"><b>'${m.cs}'</b><i class="gw-bar"><i style="width:${Math.max(0,Math.round(m.hp))}%;background:${m.dead?'#7a2a22':m.hp<50?'#e8a23a':'#3fcf7c'}"></i></i><small>${m.dead?'전사':m.st==='fire'||m.st==='exposed'?'사격':m.st==='hurt'?'부상':m.st==='run'?'철수':'엄폐'}</small></span>`).join('')}</div>`;
+    const c1=opvCd(o.seq,'drone'),c2=opvCd(o.seq,'snipe');const rng=OPV.kind==='range';
+    h+=`<div class="opv-cmds"><button class="btn sm pri" data-opv="drone"${c1||parts<1||rng?' disabled':''}><b>🚁 드론 지원</b><small>${rng?'사격장':c1?`${c1}초 뒤`:dg?'부품 1 · 위기 넘김 55%':'부품 1 · 진척 +6%'}</small></button><button class="btn sm pri" data-opv="snipe"${c2||parts<1||rng?' disabled':''}><b>🎯 저격 지원</b><small>${rng?'사격장':c2?`${c2}초 뒤`:dg?'부품 1 · 위기 넘김 45%':'부품 1 · 진척 +5%'}</small></button><button class="btn sm" data-opv="quit"><b>↩ 철수</b><small>작전을 거둔다 — 지시는 다시 맡길 수 있다</small></button></div>
+      <p class="mis-note">부품 ${parts} · 전사는 가끔 일어난다 — '⚠ 위험' 무전이 오면 지원을 보낸다. 잃은 대원은 대장실 천장 🌟 추모의 별에 오른다.</p>`}
+  else h+=`<p class="mis-note">${OPV.end?(OPV.end.k==='done'?'작전 완수 — 조가 귀환한다.':'조가 물러난다.'):OPV.endMsg?(OPV.endMsg.k==='done'?'작전 완수 — 대장실에 보고하면 보상.':'조가 물러났다.'):'맡긴 작전이 없다 — 📣 대원 호출 → 📋 지시 하달.'}</p>`;if(p._h!==h){p._h=h;p.innerHTML=h}}
+function opvSee(seq){if(!GW.on)return false;OPV.n.see++;OPV.want=seq;if(!OPV.on||OPV.seq!==seq){OPV.endMsg=null;opvStart(seq)}if(OPV.watch){OPV.panT=0;opvPanel();return true}return opvWatch(true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-opv]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;const k=b.dataset.opv;try{
+  if(k==='x'){opvWatch(false);return}if(k==='drone'||k==='snipe'){opvSup(k);OPV.panT=0;opvPanel();return}if(k==='quit'){opvQuit();OPV.panT=0;opvPanel();return}
+  if(k==='sel'){const v=+b.dataset.v;if(v!==OPV.seq){OPV.want=v;opvStart(v)}OPV.panT=0;opvPanel();return}if(k==='see'){try{gwPanel(null)}catch(x){}opvSee(+b.dataset.v);return}}catch(x){opvErr(x)}},true);
+/* ---------- 232 잇기: 표식 · 할 일 · 판 · 매 프레임 · 나가기 ---------- */
+(function(){const b=window.gwSpots;if(typeof b!=='function')return;window.gwSpots=function(){const L=b.apply(this,arguments);try{if(opvOn()&&GW.W&&GW.W.opv&&Array.isArray(L)){const n=gwDlgList().filter(q=>!q.d.done).length;L.push({id:'opv',k:'opv',g:'📺',x:3.6,z:OPV_MON.z,n:'작전 영상 — 실시간 관람',s:n?`위임한 작전 ${n}개 · 🚁 드론 · 🎯 저격 · ↩ 철수`:'맡긴 작전이 없다',r:1.4})}}catch(e){opvErr(e)}return L}})();
+(function(){const b=window.gwDo;if(typeof b!=='function')return;window.gwDo=function(c){if(c&&c.k==='opv'){try{opvWatch(true)}catch(e){opvErr(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.gwPanel;if(typeof b!=='function')return;window.gwPanel=function(kind){const r=b.apply(this,arguments);try{if(!opvOn())return r;const p=document.getElementById('gwPanel');if(!p||p._opvH===p._h)return r;
+  if(kind==='board'){if(GW.W&&GW.W.opv)p.querySelectorAll('button[data-gw="bcan"]').forEach(c=>{const v=c.dataset.v;const sp=document.createElement('button');sp.className='btn sm';sp.dataset.opv='see';sp.dataset.v=v;sp.textContent='📺';sp.title='작전 영상';c.parentNode.insertBefore(sp,c)})}
+  else if(kind==='call'){opvSync();for(const Q of GW_SQ){const R=opvRos(Q.id)||[];p.querySelectorAll('small').forEach(s=>{const t=`조장 '${Q.ld}' · 셋`;if(s.textContent===t)s.textContent=`조장 '${Q.ld}' · ${R.map(m=>m.cs).join(' · ')}`})}}
+  p._opvH=p._h}catch(e){opvErr(e)}return r}})();
+(function(){const b=window.gwStep;if(typeof b!=='function')return;window.gwStep=function(dt){const r=b.apply(this,arguments);try{if(GW.on)opvTick(dt)}catch(e){opvErr(e)}return r}})();
+(function(){const b=window.gwClear;if(typeof b!=='function')return;window.gwClear=function(){try{if(OPV.watch)opvWatch(false);opvStop(true);OPV.endMsg=null}catch(e){opvErr(e)}return b.apply(this,arguments)}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="opv"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('opv','작전 실시간 관람(v20.66)','작전관실 📺 모니터 · 드론 · 저격 지원 · 철수 · 가끔 전사 · 🌟 추모의 별 — 끄면 예전처럼(전사 없음)',[[1,'켬'],[0,'끔']],store.get('sg.opv',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){opvErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='opv')return;try{store.set('sg.opv',b.dataset.v==='1');toast(b.dataset.v==='1'?'작전 실시간 관람 켬':'작전 실시간 관람 끔',1800)}catch(x){opvErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['📺 작전 실시간 관람(v20.66)','친위대 동 B2 작전관실 서쪽 벽(진도 현황판 옆)에 📺 모니터가 생겼다. 대원 조에 지시를 하달하면 그 조의 교전이 드론 영상으로 실시간 나온다(작은 화면 · 낮은 프레임). 모니터 앞 표식 <b>📺 작전 영상</b>(또는 진도 점검 판의 📺)을 누르면 앞에 서서 보고, 오른쪽 판에서 <b>🚁 드론 지원</b>(부품 1 · 진척 +6%) · <b>🎯 저격 지원</b>(부품 1 · 진척 +5%) · <b>↩ 철수</b>를 고른다(지원은 60초에 한 번). 전사는 어느 작전에서나 가끔 일어난다 — 1분쯤 전에 \'⚠ 적 증원, 위험합니다\' 무전이 오고, 그때 지원을 보내면 위기를 넘길 수 있다(드론 55% · 저격 45%). 잃은 대원은 대장실 천장 🌟 추모의 별에 오르고(사기 −2), 보충 대원이 다음 작전부터 합류한다. 모든 대원 · 호출부호는 가상이다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.mis-panel.opv-panel{left:auto;right:10px;top:50%;transform:translateY(-50%);width:min(280px,38vw);padding:10px 12px}
+.opv-panel .opv-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.opv-panel .opv-op{display:grid;gap:2px;margin-bottom:6px}.opv-panel .opv-op b{font-size:13px;color:#e8eef2}.opv-panel .opv-op b em{font-style:normal;color:#ff9a8a;font-size:11.5px;margin-left:4px}.opv-panel .opv-op small{font-size:11px;color:#9fb0bd}
+.opv-panel .opv-men{display:grid;gap:4px;margin:4px 0 8px}.opv-panel .opv-men span{display:grid;grid-template-columns:62px 1fr 34px;gap:6px;align-items:center;font-size:12px}.opv-panel .opv-men span.dead b{color:#ff9a8a;text-decoration:line-through}.opv-panel .opv-men small{font-size:10.5px;color:#aab4bd;text-align:right}.opv-panel .opv-men .gw-bar{margin:0}
+.opv-panel .opv-cmds{display:grid;grid-template-columns:1fr 1fr;gap:6px}.opv-panel .opv-cmds .btn{display:grid;gap:1px;text-align:left;padding:7px 8px;min-height:44px}.opv-panel .opv-cmds .btn b{font-size:12.5px}.opv-panel .opv-cmds .btn small{font-size:10.5px;opacity:.85;font-weight:600}.opv-panel .opv-cmds [data-opv=quit]{grid-column:1/3}
+.gw-btns [data-opv=see]{min-width:34px}.opv-watch #sv3Hint{display:none}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 283a · v20.66 🌟 추모의 별 — 대장실(B1) 별빛 천장 · 잃은 새벽별 대원마다 별 하나 ===================== */
+/* 사용자 요청(2026-12-06 15:33): 🌟 추모의 별 = B1 대장실 '별빛 천장'(별이 하나씩 늘고 누르면 이름·작전·날짜, 친위대 아닌 새벽별 대원 전용)
+   ■ 대장실 천장 = 밤하늘(짙은 남색 · 희미한 은하수 · 잔별 · 금빛 테) · 잃은 새벽별 대원마다 금빛 별 하나(가운데부터 바깥으로 · 천천히 반짝 · 새 별은 처음 볼 때까지 더 밝게 맥박)
+   ■ 서쪽 벽 동판 '추모의 별'(별 수) + 표식 '🌟 추모의 별' → 고개를 들어 천장을 본다(걸음 잠금) · 오른쪽 판: 별 목록(호출부호 · 조 · 작전 · 날짜)
+     — 누르면 그 별을 올려다보고, 별이 커지며 반짝 · 별 아래 이름띠
+   ■ 친위대(팀원) 전사는 B2 🎗 새벽별 예우방(233) 몫 — 여기엔 새벽별 대원(가상 호출부호)만(283 opvKia가 기록)
+   지킨 선: 이름은 모두 가상 호출부호 · 피 · 시신 묘사 없음 · 끄기: 설정 '작전 실시간 관람' · 자동 점검(webdriver)은 __opvTest일 때만 */
+const STC={err:0,W:null,sky:null,stars:[],cap:null,plaque:null,sig:'',open:false,sel:-1,prev:null,aim:null,t:0,n:{build:0,sync:0,open:0,pick:0,star:0}};
+const STC_LAMP=[[40.6,-2.6],[40.6,2.6],[44.6,-2.6],[44.6,2.6]];
+const STC_Y=2.76,STC_SPOT={x:39.35,z:2.6};
+const STC_VIEW={x:42.1,z:.7,yaw:Math.atan2(-2.4,.7),pitch:.95};
+function stcErr(e){STC.err++;if(STC.err<6)try{console.error('[283a]',e)}catch(x){}}
+function stcOn(){try{return typeof opvOn==='function'&&opvOn()}catch(e){return false}}
+function stcList(){try{return typeof opvFallen==='function'?opvFallen():[]}catch(e){return []}}
+function stcSeen(){try{const S=gwS();return S?(S.stcSeen|0):0}catch(e){return 0}}
+/* ---------- 그림 ---------- */
+function stcSkyTex(){return q20Tex('stc_sky',768,1000,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,40,w/2,h/2,h*.64);g.addColorStop(0,'#1c2752');g.addColorStop(.55,'#111a3b');g.addColorStop(1,'#070b1a');x.fillStyle=g;x.fillRect(0,0,w,h);
+  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  /* 은하수(대각 띠 — 부드러운 띠 + 잔 알갱이) */x.save();x.translate(w/2,h/2);x.rotate(-.55);for(const [hw,al] of [[150,.05],[95,.06],[48,.07]]){const lg=x.createLinearGradient(0,-hw,0,hw);lg.addColorStop(0,'rgba(170,185,255,0)');lg.addColorStop(.5,`rgba(185,200,255,${al})`);lg.addColorStop(1,'rgba(170,185,255,0)');x.fillStyle=lg;x.fillRect(-w,-hw,w*2,hw*2)}
+    for(let i=0;i<5200;i++){const u=(R()-.5)*w*1.6,v=(R()+R()+R()-1.5)*80;x.fillStyle=`rgba(${205+R()*50|0},${210+R()*45|0},255,${.08+R()*.22})`;const r=.4+R()*.9;x.fillRect(u,v,r,r)}x.restore();
+  /* 잔별 */for(let i=0;i<560;i++){const a=R();x.fillStyle=`rgba(255,${232+R()*23|0},${205+R()*50|0},${.22+a*.5})`;const r=a>.95?1.7:a>.72?1.05:.7;x.beginPath();x.arc(R()*w,R()*h,r,0,7);x.fill()}
+  /* 금빛 테 */x.strokeStyle='rgba(201,165,74,.6)';x.lineWidth=7;x.strokeRect(5,5,w-10,h-10);x.strokeStyle='rgba(201,165,74,.25)';x.lineWidth=2;x.strokeRect(18,18,w-36,h-36)})}
+function stcStarTex(){return q20Tex('stc_star',128,128,(x,w,h)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,252,240,1)');g.addColorStop(.1,'rgba(255,238,196,.96)');g.addColorStop(.3,'rgba(255,208,128,.36)');g.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.globalCompositeOperation='lighter';for(const [a,L,t] of [[0,62,3],[Math.PI/2,62,3],[Math.PI/4,30,2],[-Math.PI/4,30,2]]){x.save();x.translate(64,64);x.rotate(a);const lg=x.createLinearGradient(-L,0,L,0);lg.addColorStop(0,'rgba(255,240,200,0)');lg.addColorStop(.5,'rgba(255,246,222,.92)');lg.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=lg;x.fillRect(-L,-t/2,L*2,t);x.restore()}})}
+function stcRing(){return q20Tex('stc_ring',128,128,(x,w,h)=>{x.strokeStyle='rgba(255,226,150,.9)';x.lineWidth=3;x.beginPath();x.arc(64,64,52,0,7);x.stroke();x.strokeStyle='rgba(255,226,150,.35)';x.lineWidth=8;x.beginPath();x.arc(64,64,52,0,7);x.stroke()})}
+function stcPos(i){const cx=43.3,cz=0,ax=3.7,az=4.95;const k=i%48,lap=Math.floor(i/48);const r=Math.min(1,Math.sqrt((k+.6)/48)+lap*.03);const a=k*2.39996+.7+lap*1.3;let x=cx+Math.cos(a)*r*ax,z=cz+Math.sin(a)*r*az;
+  for(const [lx,lz] of STC_LAMP)if(Math.abs(x-lx)<1.0&&Math.abs(z-lz)<.45)z+=z>lz?.5:-.5;return {x,z}}
+function stcCapTex(rec){const c=cvs(640,112),x=c.getContext('2d');x.fillStyle='rgba(10,14,30,.82)';x.fillRect(0,0,640,112);x.strokeStyle='rgba(201,165,74,.85)';x.lineWidth=4;x.strokeRect(3,3,634,106);
+  x.fillStyle='#ffe2a0';q20Font(x,38,900);x.textAlign='center';x.fillText(`★ '${rec.cs}'`,320,48);x.fillStyle='#cfd6e6';q20Font(x,24,700);x.fillText(`${rec.sqn} · ${rec.ic} ${rec.op} · ${rec.at}`,320,90);const t=mkTex(c);return t}
+function stcPlaqueDraw(){const P=STC.plaque;if(!P)return;const N=stcList().length;if(P.n===N)return;P.n=N;const x=P.c.getContext('2d');const w=P.c.width,h=P.c.height;
+  const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#6b5326');g.addColorStop(.5,'#a07f3c');g.addColorStop(1,'#5a4520');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#e8c77a';x.lineWidth=8;x.strokeRect(10,10,w-20,h-20);
+  x.fillStyle='#fff1cc';q20Font(x,54,900);x.textAlign='center';x.fillText('추모의 별',w/2,92);x.fillStyle='#f6e2b0';q20Font(x,24,700);x.fillText('천장의 별 하나하나가',w/2,150);x.fillText('우리를 지켜 낸 새벽별 대원이다',w/2,184);
+  x.fillStyle='#fff6dc';q20Font(x,30,900);x.fillText(N?`별 ${N}`:'아직 별이 없다',w/2,250);x.textAlign='left';P.t.needsUpdate=true}
+/* ---------- 짓기 · 맞추기 ---------- */
+function stcBuild(W){if(!W||STC.W===W&&STC.sky)return;if(!W.q13||!W.q13.ok)return;STC.W=W;STC.stars=[];STC.sig='';STC.n.build++;const sc=W.sc;
+  const sky=new T.Mesh(new T.PlaneGeometry(8.6,11.2),new T.MeshBasicMaterial({map:stcSkyTex(),toneMapped:false,fog:false}));sky.position.set(43.3,3.035,0);sky.rotation.set(Math.PI/2,0,0);sky.name='stcSky';sc.add(sky);STC.sky=sky;
+  const c=cvs(512,300);const t=mkTex(c);const pm=new T.MeshStandardMaterial({map:t,roughness:.45,metalness:.55,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.22});const pq=new T.Mesh(new T.PlaneGeometry(1.0,.6),pm);pq.position.set(38.142,1.6,STC_SPOT.z);pq.rotation.y=Math.PI/2;sc.add(pq);
+  MM(GG.box(.03,.68,1.08),mat('#3a2a16',{r:.6}),38.12,1.6,STC_SPOT.z,{p:sc,cast:false});STC.plaque={m:pq,c,t,n:-1};stcPlaqueDraw();stcSync()}
+function stcSync(){const W=STC.W;if(!W||!STC.sky)return;const L=stcList();const sig=L.map(r=>r.n+':'+r.cs).join('|');if(sig===STC.sig)return;STC.sig=sig;STC.n.sync++;
+  for(const s of STC.stars){try{s.s.removeFromParent();s.s.material.dispose()}catch(e){}}STC.stars=[];if(STC.cap){try{STC.cap.removeFromParent();STC.cap.material.map.dispose();STC.cap.material.dispose()}catch(e){}STC.cap=null}STC.sel=-1;
+  const tex=stcStarTex();L.forEach((rec,i)=>{const p=stcPos(i);const m=new T.SpriteMaterial({map:tex,color:'#f3dfae',transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false});const s=new T.Sprite(m);s.position.set(p.x,STC_Y,p.z);s.scale.setScalar(.3);s.renderOrder=4;s.name='stcStar';W.sc.add(s);
+    STC.stars.push({s,rec,i,ph:Math.random()*6.28,b:.3});STC.n.star++});stcPlaqueDraw()}
+/* ---------- 판 ---------- */
+function stcPanel(on){const p0=document.getElementById('stcPanel');if(!on){if(!STC.open)return;STC.open=false;if(p0)p0.remove();FP3.lock=false;const P=STC.prev;if(P){FP3.pos.set(P.x,0,P.z);FP3.eye=P.eye||1.55;FP3.yaw=P.yaw;FP3.pitch=P.pitch}STC.aim=null;STC.prev=null;STC.sel=-1;if(STC.cap)STC.cap.visible=false;try{SV3.el&&SV3.el.classList.remove('stc-open')}catch(e){}try{DSB.sig='~'}catch(e){}return}
+  if(!SV3.el)return;if(!STC.open){STC.open=true;STC.n.open++;STC.prev={x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw,pitch:FP3.pitch,eye:FP3.eye};FP3.lock=true;FP3.mv.x=FP3.mv.y=0;try{const S=gwS();if(S)S.stcSeen=stcList().length;save()}catch(e){}
+    /* 방 가운데로 나와 고개를 든다(1인칭 — 눈높이가 바뀌면 3인칭 카메라가 비킨다) */FP3.pos.set(STC_VIEW.x,0,STC_VIEW.z);FP3.eye=1.6;FP3.yaw=STC_VIEW.yaw;FP3.pitch=STC_VIEW.pitch;STC.aim=null;try{SV3.el.classList.add('stc-open')}catch(e){}}
+  let p=p0;if(!p||p.parentNode!==SV3.el){if(p)p.remove();p=document.createElement('div');p.id='stcPanel';p.className='mis-panel stc-panel';SV3.el.appendChild(p)}
+  const L=stcList();let h=`<div class="mis-head"><b>🌟 추모의 별</b><button class="btn sm" data-stc="x">닫기</button></div><p class="stc-lead">천장의 별 하나하나가 우리를 지켜 낸 새벽별 대원이다.${L.length?` <b>${L.length}명</b>`:''}</p>`;
+  if(!L.length)h+=`<p class="mis-note">아직 잃은 대원이 없다 — 위임한 작전에서 대원이 전사하면 여기 별이 하나씩 늘어난다.</p>`;
+  else h+=`<div class="stc-list">${L.map((r,i)=>`<button class="stc-row${i===STC.sel?' on':''}" data-stc="pick" data-i="${i}"><span class="st">★</span><span class="tx"><b>'${r.cs}'${r.ld?' <small>조장</small>':''}</b><small>${r.sqn} · ${r.ic} ${r.op}</small><small>${r.at}</small></span></button>`).join('')}</div>`;
+  h+=`<p class="mis-note">친위대(팀원)는 B2 🎗 새벽별 예우방에 모신다. 호출부호는 모두 가상이다.</p>`;if(p._h!==h){p._h=h;p.innerHTML=h}}
+function stcPick(i){const S=STC.stars[i];if(!S)return false;STC.sel=i;STC.n.pick++;const p=FP3.pos;const q=S.s.position;STC.aim={yaw:Math.atan2(-(q.x-p.x),-(q.z-p.z)),pitch:Math.max(.5,Math.min(1.3,Math.atan2(q.y-(FP3.eye||1.55),Math.hypot(q.x-p.x,q.z-p.z)))),t:0};
+  if(STC.cap){try{STC.cap.removeFromParent();STC.cap.material.map.dispose();STC.cap.material.dispose()}catch(e){}}const t=stcCapTex(S.rec);const cap=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false}));cap.scale.set(1.9,.33,1);cap.position.set(q.x,STC_Y-.42,q.z);cap.renderOrder=6;STC.W.sc.add(cap);STC.cap=cap;stcPanel(true);return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stc]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.stc;try{if(k==='x'){stcPanel(false);return}if(k==='pick'){stcPick(+b.dataset.i);return}}catch(x){stcErr(x)}},true);
+/* ---------- 매 프레임: 반짝임 · 시선 ---------- */
+function stcSpotTxt(){const N=stcList().length,nw=Math.max(0,N-stcSeen());return N?`잃은 새벽별 대원 ${N}명 — 천장의 별${nw?` · 새 별 ${nw}`:''}`:'아직 별이 없다 — 천장을 본다'}
+function stcStep(dt){STC.t+=dt;STC.spT=(STC.spT||0)+dt;if(STC.spT>1){STC.spT=0;try{const c=DSB.spots&&DSB.spots.find(x=>x.k==='stc');if(c){const t=stcSpotTxt();if(c.s!==t){c.s=t;DSB.sig='~'}}}catch(e){}}const seen=stcSeen();for(const S of STC.stars){const nw=S.i>=seen,sel=S.i===STC.sel;const base=sel?.5:nw?.4:.3;S.b+=(base-S.b)*Math.min(1,dt*4);const tw=1+(nw?.22:.1)*Math.sin(STC.t*(nw?3.2:1.6)+S.ph)+(sel?.08*Math.sin(STC.t*5):0);S.s.scale.setScalar(S.b*tw);S.s.material.opacity=nw||sel?1:.86+.14*Math.sin(STC.t*1.1+S.ph*2)}
+  if(STC.cap&&STC.cap.visible)STC.cap.material.opacity=Math.min(1,(STC.cap.material.opacity||0)+dt*3);
+  const A=STC.aim;if(A){A.t+=dt;const k=Math.min(1,dt*4.5);let dy=A.yaw-FP3.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));FP3.yaw+=dy*k;FP3.pitch+=(A.pitch-FP3.pitch)*k;if(A.t>1.4||(Math.abs(dy)<.004&&Math.abs(A.pitch-FP3.pitch)<.004)){if(A.back){FP3.yaw=A.yaw;FP3.pitch=A.pitch}STC.aim=null}}}
+/* ---------- 221 · 211 잇기 ---------- */
+(function(){const b=window.dsbBuild;if(typeof b!=='function')return;window.dsbBuild=function(){const W=b.apply(this,arguments);try{if(stcOn())stcBuild(W)}catch(e){stcErr(e)}return W}})();
+/* 화면 함수는 SV3.views.dsb를 감싼다(259 서약식처럼 views만 감싼 앞 모듈을 지우지 않게 — window.vDsb3로 덮으면 그 감싸기가 빠진다) */(function(){const V=typeof SV3!=='undefined'&&SV3.views;const b=V&&V.dsb;if(typeof b!=='function')return;V.dsb=function(){const r=b.apply(this,arguments);try{if(stcOn()&&DSB.on&&DSB.W){if(STC.W!==DSB.W||!STC.sky)stcBuild(DSB.W);stcSync()}}catch(e){stcErr(e)}return r}})();
+(function(){const b=window.dsbSpots;if(typeof b!=='function')return;window.dsbSpots=function(){const L=b.apply(this,arguments);try{if(stcOn()&&STC.sky&&DSB.W===STC.W&&Array.isArray(L)){L.push({id:'stc',k:'stc',g:'🌟',x:STC_SPOT.x,z:STC_SPOT.z,n:'추모의 별',s:stcSpotTxt(),r:1.5,h:0})}}catch(e){stcErr(e)}return L}})();
+(function(){const b=window.dsbDo;if(typeof b!=='function')return;window.dsbDo=function(c){if(c&&c.k==='stc'&&typeof DSB!=='undefined'&&DSB.on){try{DSB.n.spot++;stcSync();stcPanel(true)}catch(e){stcErr(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.dsbStep;if(typeof b!=='function')return;window.dsbStep=function(dt){if(STC.open){FP3.mv.x=FP3.mv.y=0}const r=b.apply(this,arguments);try{if(typeof DSB!=='undefined'&&DSB.on&&STC.sky&&DSB.W===STC.W)stcStep(dt||0)}catch(e){stcErr(e)}return r}})();
+(function(){const b=window.dsbLeave;if(typeof b!=='function')return;window.dsbLeave=function(){try{stcPanel(false);STC.aim=null}catch(e){stcErr(e)}return b.apply(this,arguments)}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🌟 추모의 별(v20.66)','아지트 B1 대장실 천장이 밤하늘이 되었다. 위임한 작전에서 새벽별 대원이 전사하면 천장에 금빛 별이 하나씩 늘어난다(새 별은 처음 볼 때까지 더 밝게 맥박). 대장실 서쪽 벽 동판 앞 표식 <b>🌟 추모의 별</b>을 누르면 고개를 들어 천장을 보고, 오른쪽 판에서 별을 누르면 그 별을 올려다보며 호출부호 · 조 · 작전 · 날짜가 별 아래 이름띠로 뜬다. 친위대(팀원)는 B2 🎗 새벽별 예우방에 모신다. 호출부호는 모두 가상이다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.mis-panel.stc-panel{left:auto;right:10px;top:50%;transform:translateY(-50%);width:min(280px,38vw);padding:10px 12px;background:rgba(8,11,24,.9)}
+.stc-panel .stc-lead{font-size:12px;color:#d8deea;margin:0 0 8px}.stc-panel .stc-lead b{color:#ffe2a0}.stc-panel .stc-list{display:grid;gap:4px}
+.stc-panel .stc-row{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(201,165,74,.25);border-radius:10px;padding:6px 8px;color:inherit;font:inherit;min-height:44px}
+.stc-panel .stc-row.on{border-color:#e8c77a;background:rgba(201,165,74,.16)}.stc-panel .stc-row .st{color:#ffd88a;font-size:16px;text-align:center}.stc-panel .stc-row .tx{display:grid;gap:1px}.stc-panel .stc-row b{font-size:13px;color:#fff3d6}.stc-panel .stc-row b small{font-size:10px;color:#e8c77a;margin-left:4px}.stc-panel .stc-row small{font-size:10.5px;color:#aab4c8}
+.stc-open #oActs{visibility:hidden}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
