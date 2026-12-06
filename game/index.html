@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.58';
+const APP_VER='20.59';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -40749,6 +40749,395 @@ function pmeCam(dt){const k=pmeCamK();PME_CAM.k=k;if(k<=0){PME_CAM.tg=null;retur
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='pme')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.pme',on);
   toast(on?'🪂 머리 위 기습 강하 — 켬':'머리 위 기습 강하를 껐다',2000);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){pmeErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🪂 머리 위 기습 강하(v20.58)','시내를 걷다 보면 공수부대가 내 자리로 갑자기 내린다. 무전과 함께 수송기가 낮게 들어오고, 약 18초 뒤 30~40m 둘레에 스물한 명의 낙하산이 닿는다 — 붉은 기둥이 내릴 자리다. 그 사이 엄폐물을 잡고 기다리면 착지하자마자 그 자리에서 교전이 붙는다. 차로 150m 밖까지 빠져나가면 따돌린다(사기 −1). 실내 · 운전 중 · 다른 교전 중 · 단지 현관 근처에서는 나오지 않고, 한 턴에 한 번까지. 끄려면 설정 \'머리 위 기습 강하\'.'])}catch(e){}
+
+/* ===================== 271 · v20.59 👁 드론 위협 — 적이 드론을 본다 · 쏜다 · 전파 교란기 · 신호 끊김 · 추락 (기본 '가혹') ===================== */
+/* 사용자 요청(2026-12-06 13:38): "드론플레이를 최대한 재밌게 해 주시고 현존하는 드론게임을 전부 벤치마킹해서 최고의 플레이를 도출하는 결과를 만들어 주세요"
+   벤치마크(Ghost Recon Breakpoint · Remote Reaper · Death From Above) → 고르기: '👁 적의 대응·교란' · 난이도 = "가혹하게"(들키면 바로 사격 · 교란 구역 깊이 들어가면 조종 끊김 → 추락)
+   지금까지: 시내 · 역 구역의 적은 내 드론을 보지 못했다(교전 화면 52에서만 머리 위 드론을 쐈다) · 신호는 거리 + 건물 가림(207 dr2Occ)으로 영상만 흐려졌다
+   이번(시내 드론 105 정찰 · 폭탄 · 125 자폭 — DFR.B):
+   · 발각 게이지: 적대(105 dfrClass 'en')마다 — 낮게 · 느리게 · 가까이 · 가속(⏩)일수록 빨리 찬다. 볼 수 있는 거리 = 30m + 낮을수록 최대 +50m(고도 45m 위는 30m) · 가속 +25m
+     건물에 가리면 소리로만(×0.4). 가득 차면 '👁 들켰다' — 40m 안 동료도 함께 안다
+   · 대공 사격: 들킨 무장 적대가 드론을 쏜다 — 가혹: 0.25초 뒤 첫 발(경고 없음) · 적당히: 2초 경고 뒤
+     명중률 = 0.5 − 거리/220 − 속력/90 (+0.1 고도 15m 아래) · 0.06~0.55 · 예광선 · 맞으면 영상 지직 + 기체 체력 −1
+     기체 체력: 정찰 3 · 폭탄 2 · 자폭 1 (연구실 '내구성' 2단계부터 +1) · 0이 되면 추락
+   · 전파 교란기(가상 장비): 반지름 80m — 깊을수록 영상이 깨지고(신호 × (1 − 0.85×깊이)) 조종이 굼떠지며 흔들린다
+     안쪽 40%(가운데 32m)에 1.5초 넘게 있으면 가혹: 조종 끊김 → 추락 / 적당히: 자동 귀환. 폭탄 6m · 자폭 5.5m 안에서 터지면 부서진다
+     밖에 나갈 때마다 시내에 하나(출발점에서 250~600m 트인 땅) · 드론이 120m 안에 오면 보라색 둘레가 드러난다 · 드론 작전(273)이 따로 세우기도 한다
+   · 신호 끊김(거리 · 건물 가림): 신호 0.12 아래로 2.5초 → 자동 귀환(정찰 · 폭탄) — 자폭 기체는 원래대로 추락(125)
+   · 추락: 정찰 · 폭탄 기체는 떨어져 땅에 닿으면 작은 불꽃과 함께 끝 — 정찰 드론 재조립 90초(보통 귀환 20초)
+   · 화면: 드론 영상 위쪽 가운데 '기체 ■■□ · 👁 의심/들켰다 · 📡 교란 63%'
+   다른 모듈(273 드론 작전)이 쓰는 것: dthShooter(o) 대공 차량 등록 · dthJamMk 교란기 · DTW.on.blast/crash/det 알림
+   끄기 · 난이도: 설정 '드론 위협'(가혹 · 적당히 · 끔 — sg.dthLv 2/1/0) · 자동 점검(webdriver)은 문 __dthTest일 때만 */
+const DTW={err:0,orph:[],B:null,hp:0,hp0:0,detA:0,warn:0,seenT:0,scanT:0,uiT:0,jam:[],jk:0,inT:0,weakT:0,crash:null,shooters:[],on:{blast:[],crash:[],det:[]},
+  n:{det:0,shot:0,hit:0,down:0,jamLost:0,rth:0,jamKill:0,flights:0},lastRes:null,jamOut:null};
+const DTW_HP={recon:3,bomb:2,fpv:1},DTW_JR=80;
+const _dtA=new T.Vector3(),_dtB=new T.Vector3();
+function dthErr(e){DTW.err++;if(DTW.err<6)try{console.error('[271]',e)}catch(x){}}
+function dthLv(){try{if(navigator.webdriver&&!window.__dthTest)return 0;const v=store.get('sg.dthLv',2);return v===0||v===1||v===2?v:2}catch(e){return 0}}
+function dthOn(){return dthLv()>0}
+function dthHard(){return dthLv()===2}
+function dthEmit(k,o){for(const f of DTW.on[k]||[])try{f(o)}catch(e){dthErr(e)}}
+function dthGnd(x,z){try{return Math.max(0,dfrGroundH(x,z)||0)}catch(e){return 0}}
+/* 건물 가림: 두 점 사이를 10번 짚어 그 자리 높이(건물 지붕)가 선보다 높으면 가렸다 */
+function dthLos(ax,ay,az,bx,by,bz){for(let i=1;i<10;i++){const u=i/10;const x=ax+(bx-ax)*u,z=az+(bz-az)*u,y=ay+(by-ay)*u;if(dthGnd(x,z)>y+.3)return false}return true}
+function dthArmed(a){try{return !!(a.wp||a.E||a.kpa||a.law||a.gun||a.armed||(a.h&&(a.h.gun||a.h.gunM)))}catch(e){return false}}
+function dthB(){try{const B=typeof DFR!=='undefined'?DFR.B:null;return B&&OUT.on&&B.sc===OUT.scene?B:null}catch(e){return null}}
+/* ---------- 한 비행 시작 ---------- */
+function dthBegin(B){DTW.B=B;let add=0;try{if(typeof ds5Rs==='function'&&(ds5Rs().dur|0)>=2)add=1}catch(e){}DTW.hp0=(DTW_HP[B.type]||2)+add;DTW.hp=DTW.hp0;DTW.detA=0;DTW.warn=0;DTW.seenT=0;DTW.jk=0;DTW.inT=0;DTW.weakT=0;DTW.crash=null;DTW.n.flights++;
+  for(const a of OUT.npcs||[]){if(a){a.dthM=0;a.dthF=0;a.dthT=0}}for(const s of DTW.shooters){s.m=0;s.f=0;s.t=0}dthHudMk(B)}
+function dthHudMk(B){try{const ov=$('#dfrOv');if(!ov||ov.querySelector('.dth-hud'))return;const d=document.createElement('div');d.className='dth-hud';d.innerHTML='<span class="dth-hp"></span><span class="dth-eye" hidden></span><span class="dth-jam" hidden></span>';ov.appendChild(d)}catch(e){dthErr(e)}}
+function dthHud(){const ov=$('#dfrOv');if(!ov)return;let d=ov.querySelector('.dth-hud');if(!d){dthHudMk(DTW.B);d=ov.querySelector('.dth-hud');if(!d)return}
+  const hp=d.querySelector('.dth-hp');const t='기체 '+'■'.repeat(Math.max(0,DTW.hp))+'□'.repeat(Math.max(0,DTW.hp0-DTW.hp));if(hp.textContent!==t)hp.textContent=t;hp.classList.toggle('low',DTW.hp<=1);
+  const eye=d.querySelector('.dth-eye');const st=DTW.detA>0?2:DTW.warn>.35?1:0;eye.hidden=!st;const et=st===2?'👁 들켰다!':'👁 의심';if(eye.textContent!==et)eye.textContent=et;eye.classList.toggle('hot',st===2);
+  const jm=d.querySelector('.dth-jam');jm.hidden=DTW.jk<.02;const jt='📡 교란 '+Math.round(DTW.jk*100)+'%';if(jm.textContent!==jt)jm.textContent=jt;jm.classList.toggle('hot',DTW.jk>.6)}
+/* ---------- 전파 교란기(가상 장비) ---------- */
+function dthJamMk(x,z,o){o=o||{};const g=new T.Group();g.name='dth-jam';const m1=mat('#3d4236',{r:.8}),m2=mat('#23261f',{r:.9}),m3=mat('#9aa08a',{r:.5,m:.4});
+  try{MM(GG.box(1.6,1.1,1.1),m1,0,.55,0,{p:g});MM(GG.box(1.7,.12,1.2),m2,0,1.12,0,{p:g});for(const [ax,h] of [[-.55,3.2],[.1,2.4],[.6,2.8]])MM(GG.box(.06,h,.06),m3,ax,1.1+h/2,.2,{p:g});MM(GG.box(.9,.5,.06),m3,.1,2.9,.2,{p:g})}catch(e){dthErr(e)}
+  let led=null;try{led=PK.sprite(glowTex(),'#ff3355',1.4,g,{add:1});led.position.set(-.55,4.4,.2)}catch(e){}
+  const ring=new T.Mesh(new T.RingGeometry(DTW_JR-1.6,DTW_JR,72),new T.MeshBasicMaterial({color:'#b36bff',transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.set(x,dthGnd(x,z)+.15,z);ring.visible=false;ring.renderOrder=5;
+  const gy=dthGnd(x,z);g.position.set(x,gy,z);g.rotation.y=Math.random()*6.28;try{g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=false}})}catch(e){}
+  OUT.scene.add(g);OUT.scene.add(ring);const J={x,z,r:o.r||DTW_JR,g,ring,led,alive:true,seen:!!o.seen,n:o.n||'전파 교란기',src:o.src||'town',hp:o.hp||1,sc:OUT.scene,t:0};ring.visible=J.seen;DTW.jam.push(J);return J}
+function dthJamKill(J,why){if(!J||!J.alive)return;J.alive=false;DTW.n.jamKill++;try{FX3.explode(new T.Vector3(J.x,J.g.position.y+1,J.z),{r:3.2,kind:'ground',ground:1})}catch(e){}
+  try{J.g.children.forEach((q,i)=>{if(i>1)q.visible=false});J.g.rotation.z=.35;J.g.position.y-=.3}catch(e){}try{J.ring.visible=false}catch(e){}if(J.led)J.led.visible=false;
+  try{dfrMsg('📡 교란기 파괴 — 신호 회복',1.6)}catch(e){}dthEmit('jam',{J,why})}
+function dthJamClear(all){DTW.jam=DTW.jam.filter(J=>{if(all||J.sc!==OUT.scene||J.src==='town'){[J.g,J.ring].forEach(o=>{try{if(o&&o.parent)o.parent.remove(o)}catch(e){}});return false}return true})}
+/* 깊이: 0(바깥) ~ 1(가운데) — 가장 깊은 교란기 */
+function dthJamAt(x,z){let k=0,J0=null;for(const J of DTW.jam){if(!J.alive||J.sc!==OUT.scene)continue;const d=Math.hypot(x-J.x,z-J.z);if(d<J.r){const u=1-d/J.r;if(u>k){k=u;J0=J}}}return{k,J:J0}}
+/* 밖에 나갈 때마다 시내에 하나 — 출발점에서 250~600m 트인 땅 */
+function dthJamTown(){try{if(!dthOn()||!OUT.on||!TJ.world)return;if(DTW.jam.some(J=>J.src==='town'&&J.sc===OUT.scene))return;const P=FP3.pos;const L=evSites().filter(s=>s.open&&!s.far).map(s=>Object.assign({d:Math.hypot(s.x-P.x,s.z-P.z)},s)).filter(s=>s.d>=250&&s.d<=600);
+  if(!L.length)return;const s=L[Math.floor(Math.random()*L.length)];const a=Math.random()*6.28;let x=s.x+Math.sin(a)*14,z=s.z+Math.cos(a)*14;try{if(!pedFree(x,z)){x=s.x;z=s.z}}catch(e){}DTW.jamOut=dthJamMk(x,z,{src:'town'})}catch(e){dthErr(e)}}
+/* ---------- 대공 사격을 하는 '사수' — 적대 사람(OUT.npcs) + 273이 등록한 차량 ---------- */
+function dthShooter(o){DTW.shooters.push(o);return o}
+function dthPos(a){return a.pos?a.pos():a.h.root.position}
+function dthFire(src,P0,B,acc){DTW.n.shot++;const hit=Math.random()<acc;const tgt=_dtB.copy(B.pos);if(!hit){tgt.x+=(Math.random()-.5)*5;tgt.y+=(Math.random()-.2)*4;tgt.z+=(Math.random()-.5)*5}
+  try{if(typeof dvTracer==='function')dvTracer(_dtA.set(P0.x,P0.y+.4,P0.z),tgt)}catch(e){}try{if(typeof paraPop==='function')paraPop(P0)}catch(e){}
+  if(hit&&!DTW.crash){DTW.hp--;DTW.n.hit++;try{DR2.fx.gl=1;DR2.fx.sh=Math.max(DR2.fx.sh,.8)}catch(e){}try{sv3Shake(.35);vib(40);SND.tone(2400,.05,'square',.04)}catch(e){}
+    try{dfrMsg(DTW.hp>0?`피격 — 기체 손상 (${DTW.hp}/${DTW.hp0})`:'피격 — 추락한다!',1.3)}catch(e){}if(DTW.hp<=0){DTW.n.down++;dthCrash('down')}}}
+/* 0.2초마다: 발각 게이지 · 사격 준비 */
+function dthScan(B,dt){const P=B.pos;const gy=dthGnd(P.x,P.z);const alt=Math.max(0,P.y-gy);const spd=Math.hypot(B.vx||0,B.vz||0)+(B.v||0);const boost=!!B.boost||(B.type==='fpv'&&spd>30);
+  const R=30+50*clamp((45-alt)/35,0,1)+(boost?25:0);const hard=dthHard();let warn=0,any=false;const L=[];
+  for(const a of OUT.npcs||[]){let cls=null;try{cls=dfrClass(a)}catch(e){}if(cls!=='en')continue;L.push(a)}
+  for(const s of DTW.shooters){if(s.alive&&s.alive()&&s.sc===OUT.scene)L.push(s)}
+  for(const a of L){const q=dthPos(a);const d=Math.hypot(q.x-P.x,q.z-P.z);const r=a.range?Math.max(R,a.range):R;
+    if(d<r){const los=dthLos(q.x,q.y+1.6,q.z,P.x,P.y,P.z);const rate=(hard?1.6:.8)*(1+spd/30)*(los?1:.4)*(a.eyeK||1);a.dthM=Math.min(1.2,(a.dthM||0)+rate*dt*(1-d/r*.5));a.dthLos=los}else a.dthM=Math.max(0,(a.dthM||0)-.5*dt);
+    if(a.dthM>=1&&!a.dthF){a.dthF=1;a.dthT=hard?.25:2;any=true;/* 40m 안 동료도 안다 */for(const b of L){if(b===a||b.dthF)continue;const w=dthPos(b);if(Math.hypot(w.x-q.x,w.z-q.z)<40){b.dthM=1;b.dthF=1;b.dthT=(hard?.25:2)+.4+Math.random()*.6}}}
+    if(a.dthF)DTW.seenT=2.5;warn=Math.max(warn,a.dthM||0)}
+  DTW.warn=warn;if(any&&!DTW.detA){DTW.detA=1;DTW.n.det++;try{dfrMsg(hard?'👁 들켰다 — 사격!':'👁 들켰다 — 곧 쏜다!',1.4);SND.tone(880,.12,'square',.04)}catch(e){}dthEmit('det',{B})}
+  return L}
+function dthShoot(B,L,dt){const P=B.pos;const spd=Math.hypot(B.vx||0,B.vz||0)+(B.v||0);const gy=dthGnd(P.x,P.z);const alt=Math.max(0,P.y-gy);
+  for(const a of L){if(!a.dthF)continue;if(!a.pos&&!dthArmed(a))continue;if(a.dead||(a.h&&a.h.dead))continue;a.dthT-=dt;if(a.dthT>0)continue;const q=dthPos(a);const d=Math.hypot(q.x-P.x,q.z-P.z);
+    if(d>(a.range||140)){a.dthT=.6;continue}if(a.dthLos===false){a.dthT=.5;continue}
+    a.dthT=(a.gap||(.8+Math.random()*.7));const acc=clamp(.5-d/220-spd/90+(alt<15?.1:0),.06,.55)*(dthHard()?1:.7)*(a.accK||1);dthFire(a,_dtA.set(q.x,q.y+1.5,q.z),B,acc);if(DTW.crash)break}}
+/* ---------- 추락 ---------- */
+function dthCrash(why){const B=DTW.B;if(!B||DTW.crash)return;DTW.crash={why,t:0,vy:B.type==='fpv'?0:-2,spin:(Math.random()<.5?-1:1)*(2+Math.random()*2)};DTW.lastRes=why;
+  if(B.type==='fpv'){B.lost=true;try{dfrMsg(why==='down'?'격추 — 추락':'신호 끊김 — 추락',1.4)}catch(e){}}else{try{dfrMsg(why==='down'?'격추 — 추락한다':'📡 조종 끊김 — 추락한다',1.6);SND.tone(220,.35,'square',.05)}catch(e){}}
+  dthEmit('crash',{B,why})}
+function dthCrashStep(B,dt){const C=DTW.crash;C.t+=dt;if(B.drops&&B.drops.length)B.drops=dthDrops(B.drops,dt);C.vy-=9.8*dt;B.pos.y+=C.vy*dt;B.pos.x+=(B.vx||0)*dt*.6;B.pos.z+=(B.vz||0)*dt*.6;B.yaw+=C.spin*dt;
+  try{if(B.q){B.q.position.copy(B.pos);B.q.rotation.set(.5*Math.sin(C.t*7),B.yaw+Math.PI,.6*Math.cos(C.t*5),'YXZ')}}catch(e){}try{dfrCam(B)}catch(e){}try{if(DR2.feed){DR2.feed.sig=Math.max(0,.4-C.t*.5);DR2.fx.gl=Math.max(DR2.fx.gl,.6)}}catch(e){}
+  const g=dthGnd(B.pos.x,B.pos.z);if(B.pos.y<=g+.3||C.t>9){try{FX3.explode(new T.Vector3(B.pos.x,g+.4,B.pos.z),{r:1.4,kind:'air'})}catch(e){}try{SND.boom(false,.25)}catch(e){}
+    const why=C.why;DTW.crash=null;try{dfrEnd(true)}catch(e){dthErr(e)}if(B.type==='recon')DFR.cool=90;
+    try{outNote(`<b>🛸 드론 추락</b><div>${why==='down'?'대공 사격에 맞아 떨어졌다':'전파 교란으로 조종이 끊겼다'} — ${B.type==='recon'?'정찰 드론 재조립 90초':'기체를 잃었다'}. 낮게 · 느리게 날면 잘 들킨다.</div>`,4200)}catch(e){}}}
+/* ---------- 한 프레임(시내 드론 단계를 감싼다) ---------- */
+(function(){const b=window.dfrStep;if(typeof b!=='function')return;window.dfrStep=function(dt,mv){const B=DFR.B;if(!B||!dthOn())return b.apply(this,arguments);
+  try{if(DTW.B!==B)dthBegin(B)}catch(e){dthErr(e)}
+  if(DTW.crash&&B.type!=='fpv'){try{dthCrashStep(B,dt)}catch(e){dthErr(e);try{dfrEnd(true)}catch(x){}}return}
+  /* 교란: 조종이 굼떠지고 흔들린다 */let m=mv;try{if(DTW.jk>.02&&mv){const k=1-.6*DTW.jk;m={x:mv.x*k+(Math.random()-.5)*DTW.jk*.9,y:mv.y*k+(Math.random()-.5)*DTW.jk*.6}}}catch(e){}
+  const r=b.call(this,dt,m);if(DFR.B!==B){DTW.B=null;return r}
+  try{dthAfter(B,dt)}catch(e){dthErr(e)}return r}})();
+function dthAfter(B,dt){const x=B.x2;const P=B.pos;
+  /* 교란 깊이 → 신호 */const J=dthJamAt(P.x,P.z);DTW.jk+=(J.k-DTW.jk)*Math.min(1,dt*4);if(J.J&&!J.J.seen){J.J.seen=true;J.J.ring.visible=true;try{dfrMsg('⚠ 전파 교란 — 보라색 둘레 안은 영상 · 조종이 흔들린다',2.2)}catch(e){}}
+  for(const Q of DTW.jam){if(Q.alive&&!Q.seen&&Q.sc===OUT.scene&&Math.hypot(P.x-Q.x,P.z-Q.z)<Q.r+40){Q.seen=true;Q.ring.visible=true}}
+  if(x){x.sig=clamp(x.sig*(1-.85*DTW.jk),0,1);try{if(DR2.feed)DR2.feed.sig=Math.min(DR2.feed.sig,x.sig)}catch(e){}}
+  if(J.k>.6&&!B.end){DTW.inT+=dt;if(DTW.inT>1.5&&!DTW.crash){if(dthHard()){DTW.n.jamLost++;dthCrash('jam')}else{DTW.n.rth++;DTW.inT=0;try{dfrMsg('📡 교란 — 자동 귀환',1.6)}catch(e){}B.end=.01}}}else DTW.inT=Math.max(0,DTW.inT-dt*2);
+  /* 신호 끊김(거리 · 건물) → 자동 귀환 */if(x&&B.type!=='fpv'&&!B.end&&!DTW.crash){if(x.sig<.12&&J.k<.6)DTW.weakT+=dt;else DTW.weakT=Math.max(0,DTW.weakT-dt);if(DTW.weakT>2.5){DTW.weakT=0;DTW.n.rth++;try{dfrMsg('신호 끊김 — 자동 귀환',1.6)}catch(e){}B.end=.01}}
+  /* 발각 · 사격 */if(!B.end&&!DTW.crash&&B.boom==null){DTW.scanT-=dt;if(DTW.scanT<=0){DTW.scanT=.2;DTW.L=dthScan(B,.2)}if(DTW.L)dthShoot(B,DTW.L,dt)}
+  DTW.seenT=Math.max(0,DTW.seenT-dt);if(!DTW.seenT&&DTW.detA){DTW.detA=0}
+  for(const Q of DTW.jam)if(Q.led&&Q.alive){Q.t+=dt;Q.led.material.opacity=(Q.t%1)<.12?1:.15}
+  DTW.uiT-=dt;if(DTW.uiT<=0){DTW.uiT=.15;dthHud()}}
+/* 자폭(125)은 DFR.B 단계 안에서 따로 돈다 — 추락은 원래 B.lost로 */
+/* ---------- 터지면: 교란기 · 알림(273) ---------- */
+function dthBlast(P,r,src){for(const J of DTW.jam){if(!J.alive||J.sc!==OUT.scene)continue;if(Math.hypot(P.x-J.x,P.z-J.z)<=r)dthJamKill(J,src)}dthEmit('blast',{P,r,src})}
+(function(){const b=window.dfrBlast;if(typeof b!=='function')return;window.dfrBlast=function(P){const r=b.apply(this,arguments);try{if(dthOn()&&P)dthBlast(P,6,'bomb')}catch(e){dthErr(e)}return r}})();
+(function(){const b=window.dfkBoom;if(typeof b!=='function')return;window.dfkBoom=function(P){const r=b.apply(this,arguments);try{if(dthOn()&&P)dthBlast(P,5.5,'fpv')}catch(e){dthErr(e)}return r}})();
+/* 비행이 끝나도(추락 · 곧바로 복귀) 이미 놓은 투하탄은 끝까지 떨어져 터진다 — 105 dfrEnd는 날던 투하탄을 지웠다 */
+(function(){const b=window.dfrEnd;if(typeof b!=='function')return;window.dfrEnd=function(){const B=DFR.B;try{if(B&&B.drops&&B.drops.length&&dthOn()){for(const d of B.drops)DTW.orph.push(d);B.drops=[]}}catch(e){dthErr(e)}const r=b.apply(this,arguments);try{if(B&&DTW.B===B){DTW.B=null;DTW.crash=null;DTW.L=null}}catch(e){}return r}})();
+function dthDrops(L,dt){return L.filter(d=>{try{d.vy-=9.8*dt;d.p.x+=d.vx*dt;d.p.z+=d.vz*dt;d.p.y+=d.vy*dt;try{const W=DR2.wind;if(W){d.p.x+=W.x*.55*dt;d.p.z+=W.z*.55*dt}}catch(e){}if(d.m)d.m.position.copy(d.p);const hg=dfrGroundH(d.p.x,d.p.z);if(d.p.y<=hg+.15){const B0=DFR.B;try{dfrBlast(new T.Vector3(d.p.x,Math.max(.3,hg),d.p.z))}catch(e){dthErr(e)}if(d.m&&d.m.parent)d.m.parent.remove(d.m);return false}return d.p.y>-50}catch(e){dthErr(e);return false}})}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(DTW.orph.length)DTW.orph=dthDrops(DTW.orph,dt)}catch(e){dthErr(e)}return r}})();
+/* 밖 장면을 새로 채우면 교란기를 다시 둔다(2초 뒤 — 출발점이 정해진 다음) */
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{dthJamClear(true);DTW.shooters=[]}catch(e){dthErr(e)}const r=b.apply(this,arguments);try{clearTimeout(DTW.popT);DTW.popT=setTimeout(()=>{try{dthJamTown()}catch(e){dthErr(e)}},2000)}catch(e){}return r}})();
+/* ---------- 화면 · 설정 · 도움말 ---------- */
+(function(){const st=document.createElement('style');st.textContent=`.dth-hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 88px);left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;z-index:6;font:600 12px/1.2 system-ui,sans-serif}
+.dth-hud span{background:rgba(10,12,14,.62);color:#e8f2e8;border-radius:10px;padding:3px 8px;white-space:nowrap}.dth-hud .dth-hp.low{color:#ff8a7a}.dth-hud .dth-eye{color:#ffd166}.dth-hud .dth-eye.hot{color:#fff;background:rgba(200,30,30,.78)}
+.dth-hud .dth-jam{color:#d9b8ff}.dth-hud .dth-jam.hot{background:rgba(110,40,170,.8);color:#fff}`;document.head.appendChild(st)})();
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&h.indexOf('data-k="dth"')<0){const i=h.indexOf('data-k="pme"');const e=i>=0?h.indexOf('</div></div>',i):-1;
+    if(e>0){const v=store.get('sg.dthLv',2);const seg=s4Seg('dth','드론 위협','적이 드론을 보고 쏜다 · 전파 교란기 — 가혹: 들키면 바로 사격 · 교란 깊이 들어가면 추락',[[2,'가혹'],[1,'적당히'],[0,'끔']],v===0||v===1?v:2);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){dthErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dth')return;e.preventDefault();e.stopPropagation();try{const v=+b.dataset.v;store.set('sg.dthLv',v===0||v===1?v:2);
+  toast(v===0?'드론 위협을 껐다':v===1?'👁 드론 위협 — 적당히':'👁 드론 위협 — 가혹',2000);if(!v)dthJamClear(true);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){dthErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['👁 드론 위협(v20.59)','시내의 적은 이제 드론을 본다. 낮게 · 느리게 · 가까이 날거나 가속하면 발각 게이지가 빨리 차고, 들키면 무장한 적이 바로 쏜다(가혹). 맞을 때마다 기체 체력이 줄고(정찰 3 · 폭탄 2 · 자폭 1) 0이 되면 추락한다. 높이(45m 위) 날면 30m 안까지 다가가야 들킨다. 보라색 둘레는 전파 교란 구역 — 안으로 들어갈수록 영상이 깨지고 조종이 흔들리며, 가운데 쪽에 1.5초 넘게 있으면 조종이 끊겨 추락한다. 교란기는 폭탄이나 자폭 드론으로 부순다. 신호가 너무 약해지면(멀리 · 건물 뒤) 정찰 · 폭탄 드론은 스스로 돌아온다. 설정 \'드론 위협\'에서 가혹 · 적당히 · 끔.'])}catch(e){}
+
+/* ===================== 272 · v20.59 💥 드론 타격 손맛 — 가상 차량 약점 · 연쇄 콤보 ===================== */
+/* 사용자 고르기(2026-12-06 드론 벤치마킹 뒤): '💥 약점·연쇄 콤보' (Remote Reaper의 차량 약점 · Death From Above의 연쇄 처치)
+   · 가상 차량 3종(실존 모델 아님 — 상자 몇 개로 만든 국방색 트럭): 🚚 적 장갑 트럭 · 🎯 적 대공 차량(뒤칸 쌍열 기관포 — 드론을 멀리서 쏜다, 271 사수로 등록)
+     · 📡 전파 교란 차량(안테나 마스트 — 271 교란기 반지름 80m를 싣고 다닌다)
+   · 약점 둘: 엔진 덮개(앞 보닛 위) · 해치(뒤칸 지붕 가운데) — 노란 ◆로 보인다(드론 작전 표적이거나 정찰 드론이 90m 안에서 찾으면)
+     폭탄: 약점에서 1.3m 안(수평) = 한 방에 파괴 · 차체에 떨어지면 체력 3 중 1 / 자폭: 약점 1.6m 안 = 한 방 · 차체 = 2
+     차 지붕이 '땅 높이'가 되도록 105 dfrGroundH를 감싼다 — 폭탄은 지붕에서 터지고 · 자폭 기체는 지붕에 부딪히고 · 투하 예측 원도 지붕 위에 뜬다
+   · 연쇄: 드론(폭탄 · 자폭 · 정찰 드론 기관총)으로 쓰러뜨린 적대 · 차량이 3초 안에 이어지면 '연쇄 ×2 · ×3 …' — 드론 화면 가운데 큰 글자 · 소리 · 한 비행 최고 기록
+     65 gunKill을 감싸 드론 무기가 터지는 동안(DST.flag)만 센다 · 273 드론 작전 별점이 쓴다(DST.on.kill)
+   자동 점검(webdriver)은 문 __dthTest(271과 같은 문)일 때만 */
+const DST={err:0,veh:[],flag:'',combo:0,lastT:-99,best:0,fly:0,on:{kill:[],veh:[]},n:{veh:0,crit:0,kill:0,combo:0}};
+const DST_K={truck:{n:'적 장갑 트럭',ico:'🚚',col:'#4b5238'},aa:{n:'적 대공 차량',ico:'🎯',col:'#46503a'},jam:{n:'전파 교란 차량',ico:'📡',col:'#4a4a3c'}};
+const _dsA=new T.Vector3();
+function dstErr(e){DST.err++;if(DST.err<6)try{console.error('[272]',e)}catch(x){}}
+function dstOn(){try{if(navigator.webdriver&&!window.__dthTest)return false;return true}catch(e){return false}}
+function dstEmit(k,o){for(const f of DST.on[k]||[])try{f(o)}catch(e){dstErr(e)}}
+function dstT(){try{return SV3.t||0}catch(e){return 0}}
+/* ---------- 차량 ---------- */
+function dstWsTex(){if(TEX.dstWs)return TEX.dstWs;const c=cvs(64,64),x=c.getContext('2d');x.translate(32,32);x.rotate(Math.PI/4);x.fillStyle='rgba(20,16,0,.75)';x.fillRect(-17,-17,34,34);x.fillStyle='#ffd23a';x.fillRect(-13,-13,26,26);x.fillStyle='#1d1600';x.fillRect(-4,-4,8,8);
+  return TEX.dstWs=new T.CanvasTexture(c)}
+function dstVehMk(kind,x,z,yaw,o){o=o||{};const K=DST_K[kind]||DST_K.truck;const g=new T.Group();g.name='dst-'+kind;const mB=mat(K.col,{r:.85}),mD=mat('#24261f',{r:.9}),mG=mat('#1a1c18',{r:.6,m:.3}),mW=mat('#111312',{r:.95}),mL=mat('#7d8470',{r:.6,m:.3});
+  try{MM(GG.box(2.4,1.0,5.6),mB,0,1.0,-.2,{p:g});MM(GG.box(2.36,1.15,1.9),mB,0,1.95,1.75,{p:g});MM(GG.box(2.2,.5,1.0),mB,0,1.65,2.95,{p:g});
+    MM(GG.box(2.1,.55,.06),mG,0,2.15,2.71,{p:g});MM(GG.box(.9,.06,.7),mD,0,1.92,2.95,{p:g});/* 엔진 덮개 통풍구 */for(const sx of [-.3,0,.3])MM(GG.box(.12,.03,.6),mW,sx,1.95,2.95,{p:g});
+    for(const [wx,wz] of [[-1.18,2.3],[1.18,2.3],[-1.18,-.6],[1.18,-.6],[-1.18,-1.9],[1.18,-1.9]])MM(GG.cyl(.52,.52,.36,14),mW,wx,.52,wz,{p:g,rz:Math.PI/2});
+    if(kind==='truck'){MM(GG.box(2.38,1.2,3.6),mB,0,2.1,-.9,{p:g});MM(GG.cyl(.42,.42,.12,16),mD,0,2.76,-1.0,{p:g})}
+    else if(kind==='aa'){MM(GG.box(2.3,.5,3.4),mB,0,1.75,-1.0,{p:g});MM(GG.cyl(.42,.42,.12,16),mD,0,2.06,-.2,{p:g});const tur=new T.Group();tur.position.set(0,2.2,-1.7);g.add(tur);MM(GG.box(1.1,.6,1.0),mD,0,.3,0,{p:tur});for(const sx of [-.24,.24])MM(GG.cyl(.06,.06,2.2,8),mL,sx,.45,1.0,{p:tur,rx:Math.PI/2});g.userData.tur=tur}
+    else{MM(GG.box(2.38,1.2,3.6),mB,0,2.1,-.9,{p:g});MM(GG.cyl(.42,.42,.12,16),mD,0,2.76,-.2,{p:g});MM(GG.cyl(.07,.09,5.2,8),mL,.7,5.3,-2.2,{p:g});MM(GG.box(1.1,.7,.06),mL,.7,7.6,-2.2,{p:g});MM(GG.cyl(.5,.5,.08,16),mL,-.5,3.0,-2.2,{p:g,rx:-.6})}}catch(e){dstErr(e)}
+  const gy=(()=>{try{return Math.max(0,DST_GH0?DST_GH0(x,z):0)}catch(e){return 0}})();g.position.set(x,gy,z);g.rotation.y=yaw||0;try{g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}})}catch(e){}OUT.scene.add(g);
+  const V={kind,n:K.n,ico:K.ico,g,x,z,yaw:yaw||0,gy,hp:3,hp0:3,alive:true,sc:OUT.scene,ws:[{k:'engine',n:'엔진 덮개',l:new T.Vector3(0,1.98,2.95)},{k:'hatch',n:'해치',l:new T.Vector3(0,kind==='aa'?2.12:2.82,kind==='truck'?-1.0:-.2)}],mk:[],shown:false,J:null,S:null,src:o.src||'',t:0};
+  for(const w of V.ws){try{const s=new T.Sprite(new T.SpriteMaterial({map:dstWsTex(),transparent:true,depthWrite:false,depthTest:false,fog:false}));s.scale.set(.9,.9,1);s.position.copy(w.l).add(new T.Vector3(0,.55,0));s.visible=false;s.renderOrder=9;g.add(s);V.mk.push(s)}catch(e){dstErr(e)}}
+  if(kind==='aa'&&typeof dthShooter==='function')V.S=dthShooter({sc:OUT.scene,pos:()=>_dsA.set(V.x,V.gy+2.4,V.z),alive:()=>V.alive,range:170,gap:.32,accK:1.15,eyeK:2,veh:V});
+  if(kind==='jam'&&typeof dthJamMk==='function'){V.J=dthJamMk(x+Math.sin(V.yaw)*-6,z+Math.cos(V.yaw)*-6,{src:'veh',n:'전파 교란 차량'});try{V.J.g.visible=false}catch(e){}V.J.x=x;V.J.z=z}
+  DST.veh.push(V);DST.n.veh++;return V}
+function dstShow(V,on){if(!V||V.shown===!!on)return;V.shown=!!on;for(const s of V.mk)s.visible=!!on&&V.alive}
+function dstWsW(V,w){V.g.updateMatrixWorld(true);return w.l.clone().applyMatrix4(V.g.matrixWorld)}
+/* 차 지붕 높이: 차 둘레(폭 2.6 · 길이 6.2) 안이면 그 자리 지붕 */
+function dstTop(V,x,z){const dx=x-V.x,dz=z-V.z;const c=Math.cos(-V.yaw),s=Math.sin(-V.yaw);const lx=dx*c+dz*s,lz=-dx*s+dz*c;if(Math.abs(lx)>1.3||lz<-3.2||lz>3.5)return -1;
+  if(!V.alive)return V.gy+1.4;if(lz>2.4)return V.gy+1.9;if(lz>.8)return V.gy+2.5;return V.gy+(V.kind==='aa'?2.0:2.7)}
+let DST_GH0=null;
+(function(){const b=window.dfrGroundH;if(typeof b!=='function')return;DST_GH0=b;window.dfrGroundH=function(x,z){let h=b.apply(this,arguments);try{for(const V of DST.veh){if(V.sc!==OUT.scene)continue;const t=dstTop(V,x,z);if(t>h)h=t}}catch(e){}return h}})();
+function dstVehDie(V,crit,src){if(!V.alive)return;V.alive=false;V.hp=0;DST.n.vdie=(DST.n.vdie|0)+1;try{FX3.explode(new T.Vector3(V.x,V.gy+1.6,V.z),{r:5,kind:'ground',ground:1})}catch(e){}try{SND.boom(false,1);sv3Shake(.8);vib([90,40,140])}catch(e){}
+  try{V.g.traverse(q=>{if(q.isMesh&&q.material&&q.material.color){q.material=q.material.clone();q.material.color.multiplyScalar(.32)}});V.g.position.y-=.15;V.g.rotation.z=.06;if(V.g.userData.tur)V.g.userData.tur.rotation.x=.5}catch(e){}
+  for(const s of V.mk)s.visible=false;if(V.J&&typeof dthJamKill==='function')dthJamKill(V.J,'veh');
+  try{dfrMsg(crit?`💥 약점 명중 — ${V.n} 파괴!`:`💥 ${V.n} 파괴`,1.8)}catch(e){}dstKill({src:src||'bomb',veh:V,crit});dstEmit('veh',{V,crit,src})}
+function dstHit(V,P,src){if(!V.alive)return 0;const top=src==='bomb';const R=top?1.3:1.6;let best=1e9,W=null;for(const w of V.ws){const q=dstWsW(V,w);const d=top?Math.hypot(q.x-P.x,q.z-P.z):q.distanceTo(P);if(d<best){best=d;W=w}}
+  if(best<=R){DST.n.crit++;dstVehDie(V,W,src);return 2}const dc=Math.hypot(P.x-V.x,P.z-V.z);if(dc>(top?4.2:3.6))return 0;V.hp-=src==='fpv'?2:1;try{dfrMsg(V.hp>0?`${V.ico} ${V.n} 손상 (${V.hp}/${V.hp0}) — 약점(◆)을 노린다`:'',1.6)}catch(e){}
+  if(V.hp<=0)dstVehDie(V,null,src);return 1}
+function dstVehClear(all){DST.veh=DST.veh.filter(V=>{if(all||V.sc!==OUT.scene){try{if(V.g.parent)V.g.parent.remove(V.g)}catch(e){}return false}return true})}
+/* ---------- 쓰러뜨림 · 연쇄 ---------- */
+function dstKill(o){DST.n.kill++;const t=dstT();if(t-DST.lastT<=3)DST.combo++;else DST.combo=1;DST.lastT=t;DST.fly++;if(DST.combo>DST.best)DST.best=DST.combo;
+  if(DST.combo>=2){DST.n.combo++;dstComboFx(DST.combo)}dstEmit('kill',Object.assign({combo:DST.combo,t},o))}
+function dstComboFx(n){try{const ov=$('#dfrOv')||(SV3.el);if(!ov)return;let d=ov.querySelector('.dst-combo');if(!d){d=document.createElement('div');d.className='dst-combo';ov.appendChild(d)}d.textContent='연쇄 ×'+n;d.classList.remove('on');void d.offsetWidth;d.classList.add('on');d.style.setProperty('--h',String(Math.min(60,(n-2)*14)));
+  SND.tone(660+n*110,.09,'square',.04);SND.tone(990+n*110,.12,'square',.035,.09);vib(30)}catch(e){dstErr(e)}}
+(function(){const b=window.gunKill;if(typeof b!=='function')return;window.gunKill=function(t,host){const r=b.apply(this,arguments);try{if(DST.flag&&host)dstKill({src:DST.flag,a:t&&t.a})}catch(e){dstErr(e)}return r}})();
+/* 드론 무기가 터지는 동안만 센다 + 차량 맞히기 */
+for(const [fn,src] of [['dfrBlast','bomb'],['dfkBoom','fpv'],['rdaCityShot','mg']]){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(P){if(!dstOn())return b.apply(this,arguments);const f0=DST.flag;DST.flag=src;let r;try{r=b.apply(this,arguments)}finally{DST.flag=f0}
+  try{if(P&&P.x!=null&&src!=='mg')for(const V of DST.veh)if(V.sc===OUT.scene)dstHit(V,P,src)}catch(e){dstErr(e)}return r}})()}
+/* 정찰 드론이 90m 안에서 찾으면 약점이 보인다 · 비행마다 연쇄 기록 */
+(function(){const b=window.dfrStep;if(typeof b!=='function')return;window.dfrStep=function(dt){const B=DFR.B;const r=b.apply(this,arguments);try{if(B&&dstOn()){if(B!==DST.B0){DST.B0=B;DST.fly=0}for(const V of DST.veh){if(V.sc!==OUT.scene||!V.alive)continue;if(!V.shown&&Math.hypot(B.pos.x-V.x,B.pos.z-V.z)<90&&B.type==='recon')dstShow(V,true)}}}catch(e){dstErr(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{dstVehClear(true)}catch(e){dstErr(e)}return b.apply(this,arguments)}})();
+(function(){const st=document.createElement('style');st.textContent=`.dst-combo{position:absolute;left:74%;top:42%;transform:translate(-50%,-50%) scale(.6);font:900 34px/1 system-ui,sans-serif;color:hsl(calc(48 - var(--h,0)*1deg) 100% 60%);text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.7);opacity:0;pointer-events:none;z-index:7;letter-spacing:.02em}
+.dst-combo.on{animation:dstc 1.3s ease-out forwards}@keyframes dstc{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}`;document.head.appendChild(st)})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['💥 드론 타격 · 연쇄(v20.59)','드론 작전의 가상 차량(장갑 트럭 · 대공 차량 · 전파 교란 차량)에는 약점이 둘 있다 — 앞 보닛 위 엔진 덮개, 뒤칸 지붕 해치. 노란 ◆가 약점이다. 폭탄을 약점 1.3m 안에 떨어뜨리거나 자폭 드론으로 약점 1.6m 안을 들이받으면 한 방에 부서진다. 차체에 맞히면 체력 3 중 1(자폭은 2)만 깎인다. 대공 차량은 멀리서도 드론을 쏘고, 교란 차량 둘레 80m는 전파가 흔들린다. 드론으로 쓰러뜨린 적이 3초 안에 이어지면 \'연쇄 ×2 · ×3\' — 드론 작전 별점에 들어간다.'])}catch(e){}
+
+/* ===================== 273 · v20.59 🎯 드론 작전 · 별점 — 정찰 · 정밀 타격 · 교란 차량 · 요격 · 미끼 ===================== */
+/* 사용자 고르기(2026-12-06 드론 벤치마킹 뒤): '🎯 드론 작전·별점' — 플레이 기록에서 드론은 전체의 3%: 띄울 '이유'가 없었다
+   · 작전 다섯(모두 가상 상황 · 가상 장비):
+     🛰 정찰 — 적 정찰조 5명(북한군)을 '식별'(수평 55m 안 · 기체에서 70m 안)한다. ★ 4명 · ★★ 5명 · ★★★ 들키지 않고
+        (271: 고도 45m 위는 30m 안까지 가야 들킨다 → 높이 떠서 40~55m 거리로 돌면 들키지 않고 식별할 수 있다 — 낮게 붙으면 빠르지만 들킨다)
+     💣 정밀 타격 — 가상 장갑 트럭 또는 대공 차량 + 경계병 3. ★ 파괴 · ★★ 첫 명중이 약점(한 방) · ★★★ + 연쇄 ×2 이상
+     📡 교란 차량 — 반지름 80m 교란(가운데 32m에 1.5초 = 추락) + 경계병 2. ★ 파괴 · ★★ 약점 한 방 · ★★★ 기체를 잃지 않고
+     🛸 요격 — 적 감시 드론 5대가 내 쪽으로 온다. 정찰 드론으로 수평 3.5m · 위아래 7m 안까지 붙으면 프로펠러로 쳐서 떨어뜨린다 — 초속 18m 넘게 세게 들이받으면 내 기체도 체력 −1
+        정찰 무장(241)이 있으면 12m 안 앞쪽은 자동 사격
+        ★ 3대 · ★★ 5대 · ★★★ 한 대도 내 머리 위(40m)에 닿지 않게
+     🪤 미끼 — 수배(131 ★) 중일 때만: 정찰 드론을 수색 범위 안에서 낮게(25m 아래) 띄우면 수색 중심이 드론 쪽으로 끌려간다(초속 5m)
+        ★ 수색 중심을 나에게서 120m · ★★ 그 뒤 60초 안에 수배 해제 · ★★★ 기체를 잃지 않고
+   · 어디서: ① 🛸 드론 단추의 고르기 판 맨 위 '🎯 드론 작전' ② 돌발 감독(57) 무전 카드 '드론 작전 요청'(지금 띄운다 / 나중에) ③ 작전판 · 현황판의 '🎯 드론 작전' 줄 + 작전별 최고 별
+   · 별 → 🔩 부품(178 아지트 부품 — 🔬 드론연구실 강화에 쓴다): ★ 1 · ★★ 2 · ★★★ 4 · 작전 종류마다 처음 ★★★이면 +2
+   · 적의 대응(271)과 이어진다: 정찰조 · 경계병은 들키면 드론을 쏘고, 폭탄이 120m 안에서 터지면 그쪽으로 몰려가 살핀다(다음 폭탄에 연쇄 기회)
+     들킨 채 8초가 넘거나 기체가 떨어지면 '조종자 수색' — 남은 적이 내 쪽으로 걸어오고, 75m 안이거나 비행이 끝났을 때 200m 안이면 그 자리에서 교전(116 제자리)
+   · 작전이 끝나고 교전이 없으면 남은 적 · 차량은 60초 뒤(또는 400m 넘게 멀어지면) 치운다
+   저장: 작전별 최고 별 — 이 기기(sg.dopRec) · 한 판 기록(G.flags.dop). 자동 점검(webdriver)은 문 __dopTest일 때만 감독이 고른다 */
+const DOP={err:0,cur:null,offer:null,offT:0,grp:[],veh:null,dr:[],res:null,cleanT:0,searching:false,n:{offer:0,start:0,done:0,stars:0,parts:0,search:0,fight:0}};
+const DOP_K={
+  scout:{n:'정찰 — 들키지 않고 식별',ico:'🛰',drone:['recon'],d:'적 정찰조 5명 · 수평 55m 안에서 식별 · 들키지 않으면 ★★★'},
+  strike:{n:'정밀 타격 — 약점을 노려라',ico:'💣',drone:['bomb','fpv'],d:'가상 장갑 트럭 또는 대공 차량 · 약점(◆) 한 방이면 ★★'},
+  jam:{n:'교란 차량 제거',ico:'📡',drone:['bomb','fpv'],d:'반지름 80m 전파 교란 · 가운데에 오래 있으면 추락'},
+  intercept:{n:'요격 — 적 감시 드론 떼',ico:'🛸',drone:['recon'],d:'감시 드론 5대 · 살살 붙어 쳐서 떨어뜨린다(세게 받으면 기체 손상)'},
+  decoy:{n:'미끼 — 수색을 끌어낸다',ico:'🪤',drone:['recon'],d:'수배 중일 때만 · 낮게 띄워 수색 중심을 120m 끌어낸다'}};
+const DOP_PARTS=[0,1,2,4];
+function dopErr(e){DOP.err++;if(DOP.err<6)try{console.error('[273]',e)}catch(x){}}
+function dopGate(){try{return !(navigator.webdriver&&!window.__dopTest)}catch(e){return true}}
+function dopRec(){let R=null;try{R=store.get('sg.dopRec',null)}catch(e){}if(!R||typeof R!=='object')R={};return R}
+function dopRecSet(k,st){try{const R=dopRec();const o=R[k]||(R[k]={best:0,n:0});o.n++;const first3=st>=3&&o.best<3;if(st>o.best)o.best=st;store.set('sg.dopRec',R);return first3}catch(e){return false}}
+function dopStarStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
+function dopWanted(){try{return typeof OL!=='undefined'&&(OL.star|0)>0}catch(e){return false}}
+function dopDroneOk(k){const K=DOP_K[k];if(!K)return false;try{if(typeof dfrEdu==='function'&&dfrEdu()&&k!=='scout'&&k!=='decoy'&&k!=='intercept')return false}catch(e){}
+  if(K.drone[0]==='recon')return true;let nb=0,nf=0;try{nb=dfrBombN()}catch(e){}try{nf=typeof dfkN==='function'?dfkN():0}catch(e){}return nb>0||nf>0}
+function dopKinds(){const L=['scout','intercept'];if(dopDroneOk('strike'))L.push('strike','jam');if(dopWanted())L.push('decoy');return L}
+function dopNewOffer(){const L=dopKinds();const prev=DOP.offer&&DOP.offer.k;let C=L.filter(k=>k!==prev);if(!C.length)C=L;const k=C[Math.floor(Math.random()*C.length)];DOP.offer={k,t:0};DOP.n.offer++;return DOP.offer}
+function dopOffer(){if(!DOP.offer||!dopKinds().includes(DOP.offer.k))dopNewOffer();return DOP.offer}
+/* ---------- 작전 시작: 자리 · 표적 ---------- */
+function dopSite(dmin,dmax){let s=null;try{s=evPickSite(q=>q.open&&!q.far,dmin,dmax)||evPickSite(q=>!q.far,dmin,dmax)}catch(e){}if(!s)return null;let x=s.x,z=s.z;try{const q=evNear(x,z);if(q){x=q.x;z=q.z}}catch(e){}return{x,z,n:s.n}}
+function dopAgent(type,x,z,seed){let q=null;try{q=evNear(x,z)}catch(e){}if(q){x=q.x;z=q.z}let a=null;try{a=isHoldMk(type,x,z,seed,IS2_KPA)}catch(e){dopErr(e)}if(a){a.dop=1;a.dopHome={x,z};a.dthM=0;a.dthF=0}return a}
+function dopGroup(S,n,types,r0,r1){const L=[];const base=Math.random()*6.28;for(let i=0;i<n;i++){const a=base+i/n*6.28+Math.random()*.4,r=r0+Math.random()*(r1-r0);const ag=dopAgent(types[i%types.length],S.x+Math.sin(a)*r,S.z+Math.cos(a)*r,700+i*13+(G.turn|0)*7);
+  if(ag){try{ag.h.root.rotation.y=Math.random()*6.28;ag.h.setPose(i%3===2?'kneel':'idle')}catch(e){}if(i<2){ag.dopPat={a:{x:ag.h.root.position.x,z:ag.h.root.position.z},b:{x:S.x+(S.x-ag.h.root.position.x)*.6,z:S.z+(S.z-ag.h.root.position.z)*.6},u:0,dir:1}}L.push(ag)}}return L}
+function dopStart(k,o){o=o||{};if(DOP.cur||!DOP_K[k])return false;try{if(typeof dfrCan==='function'&&!dfrCan()&&!o.noLaunch)return false}catch(e){}
+  const K=DOP_K[k];let ty=o.drone||K.drone[0];if(K.drone.length>1){let nb=0,nf=0;try{nb=dfrBombN()}catch(e){}try{nf=dfkN()}catch(e){}ty=o.drone||(nb>0?'bomb':nf>0?'fpv':'');if(!ty)return false}
+  const S=k==='decoy'?{x:OL.lx,z:OL.lz,n:'수색 범위'}:dopSite(k==='intercept'?260:150,k==='intercept'?380:280);if(!S)return false;
+  const C={k,ty,S,t:0,fly:0,id:++DOP.n.start,stars:0,seen:new Set(),det:0,detT:0,first:'',hits:0,down:0,reach:0,lost:false,maxD:0,clearAt:-1,searching:false,launched:false,done:false,combo:0};DOP.cur=C;
+  try{if(k==='scout')DOP.grp=dopGroup(S,5,['gun','gun','mg','lead','gun'],3,16);
+    else if(k==='strike'||k==='jam'){const vk=k==='jam'?'jam':(Math.random()<.5?'truck':'aa');DOP.veh=dstVehMk(vk,S.x,S.z,Math.random()*6.28,{src:'dop'});dstShow(DOP.veh,true);C.vk=vk;DOP.grp=dopGroup(S,k==='jam'?2:3,['gun','mg','gun'],6,13)}
+    else if(k==='intercept')dopDrones(S,5);}catch(e){dopErr(e)}
+  if(!o.noLaunch){let ok=false;try{ok=dfrStart(ty)!==false&&!!DFR.B}catch(e){dopErr(e)}if(!ok){dopAbort();return false}C.launched=true;C.B=DFR.B}
+  DOP.offer=null;try{evBoardRe()}catch(e){}dopHudMk();
+  try{outNote(`<b>${K.ico} 드론 작전 — ${K.n}</b><div>${S.n} 쪽 약 ${Math.round(Math.hypot(S.x-FP3.pos.x,S.z-FP3.pos.z))}m · ${K.d}</div>`,3600)}catch(e){}return true}
+function evBoardRe(){const p=document.getElementById('misPanel');if(p&&typeof evBoard==='function'&&p.classList.contains('ev-board'))evBoard(true)}
+function dopAbort(){const C=DOP.cur;DOP.cur=null;try{isHoldDrop(DOP.grp)}catch(e){}DOP.grp=[];if(DOP.veh){try{if(DOP.veh.g.parent)DOP.veh.g.parent.remove(DOP.veh.g)}catch(e){}DST.veh=DST.veh.filter(v=>v!==DOP.veh);if(DOP.veh.J)DOP.veh.J.alive=false;DOP.veh=null}dopDronesClear();return C}
+/* ---------- 요격: 적 감시 드론 ---------- */
+function dopDrones(S,n){DOP.dr=[];const P=FP3.pos;const dx=P.x-S.x,dz=P.z-S.z;const L=Math.hypot(dx,dz)||1;for(let i=0;i<n;i++){let g=null;try{g=dr2Model('recon');g.scale.setScalar(1.7)}catch(e){g=new T.Group();MM(GG.box(.9,.25,.9),mat('#2b2e2a',{r:.7}),0,0,0,{p:g})}
+  const off=(i-(n-1)/2)*14;const x=S.x-dz/L*off,z=S.z+dx/L*off;g.position.set(x,32+i%3*6,z);OUT.scene.add(g);DOP.dr.push({g,p:g.position,v:new T.Vector3(dx/L*11,0,dz/L*11),alive:true,t:i*.7,dead:0,vy:0,sw:Math.random()*6})}}
+function dopDronesClear(){for(const d of DOP.dr){try{if(d.g.parent)d.g.parent.remove(d.g)}catch(e){}}DOP.dr=[]}
+function dopDroneStep(dt){const C=DOP.cur;const P=FP3.pos;const B=DFR.B;for(const d of DOP.dr){if(!d.alive){if(d.dead<4){d.dead+=dt;d.vy-=9.8*dt;d.p.y+=d.vy*dt;d.g.rotation.z+=dt*6;const g=(typeof dfrGroundH==='function'?dfrGroundH(d.p.x,d.p.z):0)||0;if(d.p.y<=g+.2){d.dead=4;try{FX3.explode(d.p.clone(),{r:1.2,kind:'air'})}catch(e){}d.g.visible=false}}continue}
+    d.t+=dt;const tx=P.x-d.p.x,tz=P.z-d.p.z;const L=Math.hypot(tx,tz)||1;const sp=11;d.v.x+=((tx/L)*sp-d.v.x)*Math.min(1,dt*.6);d.v.z+=((tz/L)*sp-d.v.z)*Math.min(1,dt*.6);const wx=Math.sin(d.t*.9+d.sw)*3,wz=Math.cos(d.t*.7+d.sw)*3;
+    d.p.x+=(d.v.x+wx*.3)*dt;d.p.z+=(d.v.z+wz*.3)*dt;d.g.rotation.y=Math.atan2(d.v.x,d.v.z)+Math.PI;try{(d.g.userData.props||[]).forEach((p,i)=>{p.rotation.y+=dt*60*(i%2?1:-1)})}catch(e){}
+    if(L<40&&!d.reach){d.reach=1;if(C){C.reach++;try{dfrMsg('⚠ 감시 드론이 머리 위에 왔다 — 내 위치가 알려진다',1.6)}catch(e){}}}
+    if(L<6){d.alive=false;d.dead=4;d.g.visible=false;continue}
+    if(B&&C&&!DTW.crash){const dd=B.pos.distanceTo(d.p);const dhz=Math.hypot(B.pos.x-d.p.x,B.pos.z-d.p.z);if(dhz<3.5&&Math.abs(B.pos.y-d.p.y)<7){dopDroneDown(d,'ram');const rs=Math.hypot(B.vx||0,B.vz||0);try{if(rs>18&&typeof dthFire==='function'&&dthOn()){DTW.hp--;DR2.fx.gl=1;dfrMsg(DTW.hp>0?`들이받았다 — 기체 손상 (${DTW.hp}/${DTW.hp0})`:'들이받았다 — 추락한다',1.3);if(DTW.hp<=0)dthCrash('down')}}catch(e){}}
+      else if(dd<12&&B.rda){const fx=-Math.sin(B.yaw),fz=-Math.cos(B.yaw);const ux=(d.p.x-B.pos.x)/dd,uz=(d.p.z-B.pos.z)/dd;if(ux*fx+uz*fz>.8){d.mg=(d.mg||0)+dt;if(d.mg>.6){try{if(typeof dvTracer==='function')dvTracer(B.pos.clone(),d.p.clone())}catch(e){}dopDroneDown(d,'mg')}}}}}}
+function dopDroneDown(d,how){if(!d.alive)return;d.alive=false;d.vy=0;const C=DOP.cur;if(C)C.down++;try{SND.tone(520,.12,'square',.04);vib(30)}catch(e){}try{dstKill({src:how==='mg'?'mg':'ram',drone:1})}catch(e){}try{dfrMsg(`🛸 감시 드론 격추 (${C?C.down:'?'}/5)`,1.2)}catch(e){}}
+/* ---------- 정찰조 · 경계병: 순찰 · 폭발 쪽으로 · 조종자 수색 ---------- */
+function dopMove(a,tx,tz,sp,dt){const q=a.h.root.position;const dx=tx-q.x,dz=tz-q.z;const L=Math.hypot(dx,dz);if(L<.6)return true;const s=Math.min(L,sp*dt);const nx=q.x+dx/L*s,nz=q.z+dz/L*s;let ok=true;try{ok=pedFree(nx,nz)}catch(e){}if(ok){q.x=nx;q.z=nz}a.h.root.rotation.y=Math.atan2(dx,dz);return!ok}
+function dopGrpStep(dt){const C=DOP.cur;for(const a of DOP.grp){if(!a||a.dead||(a.h&&a.h.dead)||a.isIn)continue;const h=a.h;
+    if(a.dopGo){const G0=a.dopGo;G0.t+=dt;const done=dopMove(a,G0.x,G0.z,G0.sp||3.4,dt);if(a.pose!=='run'){a.pose='run';try{h.setPose('run')}catch(e){}}if(done||G0.t>14){a.dopGo=null;a.pose='kneel';try{h.setPose('kneel')}catch(e){}}continue}
+    if(a.dopPat&&!a.dthF){const Q=a.dopPat;const tgt=Q.dir>0?Q.b:Q.a;if(dopMove(a,tgt.x,tgt.z,1.3,dt))Q.dir=-Q.dir;if(a.pose!=='walk'){a.pose='walk';try{h.setPose('walk')}catch(e){}}}}
+  if(DOP.searching){const P=FP3.pos;let near=1e9;for(const a of DOP.grp){if(!a||a.dead||(a.h&&a.h.dead))continue;const q=a.h.root.position;near=Math.min(near,Math.hypot(q.x-P.x,q.z-P.z));if(!a.dopGo)a.dopGo={x:P.x+(Math.random()-.5)*16,z:P.z+(Math.random()-.5)*16,t:0,sp:3.2}}
+    if(near<75&&DFR.B){try{dfrMsg('⚠ 적이 다가온다 — 드론을 거둔다',1.4)}catch(e){}try{dfrEnd()}catch(e){}}
+    if(near===1e9)DOP.searching=false;else if(near<75||(!DFR.B&&near<200))dopFight('search');else if(!DFR.B&&near>=200)DOP.searching=false}}
+function dopOnBlast(o){if(!DOP.cur||!o||!o.P)return;for(const a of DOP.grp){if(!a||a.dead||(a.h&&a.h.dead)||a.isIn)continue;const q=a.h.root.position;const d=Math.hypot(q.x-o.P.x,q.z-o.P.z);if(d<120&&d>5){const k=(d-6)/d;a.dopGo={x:q.x+(o.P.x-q.x)*k,z:q.z+(o.P.z-q.z)*k,t:0,sp:3.6};a.dopPat=null;a.dthM=Math.max(a.dthM||0,.55)}}}
+function dopFight(why){const C=DOP.cur;const L=DOP.grp.filter(a=>a&&!a.dead&&!(a.h&&a.h.dead));if(!L.length||(typeof IS!=='undefined'&&IS.on))return false;if(DFR.B)return false;
+  const o=Object.assign({},IS2_KPA,{k:'dsrch',ico:'🛸',nm:'조종자 수색',agents:L,waves:[],dmin:30,dmax:60,grace:1.8,
+    intro:`<b>🛸 조종자 위치가 드러났다 — 화면은 그대로</b><div>드론을 쫓던 적 ${L.length}명이 내 쪽으로 온다. 엄폐하고 먼저 쏜다.</div>`,
+    onEnd:r=>{DOP.n.fight++;let t='';try{if(r.win){FX=[];mor(1);OUT.fx.push(...FX);t='드론을 쫓아온 적을 막아 냈다.'}else t='물러섰다 — 적이 흩어졌다.'}catch(e){}return t}});
+  let ok=false;try{L.forEach(a=>{a.dopGo=null});ok=isStart(o)}catch(e){dopErr(e)}if(ok){L.forEach(a=>{a.isIn=1});DOP.n.search++;DOP.searching=false;DOP.grp=[]}return ok}
+/* ---------- 한 프레임 ---------- */
+function dopStep(dt){const C=DOP.cur;if(DOP.dr.length)try{dopDroneStep(dt)}catch(e){dopErr(e)}if(DOP.grp.length)try{dopGrpStep(dt)}catch(e){dopErr(e)}
+  if(!C){if(DOP.cleanT>0&&!DOP.searching){DOP.cleanT-=dt;const far=DOP.grp.every(a=>!a||!a.h||Math.hypot(a.h.root.position.x-FP3.pos.x,a.h.root.position.z-FP3.pos.z)>400);if(DOP.cleanT<=0||far)dopTidy()}
+    DOP.offT+=dt;if(DOP.offT>360){DOP.offT=0;dopNewOffer()}return}
+  C.t+=dt;const B=DFR.B;if(B&&B===C.B){C.fly+=dt;dopObj(C,B,dt)}else if(C.launched){if(C.waitClear&&!C.waitDone){}else if(C.k==='decoy'&&C.maxD>=120&&dopWanted()&&!C.waitDone){if(!C.waitClear){C.waitClear=1;C.wT=0;try{outNote('<b>🪤 수색 중심을 끌어냈다</b><div>60초 안에 수배가 풀리면 ★★ — 수색 범위 밖으로 빠진다.</div>',3200)}catch(e){}}}else dopFinish()}
+  DOP.hudT=(DOP.hudT||0)-dt;if(DOP.hudT<=0){DOP.hudT=.2;dopHud()}}
+function dopObj(C,B,dt){const P=B.pos;
+  if(C.k==='scout'){for(const a of DOP.grp){if(!a||C.seen.has(a)||a.dead||(a.h&&a.h.dead))continue;const q=a.h.root.position;const dh=Math.hypot(q.x-P.x,q.z-P.z);if(dh<=55&&q.distanceTo(P)<=70){C.seen.add(a);try{dfrMark(a,'en')}catch(e){}try{SND.tone(1250,.07,'square',.03)}catch(e){}try{dfrMsg(`식별 ${C.seen.size}/5`,1)}catch(e){}}}}
+  if(C.k==='decoy'){try{const gy=typeof dfrGroundH==='function'?dfrGroundH(P.x,P.z):0;const low=P.y-gy<=25;const dc=Math.hypot(P.x-OL.lx,P.z-OL.lz);if(low&&dc<70&&OL.star>0){const k=Math.min(1,5*dt/Math.max(1,dc));OL.lx+=(P.x-OL.lx)*k;OL.lz+=(P.z-OL.lz)*k;C.drag=1}
+    C.maxD=Math.max(C.maxD,Math.hypot(OL.lx-FP3.pos.x,OL.lz-FP3.pos.z))}catch(e){}}
+  if(DOP.grp.some(a=>a&&a.dthF&&!a.dead)){C.det=1;C.detT+=dt}if(C.detT>8&&!DOP.searching&&DOP.grp.length){DOP.searching=true;try{dfrMsg('⚠ 오래 들켰다 — 적이 조종자를 찾으러 온다',1.8)}catch(e){}}if(typeof DTW!=='undefined'&&DTW.crash)C.lost=true}
+function dopEval(C){let st=0;const why=[];
+  if(C.k==='scout'){const n=C.seen.size;if(n>=4)st=1;if(n>=5)st=2;if(st===2&&!C.det)st=3;why.push(`식별 ${n}/5`,C.det?'들켰다':'들키지 않았다')}
+  else if(C.k==='strike'||C.k==='jam'){const V=DOP.veh;const dead=V&&!V.alive;if(dead){st=1;if(C.crit)st=2;if(st>=2&&(C.k==='strike'?(C.combo|0)>=2:!C.lost))st=3}why.push(dead?(C.crit?'약점 한 방':'파괴'):'파괴 못 함',C.k==='strike'?`연쇄 최고 ×${C.combo||1}`:(C.lost?'기체를 잃었다':'기체 무사'))}
+  else if(C.k==='intercept'){const n=C.down;if(n>=3)st=1;if(n>=5)st=2;if(st>=2&&!C.reach)st=3;why.push(`격추 ${n}/5`,C.reach?`머리 위 도달 ${C.reach}대`:'머리 위 도달 없음')}
+  else if(C.k==='decoy'){if(C.maxD>=120)st=1;if(st&&C.clear)st=2;if(st>=2&&!C.lost)st=3;why.push(`수색 중심 ${Math.round(C.maxD)}m 끌어냄`,C.clear?'수배 해제':'수배 남음')}
+  return{st,why}}
+function dopFinish(){const C=DOP.cur;if(!C||C.done)return;C.done=true;const R=dopEval(C);DOP.cur=null;DOP.res={k:C.k,st:R.st,why:R.why};DOP.n.done++;DOP.n.stars+=R.st;
+  let parts=DOP_PARTS[R.st]||0;const first=R.st?dopRecSet(C.k,R.st):false;if(first)parts+=2;if(parts){try{ajtPartsAdd(parts)}catch(e){dopErr(e)}DOP.n.parts+=parts}
+  try{const F=G.flags.dop||(G.flags.dop={n:0,st:0});F.n++;F.st+=R.st}catch(e){}
+  const K=DOP_K[C.k];try{outNote(`<b>${K.ico} 드론 작전 ${R.st?'완료':'실패'} — ${dopStarStr(R.st)}</b><div>${R.why.join(' · ')}${parts?` · 🔩 부품 +${parts}${first?'(처음 ★★★ +2)':''}`:''}</div>`,5200)}catch(e){}
+  if(DOP.dr.length)setTimeout(()=>{try{dopDronesClear()}catch(e){}},6000);
+  DOP.cleanT=60;dopHudOff();try{evBoardRe()}catch(e){}}
+function dopTidy(){if(DOP.grp.length){try{isHoldDrop(DOP.grp.filter(a=>a&&!a.isIn))}catch(e){}DOP.grp=[]}if(DOP.veh){try{if(DOP.veh.g.parent)DOP.veh.g.parent.remove(DOP.veh.g)}catch(e){}DST.veh=DST.veh.filter(v=>v!==DOP.veh);if(DOP.veh.J){DOP.veh.J.alive=false;try{[DOP.veh.J.g,DOP.veh.J.ring].forEach(o=>o&&o.parent&&o.parent.remove(o))}catch(e){}}DOP.veh=null}dopDronesClear();DOP.cleanT=0}
+/* 연쇄 · 약점 기록(272 알림) */
+DST.on.kill.push(o=>{const C=DOP.cur;if(!C)return;C.combo=Math.max(C.combo||0,o.combo||1)});
+DST.on.veh.push(o=>{const C=DOP.cur;if(!C||o.V!==DOP.veh)return;C.crit=!!(o.crit&&!C.hitBody)});
+/* 차체에 먼저 맞으면 '약점 한 방'이 아니다 */
+(function(){const b=window.dstHit;if(typeof b!=='function')return;window.dstHit=function(V,P,src){const r=b.apply(this,arguments);try{const C=DOP.cur;if(C&&V===DOP.veh&&r===1)C.hitBody=1}catch(e){}return r}})();
+if(typeof DTW!=='undefined'){DTW.on.blast.push(dopOnBlast);DTW.on.crash.push(()=>{const C=DOP.cur;if(C){C.lost=true;if(DOP.grp.some(a=>a&&a.dthF&&!a.dead))DOP.searching=true}})}
+/* 미끼: 비행이 끝난 뒤 60초 안에 수배가 풀리면 ★★ */
+function dopDecoyWait(dt){const C=DOP.cur;if(!C||!C.waitClear||C.waitDone)return;C.wT+=dt;if(!dopWanted()){C.clear=1;C.waitDone=1;dopFinish()}else if(C.wT>60){C.waitDone=1;dopFinish()}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on){dopStep(dt);dopDecoyWait(dt)}}catch(e){dopErr(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{DOP.cur=null;DOP.searching=false;DOP.grp=[];DOP.veh=null;DOP.dr=[];dopHudOff()}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 화면: 드론 영상 위 작전 칸 ---------- */
+function dopHudMk(){try{const ov=$('#dfrOv');if(!ov||ov.querySelector('.dop-hud'))return;const d=document.createElement('div');d.className='dop-hud';ov.appendChild(d)}catch(e){}}
+function dopHudOff(){try{const d=document.querySelector('.dop-hud');if(d)d.remove()}catch(e){}}
+function dopHud(){const C=DOP.cur;if(!C)return;let d=document.querySelector('#dfrOv .dop-hud');if(!d){dopHudMk();d=document.querySelector('#dfrOv .dop-hud');if(!d)return}const K=DOP_K[C.k];let p='';
+  if(C.k==='scout')p=`식별 ${C.seen.size}/5`;else if(C.k==='strike'||C.k==='jam'){const V=DOP.veh;p=V?(V.alive?`${V.ico} 체력 ${V.hp}/3 · 약점 ◆`:'파괴'):''}else if(C.k==='intercept')p=`격추 ${C.down}/5${C.reach?` · 도달 ${C.reach}`:''}`;else if(C.k==='decoy')p=`수색 중심 ${Math.round(C.maxD)}/120m`;
+  const pv=dopEval(C).st;const t=`${K.ico} ${p} · ${dopStarStr(pv)}`;if(d.textContent!==t)d.textContent=t}
+/* ---------- 고르기 판 · 작전판 · 감독 ---------- */
+function dopRowHtml(where){const O=dopOffer();if(!O)return'';const K=DOP_K[O.k];const R=dopRec();const best=R[O.k]?R[O.k].best:0;const can=!DOP.cur&&!(typeof DFR!=='undefined'&&DFR.B);
+  if(where==='pick')return `<button class="dop-pick" data-dop="go"${can?'':' disabled'}><i>🎯</i><span>드론 작전 · ${K.ico} ${K.n}<small>${K.d} · 최고 ${dopStarStr(best)} · 별 → 🔩 부품</small></span></button><button class="dop-next" data-dop="next">↻ 다른 작전</button>`;
+  const rec=Object.keys(DOP_K).map(k=>`${DOP_K[k].ico}${'★'.repeat(R[k]?R[k].best:0)||'·'}`).join(' ');
+  return `<div class="mis-row dop-sec"><span class="mis-ico">🎯</span><div><b>드론 작전 · ${K.ico} ${K.n}</b><small>${K.d}</small><em>최고 ${dopStarStr(best)} · 작전별 ${rec}${DOP.res?` · 지난 ${DOP_K[DOP.res.k].ico}${dopStarStr(DOP.res.st)}`:''}</em></div><div class="ev-btns"><button class="btn sm pri" data-dop="go"${can?'':' disabled'}>띄운다</button><button class="btn sm" data-dop="next">다른 작전</button></div></div>`}
+(function(){const b=window.dfrPick;if(typeof b!=='function')return;window.dfrPick=function(){const r=b.apply(this,arguments);try{const el=$('#dfrPick');if(el&&dopGate()&&!el.querySelector('.dop-pick')){const t=el.querySelector('b');const h=dopRowHtml('pick');if(t&&h)t.insertAdjacentHTML('afterend',h)}}catch(e){dopErr(e)}return r}})();
+function dopBoard(open){try{if(!open||!dopGate())return;const p=document.getElementById('misPanel');if(!p)return;const old=p.querySelector('.dop-sec');if(old)old.remove();const h=dopRowHtml('board');const note=p.querySelector('.mis-note');if(note)note.insertAdjacentHTML('beforebegin',h);else p.insertAdjacentHTML('beforeend',h)}catch(e){dopErr(e)}}
+for(const fn of ['evBoard','misPanel']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(open){const r=b.apply(this,arguments);dopBoard(open);return r}})()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-dop]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(b.dataset.dop==='next'){dopNewOffer();const pk=$('#dfrPick');if(pk){pk.querySelectorAll('.dop-pick,.dop-next').forEach(x=>x.remove());const t=pk.querySelector('b');if(t)t.insertAdjacentHTML('afterend',dopRowHtml('pick'))}evBoardRe();return}
+  if(b.dataset.dop==='go'){const O=dopOffer();try{dfrPickClose()}catch(x){}try{const p=$('#misPanel');if(p)p.remove()}catch(x){}if(!dopStart(O.k))try{outNote('<b>지금은 드론 작전을 시작할 수 없다</b><div>교전 · 운전 · 건물 안이거나 쓸 드론이 없다(폭탄 · 자폭 드론은 공방에서).</div>',2400)}catch(x){}}}catch(x){dopErr(x)}},true);
+EVK.dopReq={n:'드론 작전 요청',ico:'🎯',col:'#5cd0ff',info:1,er:1e9,
+  w(){try{if(!dopGate()||DOP.cur||(typeof DFR!=='undefined'&&DFR.B)||!(typeof dfrCan==='function'&&dfrCan()))return 0}catch(e){return 0}return 1.4},
+  site(){return{x:FP3.pos.x,z:FP3.pos.z,n:'무전'}},lim(){return 0},
+  announce(E){E.noBeacon=true;E.noGoal=true;const O=dopNewOffer();E.dk=O.k;const K=DOP_K[O.k];E.radio=`<b>🎯 무전 — 드론 작전 요청</b><div>${K.ico} ${K.n} — ${K.d}</div>`},
+  ready(){return true},
+  engage(E){const K=DOP_K[E.dk];outEncShow({id:'dop-req',cat:'드론 작전 · 가상 상황',art:'shield',tone:'blue',title:`${K.ico} ${K.n}`,text:`지휘소 무전: "드론 띄울 수 있나? ${K.d}." 별을 받으면 부품(🔩)이 나온다 — 드론연구실 강화에 쓴다.`,
+    lesson:'드론은 사람이 갈 수 없는 곳을 먼저 본다. 낮게 · 느리게 날면 들키고, 들키면 조종자 위치도 드러난다.',src:'생존 수첩 · 가상 상황',
+    choices:[{t:'지금 띄운다',ok:true,s:'드론 영상으로 바로',go:()=>{if(OUT.enc)OUT.enc.after=()=>{if(!dopStart(E.dk))try{outNote('<b>드론을 띄울 수 없다</b><div>쓸 드론이 없거나 지금은 안 된다.</div>',2200)}catch(e){}};return '드론을 꺼내 펼쳤다. 프로펠러가 돈다.'}},
+      {t:'나중에 — 작전판에 남겨 둔다',ok:true,s:'🛸 드론 단추 · 작전판에서 언제든',go:()=>{DOP.offer={k:E.dk,t:0};return '작전판에 적어 뒀다.'}}]});
+    setTimeout(()=>{try{if(EVD.cur===E)evEnd({ok:true,quiet:1,short:'드론 작전 요청'})}catch(e){}},0);return true},
+  miss(){return''}};
+(function(){const st=document.createElement('style');st.textContent=`.dop-hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 88px);right:12px;background:rgba(8,24,40,.72);color:#e6f4ff;border-radius:10px;padding:3px 10px;font:700 12px/1.25 system-ui,sans-serif;pointer-events:none;z-index:6;white-space:nowrap}
+.dfr-pick .dop-pick{background:rgba(92,208,255,.16)!important;border-color:rgba(92,208,255,.55)!important}.dfr-pick .dop-next{min-height:0!important;padding:3px 10px!important;font-size:12px!important;width:auto!important;align-self:flex-end;margin:-2px 0 4px auto!important;display:block}.mis-row.dop-sec{background:rgba(92,208,255,.08)}`;document.head.appendChild(st)})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 드론 작전(v20.59)','🛸 드론 단추 맨 위 · 작전판 · 무전 카드에서 고른다. 🛰 정찰(적 5명을 55m 안에서 식별 — 들키지 않으면 ★★★) · 💣 정밀 타격(가상 차량의 약점 ◆) · 📡 교란 차량 · 🛸 요격(적 감시 드론 5대를 들이받아 떨어뜨린다) · 🪤 미끼(수배 중 — 낮게 띄워 수색 범위를 끌어낸다). 별 하나 = 부품 1 · 둘 = 2 · 셋 = 4(처음 ★★★ +2) — 🔬 드론연구실 강화에 쓴다. 들킨 채 오래 머물거나 기체가 떨어지면 남은 적이 조종자를 찾으러 온다.'])}catch(e){}
+
+/* ===================== 274 · v20.59 🎮 보조 비행(기본 켬) · ⚙ 드론 끊김 줄이기 ===================== */
+/* 사용자 고르기(2026-12-06): 드론 조작 기본값 = "보조 비행"(고도 유지 · 손 떼면 자동 수평 · 자폭은 마지막 2초 표적 쪽으로 끌림 · 설정에서 끔)
+   이미 있던 것: 정찰 · 폭탄 드론은 고도 유지(▲▼ 목표 고도) · 손을 떼면 서서히 멈춘다(105) — 그대로 둔다
+   이번에 더하는 보조(설정 '보조 비행' sg.dassist · 기본 켬):
+   · 바람: 위치 유지가 바람에 흘러가는 양 ×0.35(207 dr2WindK를 감싼다 · 연구실 '내구성'과 곱해진다)
+   · 보조 투하: 폭탄을 놓는 순간 예측 원(땅에 닿을 자리) 3.2m 안에 표적이 있으면 그 표적으로 떨어지게 던지는 속도를 고친다
+       표적 순서: 드론 작전 차량의 약점(◆) → 적대 사람 → 교란기 · 바람에 흘러가는 몫(207 ×0.55)까지 셈한다 · 화면에 '🎯 보조 투하'
+   · 자폭 유도: 무장(ARMED) 뒤 기수 앞 10° 안 · 45m 안 표적(약점 · 적대 · 교란기 · 적 감시 드론) — 닿기까지 2초 안이면 기수가 표적 쪽으로 끌린다(초당 3.5rad까지)
+   · 요격 고도 맞추기: 요격 작전 중 적 감시 드론이 수평 25m 안이면 정찰 드론 목표 고도를 그 드론 높이로 맞춘다
+   ⚙ 끊김 줄이기(플레이 기록: 드론 화면 끊김 26.2회/분 — 가장 나쁨):
+   · 시내 예열(212 smoWarm)에 드론 원형을 끼워 넣는다 — 정찰 · 폭탄 · 자폭 기체 모형(207) · 열상 재질 · 교란기 · 가상 차량 2종 · 약점 표식
+     · 드론 영상 셰이더(207 dr2PP)도 같이 컴파일 — 전에는 처음 띄우는 순간 · 열상을 처음 켜는 순간 · 작전 차량이 처음 보이는 순간에 컴파일했다(추정 원인)
+   · 처음 띄울 때 걸리던 시간은 점검 서버에서 잰다(폰은 2~4배 — 추정)
+   자동 점검(webdriver)은 문 __dasTest일 때만 보조가 켜진다(예열은 212처럼 __warmTest) */
+const DAS={err:0,lock:null,n:{wind:0,drop:0,dropFix:0,guide:0,alt:0,proto:0,pp:0}};
+function dasErr(e){DAS.err++;if(DAS.err<6)try{console.error('[274]',e)}catch(x){}}
+function dasOn(){try{if(navigator.webdriver&&!window.__dasTest)return false;return store.get('sg.dassist',true)!==false}catch(e){return false}}
+/* ---------- 바람 ---------- */
+(function(){const b=window.dr2WindK;window.dr2WindK=function(B){let k=1;try{k=typeof b==='function'?b.apply(this,arguments):1}catch(e){k=1}if(dasOn()){DAS.n.wind++;return k*.35}return k}})();
+/* ---------- 표적 고르기 ---------- */
+function dasTargets(){const L=[];try{for(const V of (typeof DST!=='undefined'?DST.veh:[])){if(!V.alive||V.sc!==OUT.scene)continue;for(const w of V.ws)L.push({p:dstWsW(V,w),k:'ws',pri:0,V});L.push({p:new T.Vector3(V.x,V.gy+1.5,V.z),k:'veh',pri:1,V})}}catch(e){}
+  try{for(const a of OUT.npcs||[]){let c=null;try{c=dfrClass(a)}catch(e){}if(c!=='en')continue;const q=a.h.root.position;L.push({p:new T.Vector3(q.x,q.y+1.1,q.z),k:'en',pri:1,a})}}catch(e){}
+  try{for(const J of (typeof DTW!=='undefined'?DTW.jam:[])){if(J.alive&&J.sc===OUT.scene)L.push({p:new T.Vector3(J.x,J.g.position.y+1,J.z),k:'jam',pri:2,J})}}catch(e){}
+  try{for(const d of (typeof DOP!=='undefined'?DOP.dr:[])){if(d.alive)L.push({p:d.p.clone(),k:'drone',pri:1})}}catch(e){}return L}
+/* ---------- 보조 투하: 놓는 순간 던지는 속도를 고친다 ---------- */
+(function(){const b=window.dfrDrop;if(typeof b!=='function')return;window.dfrDrop=function(){const B=DFR.B;const n0=B&&B.drops?B.drops.length:0;const r=b.apply(this,arguments);try{if(B&&dasOn()&&B.drops&&B.drops.length>n0)dasAimDrop(B,B.drops[B.drops.length-1])}catch(e){dasErr(e)}return r}})();
+function dasAimDrop(B,d){if(!d||!d.p)return;DAS.n.drop++;const W=(typeof DR2!=='undefined'&&DR2.wind)||{x:0,z:0};const ring=B.ring?B.ring.position:null;if(!ring)return;
+  /* 약점(◆)이 3.2m 안에 있으면 무조건 약점 — 그다음 가까운 적대 · 교란기 */let best=null,bs=1e9;for(const T0 of dasTargets()){if(T0.k==='drone')continue;const dh=Math.hypot(T0.p.x-ring.x,T0.p.z-ring.z);if(dh>3.2)continue;const sc=dh+(T0.k==='ws'?-100:T0.pri*.6);if(sc<bs){bs=sc;best=T0}}
+  if(!best)return;let gy=0;try{gy=dfrGroundH(best.p.x,best.p.z)}catch(e){}const h=Math.max(.5,d.p.y-gy);const vy=d.vy||0;const t=(vy+Math.sqrt(vy*vy+2*9.8*h))/9.8;if(!(t>0))return;
+  d.vx=(best.p.x-d.p.x)/t-W.x*.55;d.vz=(best.p.z-d.p.z)/t-W.z*.55;DAS.n.dropFix++;try{dfrMsg(best.k==='ws'?'🎯 보조 투하 — 약점 ◆':'🎯 보조 투하',1)}catch(e){}}
+/* ---------- 자폭 유도 · 요격 고도 ---------- */
+(function(){const b=window.dfrStep;if(typeof b!=='function')return;window.dfrStep=function(dt,mv){const B=DFR.B;const r=b.apply(this,arguments);try{if(B&&DFR.B===B&&dasOn())dasAfter(B,dt)}catch(e){dasErr(e)}return r}})();
+function dasAfter(B,dt){
+  if(B.type==='fpv'&&B.armed&&!B.lost&&B.boom==null){const cp=Math.cos(B.pitch||0);const fx=-Math.sin(B.yaw)*cp,fy=Math.sin(B.pitch||0),fz=-Math.cos(B.yaw)*cp;let best=null,bs=1e9;
+    for(const T0 of dasTargets()){const dx=T0.p.x-B.pos.x,dy=T0.p.y-B.pos.y,dz=T0.p.z-B.pos.z;const L=Math.hypot(dx,dy,dz);if(L>45||L<.5)continue;const cos=(dx*fx+dy*fy+dz*fz)/L;if(cos<Math.cos(.175))continue;const s=L*(1+T0.pri*.25)*(2-cos);if(s<bs){bs=s;best={T0,L,dx,dy,dz}}}
+    DAS.lock=best?best.T0:null;if(best&&best.L/Math.max(4,B.v||0)<2){const wy=Math.atan2(-best.dx,-best.dz);let e=wy-B.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));const mx=3.5*dt;B.yaw+=clamp(e,-mx,mx);
+      const wp=Math.atan2(best.dy,Math.hypot(best.dx,best.dz));B.pitch=(B.pitch||0)+clamp(wp-(B.pitch||0),-mx,mx);if(!B.dasG){B.dasG=1;DAS.n.guide++;try{dfrMsg('🎯 보조 유도',1)}catch(e){}}}}
+  if(B.type==='recon'&&typeof DOP!=='undefined'&&DOP.cur&&DOP.cur.k==='intercept'){let near=null,nd=25;for(const d of DOP.dr){if(!d.alive)continue;const h=Math.hypot(d.p.x-B.pos.x,d.p.z-B.pos.z);if(h<nd){nd=h;near=d}}if(near){const want=clamp(near.p.y,10,70);if(Math.abs((B.alt||0)-want)>.5){B.alt+=(want-B.alt)*Math.min(1,dt*2);DAS.n.alt++}}}}
+/* ---------- 끊김 줄이기: 시내 예열에 드론 원형 ---------- */
+function dasWarmOn(){try{if(navigator.webdriver&&!window.__dasTest)return false;return store.get('sg.dasWarm',true)!==false}catch(e){return false}}
+function dasProto(sc){const out=[];if(typeof OUT==='undefined'||sc!==OUT.scene)return out;const add=o=>{if(!o)return;o.position.set(FP3.pos.x,-40,FP3.pos.z);sc.add(o);out.push(o)};
+  try{for(const t of ['recon','bomb','fpv']){try{add(dr2Model(t))}catch(e){}}}catch(e){}
+  try{if(typeof dr2ThMats==='function'){const M=dr2ThMats();const g=new T.Group();for(const k in M){const m=M[k];if(m&&m.isMaterial)g.add(new T.Mesh(new T.BoxGeometry(.1,.1,.1),m))}add(g)}}catch(e){dasErr(e)}
+  try{if(typeof dstVehMk==='function'){for(const k of ['truck','aa']){const V=dstVehMk(k,FP3.pos.x,FP3.pos.z,0,{src:'warm'});DST.veh=DST.veh.filter(v=>v!==V);if(V.S)DTW.shooters=DTW.shooters.filter(s=>s!==V.S);V.g.removeFromParent();for(const s of V.mk)s.visible=true;add(V.g)}}}catch(e){dasErr(e)}
+  try{if(typeof dthJamMk==='function'){const J=dthJamMk(FP3.pos.x,FP3.pos.z,{src:'warm'});DTW.jam=DTW.jam.filter(q=>q!==J);J.g.removeFromParent();J.ring.removeFromParent();J.ring.visible=true;add(J.g);add(J.ring)}}catch(e){dasErr(e)}
+  try{const g=new T.Group();const m=new T.LineBasicMaterial({color:'#ffd27a',transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,fog:false});g.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,1,0)]),m));add(g)}catch(e){}
+  DAS.n.proto+=out.length;return out}
+(function(){const b=window.smoWarm;if(typeof b!=='function')return;window.smoWarm=function(sc,cam,o){o=o||{};try{if(typeof OUT!=='undefined'&&sc===OUT.scene&&dasWarmOn()){const p0=o.proto;o=Object.assign({},o,{proto:()=>{let a=[];try{a=p0?(p0()||[]):[]}catch(e){}return a.concat(dasProto(sc))}})}}catch(e){dasErr(e)}
+  const r=b.call(this,sc,cam,o);try{if(typeof OUT!=='undefined'&&sc===OUT.scene&&dasWarmOn()&&typeof dr2PP==='function'&&R3.r){const P=dr2PP();if(P){R3.r.compile(P.sc,P.cam);DAS.n.pp++}}}catch(e){dasErr(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&h.indexOf('data-k="dassist"')<0){const i=h.indexOf('data-k="dth"');const e=i>=0?h.indexOf('</div></div>',i):-1;
+    if(e>0){const seg=s4Seg('dassist','보조 비행','바람에 덜 흘러가고 · 폭탄은 3.2m 안 표적으로 · 자폭은 마지막 2초 표적 쪽으로',[[1,'켬'],[0,'끔']],store.get('sg.dassist',true)!==false?1:0);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){dasErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dassist')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.dassist',on);toast(on?'🎮 보조 비행 — 켬':'보조 비행을 껐다 — 손맛 그대로',2000);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){dasErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎮 보조 비행(v20.59)','기본으로 켜져 있다. 드론이 바람에 덜 흘러가고(×0.35), 폭탄을 놓을 때 붉은 예측 원 3.2m 안에 표적(차량 약점 ◆ · 적대 · 교란기)이 있으면 그 표적으로 떨어진다. 자폭 드론은 무장한 뒤 기수 앞 10° · 45m 안 표적에 2초 안으로 닿을 때 기수가 표적 쪽으로 끌린다. 요격 작전에서는 가까운 적 드론 높이로 고도를 맞춘다. 손맛 그대로 날고 싶으면 설정 \'보조 비행\'을 끈다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
