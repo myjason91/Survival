@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.61';
+const APP_VER='20.62';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -41424,6 +41424,382 @@ function cs2Civ(){const F=CS2.f;if(!F||F.civ)return;F.civ=1;const c=cs2CivPick()
     if(e>0){const seg=s4Seg('cs2','사상자 연출','교전마다 국군 · 성인 민간인이 쓰러진다 · 특수부대전에서 친위대 골든타임 45초 · 안전가옥 경호원 전사(아이 · 가족은 늘 빠진다)',[[1,'켬'],[0,'끔']],store.get('sg.cs2',true)!==false?1:0);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){cs2Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='cs2')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.cs2',on);toast(on?'🎗 사상자 연출 — 켬':'사상자 연출을 껐다',2000);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){cs2Err(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🎗 사상자 연출(v20.61)','시내 교전에서는 이제 사람이 다친다. 한 판에 한 번 성인 행인이 유탄에 쓰러지고(사기 −1), 총성을 듣고 합류한 국군 순찰조 가운데 한 명이 전사할 수 있다. 특수부대전에서 친위대가 중상을 입으면 골든타임은 45초 — 응급 담당이 처치하면 산다. 안전가옥 습격에서는 경호원이 전사할 수 있고, 습격의 일부는 🎭 킬러부대 «무명» 복면 용병이 온다. 아이 · 가족은 늘 빠진다. 설정 \'사상자 연출\'로 끈다.'])}catch(e){}
+
+/* ===================== 277 · v20.62 🪖 국군 기지(시내 지도 위) — 담장 · 위병소 · 지상 4층 본관 · 옥상초소 · 연병장 · 차량 정비장(전차 3 · 트럭 4) · 사격장 25/100/200m ===================== */
+/* 사용자 요청(2026-12-06 16:42): "탕정에 군부대 기지도 만들어 주시고 기지는 새벽별부대와 같이 건물 내에 특정 부서들도 존재하고 사격장 . 연병장 탱크 군용트럭 경계병 옥상초소 등을 구현해 주세요.
+   중대장실.대대장실.사령관실도 구성해 주시고 건물은 총 지상 4층으로 스케일 크게 구현 바랍니다." · 고르기: 그리기 = "시내 지도 위에 그대로"
+   지킨 선: 가상 부대(탕정 방위사령부 — 실존 부대명 · 휘장 · 국기 없음 · 부대기는 가상 문양) · 실제 군사시설 자리가 아닌 빈 땅(건물 · 도로 없는 곳 · 출발 단지 350m 밖)
+     · 국군은 군복 아바타 military_m_1만 · 전차 · 트럭은 144의 독자 디자인(실존 차종 · 표식 없음) · 사람은 이름 대신 직함
+   ■ 자리(한 번 고르면 이 기기에 저장 sg.rkbSite2): 1m 충돌 격자(TJ.occ)를 4m 칸으로 줄인 누적 합 + 도로 띠 → 240×120m(+여백 6m)가 비고 정문 쪽 25m 안에 길이 있는 곳 · 출발점에서 450~800m 우선
+   ■ 겉모습(TJ.world에 한 번 — 매 외출마다 다시 짓지 않는다): 바닥(자갈 · 아스팔트 · 연병장 선) · 담장 2.6m(철조망 · 기둥 묶음 그리기) · 정문(기둥 · 차단봉 · 위병소 · 모래주머니)
+     · 본관 64×16m 지상 4층(층고 3.6m · 창 무늬 한 장 · 현관 차양 · 간판) · 옥상초소 2(모래주머니 고리 · 지붕 · 기관총 거치대) · 안테나 · 연병장 64×40m(사열대 · 국기봉 3 — 가상 부대기)
+     · 차량 정비장(지붕 50×14m) · 사격장(사대 지붕 · 4사로 · 25/100/200m 표적 틀 · 둔덕 · 뒤쪽 방탄 둔덕 6m) · 조명탑 2
+   ■ 멀리서는 겉모습만: 260m 밖은 세부(기둥 · 모래주머니 · 깃발 · 표적 · 차량 정비장 지붕)를 끈다 · 900m 밖은 전부 끈다 · 사람 · 차량은 180m 안에서 만들고 240m 밖이면 치운다
+   ■ 사람(가상 · 직함): 위병 2(K2 · 경례) · 담장 순찰 2 · 옥상초소 2 · 연병장 제식 훈련 8 + 구령 조교 · 정비병 2 · 사격장 통제관 — 90m 안만 움직인다
+   ■ 차량: 전차 3 · 군용 트럭 4(144 mvMesh · '운전석에 타기')
+   끄기: 설정 '국군 기지'(sg.rkb) · 자동 점검(webdriver)은 문 __rkbTest일 때만 */
+const RKB={err:0,site:null,root:null,g:null,gD:null,built:false,boxes:[],cells:[],ppl:[],veh:[],lod:-1,lodT:0,d:1e9,drill:null,pat:[],n:{site:0,build:0,trees:0,ppl:0,veh:0,salute:0,lod:0}};
+const RKB_W=240,RKB_D=120,RKB_NAME='탕정 방위사령부';
+/* 본관(본관 앞 = 남쪽 −v) · 연병장 · 정비장 · 사격장(로컬 u,v · m) */
+const RKB_L={bld:{u:-70,v:8,w:64,d:16,fl:4,fh:3.6},gate:{u:-69,w:12},parade:{u0:-102,u1:-38,v0:-50,v1:-12},park:{u0:-28,u1:22,v0:-52,v1:-24},range:{u0:-112,u1:112,v0:34,v1:56,line:-108},roof:[{u:-97,v:8},{u:-43,v:8}]};
+const RKB_RNG=[25,100,200];
+function rkbErr(e){RKB.err++;if(RKB.err<6)try{console.error('[277]',e)}catch(x){}}
+function rkbOn(){try{if(navigator.webdriver&&!window.__rkbTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.rkb',true)!==false}catch(e){return false}}
+function rkbToW(u,v){const S=RKB.site;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);return{x:S.x+c*u+s*v,z:S.z-s*u+c*v}}
+function rkbToL(x,z){const S=RKB.site;const dx=x-S.x,dz=z-S.z;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);return{u:c*dx-s*dz,v:s*dx+c*dz}}
+function rkbIn(x,z,pad){if(!RKB.site)return false;const L=rkbToL(x,z);pad=pad||0;return Math.abs(L.u)<=RKB_W/2+pad&&Math.abs(L.v)<=RKB_D/2+pad}
+/* ---------- 자리 고르기 ---------- */
+function rkbSite(){const O=TJ.occ;if(!O)return null;try{const c=store.get('sg.rkbSite2',null);if(c&&c.v===1&&isFinite(c.x)&&isFinite(c.z))return c}catch(e){}
+  const C=4,N=Math.floor(O.n/C),W1=N+1;const B=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let occ=0;for(let b=0;b<C&&!occ;b++){const base=(j*C+b)*O.n+i*C;for(let a=0;a<C;a++)if(O.b[base+a]){occ=1;break}}B[j*N+i]=occ}
+  /* 도로 띠(폭/2 + 3m) — 길이 기지를 가로지르지 않게 */const R=new Uint8Array(N*N);const mark=(x,z,r)=>{const i0=Math.floor((x-r-O.x0)/C),i1=Math.floor((x+r-O.x0)/C),j0=Math.floor((z-r-O.z0)/C),j1=Math.floor((z+r-O.z0)/C);for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++)R[j*N+i]=1};
+  for(const [t,w,p] of TJ_DATA.roads||[]){const r=(+w||6)/2+3;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/2));for(let q=0;q<=n;q++){const u=q/n;mark(ax+(bx-ax)*u,az+(bz-az)*u,r)}}}
+  const I=new Int32Array(W1*W1);for(let j=0;j<N;j++){let row=0;for(let i=0;i<N;i++){row+=(B[j*N+i]||R[j*N+i])?1:0;I[(j+1)*W1+i+1]=I[j*W1+i+1]+row}}
+  const sum=(i0,j0,i1,j1)=>I[j1*W1+i1]-I[j0*W1+i1]-I[j1*W1+i0]+I[j0*W1+i0];
+  const roadD=(x,z)=>{let bd=1e9;for(const [t,w,p] of TJ_DATA.roads||[]){if(t===3)continue;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const vx=bx-ax,vz=bz-az;const L2=vx*vx+vz*vz||1;let u=((x-ax)*vx+(z-az)*vz)/L2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(x-ax-vx*u,z-az-vz*u)-(+w||6)/2;if(d<bd)bd=d}}return bd};
+  let A=null;try{A=tjStartPt()}catch(e){}let H=null;try{H=tjHomeLobby()}catch(e){}const sx=A?A.x:0,sz=A?A.z:0;const Rm=TJ_DATA.R-70;let best=null,bs=1e9;
+  for(const rot of [0,1]){const ex=(rot?RKB_D:RKB_W)+12,ez=(rot?RKB_W:RKB_D)+12;const wc=Math.ceil(ex/C),dc=Math.ceil(ez/C);
+    for(let j=0;j+dc<N;j+=2)for(let i=0;i+wc<N;i+=2){if(sum(i,j,i+wc,j+dc))continue;const cx=O.x0+(i+wc/2)*C,cz=O.z0+(j+dc/2)*C;if(Math.abs(cx)+ex/2>Rm||Math.abs(cz)+ez/2>Rm)continue;
+      const ds=Math.hypot(cx-sx,cz-sz);if(ds<380||ds>1050)continue;if(H&&Math.hypot(cx-H[0],cz-H[1])<350)continue;const sc=Math.abs(ds-620)/10;if(sc<bs+40){
+        /* 정문 쪽: 네 방향 가운데 바깥 30m에 길이 가장 가까운 쪽 */let gy=null,gd=1e9;for(const yaw of rot?[Math.PI/2,-Math.PI/2]:[0,Math.PI]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);const hd=(RKB_D/2)+8;const gx=cx+fx*hd,gz=cz+fz*hd;const d=roadD(gx,gz);if(d<gd){gd=d;gy=yaw}}
+        const s2=sc+(gd<30?0:gd<80?25:60);if(s2<bs){bs=s2;best={v:1,x:+cx.toFixed(1),z:+cz.toFixed(1),yaw:gy,road:+gd.toFixed(1)}}}}}
+  if(best){try{store.set('sg.rkbSite2',best)}catch(e){}RKB.n.site++}return best}
+/* ---------- 재질 · 질감 ---------- */
+function rkbTex(k,w,h,draw){const key='rkb_'+k;if(TEX[key])return TEX[key];const c=cvs(w,h),x=c.getContext('2d');try{draw(x,w,h)}catch(e){rkbErr(e)}return TEX[key]=mkTex(c)}
+function rkbWinTex(){return rkbTex('win',512,256,(x,w,h)=>{x.fillStyle='#c9c4b8';x.fillRect(0,0,w,h);for(let f=0;f<4;f++){const y0=h-(f+1)*h/4;x.fillStyle='#b7b2a6';x.fillRect(0,y0+h/4-6,w,6);for(let i=0;i<8;i++){const xx=i*w/8+10,yy=y0+14;x.fillStyle='#2a3a48';x.fillRect(xx,yy,w/8-20,h/4-34);x.fillStyle='rgba(180,210,230,.28)';x.fillRect(xx+3,yy+3,(w/8-26)/2,h/4-40);x.strokeStyle='#e8e4da';x.lineWidth=3;x.strokeRect(xx,yy,w/8-20,h/4-34)}}})}
+function rkbSignTex(t,sub,bg,fg){return rkbTex('sg_'+t+(sub||''),512,128,(x,w,h)=>{x.fillStyle=bg||'#22324a';x.fillRect(0,0,w,h);x.strokeStyle='#d8c27a';x.lineWidth=6;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg||'#f2f2ea';x.textAlign='center';x.textBaseline='middle';x.font='900 52px system-ui,"Apple SD Gothic Neo",sans-serif';x.fillText(t,w/2,sub?h*.4:h/2);if(sub){x.font='700 26px system-ui,sans-serif';x.fillStyle='#d8c27a';x.fillText(sub,w/2,h*.78)}})}
+/* 가상 부대기: 남색 바탕 · 금색 방패 · 별 하나 · 강물 띠(실존 휘장 아님) */
+function rkbFlagTex(){return rkbTex('flag',256,160,(x,w,h)=>{x.fillStyle='#1f3157';x.fillRect(0,0,w,h);x.fillStyle='#d8b24a';x.beginPath();x.moveTo(128,24);x.lineTo(176,40);x.lineTo(170,96);x.quadraticCurveTo(128,140,128,140);x.quadraticCurveTo(86,124,86,96);x.lineTo(80,40);x.closePath();x.fill();x.fillStyle='#1f3157';
+  const st=(cx,cy,r)=>{x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.42:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};st(128,70,22);x.strokeStyle='#5fa0d8';x.lineWidth=5;x.beginPath();x.moveTo(96,106);x.quadraticCurveTo(128,96,160,106);x.stroke()})}
+/* 사격 표적 앞면: 국방색 테 · 밝은 표적지 · 짙은 상반신 윤곽 · 가슴 빨간 가운데(판 높이의 71% — ring 자리와 같다) — 먼 흙 둔덕 앞에서도 보이게 밝은 바탕 */
+function rkbTgtMat(){return mat('#ffffff',{map:rkbTex('tgt2',64,128,(x,w,h)=>{x.fillStyle='#4f5640';x.fillRect(0,0,w,h);x.fillStyle='#ece6d2';x.fillRect(4,4,w-8,h-8);const cy=h*(1-.709);x.fillStyle='#3b4529';x.beginPath();x.arc(w/2,cy-21,9,0,7);x.fill();x.beginPath();x.moveTo(w/2-13,cy-10);x.lineTo(w/2+13,cy-10);x.lineTo(w/2+24,cy+4);x.lineTo(w/2+26,h-6);x.lineTo(w/2-26,h-6);x.lineTo(w/2-24,cy+4);x.closePath();x.fill();
+  x.strokeStyle='#ece6d2';x.lineWidth=2;x.beginPath();x.arc(w/2,cy,13,0,7);x.stroke();x.fillStyle='#e0392b';x.beginPath();x.arc(w/2,cy,7.5,0,7);x.fill()}),r:.85})}
+function rkbParadeTex(){return rkbTex('parade',512,320,(x,w,h)=>{x.fillStyle='#4a4d50';x.fillRect(0,0,w,h);const r=(a,b)=>a+Math.random()*(b-a);for(let i=0;i<900;i++){x.fillStyle=`rgba(${r(40,90)|0},${r(40,90)|0},${r(40,90)|0},.25)`;x.fillRect(r(0,w),r(0,h),2,2)}
+  x.strokeStyle='#e8e6de';x.lineWidth=5;x.strokeRect(10,10,w-20,h-20);x.lineWidth=3;for(let i=1;i<6;i++){x.beginPath();x.moveTo(60+i*65,40);x.lineTo(60+i*65,h-40);x.stroke()}x.beginPath();x.arc(w/2,h/2,40,0,7);x.stroke()})}
+function rkbM(){if(RKB.M)return RKB.M;const M={con:mat('#bdb8ad',{r:.92}),con2:mat('#a8a397',{r:.9}),dark:mat('#2b2f33',{r:.85}),trim:mat('#596169',{r:.6,m:.2}),wire:mat('#3a3d40',{r:.5,m:.6}),yel:mat('#f2c230',{r:.6}),red:mat('#c8382a',{r:.6}),
+  sand:mat('#b7a27a',{r:.98}),olive:mat('#5a6044',{r:.9}),asph:mat('#4c4f52',{r:.95}),grav:mat('#9b9384',{r:1}),earth:mat('#7d6a4c',{r:1}),wood:mat('#7a5c3c',{r:.85}),white:mat('#efede6',{r:.7}),glass:mat('#24323d',{r:.15,m:.3}),
+  win:mat('#ffffff',{map:rkbWinTex(),r:.85}),roof:mat('#8f8b83',{r:.9}),tgt:mat('#e9e2cc',{r:.9}),flag:mat('#ffffff',{map:rkbFlagTex(),r:.8,side:T.DoubleSide}),lamp:mat('#fff4d6',{e:'#fff4d6',ei:1.1})};/* 시내 고운 지면(25 tjTerrain)이 깊이를 앞당겨 그려지므로 기지 바닥은 더 앞당긴다 */for(const k of ['asph','grav','earth'])try{M[k]=M[k].clone();M[k].polygonOffset=true;M[k].polygonOffsetFactor=-3;M[k].polygonOffsetUnits=-8}catch(e){}return RKB.M=M}
+/* ---------- 겉모습(한 번) ---------- */
+function rkbBox(g,w,h,d,m,u,y,v,o){return MM(GG.box(w,h,d),m,u,y,v,Object.assign({p:g},o||{}))}
+function rkbBuild(root){const S=RKB.site;if(!S)return null;const M=rkbM();const g=new T.Group();g.name='rkbBase';g.position.set(S.x,0,S.z);g.rotation.y=S.yaw;root.add(g);const D=new T.Group();D.name='rkbDetail';g.add(D);RKB.g=g;RKB.gD=D;const L=RKB_L;
+  /* 바닥: 자갈 · 연병장 · 정비장 · 안길 · 사격장 흙 */rkbBox(g,RKB_W,.06,RKB_D,M.grav,0,.03,0,{cast:false});
+  const pd=L.parade;{const pm=mat('#ffffff',{map:rkbParadeTex(),r:.95});pm.polygonOffset=true;pm.polygonOffsetFactor=-4;pm.polygonOffsetUnits=-10;MM(GG.box(pd.u1-pd.u0,.04,pd.v1-pd.v0),pm,(pd.u0+pd.u1)/2,.08,(pd.v0+pd.v1)/2,{p:g,cast:false})}
+  const pk=L.park;rkbBox(g,pk.u1-pk.u0,.04,pk.v1-pk.v0,M.asph,(pk.u0+pk.u1)/2,.08,(pk.v0+pk.v1)/2,{cast:false});rkbBox(g,14,.035,48,M.asph,L.gate.u,.075,-36,{cast:false});rkbBox(g,150,.035,8,M.asph,-12,.075,-18,{cast:false});
+  const rg=L.range;rkbBox(g,rg.u1-rg.u0,.05,rg.v1-rg.v0,M.earth,(rg.u0+rg.u1)/2,.07,(rg.v0+rg.v1)/2,{cast:false});
+  /* 담장 + 철조망(정문 틈) */const H=2.6,th=.35,gu=L.gate.u,gw=L.gate.w;const wall=(u0,v0,u1,v1)=>{const len=Math.hypot(u1-u0,v1-v0);const m=rkbBox(g,u0===u1?th:len,H,u0===u1?len:th,M.con,(u0+u1)/2,H/2,(v0+v1)/2);rkbBox(g,u0===u1?.08:len,.5,u0===u1?len:.08,M.wire,(u0+u1)/2,H+.3,(v0+v1)/2,{cast:false});return m};
+  const hw=RKB_W/2,hd=RKB_D/2;wall(-hw,-hd,gu-gw/2,-hd);wall(gu+gw/2,-hd,hw,-hd);wall(-hw,hd,hw,hd);wall(-hw,-hd,-hw,hd);wall(hw,-hd,hw,hd);
+  /* 기둥(묶음 그리기) */{const pos=[];for(let u=-hw;u<=hw;u+=8){pos.push([u,-hd],[u,hd])}for(let v=-hd+8;v<hd;v+=8){pos.push([-hw,v],[hw,v])}const im=new T.InstancedMesh(GG.box(.5,H+.9,.5),M.con2,pos.length);const m4=new T.Matrix4();pos.forEach((p,i)=>{if(Math.abs(p[0]-gu)<gw/2&&p[1]<0){m4.makeScale(0,0,0)}else m4.makeTranslation(p[0],(H+.9)/2,p[1]);im.setMatrixAt(i,m4)});im.castShadow=false;D.add(im)}
+  /* 정문: 기둥 · 차단봉 · 위병소 · 모래주머니 */for(const s of [-1,1])rkbBox(g,1.2,3.8,1.2,M.trim,gu+s*(gw/2+.6),1.9,-hd);rkbBox(g,gw+2.6,.5,.6,M.trim,gu,4.4,-hd+.1,{cast:false});MM(GG.pl(6.4,1.4),mat('#ffffff',{map:rkbSignTex(RKB_NAME,'출입 통제 · 신분 확인'),r:.6,e:'#22324a',ei:.25}),gu,4.85,-hd-.24,{p:g,cast:false,ry:Math.PI});
+  const arm=rkbBox(D,gw-2,.12,.12,M.yel,gu-.4,1.05,-hd+1.6,{cast:false});for(let i=0;i<5;i++)rkbBox(D,.5,.13,.13,M.red,gu-4.4+i*2,1.05,-hd+1.6,{cast:false});RKB.arm=arm;
+  const bu=gu+gw/2+3.6,bv=-hd+4;rkbBox(g,3.2,2.7,3.2,mat('#d6d1c6',{r:.8}),bu,1.35,bv);rkbBox(g,2.4,.8,.05,M.glass,bu,1.7,bv-1.62,{cast:false});rkbBox(g,3.7,.2,3.7,M.trim,bu,2.8,bv);MM(GG.pl(2.2,.55),mat('#ffffff',{map:rkbSignTex('위병소'),r:.6}),bu,3.2,bv-1.86,{p:g,cast:false,ry:Math.PI});
+  {const pos=[];for(let i=0;i<9;i++){const a=Math.PI*.15+i/8*Math.PI*.7;pos.push([gu-gw/2-4+Math.cos(a)*2.2,-hd+3.4+Math.sin(a)*2.2,a])}for(let i=0;i<9;i++){const p=pos[i];pos.push([p[0],p[1],p[2],1])}const im=new T.InstancedMesh(GG.box(.9,.32,.5),M.sand,pos.length);const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();pos.forEach((p,i)=>{e.set(0,-p[2],0);q.setFromEuler(e);m4.compose(new T.Vector3(p[0],.17+(p[3]?.32:0),p[1]),q,new T.Vector3(1,1,1));im.setMatrixAt(i,m4)});D.add(im)}
+  /* 본관 */const b=L.bld,BH=b.fl*b.fh;const wm=M.win.clone();wm.map=M.win.map.clone();wm.map.wrapS=T.RepeatWrapping;wm.map.repeat.set(b.w/16,1);wm.map.needsUpdate=true;const sm=M.win.clone();sm.map=M.win.map.clone();sm.map.wrapS=T.RepeatWrapping;sm.map.repeat.set(b.d/16,1);sm.map.needsUpdate=true;
+  const body=new T.Mesh(GG.box(b.w,BH,b.d),[sm,sm,M.roof,M.roof,wm,wm]);body.position.set(b.u,BH/2,b.v);body.castShadow=true;body.receiveShadow=true;g.add(body);RKB.body=body;
+  rkbBox(g,b.w+.6,.9,b.d+.6,M.con2,b.u,BH+.45,b.v);rkbBox(g,b.w-.4,.12,b.d-.4,M.roof,b.u,BH+.2,b.v,{cast:false});
+  /* 현관: 차양 · 문 · 간판 · 계단 */const fv=b.v-b.d/2;rkbBox(g,10,.3,4.2,M.trim,b.u,3.4,fv-2.1);for(const s of [-1,1])rkbBox(g,.35,3.4,.35,M.trim,b.u+s*4.6,1.7,fv-3.9);rkbBox(g,4.2,2.8,.12,M.glass,b.u,1.4,fv-.04,{cast:false});rkbBox(g,8,.2,3,M.con2,b.u,.1,fv-1.6,{cast:false});
+  MM(GG.pl(9,1.6),mat('#ffffff',{map:rkbSignTex(RKB_NAME,'본관'),r:.6,e:'#22324a',ei:.3}),b.u,4.6,fv-.06,{p:g,cast:false,ry:Math.PI});
+  /* 옥상초소 2 · 안테나 · 물탱크 */for(const R of L.roof){const pos=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2;pos.push([R.u+Math.cos(a)*1.9,R.v+Math.sin(a)*1.9,a])}const im=new T.InstancedMesh(GG.box(.85,.34,.48),M.sand,pos.length*2);const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();let k=0;for(const lay of [0,1])for(const p of pos){e.set(0,-p[2]+Math.PI/2,0);q.setFromEuler(e);m4.compose(new T.Vector3(p[0],BH+.37+lay*.34,p[1]),q,new T.Vector3(1,1,1));im.setMatrixAt(k++,m4)}D.add(im);
+    for(const [a,c] of [[-1,-1],[1,-1],[-1,1],[1,1]])rkbBox(D,.12,2.3,.12,M.trim,R.u+a*1.6,BH+1.35,R.v+c*1.6,{cast:false});rkbBox(D,3.8,.12,3.8,M.olive,R.u,BH+2.5,R.v);rkbBox(D,.1,.6,.1,M.dark,R.u,BH+.9,R.v-1.2,{cast:false});rkbBox(D,.12,.12,1.3,M.dark,R.u,BH+1.25,R.v-1.6,{cast:false})}
+  rkbBox(g,.25,9,.25,M.trim,b.u+14,BH+4.5,b.v+3);for(let i=0;i<4;i++)rkbBox(D,1.6-i*.3,.06,.06,M.trim,b.u+14,BH+6+i*.8,b.v+3,{cast:false});MM(GG.cyl(1.4,1.4,2.2,14),M.con2,b.u-14,BH+1.1,b.v+3,{p:g});
+  /* 연병장: 사열대 · 국기봉 3(가상 부대기) */const su=pd.u0-4,sv=(pd.v0+pd.v1)/2;rkbBox(g,4,1.2,12,M.con,su,.6,sv);rkbBox(g,.3,3.2,12,M.con2,su-1.85,2.8,sv);MM(GG.pl(9,2.2),M.flag,su-1.65,2.9,sv,{p:g,cast:false,ry:Math.PI/2});rkbBox(g,4.4,.2,12.6,M.olive,su,4.5,sv);
+  for(let i=0;i<3;i++){const fv2=sv-5+i*5;MM(GG.cyl(.07,.09,9,8),M.white,su-3,4.5,fv2,{p:D});const fl=MM(GG.pl(2.2,1.4),M.flag,su-3,8.2,fv2+1.12,{p:D,cast:false,ry:Math.PI/2});fl.userData.wave=1}
+  /* 차량 정비장 지붕 */rkbBox(D,pk.u1-pk.u0,.18,14,M.roof,(pk.u0+pk.u1)/2,5.2,pk.v0+7);{const pos=[];for(let u=pk.u0+1;u<=pk.u1-1;u+=8)pos.push([u,pk.v0+.6],[u,pk.v0+13.4]);const im=new T.InstancedMesh(GG.box(.3,5.2,.3),M.trim,pos.length);const m4=new T.Matrix4();pos.forEach((p,i)=>{m4.makeTranslation(p[0],2.6,p[1]);im.setMatrixAt(i,m4)});D.add(im)}
+  /* 사격장: 사대 지붕 · 칸막이 · 표적 틀 · 둔덕 · 방탄 둔덕 */const rl=rg.line,lanes=[0,1,2,3].map(i=>rg.v0+3+i*4.6);rkbBox(D,5,.16,lanes[3]-lanes[0]+5,M.roof,rl-1,3,(lanes[0]+lanes[3])/2);for(const s of [-1,1])for(const lv of [lanes[0]-2.4,lanes[3]+2.4])rkbBox(D,.2,3,.2,M.trim,rl-1+s*2.3,1.5,lv,{cast:false});
+  for(let i=0;i<=4;i++)rkbBox(g,1.6,1.1,.12,M.con2,rl+.4,.55,lanes[0]-2.3+i*4.6,{cast:false});MM(GG.pl(4.2,1),mat('#ffffff',{map:rkbSignTex('사격장','사격 중 출입 금지','#5a1e16','#fff1e8'),r:.6}),rl-3.6,2.4,(lanes[0]+lanes[3])/2,{p:g,cast:false,ry:-Math.PI/2});
+  RKB.tg=[];for(const dist of RKB_RNG){const tu=rl+dist;rkbBox(g,2.4,dist>=100?1.4:.9,lanes[3]-lanes[0]+6,M.earth,tu+2.6,dist>=100?.7:.45,(lanes[0]+lanes[3])/2);
+    lanes.forEach((lv,li)=>{const piv=new T.Group();piv.position.set(tu,.2,lv);piv.userData.dyn=1;g.add(piv);/* 폰 화면에서 보이게 키운 표적(200m 판 3.5m · 화면 약 1°) */const sc=dist>=200?3.2:dist>=100?2:1.2;/* 표적 한 장 = 그리기 한 번(흰 판 · 빨간 가운데는 질감에) · ring은 가운데 위치/맞힘 판정용(그리지 않음) */const pl=MM(GG.box(.06,1.1*sc,.6*sc),rkbTgtMat(),0,.55*sc+.3,0,{p:piv,cast:false});const ring=MM(GG.box(.065,.16*sc,.16*sc),M.red,0,.78*sc+.3,0,{p:piv,cast:false});ring.visible=false;piv.rotation.z=-Math.PI/2+.05;RKB.tg.push({piv,pl,ring,dist,lane:li,sc,up:0,t:0,hit:0})})}
+  rkbBox(g,8,6,rg.v1-rg.v0+4,M.earth,rg.u1-3,3,(rg.v0+rg.v1)/2);
+  /* 조명탑 2 */for(const [u,v] of [[0,-30],[60,10]]){rkbBox(D,.3,12,.3,M.trim,u,6,v,{cast:false});rkbBox(D,1.8,.6,.5,M.dark,u,12.2,v,{cast:false});const lp=rkbBox(D,1.5,.4,.08,M.lamp,u,12.1,v-.3,{cast:false});lp.userData.lamp=1}
+  /* 정적 메시 합치기 — 같은 재질끼리 하나로(그리기 호출 ↓) · 상세 묶음은 따로(먼 거리에서 통째로 숨긴다) · 표적 · 깃발 · 조명은 그대로 */D.userData.mgRoot=1;try{const a=rkbMerge(D),b=rkbMerge(g);RKB.n.merged=a.merged+b.merged;RKB.n.unmerged=a.removed+b.removed}catch(e){rkbErr(e)}
+  g.updateMatrixWorld(true);RKB.n.build++;return g}
+/* 묶음(cont) 안의 정적 메시를 재질 · 그림자 설정별로 하나로 합친다 — 묶음 기준 좌표로 굽는다(묶음이 기지 자리로 돌려져 있으므로 세계 좌표로 굽으면 두 번 돌아간다) */
+function rkbMerge(cont){const groups=new Map();cont.updateMatrixWorld(true);const inv=new T.Matrix4().copy(cont.matrixWorld).invert(),rel=new T.Matrix4();
+  cont.traverse(m=>{if(m===cont||!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh)return;let p=m.parent;while(p&&p!==cont){if(p.userData.dyn||p.userData.mgRoot)return;p=p.parent}
+    if(m.userData.wave||m.userData.lamp||m.userData.dyn||m.userData.keep)return;const mt=m.material;if(!mt||Array.isArray(mt)||mt.transparent)return;const ge=m.geometry;if(!ge||!ge.index||!ge.attributes.position||!ge.attributes.normal||!ge.attributes.uv)return;
+    const key=mt.uuid+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0);let G=groups.get(key);if(!G){G={mt,cast:m.castShadow,recv:m.receiveShadow,list:[]};groups.set(key,G)}G.list.push(m)});
+  let merged=0,removed=0;for(const G of groups.values()){if(G.list.length<2)continue;const geos=G.list.map(m=>{const ge=m.geometry.clone();for(const an of Object.keys(ge.attributes))if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);rel.multiplyMatrices(inv,m.matrixWorld);ge.applyMatrix4(rel);return ge});
+    let mg=null;try{mg=T.mergeGeometries(geos,false)}catch(e){mg=null}geos.forEach(x=>x.dispose());if(!mg)continue;mg.computeBoundingSphere();mg.computeBoundingBox();const e=new T.Mesh(mg,G.mt);e.castShadow=G.cast;e.receiveShadow=G.recv;e.userData.merged=1;cont.add(e);merged++;
+    G.list.forEach(m=>{if(m.parent)m.parent.remove(m);removed++})}
+  return{merged,removed}}
+/* 충돌 상자(세계 좌표 · 축 정렬) — 본관 · 담장 · 위병소 · 사열대 · 둔덕 */
+function rkbSolids(){const S=RKB.site,L=RKB_L;const out=[];const add=(u,v,w,d,h)=>{const ax=Math.abs(Math.cos(S.yaw)),az=Math.abs(Math.sin(S.yaw));const c=rkbToW(u,v);const sx=w*ax+d*az,sz=w*az+d*ax;out.push(new T.Box3(new T.Vector3(c.x-sx/2,0,c.z-sz/2),new T.Vector3(c.x+sx/2,h,c.z+sz/2)))};
+  const b=L.bld;add(b.u,b.v,b.w,b.d,b.fl*b.fh+1);const hw=RKB_W/2,hd=RKB_D/2,gu=L.gate.u,gw=L.gate.w;add((-hw+gu-gw/2)/2,-hd,(gu-gw/2)-(-hw),.5,2.9);add((gu+gw/2+hw)/2,-hd,hw-(gu+gw/2),.5,2.9);add(0,hd,RKB_W,.5,2.9);add(-hw,0,.5,RKB_D,2.9);add(hw,0,.5,RKB_D,2.9);
+  add(gu+gw/2+3.6,-hd+4,3.2,3.2,2.8);const pd=L.parade;add(pd.u0-4,(pd.v0+pd.v1)/2,4,12,4.6);const rg=L.range;for(const dist of RKB_RNG)add(rg.line+dist+2.6,(rg.v0+rg.v1)/2,2.4,22,dist>=100?1.4:.9);add(rg.u1-3,(rg.v0+rg.v1)/2,8,rg.v1-rg.v0+4,6);return out}
+/* 나무: 기지 안 나무 인스턴스는 크기 0으로 */
+function rkbTrees(){let n=0;try{const m4=new T.Matrix4(),p=new T.Vector3(),z0=new T.Matrix4().makeScale(0,0,0);for(const c of TJ.treeCells||[]){if(Math.hypot(c.x-RKB.site.x,c.z-RKB.site.z)>480)continue;for(const m of c.m){if(!m.isInstancedMesh)continue;let ch=false;for(let i=0;i<m.count;i++){m.getMatrixAt(i,m4);p.setFromMatrixPosition(m4);if(rkbIn(p.x,p.z,4)){m.setMatrixAt(i,z0);ch=true;n++}}if(ch)m.instanceMatrix.needsUpdate=true}}}catch(e){rkbErr(e)}RKB.n.trees+=n;return n}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&rkbOn()&&!RKB.built){RKB.built=true;RKB.site=rkbSite();if(RKB.site){rkbBuild(r);rkbTrees();RKB.boxes=rkbSolids();RKB.cells=[];for(const bx of RKB.boxes)try{dfMark(bx,RKB.cells)}catch(e){}}}}catch(e){rkbErr(e)}return r}})();
+/* 매 외출: 충돌 상자 · 차량 · 사람 */
+function rkbPopulate(sc){if(!RKB.site||!RKB.g)return;try{if(typeof TOWN!=='undefined'&&TOWN.solids){for(const bx of RKB.boxes){const i=TOWN.solids.indexOf(bx);if(i>=0)TOWN.solids.splice(i,1)}for(const bx of RKB.boxes)TOWN.solids.push(bx)}}catch(e){rkbErr(e)}
+  for(const p of RKB.ppl){try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}for(const dc of RKB.veh){try{dc.car.removeFromParent()}catch(e){}}
+  RKB.veh=[];RKB.ppl=[];RKB.pplOn=false;RKB.vehOn=false;RKB.drill=null;RKB.lod=-1;RKB.lodT=0;try{FP3.boxes=TOWN.solids.filter(b=>b.max.y>.4)}catch(e){}}
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(sc){const r=b.apply(this,arguments);try{if(rkbOn())rkbPopulate(sc)}catch(e){rkbErr(e)}return r}})();
+/* ---------- 차량(180m 안에서) ---------- */
+function rkbVehOn(sc){if(RKB.vehOn||typeof mvMesh!=='function')return;RKB.vehOn=true;const pk=RKB_L.park;const kinds=['tank','tank','tank','truck','truck','truck','truck'];const done=G.outDone||(G.outDone={});
+  kinds.forEach((kind,i)=>{try{const K=MV_T[kind];const u=pk.u0+4+i*6.9,v=pk.v0+7;const w=rkbToW(u,v);const car=mvMesh(kind);car.position.set(w.x,0,w.z);car.rotation.y=RKB.site.yaw+Math.PI;sc.add(car);car.updateMatrixWorld(true);
+    const bx=tjObjBoxes(car);bx.forEach(b=>TOWN.solids.push(b));const dc={i:'rkb'+i,car,box:bx[0],boxes:bx.slice(1),mv:kind,rkb:1};OUT.dcars=OUT.dcars||[];OUT.dcars.push(dc);done['key:drv:'+dc.i]=1;delete done['dead:drv:'+dc.i];
+    OUT.spots.push({id:'drv:'+dc.i,k:'drive',dc,lx:K.W/2+.7,lz:K.L*.22,x:0,z:0,r:2.4,g:'▶',n:`${K.n} 운전석에 타기`,s:kind==='tank'?'국군 기지 전차 — 포탑·주포·기관총':'국군 기지 군용 트럭',h:0});RKB.veh.push(dc);RKB.n.veh++}catch(e){rkbErr(e)}});
+  try{FP3.boxes=TOWN.solids.filter(b=>b.max.y>.4);if(typeof tjSpotsFollow==='function')tjSpotsFollow()}catch(e){}}
+function rkbVehOff(){if(!RKB.vehOn)return;RKB.vehOn=false;for(const dc of RKB.veh){if(OUT.drv&&OUT.drv===dc)continue;try{dc.car.removeFromParent()}catch(e){}try{for(const b of [dc.box,...(dc.boxes||[])]){const i=TOWN.solids.indexOf(b);if(i>=0)TOWN.solids.splice(i,1)}}catch(e){}try{OUT.dcars=(OUT.dcars||[]).filter(x=>x!==dc);OUT.spots=OUT.spots.filter(s=>s.dc!==dc)}catch(e){}}RKB.veh=RKB.veh.filter(dc=>OUT.drv===dc);try{FP3.boxes=TOWN.solids.filter(b=>b.max.y>.4)}catch(e){}}
+/* ---------- 사람(180m 안에서 · 90m 안만 움직임) ---------- */
+function rkbSoldier(seed,armed,pose){let h=null;try{if(armed)h=makeHuman(Object.assign({skin:SKINC[(seed*7+3)%SKINC.length],seed:860+seed},LOOKS3.rok,{gun:armed===2?'k3':'k2c1',nameTag:null}));else h=civHuman(500+seed,pose||'idle','rok')}catch(e){rkbErr(e);h=null}if(!h)return null;h.lookKeep=true;try{h.setPose(pose||'idle',true)}catch(e){}return h}
+function rkbPplOn(sc){if(RKB.pplOn)return;RKB.pplOn=true;const L=RKB_L;const add=(o)=>{const h=rkbSoldier(o.seed,o.armed,o.pose);if(!h)return null;const w=rkbToW(o.u,o.v);h.root.position.set(w.x,o.y||0,w.z);h.root.rotation.y=RKB.site.yaw+(o.ry||0);sc.add(h.root);const p=Object.assign({h},o);RKB.ppl.push(p);RKB.n.ppl++;return p};
+  const gu=L.gate.u,hd=RKB_D/2;add({k:'gate',seed:1,armed:1,u:gu-gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성! 신분 확인 — 들어가십시오.','충성! 기지 안은 서행입니다.']});add({k:'gate',seed:2,armed:1,u:gu+gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성!','위병소 이상 없습니다.']});
+  const BH=L.bld.fl*L.bld.fh;for(const [i,R] of L.roof.entries())add({k:'roof',seed:10+i,armed:2,u:R.u,v:R.v-1.1,y:BH+.15,ry:Math.PI,pose:'kneel'});
+  const pts=[[-110,-52],[110,-52],[110,52],[-110,52]];for(let i=0;i<2;i++){const p=add({k:'pat',seed:20+i,armed:1,u:pts[i*2][0],v:pts[i*2][1],pose:'walk',path:pts,pi:(i*2+1)%4,sp:1.25})}
+  const pd=L.parade;RKB.drill={t:0,pi:0,lead:null,say:0,path:[[pd.u0+8,pd.v0+8],[pd.u1-8,pd.v0+8],[pd.u1-8,pd.v1-8],[pd.u0+8,pd.v1-8]],pos:{u:pd.u0+8,v:pd.v0+8},sq:[]};for(let r=0;r<2;r++)for(let c=0;c<4;c++){const p=add({k:'drill',seed:30+r*4+c,armed:0,u:pd.u0+8+c*1.4,v:pd.v0+8-r*1.6,pose:'walk',dr:r,dc:c});if(p)RKB.drill.sq.push(p)}
+  RKB.drill.lead=add({k:'drillLead',seed:40,armed:0,u:pd.u0+6,v:pd.v0+10,pose:'walk'});
+  const pk=L.park;add({k:'mech',seed:45,armed:0,u:pk.u0+7,v:pk.v0+12.5,pose:'crouch',ry:Math.PI});add({k:'mech',seed:46,armed:0,u:pk.u0+28,v:pk.v0+12.8,pose:'idle',ry:Math.PI/2});
+  add({k:'rngOff',seed:50,armed:1,u:L.range.line-3,v:L.range.v0-1.5,pose:'idle',ry:-Math.PI/2,line:['사격장 통제관입니다 — 사로에 서면 시작합니다.','귀마개 착용!']})}
+function gw2(){return RKB_L.gate.w/2-1.4}
+function rkbPplOff(){if(!RKB.pplOn)return;RKB.pplOn=false;for(const p of RKB.ppl){try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}RKB.ppl=[];RKB.drill=null}
+const RKB_CAD=['하나!','둘!','셋!','넷!','하나 둘 셋 넷!'];
+function rkbPplStep(dt){const P=FP3.pos;const S=RKB.site;const D=RKB.drill;
+  if(D&&D.sq.length){const tp=D.path[D.pi];const du=tp[0]-D.pos.u,dv=tp[1]-D.pos.v,dl=Math.hypot(du,dv);if(dl<.3)D.pi=(D.pi+1)%D.path.length;else{const s=Math.min(dl,1.15*dt);D.pos.u+=du/dl*s;D.pos.v+=dv/dl*s}const fu=dl>.01?du/dl:1,fv=dl>.01?dv/dl:0;
+    for(const p of D.sq){const ru=-fv,rv=fu;const u=D.pos.u-fu*p.dr*1.7+ru*(p.dc-1.5)*1.3,v=D.pos.v-fv*p.dr*1.7+rv*(p.dc-1.5)*1.3;const w=rkbToW(u,v);p.h.root.position.set(w.x,0,w.z);p.h.root.rotation.y=Math.atan2(fu,fv)+S.yaw}
+    if(D.lead){const u=D.pos.u+(-fv)*3.4,v=D.pos.v+fu*3.4;const w=rkbToW(u,v);D.lead.h.root.position.set(w.x,0,w.z);D.lead.h.root.rotation.y=Math.atan2(fu,fv)+S.yaw;D.say-=dt;if(D.say<=0){D.say=1.6;D.ci=((D.ci|0)+1)%RKB_CAD.length;try{if(Math.hypot(w.x-P.x,w.z-P.z)<34)bubSay(D.lead.h,RKB_CAD[D.ci],1.2,'')}catch(e){}}}}
+  for(const p of RKB.ppl){const h=p.h;const q=h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);
+    if(p.k==='pat'&&p.path){const tp=p.path[p.pi];const w=rkbToW(tp[0],tp[1]);const dx=w.x-q.x,dz=w.z-q.z,dl=Math.hypot(dx,dz);if(dl<.6)p.pi=(p.pi+1)%p.path.length;else{const s=Math.min(dl,p.sp*dt);q.x+=dx/dl*s;q.z+=dz/dl*s;h.root.rotation.y=Math.atan2(dx,dz)}}
+    if(p.line&&d<5&&!(p.lineT>0)){p.lineT=14;RKB.n.salute++;try{bubSay(h,p.line[Math.floor(Math.random()*p.line.length)],2.6,'');owcFace(h,P.x,P.z,1,20)}catch(e){}}if(p.lineT>0)p.lineT-=dt;
+    if(d<90){try{h.update(dt)}catch(e){}}}}
+/* ---------- 거리별(0.5초마다) ---------- */
+function rkbLod(dt){if(!RKB.site||!RKB.g)return;RKB.lodT-=dt;if(RKB.lodT>0)return;RKB.lodT=.5;const P=FP3.pos;const d=Math.hypot(P.x-RKB.site.x,P.z-RKB.site.z)-RKB_W/2;RKB.d=d;const lv=d>900?2:d>260?1:0;
+  if(lv!==RKB.lod){RKB.lod=lv;RKB.n.lod++;RKB.g.visible=lv<2;RKB.gD.visible=lv===0}const sc=OUT.scene;if(d<180){if(!RKB.vehOn)rkbVehOn(sc);if(!RKB.pplOn)rkbPplOn(sc)}else if(d>240){rkbVehOff();rkbPplOff()}
+  try{const night=OUT.tod==='night'||OUT.tod==='dawn';RKB.gD.traverse(o=>{if(o.userData&&o.userData.lamp&&o.material)o.material.emissiveIntensity=night?2.2:.4})}catch(e){}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on&&RKB.site&&RKB.g&&RKB.g.parent&&!(typeof OWC!=='undefined'&&OWC.on)){rkbLod(dt||0);if(RKB.pplOn)rkbPplStep(dt||0);if(RKB.gD&&RKB.gD.visible){const t=(SV3.t||0);RKB.gD.children.forEach(o=>{if(o.userData&&o.userData.wave){o.rotation.x=Math.sin(t*2.2+o.position.z)*.12;o.updateMatrix()}})}}}catch(e){rkbErr(e)}return r}})();
+/* ---------- 지도 표시 ---------- */
+(function(){const tm=window.tjMarkers;if(typeof tm!=='function')return;window.tjMarkers=function(x,toS,scale){const r=tm.apply(this,arguments);try{if(RKB.site&&RKB.g&&OUT.on){const c=[rkbToW(-RKB_W/2,-RKB_D/2),rkbToW(RKB_W/2,-RKB_D/2),rkbToW(RKB_W/2,RKB_D/2),rkbToW(-RKB_W/2,RKB_D/2)].map(p=>toS(p.x,p.z));
+  x.strokeStyle='#7fb069';x.lineWidth=2*scale;x.setLineDash([4*scale,3*scale]);x.beginPath();c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();x.setLineDash([]);const m=toS(RKB.site.x,RKB.site.z);x.font=`${Math.round(12*scale)}px system-ui`;x.textAlign='center';x.fillStyle='#e8f5d8';x.fillText('🪖 국군 기지',m[0],m[1])}}catch(e){}return r}})();
+/* ---------- 설정 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&h.indexOf('data-k="rkb"')<0){let i=h.indexOf('data-k="cs2"');if(i<0)i=h.indexOf('data-k="sfq"');const e=i>=0?h.indexOf('</div></div>',i):-1;
+    if(e>0){const seg=s4Seg('rkb','국군 기지','시내의 국군 기지(4층 본관 · 연병장 · 사격장 · 전차 · 트럭) — 끄면 다음 외출부터 사라진다',[[1,'켬'],[0,'끔']],store.get('sg.rkb',true)!==false?1:0);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){rkbErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rkb')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.rkb',on);toast(on?'🪖 국군 기지 — 켬(다음에 지도를 다시 그릴 때)':'국군 기지를 껐다(다음에 지도를 다시 그릴 때)',2400);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){rkbErr(x)}},true);
+
+/* ===================== 278 · v20.62 🪖 국군 기지 본관 실내(따로 그린 화면 'rkb') — 지상 4층 · 부서 · 중대장실 · 대대장실 · 사령관실 ===================== */
+/* 시내 화면은 걷는 높이가 하나라(층을 오르내릴 수 없다) 본관 현관으로 들어가면 실내 화면 — 아파트 · 안전가옥과 같은 방식. 층은 계단실의 '⬆ ⬇'으로 오간다(잠깐 어두워짐)
+   ■ 층마다 동서 복도 54m(폭 3.2m) · 북쪽/남쪽 방 · 바깥벽 창(밝은 하늘빛)
+     1층 계단실 · 행정반 · 상황실 · 의무실 / 위병 접수 · 현관 로비(정문) · 식당
+     2층 계단실 · 작전과 · 정보과 · 통신실 / 무기고 · 장비실
+     3층 계단실 · 중대장실 · 회의실 · 중대 행정반 / 생활관 1 · 생활관 2(2층 침대)
+     4층 계단실 · 대대장실 · 사령관실 · 부관실 / 브리핑실 · 지휘통제실
+   ■ 근무자(국군 차림 military_m_1 · 이름 없이 직함): 책상 · 콘솔 · 침대 · 식당 — 지금 층만 보이고 움직인다(다른 층은 숨김)
+   ■ 표식(주황 원): 사령관(작전 · 국군 지원 — 279) · 대대장(기지 경계 태세) · 중대장(사격 기록) · 무기고(탄약 · 턴마다 한 번) · 의무실(치료) · 식당(식사 · 사기) · 생활관(쉬기) · 상황실/지휘통제실(상황판) · 계단 · 현관(밖으로)
+   실내에서는 시간이 흐르지 않고 일(쉬기 등)만 시간을 쓴다(178 ajtTime) */
+const RKI={err:0,on:false,W:null,fl:1,spots:[],mk:null,sig:'',uiT:0,sayT:0,back:null,near:[],n:{enter:0,leave:0,stair:0,act:0,say:0}};
+const RKI_FX=80,RKI_L=56,RKI_HD=9.6,RKI_CW=1.6;
+const RKI_FLOORS=[
+  {n:'1층',rooms:[['N',2,8,'계단실','stair'],['N',8,22,'행정반','adm'],['N',22,38,'상황실','sit'],['N',38,54,'의무실','med'],['S',2,14,'위병 접수','guard'],['S',14,32,'현관 로비','lobby'],['S',32,54,'식당','mess']]},
+  {n:'2층',rooms:[['N',2,8,'계단실','stair'],['N',8,22,'작전과','ops'],['N',22,38,'정보과','intel'],['N',38,54,'통신실','comm'],['S',2,26,'무기고','armory'],['S',26,54,'장비실','gear']]},
+  {n:'3층',rooms:[['N',2,8,'계단실','stair'],['N',8,22,'중대장실','coy'],['N',22,38,'회의실','meet'],['N',38,54,'중대 행정반','adm'],['S',2,28,'생활관 1','bunk'],['S',28,54,'생활관 2','bunk']]},
+  {n:'4층',rooms:[['N',2,8,'계단실','stair'],['N',8,24,'대대장실','bn'],['N',24,44,'사령관실','cdr'],['N',44,54,'부관실','aide'],['S',2,30,'브리핑실','brief'],['S',30,54,'지휘통제실','c2']]}];
+function rkiErr(e){RKI.err++;if(RKI.err<6)try{console.error('[278]',e)}catch(x){}}
+function rkiX(fl,x){return (fl-1)*RKI_FX+x}
+/* 화면 질감: 상황판 · 지도 */
+function rkiScrTex(k,title,lines){return rkbTex('scr_'+k,512,288,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b1a2b');g.addColorStop(1,'#132a40');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(120,190,255,.25)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=32){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}
+  x.fillStyle='#7fd0ff';x.font='800 30px system-ui,sans-serif';x.fillText(title,18,42);x.font='600 20px system-ui,sans-serif';x.fillStyle='#d8ecff';(lines||[]).forEach((t,i)=>x.fillText(t,18,82+i*30));x.fillStyle='#ff6a4a';for(let i=0;i<5;i++){x.beginPath();x.arc(300+i*36,120+(i%2)*40,6,0,7);x.fill()}})}
+/* 화면은 제 빛으로(흰 발광을 얹으면 뿌옇게 바랜다) */const RKI_GM={};function rkiGlow(t){return RKI_GM[t.uuid]||(RKI_GM[t.uuid]=new T.MeshBasicMaterial({map:t}))}
+/* 로비: 부대 게시판 · 가상 부대 휘장 현판(실존 휘장 아님) · 사무실 책장 */
+function rkiNoticeTex(){return rkbTex('notice',256,160,(x,w,h)=>{x.fillStyle='#7a5a38';x.fillRect(0,0,w,h);x.fillStyle='#b8946a';x.fillRect(7,30,w-14,h-37);x.fillStyle='#22324a';x.fillRect(7,6,w-14,22);x.fillStyle='#f2e6c8';x.font='800 15px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('부대 게시판',w/2,18);
+  const P=[[16,38,66,50,'#f4f1e4','경계 2급'],[94,36,70,56,'#fff7c2','사격 09시'],[176,40,64,48,'#e4f0ff','정비 14시'],[24,100,94,48,'#f4f1e4','보급 호송'],[132,102,104,46,'#ffe4e0','외출 금지']];
+  P.forEach(([px,py,pw,ph,c,t])=>{x.fillStyle=c;x.fillRect(px,py,pw,ph);x.fillStyle='#c0392b';x.beginPath();x.arc(px+pw/2,py+5,3,0,7);x.fill();x.fillStyle='#2a2a2a';x.font='800 12px system-ui,sans-serif';x.textAlign='left';x.fillText(t,px+6,py+18);for(let j=0;j<2;j++)x.fillRect(px+6,py+28+j*9,pw-14-j*10,2)})})}
+function rkiPlaqueTex(){return rkbTex('plaque',256,256,(x,w,h)=>{x.fillStyle='#5a3e26';x.fillRect(0,0,w,h);x.strokeStyle='#d8b24a';x.lineWidth=8;x.strokeRect(10,10,w-20,h-20);
+  x.beginPath();x.moveTo(128,34);x.lineTo(190,54);x.lineTo(184,124);x.quadraticCurveTo(176,168,128,196);x.quadraticCurveTo(80,168,72,124);x.lineTo(66,54);x.closePath();x.fillStyle='#1f3157';x.fill();x.strokeStyle='#d8b24a';x.lineWidth=6;x.stroke();
+  x.fillStyle='#d8b24a';x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?13:31;x.lineTo(128+Math.cos(a)*rr,108+Math.sin(a)*rr)}x.closePath();x.fill();x.strokeStyle='#5fa0d8';x.lineWidth=5;x.beginPath();x.moveTo(94,152);x.quadraticCurveTo(128,140,162,152);x.stroke();
+  x.fillStyle='#e8cf7a';x.font='800 21px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(RKB_NAME,w/2,226)})}
+function rkiShelfTex(){return rkbTex('shelf',128,128,(x,w,h)=>{x.fillStyle='#4a3626';x.fillRect(0,0,w,h);const C=['#7a2e2e','#2e4a7a','#3e6a3e','#8a7a3a','#5a5a62'];for(let r=0;r<4;r++){const y0=6+r*31;x.fillStyle='#2e2016';x.fillRect(0,y0+26,w,4);let xx=6;let i=r*3;while(xx<w-8){const bw=7+((i*5)%6);x.fillStyle=C[i%C.length];x.fillRect(xx,y0+((i*7)%5),bw,26-((i*7)%5));xx+=bw+1;i++}}})}
+function rkiBuild(){const sc=new T.Scene();sc.background=new T.Color('#c9d6e2');sc.fog=new T.Fog('#c9d6e2',40,120);const W={sc,boxes:[],ppl:[],floors:[],spots:[]};
+  sc.add(new T.HemisphereLight('#f4f1ea','#5d5a54',1.25));const dl=new T.DirectionalLight('#fff4e0',.7);dl.position.set(20,40,10);sc.add(dl);
+  const M0=q20Mats();const M=Object.assign({},M0,{floor:mat('#c7c1b5',{r:.75}),cor:mat('#b9b3a6',{r:.7}),wall:mat('#e7e3da',{r:.92}),base:mat('#6b6458',{r:.8}),winM:mat('#ffffff',{map:rkbTex('sky',64,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8fc2ec');g.addColorStop(.7,'#d8ecf8');g.addColorStop(1,'#a8b8a0');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#f4f4f0';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.stroke()}),e:'#ffffff',ei:.45,r:.4}),tile:mat('#ffffff',{map:rkbTex('tile',128,128,(x,w,h)=>{x.fillStyle='#c9c3b6';x.fillRect(0,0,w,h);x.strokeStyle='#b3ad9f';x.lineWidth=3;for(let i=0;i<=w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}}),r:.7}),desk:mat('#8a7a62',{r:.75}),olive:mat('#5a6044',{r:.9}),navy:mat('#22324a',{r:.7}),bed:mat('#6f7a55',{r:.95}),sheet:mat('#e8e6dc',{r:.95}),rack:mat('#3c4248',{r:.5,m:.4}),gun:mat('#1d2022',{r:.4,m:.5}),crate:mat('#6a6140',{r:.9}),scr:mat('#0d1824',{e:'#2c5878',ei:.5})});
+  RKI_FLOORS.forEach((F,fi)=>{const fl=fi+1;const D=new T.Group();D.name='rkiF'+fl;sc.add(D);const K=q20Kit(D,W.boxes);const X=x=>rkiX(fl,x);W.floors.push({D,n:F.n});
+    {const tm=M.tile.clone();tm.map=M.tile.map.clone();tm.map.wrapS=tm.map.wrapT=T.RepeatWrapping;tm.map.repeat.set(RKI_L/2,RKI_HD);tm.map.needsUpdate=true;K.box(RKI_L,.1,RKI_HD*2,tm,X(RKI_L/2),-.05,0)}K.box(RKI_L,.1,RKI_HD*2,M.wall,X(RKI_L/2),3.15,0);K.box(RKI_L,.02,RKI_CW*2,M.cor,X(RKI_L/2),.01,0);
+    /* 바깥벽 + 창 */const ent=fl===1?[X(23)]:[];K.wall(X(0),-RKI_HD,X(RKI_L),-RKI_HD,[],M.wall);K.wall(X(0),RKI_HD,X(RKI_L),RKI_HD,ent,M.wall);K.wall(X(0),-RKI_HD,X(0),RKI_HD,[],M.wall);K.wall(X(RKI_L),-RKI_HD,X(RKI_L),RKI_HD,[],M.wall);
+    for(let x=4;x<RKI_L;x+=4){for(const z of [-RKI_HD+.12,RKI_HD-.12]){if(fl===1&&z>0&&Math.abs(x-23)<3)continue;K.box(2.2,1.2,.04,M.winM,X(x),1.75,z)}}
+    /* 복도 벽(방 문) · 칸막이 */const dn=[],ds=[];for(const r of F.rooms){(r[0]==='N'?dn:ds).push(X((r[1]+r[2])/2))}K.wall(X(0),-RKI_CW,X(RKI_L),-RKI_CW,dn,M.wall);K.wall(X(0),RKI_CW,X(RKI_L),RKI_CW,ds,M.wall);
+    const edge=new Set();for(const r of F.rooms){for(const ex of [r[1],r[2]]){if(ex<=0.01||ex>=RKI_L-.01)continue;const key=r[0]+ex;if(edge.has(key))continue;edge.add(key);if(r[0]==='N')K.wall(X(ex),-RKI_HD,X(ex),-RKI_CW,[],M.wall);else K.wall(X(ex),RKI_CW,X(ex),RKI_HD,[],M.wall)}
+      /* 문 위 이름판 */const cx=X((r[1]+r[2])/2),zz=r[0]==='N'?-RKI_CW+.13:RKI_CW-.13;MM(GG.pl(1.5,.36),mat('#ffffff',{map:rkbSignTex(r[3]),r:.6}),cx,2.62,zz,{p:D,cast:false,ry:r[0]==='N'?0:Math.PI});
+      rkiFurnish(W,D,K,M,fl,r)}
+    {const lm=mat('#fdfbf4',{e:'#fdfbf4',ei:1});for(let x=6;x<RKI_L;x+=8)K.box(.9,.05,.3,lm,X(x),3.08,0);for(let x=5;x<RKI_L;x+=7)for(const z of [-5.6,5.6])K.box(1.2,.05,.6,lm,X(x),3.08,z)}q20PExt(D,M,X(9),-RKI_CW+.25,0);q20PPlant(D,M,X(53),RKI_CW-.35,1);
+    D.visible=fl===1});
+  W.spots.push({id:'out',k:'out',fl:1,x:rkiX(1,23),z:RKI_HD-1.1,r:1.9,g:'🚪',n:'밖으로(연병장)',s:'본관 현관'});return W}
+function rkiNpc(W,D,fl,o){let h=null;try{h=civHuman(600+fl*40+(o.seed|0),o.pose||'idle','rok')}catch(e){rkiErr(e)}if(!h)return null;h.root.position.set(o.x,o.y||0,o.z);/* 누운 자세(침대): 등을 대고 눕는다 — 쉼터(19)와 같은 방식 */if(o.lie)h.root.rotation.set(-Math.PI/2,0,o.ry||0);else h.root.rotation.y=o.ry||0;D.add(h.root);try{h.update(0,true)}catch(e){}const n=Object.assign({h,fl,sayT:Math.random()*4},o);W.ppl.push(n);return n}
+function rkiFurnish(W,D,K,M,fl,r){const [side,a,b,name,k]=r;const X=x=>rkiX(fl,x);const z0=side==='N'?-RKI_HD:RKI_CW,z1=side==='N'?-RKI_CW:RKI_HD;const cx=X((a+b)/2),cz=(z0+z1)/2,wz=side==='N'?z0+.4:z1-.4,face=side==='N'?0:Math.PI;const back=side==='N'?1:-1;
+  const desk=(x,z,ry,who)=>{q20PTable(D,M,x,z,1.4,.7,.76,M.desk,ry);K.box(.5,.32,.05,M.scr,x,1.02,z-.12*Math.cos(ry||0),{ry});q20PChair(D,M,x+Math.sin(ry||0)*.65,z+Math.cos(ry||0)*.65,(ry||0)+Math.PI);if(who)rkiNpc(W,D,fl,{x:x+Math.sin(ry||0)*.72,z:z+Math.cos(ry||0)*.72,ry:(ry||0)+Math.PI,pose:'sit',seed:who.seed,line:who.line})};
+  const screen=(title,lines)=>{K.box(4.2,2.3,.06,rkiGlow(rkiScrTex(fl+'_'+k,title,lines)),cx,1.75,wz+back*.02,{ry:face})};
+  const flagSet=x=>{for(let i=0;i<2;i++){K.cyl(.03,.03,2.3,M.steel,x+i*.6,1.15,wz+back*.3);MM(GG.pl(.7,.48),mat('#ffffff',{map:rkbFlagTex(),side:T.DoubleSide,r:.8}),x+i*.6+.37,1.95,wz+back*.3,{p:D,cast:false,ry:face})}};
+  const spot=(id,g,n,s,x,z,rr)=>W.spots.push({id:id+fl+'_'+a,k:id,fl,x,z,r:rr||1.7,g,n,s});
+  if(k==='stair'){for(let i=0;i<8;i++)K.box(2.2,.18+i*.18,.32,M.base,X(a+2.6),(.18+i*.18)/2,side==='N'?-4.2-i*.32:4.2+i*.32);K.box(2.4,.08,1.6,M.cor,X(a+2.6),1.5,side==='N'?-7.6:7.6);MM(GG.pl(1.6,.5),mat('#ffffff',{map:rkbSignTex('계단','⬆ ⬇'),r:.6}),X(a+.3),2.2,cz,{p:D,cast:false,ry:Math.PI/2});
+    if(fl<4)spot('up','⬆',`${fl+1}층으로`,RKI_FLOORS[fl].rooms.filter(q=>q[4]!=='stair').map(q=>q[3]).slice(0,3).join(' · '),X(a+2.6),-3.2,1.5);if(fl>1)spot('down','⬇',`${fl-1}층으로`,RKI_FLOORS[fl-2].rooms.filter(q=>q[4]!=='stair').map(q=>q[3]).slice(0,3).join(' · '),X(a+.9),-5.6,1.5);return}
+  if(k==='adm'||k==='ops'||k==='intel'){const n=Math.max(2,Math.floor((b-a-2)/3.2));for(let i=0;i<n;i++)desk(X(a+2+i*3.2),cz+back*-1.2,face,i<2?{seed:i+(k.length),line:i?null:[k==='ops'?'작전과 — 다음 작전 계획 중입니다.':k==='intel'?'정보과 — 특수조 움직임을 쫓고 있습니다.':'행정반 — 결재 서류 정리 중입니다.']}:null);q20PLockers(D,M,X(b-1.2),wz+back*.3,face,2);
+    if(k==='intel')spot('intel','🗂','정보과 — 첩보','놓친 특수조 · 기지 주변 위협',X(a+2),cz+back*.8);return}
+  if(k==='sit'||k==='c2'){screen(k==='sit'?'상황실 · 기지 경계':'지휘통제실 · 탕정',k==='sit'?['정문 · 위병소 이상 없음','옥상초소 2 · 경계 중','순찰 2조 · 담장 일주']:['국군 순찰 4개조','특수조 출현 기록','지원 요청 대기']);for(let i=0;i<3;i++)desk(X(a+3+i*3.6),cz+back*-1.8,face,i<2?{seed:10+i,line:i?null:['상황 접수 — 이상 없음.','무전 연결 상태 양호.']}:null);
+    spot(k,'📺',k==='sit'?'상황판':'지휘통제 — 상황판','지금 위협 · 기지 경계',cx,cz+back*.6);return}
+  if(k==='med'){for(let i=0;i<2;i++){K.box(.9,.5,2,M.sheet,X(a+3+i*3),.5,wz+back*1.2,{solid:1});K.box(.9,.12,.4,M.white||M.sheet,X(a+3+i*3),.8,wz+back*.4)}K.box(1.2,1.8,.45,mat('#e8eef2',{r:.5}),X(b-1.5),.9,wz+back*.25,{solid:1});rkiNpc(W,D,fl,{x:X(a+6),z:cz,ry:face+Math.PI,pose:'idle',seed:20,line:['의무실입니다 — 다친 데 있으면 보여 주십시오.']});
+    spot('med','⛑','의무실 — 치료','체력 회복 · 다친 팀원 치료',X(a+5.5),cz+back*-.5);return}
+  /* 위병 접수: 책상이 복도 쪽(손님 쪽) · 근무자는 책상 뒤에서 복도를 본다 */
+  if(k==='guard'){K.box(4,1.05,.7,M.desk,cx,.52,cz+back*1,{solid:1});rkiNpc(W,D,fl,{x:cx,z:cz-back*.5,ry:face,pose:'idle',seed:22,line:['충성! 출입 기록 확인했습니다.']});return}
+  /* 현관 로비: 현관 위 부대 이름 · 깃발은 현관 옆(문을 가리지 않게) · 게시판 · 현관 근무자 · 복도 쪽 벽에 가상 휘장 현판과 표어 */
+  if(k==='lobby'){const ex=X(23);MM(GG.pl(3.8,.8),mat('#ffffff',{map:rkbSignTex(RKB_NAME,'본관'),r:.6,e:'#22324a',ei:.25}),ex,2.66,wz+back*.03,{p:D,cast:false,ry:face});flagSet(ex-3.4);
+    MM(GG.pl(1.9,1.15),mat('#ffffff',{map:rkiNoticeTex(),r:.85}),ex+2.6,1.55,wz+back*.02,{p:D,cast:false,ry:face});rkiNpc(W,D,fl,{x:ex-1.45,z:wz+back*.8,ry:face,pose:'idle',seed:21,title:'현관 근무자',line:['충성! 본관입니다 — 사령관실은 4층입니다.','계단실은 복도 서쪽 끝입니다.']});
+    const cw=side==='N'?-RKI_CW-.13:RKI_CW+.13,cr=side==='N'?Math.PI:0;MM(GG.pl(1.3,1.3),mat('#ffffff',{map:rkiPlaqueTex(),r:.6}),ex-3.8,1.85,cw,{p:D,cast:false,ry:cr});MM(GG.pl(3.4,.55),mat('#ffffff',{map:rkbSignTex('경계 철저 · 탕정 수호','','#7a1f1a','#fff4dc'),r:.6}),ex+4.2,2.45,cw,{p:D,cast:false,ry:cr});
+    q20PSofa(D,M,X(a+2.5),cz,Math.PI/2,2,M.navy);q20PTable(D,M,X(a+3.7),cz,.6,1,.42,M.desk);q20PPlant(D,M,X(b-1),wz+back*.6,1.3);q20PPlant(D,M,X(a+1),cw+(side==='N'?-.6:.6),1.1);return}
+  /* 식당: 배식대가 바깥벽 쪽 · 조리병은 배식대 뒤에서 식탁 쪽을 본다 */
+  if(k==='mess'){for(let i=0;i<3;i++){q20PTable(D,M,X(a+4+i*5.5),cz,4,1,.76,M.desk);for(const s of [-1,1])K.box(4,.42,.32,M.desk,X(a+4+i*5.5),.42,cz+s*.85)}K.box(6,1,.7,mat('#c8ccd0',{r:.4,m:.4}),X(b-4),.5,wz+back*1.3,{solid:1});
+    rkiNpc(W,D,fl,{x:X(b-4),z:wz+back*.45,ry:face,pose:'idle',seed:24,line:['오늘은 김치찌개입니다!']});for(let i=0;i<3;i++)rkiNpc(W,D,fl,{x:X(a+4+i*5.5)+(i-1)*.8,z:cz+.85,ry:Math.PI,pose:'sit',seed:25+i});
+    spot('mess','🍲','식당 — 식사','사기 +1 · 턴마다 한 번',X(a+9),cz-back*1.6);return}
+  if(k==='comm'){for(let i=0;i<4;i++){K.box(.8,2,.6,M.rack,X(a+1.5+i*1.2),1,wz+back*.4,{solid:1});for(let j=0;j<5;j++)K.box(.6,.04,.02,mat(j%2?'#3cff7a':'#ffb03c',{e:j%2?'#3cff7a':'#ffb03c',ei:1}),X(a+1.5+i*1.2),.5+j*.3,wz+back*.71)}desk(X(b-3),cz,face,{seed:28,line:['통신실 — 국군 지원 요청 회선 열려 있습니다.']});
+    spot('comm','📻','통신실 — 무전','국군 지원 요청권 확인',X(b-4.5),cz-back*.8);return}
+  /* 무기고: 밝은 쇠틀 총가(총이 보이게) · 수령 창구 — 관리병은 창구 뒤에서 복도 쪽을 본다 */
+  if(k==='armory'){const rk=mat('#6d7568',{r:.7,m:.1});for(let i=0;i<4;i++){const rx=X(a+2+i*2.6);K.box(2.2,1.8,.08,rk,rx,.9,wz+back*.12,{solid:1});for(const y of [.32,1.62])K.box(2.2,.06,.42,rk,rx,y,wz+back*.32);for(const s of [-1,1])K.box(.06,1.8,.42,rk,rx+s*1.07,.9,wz+back*.32);for(let j=0;j<6;j++){K.box(.06,1.05,.07,M.gun,rx-.9+j*.36,.98,wz+back*.42);K.box(.07,.22,.1,M.gun,rx-.9+j*.36,.72,wz+back*.5)}}
+    for(let i=0;i<4;i++)K.box(.9,.5,.6,M.crate,X(a+3+i*1.1),.25,cz+back*-1.6,{solid:1});
+    K.box(3,1.05,.7,M.desk,X(b-3),.52,cz,{solid:1});rkiNpc(W,D,fl,{x:X(b-3),z:cz-back*.8,ry:face,pose:'idle',seed:30,title:'무기고 관리병',line:['무기고 — 탄약 수령은 서명하고 가져가십시오.']});spot('armory','🔫','무기고 — 탄약 보급','턴마다 한 번',X(b-3),cz+back*1.3);return}
+  if(k==='gear'){for(let i=0;i<5;i++)q20PLockers(D,M,X(a+2+i*5),wz+back*.3,face,4);for(let i=0;i<3;i++)K.box(1.2,.8,.8,M.crate,X(a+4+i*6),.4,cz-back*.6,{solid:1});return}
+  /* 지휘관실: 책상 뒤(바깥벽 쪽)에 의자 — 지휘관은 문(복도) 쪽을 본다 · 책장 · 소파 · (사령관) 작전 지도 */
+  if(k==='coy'||k==='bn'||k==='cdr'||k==='aide'){const big=k==='cdr';const dx=cx+(big?2:1),dz=cz+back*-1.2;q20PTable(D,M,dx,dz,big?2.2:1.8,1,.78,M.desk,face);q20PChair(D,M,dx,dz+back*-.75,face,M.navy);K.box(.6,.12,.18,mat('#ffffff',{map:rkbSignTex(k==='cdr'?'사령관':k==='bn'?'대대장':k==='coy'?'중대장':'부관'),r:.6}),dx,.92,dz+back*.42,{ry:face});
+    if(k!=='aide'){flagSet(X(a+1.4));q20PSofa(D,M,cx-(big?3:2),cz+back*1.4,face+Math.PI,2.2,M.navy);q20PTable(D,M,cx-(big?3:2),cz+back*.4,1.2,.6,.42,M.desk);K.box(2.4,2.2,.4,mat('#ffffff',{map:rkiShelfTex(),r:.85}),X(b-1.6),1.1,wz+back*.25,{solid:1})}
+    if(big)K.box(3.6,2,.05,rkiGlow(rkiScrTex('cdrmap','작전 지도 · 탕정',['국군 기지 · 탕정역','특수조 출현 구역','보급로'])),cx-2.4,1.8,wz+back*.03,{ry:face});
+    const T0={cdr:{t:'사령관(소장)',l:['자네가 새벽별의 그 지휘관인가 — 마침 맡길 일이 있네.','국군은 자네 편이야. 시내에서 밀리면 무전하게.'],g:'🪖',n:'사령관 — 작전 수령 · 국군 지원',s:'작전 3가지 · 지원 요청권'},bn:{t:'대대장(중령)',l:['기지 경계는 제가 책임집니다.','습격이 오면 옥상초소부터 깨웁니다.'],g:'📋',n:'대대장 — 기지 경계 태세',s:'경계 수준 · 습격 대비'},coy:{t:'중대장(대위)',l:['사격 기록 보셨습니까? 우리 중대 자랑입니다.','사격장은 연병장 북쪽입니다.'],g:'🎖',n:'중대장 — 사격 기록',s:'25 · 100 · 200m 최고 기록'},aide:{t:'부관(중위)',l:['사령관님 일정 확인해 드리겠습니다.']}}[k];
+    const sitA=k==='aide';const o=rkiNpc(W,D,fl,{x:sitA?dx:dx-.8,z:dz+back*(sitA?-.82:-.95),ry:face,pose:sitA?'sit':'idle',seed:34+k.length,line:T0.l,title:T0.t});if(o)o.tag=T0.t;/* 표식은 책상 앞(손님 자리) — 지휘관이 문 쪽을 보고 선다 */if(T0.g)spot(k,T0.g,T0.n,T0.s,dx,dz+back*1.35,1.9);return}
+  if(k==='meet'||k==='brief'){screen(k==='brief'?'작전 브리핑':'회의',k==='brief'?['오늘의 위협: 특수조 3팀','국군 순찰 강화 구역','보급 호송로']:['주간 훈련 계획','장비 정비 현황']);if(k==='meet'){q20PTable(D,M,cx,cz+back*-.6,6,1.4,.76,M.desk);for(let i=0;i<5;i++)for(const s of [-1,1])q20PChair(D,M,cx-2.4+i*1.2,cz+back*-.6+s*1.05,s>0?Math.PI:0)}
+    else{for(let r2=0;r2<3;r2++)for(let i=0;i<6;i++)q20PChair(D,M,X(a+4+i*2.4),cz+back*(-1.2+r2*1.2)*-1,face+Math.PI);rkiNpc(W,D,fl,{x:cx+3,z:wz+back*1.3,ry:face+Math.PI,pose:'talk',seed:44,line:['브리핑 시작합니다 — 오늘 위협은 특수조 세 팀입니다.']})}return}
+  if(k==='bunk'){const n=Math.floor((b-a-2)/2.4);for(let i=0;i<n;i++){const bx=X(a+1.8+i*2.4);for(const lv of [0,1]){K.box(.95,.12,2,M.bed,bx,.45+lv*1.2,wz+back*1.1,{solid:lv?0:1});K.box(.9,.1,1.9,M.sheet,bx,.56+lv*1.2,wz+back*1.1)}for(const s of [-1,1])K.box(.06,1.9,.06,M.steel,bx+s*.46,.95,wz+back*.12)}q20PLockers(D,M,X(b-3.4),side==='N'?-RKI_CW-.32:RKI_CW+.32,face+Math.PI,5)
+    if(a<10){/* 아래 칸 침대에 누워 자는 병사(머리는 바깥벽 쪽) */rkiNpc(W,D,fl,{x:X(a+1.8),y:.74,z:wz+back*1.1+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',seed:46});rkiNpc(W,D,fl,{x:X(a+6.6),z:cz-back*.6,ry:face,pose:'phone',seed:47,line:['휴식 중입니다 — 충성!']});spot('bunk','🛏','생활관 — 쉬기','30분 · 체력 +20',X(a+4.2),cz,1.9)}return}}
+/* ---------- 들어가기 · 나가기 ---------- */
+function rkiCan(){return rkbOn()&&OUT.on&&!OUT.busy&&!OUT.enc&&!OUT.drv&&!OUT.ride&&!(typeof IS!=='undefined'&&IS.on)&&!RKI.on}
+function rkiEnter(){if(!rkiCan())return false;const f=rkbToW(RKB_L.bld.u,RKB_L.bld.v-RKB_L.bld.d/2-5);RKI.back={x:f.x,z:f.z,yaw:RKB.site.yaw};RKI.n.enter++;try{SND.tone(160,.14,'sine',.05)}catch(e){}const go=()=>{UI.screen='rkb';render()};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+function rkiLeave(){if(!RKI.on)return;RKI.on=false;RKI.n.leave++;FP3.lock=false;FP3.noWalk=false;try{if(RKI.mk){RKI.mk.forEach(s=>{if(s.parent)s.parent.remove(s)});RKI.mk.clear()}}catch(e){}const B=RKI.back||{x:FP3.pos.x,z:FP3.pos.z,yaw:0};
+  const go=()=>{FP3.pos.set(B.x,0,B.z);FP3.yaw=B.yaw||0;FP3.eye=1.55;if(OUT.me)OUT.me.root.position.set(B.x,0,B.z);UI.screen='outside';render();outNote('<b>🪖 연병장 — 본관 앞</b><div>현관을 나왔다. 사격장은 북쪽 · 차량 정비장은 동쪽이다.</div>',2400)};if(typeof ajtFade==='function')ajtFade(go);else go()}
+function rkiFloor(fl){const W=RKI.W;if(!W)return;fl=Math.max(1,Math.min(4,fl));RKI.fl=fl;W.floors.forEach((F,i)=>{F.D.visible=i===fl-1});/* '~' = 다음 갱신에서 반드시 다시 그린다(빈 목록이어도 — 이전 층 버튼이 남지 않게) */RKI.sig='~';RKI.near=[];RKI.uiT=0}
+function rkiStair(dir){const to=RKI.fl+dir;if(to<1||to>4)return;RKI.n.stair++;const go=()=>{rkiFloor(to);FP3.pos.set(rkiX(to,4.6),0,-2.4);FP3.yaw=Math.PI;rkiBar();outNote(`<b>🪖 본관 ${RKI_FLOORS[to-1].n}</b><div>${RKI_FLOORS[to-1].rooms.filter(q=>q[4]!=='stair').map(q=>q[3]).join(' · ')}</div>`,2600)};if(typeof ajtFade==='function')ajtFade(go);else go()}
+function vRkb3(){if(!RKI.W)RKI.W=rkiBuild();const W=RKI.W;SV3.scene=W.sc;
+  const html=`${hud()}<div class="fr-bar" id="rkiBar"></div><div class="fr-stat" id="oStat"></div><div class="sv3-hint" id="sv3Hint" style="top:76px;left:10px;right:auto;bottom:auto">국군 기지 본관 · 계단실(⬆⬇)로 층을 오간다 · 주황 표식에 가면 할 일이 뜬다</div>
+    <div class="fr-acts" id="oActs"></div><div class="fr-note" id="oNote" hidden></div><div class="out-enc" id="oEnc" hidden></div>${SV3_JOY}${SV3_JUMP()}<div class="sv3-vig" id="sv3Vig"></div><div class="sv3-flash" id="sv3Flash"></div>`;
+  sv3Mount('rkb',html);SV3.el.classList.add('fr-on','rkb-on');FP3.attach(SV3.el);rkiFloor(1);FP3.pos.set(rkiX(1,23),0,RKI_HD-2.2);FP3.yaw=0;FP3.pitch=-.02;FP3.eye=1.55;FP3.boxes=W.boxes;FP3.bounds=[-1,-RKI_HD+.4,rkiX(4,RKI_L)+1,RKI_HD-.4];FP3.speed=2.4;FP3.surface='concrete';FP3.nav=null;FP3.lock=false;FP3.onTap=null;FP3.occ=null;FP3.noWalk=false;
+  try{SV3.cam.far=120;SV3.cam.near=.05;SV3.cam.updateProjectionMatrix()}catch(e){}try{if(typeof GUN!=='undefined'&&GUN.on)gunHolster(true)}catch(e){}SV3.exp=1.2;
+  RKI.on=true;RKI.sig='~';RKI.uiT=0;if(!RKI.mk)RKI.mk=new Map();RKI.spots=W.spots;outStat();rkiBar();SV3.step=rkiStep;setTimeout(()=>{const h=$('#sv3Hint');if(h)h.classList.add('out')},7000);
+  outNote(`<b>🪖 ${RKB_NAME} 본관 1층</b><div>현관 로비다. 위병 접수 · 행정반 · 상황실 · 의무실 · 식당 — 계단실(서쪽 끝)로 4층 사령관실까지 오른다.</div>`,4600);return ''}
+function rkiBar(){const b=$('#rkiBar');if(!b)return;const H=Math.max(0,OUT.h);const html=`<span class="fr-h${OUT.timed&&H<=1?' low':''}">⏱ ${OUT.timed?`남은 외출 ${H.toFixed(1)}h`:'걷기 무제한'}</span><span>🪖 본관 <b>${RKI_FLOORS[RKI.fl-1].n}</b></span>`;if(b._h!==html){b._h=html;b.innerHTML=html}}
+function rkiStep(dt){if(!OUT.on||!RKI.on)return;const W=RKI.W;const busy=OUT.enc||OUT.busy;if(!busy){FP3.speed=Math.hypot(FP3.mv.x,FP3.mv.y)>.7?4.2:2.4;FP3.step(dt)}else{FP3.mv.x=FP3.mv.y=0;FP3.step(0)}
+  const p=FP3.pos;for(const n of W.ppl){if(n.fl!==RKI.fl)continue;try{const q=n.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<26)n.h.update(dt);n.sayT-=dt;if(d<2.6&&n.sayT<=0&&RKI.sayT<=0&&n.line&&n.line.length){n.sayT=12;RKI.sayT=2.4;RKI.n.say++;try{bubSay(n.h,(n.title?n.title+': ':'')+n.line[(Math.random()*n.line.length)|0],2.8,'')}catch(e){}}}catch(e){rkiErr(e)}}if(RKI.sayT>0)RKI.sayT-=dt;
+  RKI.uiT-=dt;if(RKI.uiT<=0){RKI.uiT=.25;rkiUI();rkiBar()}}
+function rkiUI(){const acts=$('#oActs');if(!acts)return;const p=FP3.pos;const sc=SV3.scene;const seen=new Set();
+  RKI.spots.forEach(c=>{if(c.fl!==RKI.fl)return;c.d=Math.hypot(c.x-p.x,c.z-p.z);if(c.d>14||c.d<.8)return;seen.add(c.id);let s=RKI.mk.get(c.id);if(!s||s.parent!==sc){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,false),transparent:true,depthWrite:false,fog:false}));s.scale.set(.34,.34,1);s.renderOrder=5;sc.add(s);RKI.mk.set(c.id,s)}s.position.set(c.x,1.55,c.z);s.visible=true});
+  RKI.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});if(OUT.enc||OUT.busy){if(acts.innerHTML)acts.innerHTML='';RKI.sig='';return}
+  const near=RKI.spots.filter(c=>c.fl===RKI.fl&&c.d<c.r).sort((a,b)=>a.d-b.d).slice(0,2);RKI.near=near;const sig=near.map(c=>c.id+rkiSub(c)).join('|');if(sig===RKI.sig)return;RKI.sig=sig;
+  acts.innerHTML=near.map((c,i)=>`<button class="fr-act" data-rki="act" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${rkiSub(c)}</small></span></button>`).join('')}
+function rkiSub(c){try{if(typeof rkoSub==='function'){const s=rkoSub(c);if(s)return s}}catch(e){}return c.s||''}
+function rkiDo(c){if(!c||!RKI.on||OUT.enc||OUT.busy)return;RKI.n.act++;if(c.k==='out'){rkiLeave();return}if(c.k==='up'){rkiStair(1);return}if(c.k==='down'){rkiStair(-1);return}try{if(typeof rkoDo==='function'&&rkoDo(c))return}catch(e){rkiErr(e)}toast(c.n,1400)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rki]');if(!b||!RKI.on)return;e.preventDefault();e.stopPropagation();const k=b.dataset.rki;try{if(k==='out'){if(!OUT.enc)rkiLeave()}else if(k==='act'){rkiDo((RKI.near||[])[+b.dataset.i])}}catch(x){rkiErr(x)}},true);
+SV3.screens.push('rkb');SV3.views=Object.assign(SV3.views||{},{rkb:vRkb3});
+/* 시내: 본관 현관 표식 */
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{if(Array.isArray(L)&&rkbOn()&&OUT.on&&RKB.site&&RKB.g&&RKB.g.parent&&!OUT.drv&&!OUT.ride){const f=rkbToW(RKB_L.bld.u,RKB_L.bld.v-RKB_L.bld.d/2-2.2);
+  L.push({id:'rkbIn',k:'rkbIn',x:f.x,z:f.z,r:3,g:'🪖',n:`${RKB_NAME} 본관 들어가기`,s:'지상 4층 · 부서 · 중대장실 · 대대장실 · 사령관실',h:0,nomap:0})}}catch(e){rkiErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='rkbIn'&&!OUT.busy&&!OUT.enc){rkiEnter();return}return b.apply(this,arguments)}})();
+
+/* ===================== 279 · v20.62 🪖 국군 기지 할 일 — 🎯 소총 사격장 · 🪖 사령관 작전 · 국군 지원(분대 · 전차) · 🚚 트럭 출동 · 🚨 기지 습격 방어 · 본관 표식 ===================== */
+/* 고르기(2026-12-06): 🎯 소총 사격장 기록 + 🪖 사령관 작전·국군 지원 + 🚚 트럭·전차 타고 출동 + 🚨 기지 습격 방어
+   ■ 🎯 사격장(사대 표식): 30초 · 4사로 × 25/100/200m 표적이 1~2개씩 올라온다(25m 3초 · 100m 3.5초 · 200m 4초) · 25m 1점 · 100m 2점 · 200m 3점 · 빨간 가운데 +1
+      내 소총으로(없으면 통제관이 K2C1 · 5.56mm 40발을 빌려주고 끝나면 거둔다) · 등급 특등사수/1급/2급/3급 · 최고 기록 이 기기 sg.rkRange · 65 gunHitList · gunHitPerson · 119 roeOf를 감싼다
+   ■ 🪖 사령관(4층): 작전 셋 — 🦅 특수조 소탕(다음 특수조가 곧 온다 · 전원 무력화하면 부품 +4 · 사기 +2) · 🛸 드론 정찰(273 정찰 작전 · ★★ 이상 부품 +2) · 🪖 국군 지원 요청권 2장(이번 턴)
+      지원: 시내 제자리 교전 중 화면 오른쪽 '🪖 지원' → 분대 4명(9초 뒤 116 아군) 또는 전차(내 뒤쪽 40m · 5초 뒤 주포 3발 — 적 3.5m · 가족이 12m 안이면 쏘지 않는다)
+   ■ 🚚 트럭 출동(정비장 첫 트럭 옆): 목적지 넷 중 고르면 분대 4명과 내린다(트럭 · 국군 4명이 그 자리를 지킨다 · 이번 외출의 다음 교전에 4명 합류)
+   ■ 🚨 기지 습격(돌발 감독 EVK.rkbRaid — 기지 600m 안 · 한 턴에 한 번): 275 특수조가 위병소를 친다(위병 한 명 전사) · 정문 70m 안에 오면 교전(기지 경계병 2 · 순찰조) · 못 오면 경비대가 버틴다(결과 알림)
+   ■ 본관 표식: 대대장(경계 태세) · 중대장(사격 기록) · 무기고(탄약 60 · 턴마다) · 의무실(치료) · 식당(사기 +1 · 턴마다) · 생활관(30분 · 체력 +20) · 정보과(놓친 특수조) · 통신실(지원권) · 상황판 */
+const RKO={err:0,rng:null,sup:null,tank:null,escort:0,n:{rng:0,hit:0,shots:0,best:0,op:0,sup:0,tank:0,tankShot:0,tankKill:0,squad:0,truck:0,raid:0,raidWin:0,raidAuto:0,armory:0,med:0,mess:0,rest:0}};
+function rkoErr(e){RKO.err++;if(RKO.err<6)try{console.error('[279]',e)}catch(x){}}
+function rkoS(){try{return G.flags.rko||(G.flags.rko={})}catch(e){return{}}}
+function rkoFx(f){try{FX=[];f();OUT.fx.push(...FX);outStat()}catch(e){}}
+/* ---------- 🎯 사격장 ---------- */
+function rkoRngLanes(){const rg=RKB_L.range;return[0,1,2,3].map(i=>rg.v0+3+i*4.6)}
+function rkoRifle(){try{const ok=id=>ARMS[id]&&['ar','sr','dmr','lmg'].includes(ARMS[id].cat)&&gunHas(id);if(GUN.eq&&ok(GUN.eq))return{id:GUN.eq,lent:0};const own=gunArms().find(a=>ok(a.id));if(own)return{id:own.id,lent:0}}catch(e){}return{id:'k2c1',lent:1}}
+function rkoRngStart(){if(RKO.rng&&RKO.rng.on)return false;if(typeof IS!=='undefined'&&IS.on)return false;const P=rkoRifle();const prev=GUN.eq||null;let lentAmmo=0;
+  if(P.lent){if(!gunHas('k2c1'))gunAdd('k2c1',{ammo:0,force:true});else P.lent=0}const am=ARMS[P.id]&&ARMS[P.id].am;if(am){const have=gunAmmoOf(am);if(have<40){lentAmmo=40-have;gunAmmoAdd(am,lentAmmo)}}
+  try{gunEquip(P.id,true);GUN.sheathed=false}catch(e){rkoErr(e)}const lanes=rkoRngLanes();const w=rkbToW(RKB_L.range.line-.9,lanes[1]);FP3.pos.set(w.x,0,w.z);FP3.yaw=RKB.site.yaw-Math.PI/2;FP3.pitch=.01;try{FP3.mv.x=FP3.mv.y=0}catch(e){}FP3.noWalk=true;
+  RKO.rng={on:true,t:30,next:1,score:0,hits:0,shots:0,id:P.id,lent:P.lent,lentAmmo,am,prev,shots0:GUN.shots|0};for(const g of RKB.tg){g.up=0;g.t=0;g.hit=0;g.piv.rotation.z=-Math.PI/2+.05;g.piv.updateMatrix()}RKO.n.rng++;
+  try{const n=RKB.ppl.find(p=>p.k==='rngOff');if(n)bubSay(n.h,P.lent?'연습용 K2C1 — 40발. 사로 확보, 시작!':'사로 확보 — 사격 개시!',2.2)}catch(e){}
+  outNote(`<b>🎯 소총 사격 — 30초</b><div>${ARMS[P.id].n}${P.lent?'(통제관이 빌려준 연습용)':''} · 25 · 100 · 200m 표적이 올라오면 쏜다(1 · 2 · 3점 · 빨간 가운데 +1).</div>`,3600);rkoRngHud();return true}
+function rkoRngStep(dt){const R=RKO.rng;if(!R||!R.on)return;R.t-=dt;R.next-=dt;
+  for(const g of RKB.tg){if(g.up){g.t-=dt;const k=Math.min(1,(g.t0-g.t)/.2);g.piv.rotation.z=(-Math.PI/2+.05)*(1-k);g.piv.updateMatrix();if(g.t<=0||g.hit){g.up=0;g.hit=0}}else if(g.piv.rotation.z>-Math.PI/2+.06){g.piv.rotation.z=Math.max(-Math.PI/2+.05,g.piv.rotation.z-dt*8);g.piv.updateMatrix()}}
+  if(R.next<=0&&R.t>1.4){R.next=1.2+Math.random()*.6;const free=RKB.tg.filter(g=>!g.up);const n=Math.random()<.35?2:1;for(let i=0;i<n&&free.length;i++){const g=free.splice((Math.random()*free.length)|0,1)[0];g.up=1;g.t0=g.t=g.dist>=200?4:g.dist>=100?3.5:3;g.hit=0}try{GUN.hits=[]}catch(e){}}
+  try{R.shots=Math.max(R.shots,(GUN.shots|0)-R.shots0)}catch(e){}if(R.t<=0)rkoRngEnd(false);else rkoRngHud()}
+function rkoRngHud(){const R=RKO.rng;let el=document.getElementById('rkoRng');if(!R||!R.on||!SV3.el){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='rkoRng';el.className='mis-hud dsb-rng';SV3.el.appendChild(el)}const h=`<b>🎯 소총 사격</b><span>점수 <b>${R.score}</b></span><span>명중 ${R.hits}</span><span>남은 ${Math.max(0,Math.ceil(R.t))}초</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
+function rkoRngHit(g,pt){const R=RKO.rng;if(!R||!R.on||!g.up||g.hit)return 0;const c=new T.Vector3();g.ring.getWorldPosition(c);const d=Math.hypot(pt.x-c.x,pt.y-c.y,pt.z-c.z);const base=g.dist>=200?3:g.dist>=100?2:1;const s=base+(d<.12*g.sc?1:0);R.score+=s;R.hits++;g.hit=1;RKO.n.hit++;try{SND.tone(1300+base*120,.05,'square',.04)}catch(e){}try{owcImpact(pt,'#e8dfc8',null)}catch(e){}try{GUN.hits=[]}catch(e){}return s}
+function rkoRngEnd(quiet){const R=RKO.rng;if(!R||!R.on)return;R.on=false;FP3.noWalk=false;const el=document.getElementById('rkoRng');if(el)el.remove();for(const g of RKB.tg){g.up=0;g.piv.rotation.z=-Math.PI/2+.05;g.piv.updateMatrix()}
+  const grade=R.score>=22?'특등사수':R.score>=15?'1급':R.score>=9?'2급':'3급';let S0={};try{S0=store.get('sg.rkRange',{})||{}}catch(e){}let best=false;S0.n=(S0.n|0)+1;if(R.score>(S0.best|0)){S0.best=R.score;S0.g=grade;best=true;RKO.n.best++}try{store.set('sg.rkRange',S0)}catch(e){}
+  if(R.lent){try{const L=gunArms();const i=L.findIndex(a=>a.id==='k2c1');if(i>=0)L.splice(i,1);if(GUN.eq==='k2c1')gunHolster(true)}catch(e){}}if(R.lentAmmo&&R.am){try{gunAmmoAdd(R.am,-Math.min(R.lentAmmo,gunAmmoOf(R.am)))}catch(e){}}
+  try{if(best&&R.score>0)rkoFx(()=>mor(1))}catch(e){}R.grade=grade;R.best=best;if(!quiet)outNote(`<b>🎯 사격 결과 — ${grade}</b><div>점수 ${R.score} · 명중 ${R.hits}${best?' · 🏅 최고 기록':` · 최고 ${S0.best|0}(${S0.g||'—'})`}</div>`,5200);try{const n=RKB.ppl.find(p=>p.k==='rngOff');if(n)bubSay(n.h,`사격 끝 — ${grade}!`,2.4)}catch(e){}}
+(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(){const r=b.apply(this,arguments);try{const R=RKO.rng;if(R&&R.on&&GUN.hits&&GUN.hitMap){for(const g of RKB.tg){if(!g.up||g.hit)continue;for(const m of [g.pl,g.ring]){if(GUN.hitMap.has(m))continue;GUN.hits.push(m);GUN.hitMap.set(m,{a:{kind:'rkbTgt',side:'tgt',tg:g,nm:`${g.dist}m 표적`,hp:1},h:{root:g.piv,dead:false,hits:[g.pl,g.ring]},kind:'rkbTgt',part:'body'})}}}}catch(e){rkoErr(e)}return r}})();
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt){if(t&&t.kind==='rkbTgt'){try{rkoRngHit(t.a.tg,pt)}catch(e){rkoErr(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.roeOf;if(typeof b!=='function')return;window.roeOf=function(t){if(t&&t.kind==='rkbTgt')return{law:true,cat:'tgt',n:'사격 표적'};return b.apply(this,arguments)}})();
+/* ---------- 시내 표식: 사격장 · 트럭 출동 ---------- */
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{if(Array.isArray(L)&&rkbOn()&&OUT.on&&RKB.site&&RKB.g&&RKB.g.parent&&!OUT.drv&&!OUT.ride&&!(typeof IS!=='undefined'&&IS.on)){const lanes=rkoRngLanes();const f=rkbToW(RKB_L.range.line-.9,lanes[1]);
+    let S0={};try{S0=store.get('sg.rkRange',{})||{}}catch(e){}if(!(RKO.rng&&RKO.rng.on))L.push({id:'rkbRng',k:'rkbRng',x:f.x,z:f.z,r:3,g:'🎯',n:'사격장 — 기록 도전',s:S0.best?`최고 ${S0.best}점 · ${S0.g}`:'25 · 100 · 200m · 30초',h:0,nomap:0});
+    if(RKB.vehOn){const pk=RKB_L.park;const t=rkbToW(pk.u0+4+3*6.9+2.4,pk.v0+12.6);L.push({id:'rkbTruck',k:'rkbTruck',x:t.x,z:t.z,r:2.6,g:'🚚',n:'트럭 출동 — 분대 4명과',s:'목적지를 고르면 데려다준다',h:0,nomap:0})}}}catch(e){rkoErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='rkbRng'&&!OUT.busy&&!OUT.enc){rkoRngStart();return}if(c&&c.k==='rkbTruck'&&!OUT.busy&&!OUT.enc){rkoTruckCard();return}return b.apply(this,arguments)}})();
+/* ---------- 🚚 트럭 출동 ---------- */
+function rkoTruckDest(){const P=FP3.pos;let L=[];try{L=evSites().map(s=>Object.assign({d:Math.hypot(s.x-P.x,s.z-P.z)},s)).filter(s=>s.d>220&&!rkbIn(s.x,s.z,10)).sort((a,b)=>a.d-b.d).slice(0,4)}catch(e){}return L}
+function rkoTruckCard(){const D=rkoTruckDest();if(!D.length){toast('갈 곳이 없다',1400);return}outEncShow({id:'rkb-truck',cat:'국군 기지 · 차량 정비장',art:'car',tone:'',title:'🚚 트럭 출동 — 분대 4명과',text:'운전병이 시동을 건다. 어디로 갈까? 분대 4명이 함께 내려 그 자리를 지키고, 이번 외출의 다음 교전에 합류한다.',
+  after:()=>{const s=RKO.truckTo;RKO.truckTo=null;if(s)setTimeout(()=>rkoTruckGo(s),120)},choices:D.map(s=>({t:`${s.n} (${Math.round(s.d)}m)`,s:'트럭으로 이동 · 분대 4명',ok:null,go:()=>{RKO.truckTo=s;return `${s.n}(으)로 출발 — 짐칸에 분대 4명이 오른다.`}})).concat([{t:'그만둔다',ok:null,go:()=>'운전병에게 손을 저었다.'}])})}
+function rkoTruckGo(s){RKO.n.truck++;const go=()=>{let q=null;try{q=evNear(s.x,s.z)}catch(e){}q=q||{x:s.x,z:s.z};FP3.pos.set(q.x,0,q.z);if(OUT.me)OUT.me.root.position.set(q.x,0,q.z);try{tmRegroup()}catch(e){}
+    try{const car=mvMesh('truck');let sp=null;for(let k=0;k<30&&!sp;k++){const a=k*.7,d=6+k*.3;const x=q.x+Math.sin(a)*d,z=q.z+Math.cos(a)*d;if(typeof mvFits!=='function'||mvFits(x,z,a,3.6,1.3))sp={x,z,a}}if(sp){car.position.set(sp.x,0,sp.z);car.rotation.y=sp.a;OUT.scene.add(car);
+      for(let i=0;i<4;i++){const h=civHuman(560+i,'idle','rok');if(!h)continue;const a2=sp.a+Math.PI/2+(i-1.5)*.35;h.root.position.set(sp.x+Math.sin(a2)*3.2,0,sp.z+Math.cos(a2)*3.2);h.root.rotation.y=a2;OUT.scene.add(h.root);try{h.update(0,true)}catch(e){}}}}catch(e){rkoErr(e)}
+    RKO.escort=4;outNote(`<b>🚚 ${s.n} 도착</b><div>분대 4명이 내려 경계를 선다 — 이번 외출의 다음 교전에 함께 싸운다.</div>`,3600)};if(typeof ajtFade==='function')ajtFade(go);else go()}
+/* 다음 교전에 분대 합류 · 기지 습격엔 경계병 */
+(function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){try{if(o){const add=[];if(RKO.escort>0){for(let i=0;i<RKO.escort;i++)add.push({rok:1,n:['트럭 분대 병장','트럭 분대 상병','트럭 분대 상병','트럭 분대 일병'][i]||'트럭 분대원',r:'분대',id:'rkoE'+i,delay:2+i*.6,acc:.3});RKO.escort=0;RKO.n.squad++}
+      if(RKO.raidOn){add.push({rok:1,n:'기지 경계병 병장',r:'경계',id:'rkoG0',delay:4,acc:.32,say:'<b>🪖 기지 경계병 합류</b><div>위병소에서 경계병 둘이 달려왔다.</div>'},{rok:1,n:'기지 경계병 상병',r:'경계',id:'rkoG1',delay:4.8,acc:.3})}
+      if(add.length){o.allies=(o.allies||[]).concat(add)}}}catch(e){rkoErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 🪖 국군 지원(교전 중) ---------- */
+function rkoSupN(){const S=rkoS();return S.supT===G.turn?(S.sup|0):0}
+function rkoSupUI(){const el0=document.getElementById('rkoSup');const show=typeof IS!=='undefined'&&IS.on&&rkoSupN()>0&&SV3.el&&!OUT.drv;if(!show){if(el0)el0.remove();return}let el=el0;if(!el){el=document.createElement('div');el.id='rkoSup';el.className='rko-sup';SV3.el.appendChild(el)}
+  const h=`<button data-rko="sq">🪖 분대 지원 <small>${rkoSupN()}</small></button><button data-rko="tk">🛡 전차 지원</button>`;if(el._h!==h){el._h=h;el.innerHTML=h}}
+function rkoSupUse(){const S=rkoS();if(S.supT!==G.turn||(S.sup|0)<=0)return false;S.sup--;RKO.n.sup++;return true}
+function rkoSquad(){if(!IS.on||!rkoSupUse())return false;for(let i=0;i<4;i++)IS.alQ.push({A:{rok:1,n:['지원 분대 하사','지원 분대 병장','지원 분대 상병','지원 분대 일병'][i],r:'지원',id:'rkoS'+i,delay:0,acc:.32,say:i?null:'<b>🪖 국군 지원 분대 도착</b><div>사령부가 보낸 4명이 뒤쪽에서 합류한다.</div>'},t:9+i*.6});RKO.n.squad++;outNote('<b>🪖 분대 지원 요청</b><div>"9초 뒤 도착" — 엄폐하고 버틴다.</div>',2600);return true}
+function rkoTankCall(){if(!IS.on||RKO.tank||!rkoSupUse())return false;const P=FP3.pos;const L=isLive();let cx=0,cz=0;for(const a of L){cx+=a.h.root.position.x;cz+=a.h.root.position.z}if(L.length){cx/=L.length;cz/=L.length}else{cx=P.x+10;cz=P.z}
+  const ba=Math.atan2(P.x-cx,P.z-cz);let sp=null;for(const d of [40,34,46,28,52])for(const da of [0,.4,-.4,.8,-.8]){if(sp)break;const x=P.x+Math.sin(ba+da)*d,z=P.z+Math.cos(ba+da)*d;let ok=false;try{ok=(typeof mvFits!=='function'||mvFits(x,z,ba,3.8,1.9))&&owcFree(x,z,2)}catch(e){}if(ok)sp={x,z}}
+  if(!sp){rkoS().sup++;toast('전차가 들어올 자리가 없다',1600);return false}let car=null;try{car=mvMesh('tank');car.position.set(sp.x,0,sp.z);car.rotation.y=Math.atan2(cx-sp.x,cz-sp.z);OUT.scene.add(car)}catch(e){rkoErr(e);return false}
+  RKO.tank={car,t:0,shots:0,next:5};RKO.n.tank++;outNote('<b>🛡 전차 지원</b><div>뒤쪽 큰길로 전차가 들어온다 — 5초 뒤 주포 사격. 엄폐!</div>',3000);try{SND.tone(70,.8,'sawtooth',.05)}catch(e){}return true}
+function rkoTankStep(dt){const K=RKO.tank;if(!K)return;K.t+=dt;if(!IS.on||K.t>24||K.shots>=3&&K.t>K.next+2){try{K.car.removeFromParent()}catch(e){}RKO.tank=null;return}K.next-=dt;if(K.next>0)return;K.next=3;
+  const L=isLive().filter(a=>!a.perch);if(!L.length)return;const A=K.car.position;let tg=null,bs=1e9;for(const a of L){const q=a.h.root.position;let los=false;try{los=owcLos(A.x,2.4,A.z,q.x,1.2,q.z)}catch(e){}if(!los)continue;const d=Math.hypot(q.x-A.x,q.z-A.z);if(d<bs){bs=d;tg=a}}if(!tg)return;const p=tg.h.root.position.clone();p.y=.6;
+  if(typeof sfqFamNear==='function'&&sfqFamNear(p.x,p.z,12))return;K.shots++;RKO.n.tankShot++;try{K.car.rotation.y=Math.atan2(p.x-A.x,p.z-A.z)}catch(e){}try{FX3.explode(p,{r:4})}catch(e){}try{SND.boom(true,1);sv3Shake(.5)}catch(e){}
+  for(const a of isLive()){const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)<3.5){try{a.hp=0;gunKill({a,h:a.h},'en',{x:Math.sign(q.x-p.x),z:Math.sign(q.z-p.z)},false);RKO.n.tankKill++}catch(e){rkoErr(e)}}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rko]');if(!b)return;e.preventDefault();e.stopPropagation();try{const k=b.dataset.rko;if(k==='sq')rkoSquad();else if(k==='tk')rkoTankCall();rkoSupUI()}catch(x){rkoErr(x)}},true);
+(function(){const st=document.createElement('style');st.textContent=`.rko-sup{position:absolute;right:12px;bottom:118px;z-index:32;display:flex;flex-direction:column;gap:6px}.rko-sup button{font:800 12px/1.2 var(--sans);padding:6px 10px;border-radius:10px;border:1px solid #7fb069;background:rgba(18,32,18,.82);color:#e8f5d8}.rko-sup small{color:#ffd166;margin-left:4px}`;document.head.appendChild(st)})();
+/* ---------- 🚨 기지 습격 ---------- */
+function rkoRaidCan(){try{if(!rkbOn()||!RKB.site||!RKB.g||!RKB.g.parent)return false;if(navigator.webdriver&&!window.__rkoTest)return false;if(typeof IS==='undefined'||IS.on||OUT.drv||OUT.ride||OUT.enc)return false;if(G.flags.rkbRaidT===G.turn||(G.turn|0)<2)return false;const P=FP3.pos;const d=Math.hypot(P.x-RKB.site.x,P.z-RKB.site.z);return d<600&&!rkbIn(P.x,P.z,-8)}catch(e){return false}}
+function rkoGate(){return rkbToW(RKB_L.gate.u,-RKB_D/2-6)}
+EVK.rkbRaid={n:'국군 기지 습격',ico:'🚨',col:'#ff4a3a',combat:1,er:70,
+  w(){return rkoRaidCan()?1.1:0},site(){const g=rkoGate();let q=null;try{q=evNear(g.x,g.z)}catch(e){}q=q||g;return{x:q.x,z:q.z,n:`${RKB_NAME} 정문`}},lim(d){return Math.round(Math.max(90,Math.min(210,50+d/2.6)))},
+  announce(E){G.flags.rkbRaidT=G.turn;E.fk=sfqPick(['merc','kpa','tw']);const F=SFQ_F[E.fk];RKO.n.raid++;E.radio=`<b>🚨 무전 — 국군 기지 습격</b><div>"${F.ico} ${F.n} 6명이 위병소를 친다! 경계병 하나가 쓰러졌다 — 오면 함께 막는다!" 정문(붉은 기둥)까지.</div>`;try{const g=(RKB.ppl||[]).find(p=>p.k==='gate'&&!p.h.dead);if(g){humanDie(g.h,{x:0,z:-1});g.dead=1}}catch(e){}try{rkoFx(()=>mor(-1))}catch(e){}},
+  ready(){return!OUT.drv&&!OUT.ride&&!(typeof IS!=='undefined'&&IS.on)},
+  engage(E){const P=FP3.pos;const g=rkoGate();const S=RKB.site;const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let site=null;try{SFQ.F=owcFlow(P.x,P.z,IS_R)}catch(e){}for(const d of [34,28,40,46,22]){const x=g.x+fx*d,z=g.z+fz*d;let ok=false;try{ok=owcFree(x,z,1)&&owcFD(SFQ.F,x,z)<60000}catch(e){}if(ok){site={x,z,n:'정문 앞'};break}}if(!site)site=sfqSite();if(!site)return false;
+    RKO.raidOn=1;let ok=false;try{ok=sfqStart(E.fk,site,{seed:E.id})}finally{RKO.raidOn=0}if(ok){E.started=1;try{outNote(`<b>🚨 기지 방어 — ${SFQ_F[E.fk].n}</b><div>정문 앞이다. 기지 경계병 · 순찰조와 함께 막는다 — 의무를 먼저 잡는다.</div>`,4200)}catch(e){}}return ok},
+  step(E){if(E.ph!=='act'||!E.started)return;if(typeof IS!=='undefined'&&IS.on&&IS.k==='sfq')return;const win=!!E.win;if(win){RKO.n.raidWin++;try{rkoFx(()=>mor(2));ajtPartsAdd(3)}catch(e){}try{toast('🪖 기지를 지켰다 — 부품 +3',2200)}catch(e){}}evEnd({ok:win,quiet:1,short:win?'기지 방어':'기지 방어 실패'})},
+  miss(E){RKO.n.raidAuto++;const good=Math.random()<.6;try{rkoFx(()=>mor(good?0:-2))}catch(e){}return good?'기지 경비대가 옥상초소와 함께 자력으로 막았다 — 경계병 한 명이 전사했다.':'위병소가 뚫렸다가 겨우 되찾았다 — 경계병 둘이 전사했다. 사령부가 경계 태세를 올린다.'}};
+(function(){const b=window.sfqEnd;if(typeof b!=='function')return;window.sfqEnd=function(Q,r){const t=b.apply(this,arguments);try{const E=EVD.cur;if(E&&E.k==='rkbRaid'){const wipe=!!(r&&r.why==='win')&&Q.ag.every(a=>a.dead||(a.h&&a.h.dead));E.win=wipe}
+    const S=rkoS();if(S.op&&S.op.k==='sfq'&&S.op.turn>=G.turn-1){const wipe=!!(r&&r.why==='win')&&Q.ag.every(a=>a.dead||(a.h&&a.h.dead));if(wipe){S.op=null;RKO.n.op++;try{rkoFx(()=>mor(2));ajtPartsAdd(4)}catch(e){}setTimeout(()=>{try{outNote('<b>🪖 사령관 무전 — 작전 완료</b><div>"특수조 소탕, 잘했네." 부품 +4 · 사기 +2</div>',4200)}catch(e){}},1600)}}}catch(e){rkoErr(e)}return t}})();
+/* 사령관 작전 '특수조 소탕': 다음 특수조가 곧 온다 */
+(function(){const D=EVK.sfq;if(!D)return;const w0=D.w;D.w=function(){const w=w0.apply(this,arguments);try{const S=rkoS();if(w>0&&S.op&&S.op.k==='sfq'&&S.op.turn>=G.turn-1)return w*6}catch(e){}return w}})();
+/* ---------- 본관 표식(278 rkoDo · rkoSub) ---------- */
+function rkoOnce(k){const S=rkoS();return S[k]!==G.turn}
+function rkoSub(c){const S=rkoS();if(c.k==='armory')return rkoOnce('arm')?'탄약 60발 · 턴마다 한 번':'이번 턴엔 받았다';if(c.k==='mess')return rkoOnce('mess')?'사기 +1 · 턴마다 한 번':'이번 턴엔 먹었다';if(c.k==='comm'||c.k==='cdr')return `지원 요청권 ${rkoSupN()}장`;if(c.k==='coy'){let R={};try{R=store.get('sg.rkRange',{})||{}}catch(e){}return R.best?`최고 ${R.best}점 · ${R.g}`:'아직 기록 없음'}return ''}
+function rkoDo(c){const k=c.k;const S=rkoS();
+  if(k==='cdr'){outEncShow({id:'rkb-cdr',cat:'국군 기지 · 사령관실',art:'flag',tone:'',title:'🪖 사령관(소장) — 작전 수령',text:'"새벽별 지휘관, 앉게. 국군이 할 일과 자네가 할 일이 겹치는 곳이 있지. 하나 고르게 — 그리고 시내에서 밀리면 무전하게."',
+    choices:[{t:'🦅 특수조 소탕',s:'다음 특수조가 곧 나타난다 · 전원 무력화하면 부품 +4 · 사기 +2',ok:null,go:()=>{S.op={k:'sfq',turn:G.turn};G.flags.sfqT=null;try{EVD.nextT=Math.min(EVD.nextT||60,25)}catch(e){}return '"정보과가 놈들 무전을 잡았네. 밖에 나가면 곧 붙을 거야."'}},
+      {t:'🛸 드론 정찰 지원',s:'정찰 작전(273) · ★★ 이상 부품 +2',ok:null,need:()=>typeof dopStart==='function',go:()=>{S.op={k:'dop',turn:G.turn};setTimeout(()=>{try{if(!dopStart('scout'))toast('드론을 지금 띄울 수 없다 — 밖에서 다시',2000)}catch(e){rkoErr(e)}},600);return '"하늘에서 먼저 보게. 적이 어디 있는지만 알아도 반은 이긴 거야."'}},
+      {t:'🪖 국군 지원 요청권 2장',s:'이번 턴 · 시내 교전 중 분대 또는 전차',ok:null,go:()=>{S.sup=2;S.supT=G.turn;return '"교전 중에 무전하게. 분대든 전차든 보내 주지."'}},{t:'나중에',ok:null,go:()=>'"언제든 오게."'}]});return true}
+  if(k==='bn'){const raids=RKO.n.raidWin;outEncShow({id:'rkb-bn',cat:'국군 기지 · 대대장실',art:'shield',title:'📋 대대장(중령) — 기지 경계 태세',text:`"옥상초소 둘 · 위병 둘 · 순찰 둘이 상시 경계입니다. 특수조가 오면 위병소부터 노릴 겁니다 — 오시면 함께 막겠습니다." 이번 판 기지 방어 성공 ${raids}회.`,choices:[{t:'알겠다',ok:null,go:()=>'"충성!"'}]});return true}
+  if(k==='coy'){let R={};try{R=store.get('sg.rkRange',{})||{}}catch(e){}outNote(`<b>🎖 중대장 — 사격 기록</b><div>${R.best?`최고 ${R.best}점(${R.g}) · 도전 ${R.n|0}회`:'아직 기록이 없습니다 — 사격장은 연병장 북쪽입니다.'}</div>`,4200);return true}
+  if(k==='armory'){if(!rkoOnce('arm')){toast('이번 턴엔 받았다',1400);return true}S.arm=G.turn;RKO.n.armory++;let got='';try{const L=gunArms().map(a=>ARMS[a.id]).filter(W=>W&&W.am&&W.cat!=='mel'&&W.cat!=='lch');const W=(GUN.eq&&ARMS[GUN.eq]&&ARMS[GUN.eq].am)?ARMS[GUN.eq]:L[0];if(W){gunAmmoAdd(W.am,60);got=`${AMMO[W.am]?AMMO[W.am].n:W.am} 60발`}}catch(e){rkoErr(e)}
+    outNote(`<b>🔫 무기고</b><div>${got?got+'을 받았다.':'맞는 탄약이 없다 — 총부터 구한다.'}</div>`,3000);return true}
+  if(k==='med'){RKO.n.med++;try{const me=M('me');me.hp=Math.max(me.hp,100)}catch(e){}let n=0;try{for(const m of tmLive()){if(m.d.st==='crit'){m.d.st='hurt';m.d.hp=50;m.bleed=null;try{tmLie(m,false)}catch(e){}n++}else if(m.d.st==='hurt'||m.d.hp<100){m.d.st='ok';m.d.hp=100;n++}try{tmTag(m)}catch(e){}}tmUI()}catch(e){}outStat();outNote(`<b>⛑ 의무실</b><div>상처를 소독하고 붕대를 갈았다.${n?` 팀원 ${n}명도 치료했다.`:''}</div>`,3000);return true}
+  if(k==='mess'){if(!rkoOnce('mess')){toast('이번 턴엔 먹었다',1400);return true}S.mess=G.turn;RKO.n.mess++;rkoFx(()=>mor(1));outNote('<b>🍲 식당</b><div>장병들 틈에서 따뜻한 밥을 먹었다. 사기 +1</div>',2800);return true}
+  if(k==='bunk'){if(typeof ajtTime==='function'&&!ajtTime(.5))return true;RKO.n.rest++;try{const me=M('me');me.hp=Math.min(100,me.hp+20)}catch(e){}outStat();outNote('<b>🛏 생활관</b><div>빈 침상에서 30분 눈을 붙였다. 체력 +20</div>',2800);return true}
+  if(k==='intel'){const M0=(typeof sfqMem==='function')?sfqMem():{};const L=Object.keys(M0).filter(x=>M0[x]&&M0[x].n);outNote(`<b>🗂 정보과 — 첩보</b><div>${L.length?L.map(x=>`${SFQ_F[x].ico} ${SFQ_F[x].sh}: ${M0[x].n}번 놓침 — 다음 턴부터 나를 찾아온다`).join(' · '):'놓친 특수조 없음. 출현하면 무전으로 알린다.'}</div>`,5200);return true}
+  if(k==='comm'){outNote(`<b>📻 통신실</b><div>${rkoSupN()?`국군 지원 요청권 ${rkoSupN()}장 — 시내 교전 중 화면 오른쪽 '🪖 분대 지원' · '🛡 전차 지원'.`:'지원 요청권이 없다 — 4층 사령관실에서 받는다.'}</div>`,4200);return true}
+  if(k==='sit'||k==='c2'){const M0=(typeof sfqMem==='function')?sfqMem():{};const L=Object.keys(M0).filter(x=>M0[x]&&M0[x].n);outNote(`<b>📺 상황판</b><div>기지 경계 이상 없음 · 기지 방어 성공 ${RKO.n.raidWin}회 · 놓친 특수조 ${L.length}팀 · 지원 요청권 ${rkoSupN()}장</div>`,4200);return true}
+  return false}
+/* 매 프레임(시내) */
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on){if(RKO.rng&&RKO.rng.on)rkoRngStep(dt||0);if(RKO.tank)rkoTankStep(dt||0);RKO.uiT=(RKO.uiT||0)-(dt||0);if(RKO.uiT<=0){RKO.uiT=.4;rkoSupUI()}}}catch(e){rkoErr(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{if(RKO.rng&&RKO.rng.on)rkoRngEnd(true);RKO.tank=null;RKO.escort=0}catch(e){}return b.apply(this,arguments)}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 기지(v20.62)',`시내의 ${RKB_NAME}(가상) — 지상 4층 본관(1층 행정반 · 상황실 · 의무실 · 식당 / 2층 작전과 · 정보과 · 통신실 · 무기고 / 3층 중대장실 · 회의실 · 생활관 / 4층 대대장실 · 사령관실 · 브리핑실) · 연병장 · 사격장 · 전차 · 군용 트럭 · 옥상초소. 🎯 사격장은 25 · 100 · 200m 기록 도전, 🪖 사령관은 작전과 국군 지원 요청권(교전 중 분대 · 전차)을 준다. 🚚 트럭으로 분대와 출동하고, 전차는 직접 몬다. 기지가 습격받으면 무전이 온다 — 정문으로 가 함께 막는다.`])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
