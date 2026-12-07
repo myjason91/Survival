@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.66';
+const APP_VER='20.67';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -44914,6 +44914,153 @@ try{const st=document.createElement('style');st.textContent=`.mis-panel.stc-pane
 .stc-panel .stc-row{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(201,165,74,.25);border-radius:10px;padding:6px 8px;color:inherit;font:inherit;min-height:44px}
 .stc-panel .stc-row.on{border-color:#e8c77a;background:rgba(201,165,74,.16)}.stc-panel .stc-row .st{color:#ffd88a;font-size:16px;text-align:center}.stc-panel .stc-row .tx{display:grid;gap:1px}.stc-panel .stc-row b{font-size:13px;color:#fff3d6}.stc-panel .stc-row b small{font-size:10px;color:#e8c77a;margin-left:4px}.stc-panel .stc-row small{font-size:10.5px;color:#aab4c8}
 .stc-open #oActs{visibility:hidden}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 284 · v20.67 📋 오늘의 작전 한 줄 · 🔀 대피소 갈림길 — 하루 목표 하나 · 대피소에서 고른 것이 다음 외출 목표로 · 하루 끝 정산 ===================== */
+/* v20.57 진단(사용자 플레이 기록 · 2026-12-06): 지루한 구간 — ③ 하루 목표가 없다(밖 88% 시간 동안 흩어진 체계를 그때그때) · ② 대피소 시간이 선택 없이 흐른다
+   사용자 답(12-06 13:32 "제안부문 전부 개선 부탁드립니다") → v20.57 ①④ · 이번 판 ③ + ②
+   ■ 🔀 대피소 갈림길(단서): 대피소에서 한 일이 다음 외출의 '단서'를 남긴다(셋까지 · 이틀 지나면 사라짐)
+     · 📻 라디오 → 📦 구호품 낙하 · 📱 재난문자(반) → 📦 · 🪖 군인/경찰에게 묻기 → ⚔ 위협 제거 · 🧍 이웃과 이야기(반쯤) · 돕기 → 🧍 이웃 부탁
+     · ♥ 가족 곁에서 이야기(반) → ♥ 가족 부탁 · 배급 줄(셋에 하나) → 🚨 돌발 사건 소문 — 그 행동 알림에 '📋 다음 외출 단서'가 붙는다
+   ■ 📋 오늘의 작전(외출을 시작하면 — 아지트 거점이면 아지트에서): 카드 하나 '오늘은 무엇에 집중할까' — 단서 · 대장 지시 · 늘 있는 일 중 셋 + 목표 없이
+     · 고르면 화면 위 한 줄(📋 … — 방향 · 거리 · 진척) · 지도 · 미니맵 표식 · 해내면 그 자리에서 보상 · 연속 완수 보너스
+     · 📦 구호품 회수(시내 160~420m 공터 · 연기 기둥 · 상자 열기 → 물 3 · 식량 2 · 의약품 1) · ⚔ 위협 제거(적 4명 또는 감염체 20) · 🚨 돌발 사건 하나 해결
+       · 🧺 보급 모으기(물 3 · 식량 2) · 🧍 이웃 부탁(약 2 등 → 건네면 신뢰 · 보조배터리) · ♥ 가족 부탁(해열제 1 · 식량 1 → 사기) · 🎖 대장 지시(진척 하나)
+   ■ 하루 끝 정산: 대피소로 돌아오거나 '🌙 일과 종료'로 외출을 마치면 돌아온 알림에 '📋 오늘의 작전 ✅/❌'(연속 일수) — 못 한 단서는 남는다
+   지킨 선: 가족은 위험한 곳에 가지 않는다(가족 부탁은 물건만) · 아이 없음 · 실존 기관 없음 · 교육용 모드에서는 싸움 목표를 빼고 · 끄기: 설정 '오늘의 작전(v20.67)' · 자동 점검(webdriver)은 __tdoTest일 때만 */
+const TDO={err:0,pend:0,pendT:0,chipT:0,chkT:0,grant:0,added:null,sc:null,crate:null,puff:[],z0:null,n:{lead:0,card:0,pick:0,skip:0,done:0,miss:0,crate:0,settle:0,chip:0}};
+const TDO_K={crate:{ic:'📦',n:'구호품 회수'},fight:{ic:'⚔',n:'위협 제거'},event:{ic:'🚨',n:'돌발 사건 해결'},gather:{ic:'🧺',n:'보급 모으기'},neigh:{ic:'🧍',n:'이웃 부탁'},fam:{ic:'♥',n:'가족 부탁'},order:{ic:'🎖',n:'대장 지시'}};
+const TDO_RN={water:['물','L'],food:['식량',''],meds:['의약품',''],power:['전력','%']};
+function tdoErr(e){TDO.err++;if(TDO.err<6)try{console.error('[284]',e)}catch(x){}}
+function tdoOn(){try{if(navigator.webdriver&&!window.__tdoTest)return false;return store.get('sg.tdo',true)!==false}catch(e){return false}}
+function tdoEdu(){try{return typeof eduOn==='function'&&eduOn()}catch(e){return false}}
+function tdoS(){try{if(!G)return null;let S=G.tdo;if(!S||typeof S!=='object'||S.v!==1)S=G.tdo={v:1,leads:[],cur:null,hist:[],streak:0,seq:0,last:-1};if(!Array.isArray(S.leads))S.leads=[];if(!Array.isArray(S.hist))S.hist=[];return S}catch(e){return null}}
+function tdoReqTxt(q){return Object.keys(q||{}).map(k=>`${(TDO_RN[k]||[k])[0]} ${q[k]}${(TDO_RN[k]||['',''])[1]}`).join(' · ')}
+function tdoKid(){try{return typeof hasKid==='function'&&hasKid()}catch(e){return false}}
+/* ---------- 🔀 단서(대피소에서 한 일 → 다음 외출) ---------- */
+function tdoLeadDef(k,v){if(k==='crate')return v==='phone'?{src:'📱 재난 문자',from:'📱 재난 문자로 받은 것',say:'"[재난 문자] 오늘 시내 공터에 구호품 투하 — 주황 연기 신호를 확인하십시오."'}:{src:'📻 라디오',from:'📻 라디오에서 들은 것',say:'"오늘 시내 공터에 구호품 상자를 떨어뜨립니다 — 주황 연기를 따라가십시오."'};
+  if(k==='fight')return v==='police'?{src:'👮 경찰',from:'👮 경찰에게 들은 것',say:'"시내에 무장 괴한이 늘었어요. 넷만 제압해 주시면 순찰이 한결 낫겠습니다."'}:{src:'🪖 군인',from:'🪖 군인에게 들은 것',say:'"시내에 무장 괴한이 늘었습니다. 넷만 제압해 주시면 길이 트입니다."'};
+  if(k==='event')return {src:'🗣 배급 줄',from:'🗣 배급 줄에서 들은 소문',say:'"시내에 사고가 잦대요 — 누가 좀 나서 줬으면."'};
+  if(k==='neigh'){const q=[{meds:2},{food:2},{water:3}][Math.floor(Math.random()*3)];return {src:'🧍 이웃',from:'🧍 이웃의 부탁',say:q.meds?'"약 두 통만 구해 줄 수 있어요? 꼭 갚을게요."':q.food?'"아이 먹일 게 떨어졌어요… 식량 둘만요."':'"물이 바닥났어요. 3리터만 부탁해요."',req:q}}
+  if(k==='fam')return {src:'♥ 가족',from:'♥ 가족의 부탁',say:tdoKid()?'"아이 열이 조금 있어 — 해열제 하나랑 먹을 것 좀 구해 와 줄래?"':'"상비약이 떨어졌어 — 약 하나랑 먹을 것 좀 구해 와 줄래?"',req:{meds:1,food:1}};
+  return null}
+function tdoAddLead(k,v){const S=tdoS();if(!S||!tdoOn())return null;if(tdoEdu()&&(k==='fight'||k==='event'))return null;S.leads=S.leads.filter(l=>(G.turn|0)-(l.turn|0)<8);if(S.leads.some(l=>l.k===k))return null;
+  const D=tdoLeadDef(k,v);if(!D)return null;const L={id:++S.seq,k,src:D.src,from:D.from,say:D.say,req:D.req||null,turn:G.turn|0};S.leads.unshift(L);if(S.leads.length>3)S.leads.length=3;TDO.n.lead++;return L}
+function tdoLeadTxt(L){const K=TDO_K[L.k];return `📋 다음 외출 단서 — ${K.ic} ${K.n}${L.req?`(${tdoReqTxt(L.req)})`:''} · 밖으로 나갈 때 오늘의 작전으로 고를 수 있다`}
+/* 자유 행동 알림 아래에 붙는 단서 상자(알림 글씨 굵기 규칙 — .fr-note b는 줄을 바꾸므로 span) */
+function tdoLeadBox(L){const K=TDO_K[L.k];return `<div class="tdo-lead"><span class="tdo-q">${L.src} — ${L.say}</span><span class="tdo-k">📋 다음 외출 단서 — ${K.ic} ${K.n}${L.req?`(${tdoReqTxt(L.req)})`:''}</span> · 밖으로 나갈 때 오늘의 작전으로 고를 수 있다</div>`}
+/* 카드 화면(턴 카드)에서는 결과 글에 이어 붙이고, 자유 행동(freeDo) 안이면 상자로 따로 붙인다 */
+(function(){const b=window.doAction;if(typeof b!=='function')return;window.doAction=function(id){let t=b.apply(this,arguments);try{if(tdoOn()&&G&&G.phase!=='prep'){let L=null;
+  if(id==='radio')L=tdoAddLead('crate');else if(id==='phone'&&Math.random()<.5)L=tdoAddLead('crate','phone');else if(id==='care'&&Math.random()<.5)L=tdoAddLead('fam');else if(id==='help'&&Math.random()<.4)L=tdoAddLead('neigh');
+  if(L){if(TDO.inFree)TDO.added=L;else if(typeof t==='string')t+=` — ${L.src}: ${L.say} (${tdoLeadTxt(L)})`}}}catch(e){tdoErr(e)}return t}})();
+(function(){const b=window.freeTalk;if(typeof b!=='function')return;window.freeTalk=function(a){const t=b.apply(this,arguments);try{if(tdoOn()&&a&&a.kind!=='kid'&&Math.random()<.45){const L=tdoAddLead('neigh');if(L)TDO.added=L}}catch(e){tdoErr(e)}return t}})();
+(function(){const b=window.freeDo;if(typeof b!=='function')return;window.freeDo=function(c){TDO.added=null;const was=typeof FREE!=='undefined'&&!!FREE.busy;TDO.inFree=1;let r;try{r=b.apply(this,arguments)}finally{TDO.inFree=0}
+  try{const ran=!was&&typeof FREE!=='undefined'&&!!FREE.busy;let L=TDO.added;if(!L&&ran&&tdoOn()&&c){if(c.k==='ask')L=tdoAddLead('fight',c.a&&c.a.kind==='police'?'police':'');else if(c.k==='relief'&&Math.random()<.35)L=tdoAddLead('event')}
+    if(L){const n=document.getElementById('frNote');if(n&&!n.hidden){const h=n.innerHTML;if(h.indexOf('tdo-lead')<0){const add=tdoLeadBox(L);const i=h.lastIndexOf('<small>');freeNote(i>=0?h.slice(0,i)+add+h.slice(i):h+add,6400)}}}}catch(e){tdoErr(e)}TDO.added=null;return r}})();
+/* ---------- 📋 고를 거리 ---------- */
+function tdoOrder(){try{if(typeof q13S!=='function'||!G)return null;const S=q13S();const gwd=typeof gwS==='function'&&gwS()?gwS().dlg||{}:{};const o=(S.ord||[]).filter(x=>x.st==='on'&&!gwd[x.seq]).sort((a,b)=>(a.dl|0)-(b.dl|0))[0];if(!o)return null;const D=q13Def(o.id);return D?{o,D}:null}catch(e){return null}}
+function tdoOpts(){const S=tdoS();const L=[];const used=new Set();const edu=tdoEdu();
+  for(const l of (S.leads||[]).filter(l=>(G.turn|0)-(l.turn|0)<8)){if(L.length>=2)break;if(used.has(l.k))continue;used.add(l.k);L.push({k:l.k,lead:l.id,src:l.src,from:l.from,miss:l.miss|0,req:l.req})}
+  /* 🎖 대장 지시: 오늘 몫 = 지시 목표의 1/5(남은 만큼까지 · 최소 1) — 감염체 150이면 30 */
+  const od=tdoOrder();if(od&&L.length<3&&!used.has('order')){used.add('order');let need=1;try{const g=od.D.g|0;need=Math.max(1,Math.min(Math.ceil(g/5),g-q13Prog(od.o)))}catch(e){need=1}L.push({k:'order',src:'🎖 대장실',oseq:od.o.seq,ot:od.D.t,oic:od.D.ic,od:od.D.d,need})}
+  for(const k of (edu?['crate','gather']:['crate','fight','event','gather'])){if(L.length>=3)break;if(used.has(k))continue;used.add(k);L.push({k,src:'늘 있는 일',req:k==='gather'?{water:3,food:2}:null})}
+  return L.slice(0,3)}
+function tdoDesc(o){const k=o.k;if(k==='crate')return '시내 공터에 떨어진 상자 — 주황 연기를 따라가 연다 · 물 3 · 식량 2 · 의약품 1';if(k==='fight')return '적 4명 제압(또는 감염체 20) · 부품 2 · 사기 +2';if(k==='event')return '시내 돌발 사건 하나를 해결 · 신뢰 +2 · 사기 +3';
+  if(k==='gather')return `${tdoReqTxt(o.req)} 모으기 · 다 모으면 의약품 1 · 사기 +2`;if(k==='neigh')return `${tdoReqTxt(o.req)} 구해서 건넨다 · 신뢰 +3 · 사기 +2 · 보조배터리(전력 +15)`;if(k==='fam')return `${tdoReqTxt(o.req)} 구해 온다 · 가족 사기 +8`;
+  if(k==='order')return `${String(o.od||`${o.oic||'🎖'} ${o.ot||'지시'}`).replace(/[.。]\s*$/,'')} — 오늘 몫 ${o.need||1} · 부품 1 · 사기 +2`;return ''}
+/* ---------- 카드(외출을 시작할 때 — 아지트 거점이면 아지트에서) ---------- */
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(o){const r=b.apply(this,arguments);try{TDO.pend=0;TDO.sc=null;TDO.crate=null;TDO.prevH='';TDO.doneOut=0;TDO.retFix=false;if(tdoOn()&&OUT.on){const S=tdoS();if(S){const C=S.cur;if(C&&C.turn!==(G.turn|0)&&C.k!=='none'){const K=TDO_K[C.k];if(!C.settled){if(C.done)C.settled=1;else tdoSettle(false,true)}TDO.prevH=`지난 작전 ${C.done?'✅':'❌'} ${K.ic} ${K.n}${C.done?'':C.lead?' — 단서는 남았다':''}.`}if(!S.cur||S.cur.turn!==(G.turn|0)){S.cur=null;TDO.pend=1;TDO.pendT=0;TDO.scr=''}else tdoBase()}}}catch(e){tdoErr(e)}return r};/* 안쪽 고리(아지트 거점의 지하통로 조건 등)를 점검이 따라갈 수 있게 */window.startOutside.__base=b})();
+function tdoCanCard(){try{if(!OUT.on||OUT.enc||OUT.busy||OUT.ending||OUT.mapOpen)return false;if(typeof IS!=='undefined'&&IS.on)return false;if(typeof OWC!=='undefined'&&OWC.on)return false;if(typeof HMB!=='undefined'&&HMB.pend)return false;if(document.getElementById('orgChip')||document.getElementById('orgOv'))return false;/* 다른 판(계급 · 아지트 안내 · 임무 등)이 열려 있으면 닫힐 때까지 기다린다 */if((SV3.el&&SV3.el.querySelector('.mis-panel'))||document.getElementById('ov')||document.getElementById('dfPanel'))return false;/* 잠깐 뜨는 안내(토스트)가 카드에 가리지 않게 — 처음 12초 동안만 기다린다 */if(TDO.pendT<12){const t=document.getElementById('toast');if(t&&!t.hidden)return false}
+  const here=UI.screen==='outside'||(typeof DSB!=='undefined'&&DSB.on);if(!here||!document.getElementById('oEnc'))return false;if(typeof SFQ!=='undefined'&&SFQ.sq)return false;return true}catch(e){return false}}
+function tdoCard(){const el=document.getElementById('oEnc');const S=tdoS();if(!el||!S)return false;const L=tdoOpts();TDO.opts=L;TDO.n.card++;
+  OUT.enc={id:'tdo-card',cat:'오늘의 작전',title:'오늘은 무엇에 집중할까',noLog:1};FP3.lock=true;FP3.mv.x=FP3.mv.y=0;let when='';try{when=`${dayOf(G.turn|0)}일차 ${clockAt(G.turn|0)}`}catch(e){}
+  const btn=(o,i)=>{const K=TDO_K[o.k];const fr=o.k==='order'?'':(o.from||(o.src&&o.src!=='늘 있는 일'?o.src:''));const src=fr?`<em>${fr}${o.miss?' · 지난번에 못 한 일':''}</em> · `:'';return `<button class="choice" data-g3="tdogo" data-v="${i}"><span class="k">${'ABC'[i]}</span><span class="ct"><b>${K.ic} ${K.n}${o.k==='order'&&o.ot?` — ${o.ot}`:''}</b><small>${src}${tdoDesc(o)}</small></span></button>`};
+  el.hidden=false;el.innerHTML=`<div class="sheet tdo-card"><div class="lead"><div class="badge green">${ic('clock')}</div><div><div class="eyebrow">오늘의 작전 · ${when}${OUT.timed?` · 외출 ${(Math.floor(OUT.h*2)/2).toFixed(1)}시간`:''}${S.streak>0?` · 연속 ${S.streak}번`:''}</div><h2>📋 오늘은 무엇에 집중할까</h2></div></div>
+    <p>${TDO.prevH?TDO.prevH+' ':''}하나를 고르면 화면 위에 한 줄로 남는다 — 해내면 그 자리에서 보상, 돌아올 때 정산한다.${S.leads.length?' 대피소에서 들은 단서가 먼저 나온다.':''}</p>
+    <div class="choices">${L.map(btn).join('')}<button class="choice" data-g3="tdogo" data-v="no"><span class="k">✕</span><span class="ct"><b>목표 없이 나간다</b><small>단서는 남는다 · 다음 외출에 다시 고른다</small></span></button></div></div>`;return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3=tdogo]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.getElementById('oEnc');if(el){el.hidden=true;el.innerHTML=''}OUT.enc=null;FP3.lock=false;
+  try{const v=b.dataset.v;if(v==='no'){TDO.n.skip++;const S=tdoS();if(S)S.cur={k:'none',turn:G.turn|0,done:0};tdoChip('');return}tdoPick((TDO.opts||[])[+v])}catch(x){tdoErr(x)}},true);
+function tdoPick(o){const S=tdoS();if(!S||!o)return false;const cur={k:o.k,turn:G.turn|0,lead:o.lead||0,src:o.src||'',from:o.from||'',req:o.req||null,need:0,prog:0,done:0,got:{},t0:G.turn|0};
+  if(o.k==='fight'){cur.need=4;cur.zb0=null}else if(o.k==='event')cur.need=1;else if(o.k==='order'){cur.oseq=o.oseq;cur.ot=o.ot;cur.oic=o.oic;try{const q=q13S().ord.find(x=>x.seq===o.oseq);cur.base=q?q13Prog(q):0}catch(e){cur.base=0}cur.need=o.need||1}
+  if(o.lead)S.leads=S.leads.filter(l=>l.id!==o.lead);S.cur=cur;TDO.n.pick++;tdoBase();try{save()}catch(e){}const K=TDO_K[o.k];
+  try{outNote(`<b>📋 오늘의 작전 — ${K.ic} ${K.n}</b><div>${tdoDesc(o)}. 화면 위 한 줄을 따라간다.</div>`,3600)}catch(e){}TDO.chipT=0;return true}
+function tdoBase(){const C=tdoS()&&tdoS().cur;if(!C)return;try{if(C.k==='fight'&&C.zb0==null)C.zb0=(typeof zbS==='function'?zbS().k|0:0)}catch(e){}}
+/* ---------- 📦 구호품: 시내 공터 · 연기 기둥 ---------- */
+function tdoTown(){try{return OUT.on&&UI.screen==='outside'&&!!OUT.scene&&SV3.scene===OUT.scene&&!(typeof ANX!=='undefined'&&ANX.on)}catch(e){return false}}
+function tdoCratePt(C){if(C.pt)return C.pt;if(!tdoTown())return null;let s=null;try{s=evPickSite(null,160,420)||evPickSite(null,110,520)}catch(e){s=null}if(!s)return null;C.pt={x:+s.x.toFixed(1),z:+s.z.toFixed(1)};try{save()}catch(e){}return C.pt}
+function tdoCrateMk(C){if(!C||C.k!=='crate'||C.done||!tdoTown())return;const pt=tdoCratePt(C);if(!pt)return;if(TDO.sc===OUT.scene&&TDO.crate&&TDO.crate.parent)return;TDO.sc=OUT.scene;TDO.n.crate++;
+  const g=new T.Group();g.position.set(pt.x,0,pt.z);g.rotation.y=.6;const ol=mat('#5d6241',{r:.9}),dk=mat('#2c2e24',{r:.8}),cl=mat('#e9e4d8',{r:.95,side:T.DoubleSide}),og=mat('#d8742c',{r:.9,side:T.DoubleSide});
+  MM(GG.box(1.0,.62,.7),ol,0,.31,0,{p:g});for(const x of [-.32,.32])MM(GG.box(.06,.64,.72),dk,x,.31,0,{p:g,cast:false});MM(GG.box(1.02,.06,.72),dk,0,.6,0,{p:g,cast:false});
+  /* 낙하산 천(땅에 펼쳐진) */const cv=new T.Mesh(new T.SphereGeometry(1.25,14,6,0,Math.PI*2,0,Math.PI/2.6),cl);cv.scale.set(1,.22,1);cv.position.set(-1.9,.02,.6);g.add(cv);const st=new T.Mesh(new T.SphereGeometry(1.27,14,6,0,Math.PI*2,0,Math.PI/8),og);st.scale.set(1,.24,1);st.position.set(-1.9,.03,.6);g.add(st);
+  OUT.scene.add(g);TDO.crate=g;TDO.puff=[];/* 신호 연기(주황) — 건물 너머 멀리서도 보이게 높이 55m까지 바람에 비스듬히 · 안개에 묻히지 않게 */const pt0=typeof puffTex==='function'?puffTex():null;if(pt0)for(let i=0;i<12;i++){const s=new T.Sprite(new T.SpriteMaterial({map:pt0,color:'#ff6a1a',transparent:true,depthWrite:false,opacity:.7,fog:false}));s.position.set(0,.8+i*4.5,0);s.scale.setScalar(1.5+i*1.4);g.add(s);TDO.puff.push({s,ph:i/12})}}
+function tdoCrateDrop(){try{if(TDO.crate)TDO.crate.removeFromParent()}catch(e){}TDO.crate=null;TDO.puff=[]}
+function tdoDir(pt){try{const p=FP3.pos;const d=Math.round(Math.hypot(pt.x-p.x,pt.z-p.z));const a=Math.atan2(pt.x-p.x,-(pt.z-p.z));const dir=['북','북동','동','남동','남','남서','서','북서'][((Math.round(a/(Math.PI/4))%8)+8)%8];return `${dir} ${d}m`}catch(e){return ''}}
+/* ---------- 진척 ---------- */
+function tdoNear(C,r){try{return !!C.pt&&tdoTown()&&Math.hypot(FP3.pos.x-C.pt.x,FP3.pos.z-C.pt.z)<r}catch(e){return false}}
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{const S=tdoOn()&&tdoS();const C=S&&S.cur;if(C&&C.k==='crate'&&!C.done&&tdoNear(C,3.2)&&Array.isArray(L))L.push({id:'tdocrate',k:'tdocrate',x:C.pt.x,z:C.pt.z,r:3.2,g:'📦',n:'구호품 상자 열기',s:'오늘의 작전 — 물 · 식량 · 의약품',h:0})}catch(e){tdoErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='tdocrate'){try{if(OUT.busy||OUT.enc)return;const C=tdoS().cur;if(C&&C.k==='crate'&&!C.done){try{OUT.me&&OUT.me.setPose&&OUT.me.setPose('crouch')}catch(e){}tdoDone(C)}}catch(e){tdoErr(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.res;if(typeof b!=='function')return;window.res=function(k,n){const v0=G&&G.res?G.res[k]:0;const r=b.apply(this,arguments);try{if(!TDO.grant&&n>0&&OUT.on&&tdoOn()){const C=tdoS().cur;if(C&&!C.done&&C.req&&C.req[k]!=null&&(C.k==='gather'||C.k==='neigh'||C.k==='fam')){const d=Math.max(0,G.res[k]-v0);if(d>0){C.got[k]=Math.round(((C.got[k]||0)+d)*10)/10;if(Object.keys(C.req).every(q=>(C.got[q]||0)>=C.req[q]))setTimeout(()=>{try{if(!C.done)tdoDone(C)}catch(e){tdoErr(e)}},60);TDO.chipT=0}}}}catch(e){tdoErr(e)}return r}})();
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const r=b.apply(this,arguments);try{if(tdoOn()&&(why==='win'||why==='fled')){const C=tdoS().cur;const R=typeof IS!=='undefined'?IS.res:null;if(C&&C.k==='fight'&&!C.done&&R&&R.st){C.prog+=(R.st.kills|0)+(R.st.tk|0);TDO.chipT=0;if(C.prog>=C.need)setTimeout(()=>{try{if(!C.done)tdoDone(C)}catch(e){tdoErr(e)}},900)}}}catch(e){tdoErr(e)}return r}})();
+(function(){const b=window.owcEnd;if(typeof b!=='function')return;window.owcEnd=function(win){const was=typeof OWC!=='undefined'&&OWC.on&&!OWC.done;const r=b.apply(this,arguments);try{if(was&&win&&tdoOn()){const C=tdoS().cur;if(C&&C.k==='fight'&&!C.done){C.prog+=3;TDO.chipT=0;if(C.prog>=C.need)setTimeout(()=>{try{if(!C.done)tdoDone(C)}catch(e){tdoErr(e)}},900)}}}catch(e){tdoErr(e)}return r}})();
+(function(){const b=window.evEnd;if(typeof b!=='function')return;window.evEnd=function(o){const r=b.apply(this,arguments);try{if(o&&o.ok&&tdoOn()){const C=tdoS().cur;if(C&&C.k==='event'&&!C.done){C.prog=1;setTimeout(()=>{try{if(!C.done)tdoDone(C)}catch(e){tdoErr(e)}},1200)}}}catch(e){tdoErr(e)}return r}})();
+function tdoCheck(){const S=tdoS();const C=S&&S.cur;if(!C||C.done)return;
+  if(C.k==='fight'&&C.zb0!=null){const z=(typeof zbS==='function'?zbS().k|0:0)-C.zb0;C.zbN=Math.max(0,z);if(C.zbN>=20&&!C.done)tdoDone(C)}
+  else if(C.k==='order'){try{const q=q13S().ord.find(x=>x.seq===C.oseq);if(!q)return;const p=q13Prog(q);const np=Math.max(0,p-(C.base|0));if(np!==C.prog){C.prog=np;TDO.chipT=0}if(C.prog>=(C.need||1)||q.st==='done'||q.st==='paid')tdoDone(C)}catch(e){}}}
+/* ---------- 완수 · 보상 ---------- */
+function tdoDone(C){const S=tdoS();if(!S||!C||C.done||S.cur!==C)return false;C.done=1;TDO.n.done++;if(OUT.on)TDO.doneOut=1;const K=TDO_K[C.k];FX=[];TDO.grant=1;let extra='';let mm=0;
+  try{if(C.k==='crate'){res('water',3);res('food',2);res('meds',1);extra='낙하산 끈을 끊고 상자를 열었다 — 군 보급품이다.';tdoCrateDrop()}
+    else if(C.k==='fight'){try{if(typeof ajtPartsAdd==='function'){ajtPartsAdd(2);FX.push({l:'부품',n:2,u:''})}}catch(e){}mm+=2;extra=C.zbN>=20?'감염체 스물을 줄였다 — 시내가 조금 조용해졌다.':'무장 괴한 넷을 제압했다 — 골목이 조금 숨을 쉰다.'}
+    else if(C.k==='event'){trust(2);mm+=3;extra='사건을 수습했다. 사람들이 이름 대신 "그 사람"이라고 부르기 시작했다.'}
+    else if(C.k==='gather'){res('meds',1);mm+=2;extra='오늘 몫의 보급을 다 모았다.'}
+    else if(C.k==='neigh'){for(const k in C.req)res(k,-C.req[k]);trust(3);mm+=2;res('power',15);extra='부탁한 이웃에게 건넸다 — "고마워요, 정말로." 보답으로 보조배터리를 받았다.'}
+    else if(C.k==='fam'){mm+=8;extra=tdoKid()?'해열제를 챙겼다. 돌아가면 아이 이마부터 짚어 봐야겠다.':'약과 먹을 것을 챙겼다. 가족이 한시름 놓겠다.'}
+    else if(C.k==='order'){try{if(typeof ajtPartsAdd==='function'){ajtPartsAdd(1);FX.push({l:'부품',n:1,u:''})}}catch(e){}mm+=2;extra=`대장 지시 '${C.ot||''}' — 오늘 몫을 해냈다. 지시를 끝까지 마치면 대장실 보상은 따로.`}
+    const st=(S.streak|0)+1;S.streak=st;S.last=G.turn|0;const sb=st>=2?Math.min(3,st-1):0;if(mm+sb)mor(mm+sb)}catch(e){tdoErr(e)}finally{TDO.grant=0}
+  const fx=FX.slice();try{OUT.fx.push(...fx)}catch(e){}S.hist.unshift({turn:G.turn|0,k:C.k,ok:1});if(S.hist.length>20)S.hist.length=20;try{save()}catch(e){}try{outStat()}catch(e){}
+  try{outNote(`<b>✅ 오늘의 작전 완수 — ${K.ic} ${K.n}</b><div>${extra}${S.streak>=2?` · 연속 ${S.streak}번(사기 +${Math.min(3,S.streak-1)})`:''}</div>${typeof fxChips==='function'?fxChips(fx):''}`,6200)}catch(e){}try{SND.tone(660,.12,'sine',.05);setTimeout(()=>{try{SND.tone(880,.14,'sine',.05)}catch(x){}},130)}catch(e){}
+  TDO.chipT=0;TDO.doneT=6;return true}
+/* ---------- 하루 끝 정산 ---------- */
+function tdoSettle(applyNote,quiet){const S=tdoS();const C=S&&S.cur;if(!C||C.k==='none'||C.settled)return null;C.settled=1;TDO.n.settle++;const K=TDO_K[C.k];
+  if(!C.done){TDO.n.miss++;S.hist.unshift({turn:C.turn|0,k:C.k,ok:0});if(S.hist.length>20)S.hist.length=20;S.streak=0;if(C.lead&&!S.leads.some(l=>l.k===C.k)){S.leads.unshift({id:++S.seq,k:C.k,src:C.src,from:C.from||'',miss:1,say:'(지난번에 못 한 일)',req:C.req,turn:C.turn|0});if(S.leads.length>3)S.leads.length=3}}
+  const h=C.done?`<div class="tdo-settle ok"><span class="tdo-k">📋 오늘의 작전 ✅ ${K.ic} ${K.n}</span>${S.streak>=2?` · 연속 ${S.streak}번`:''}</div>`:`<div class="tdo-settle no"><span class="tdo-k">📋 오늘의 작전 ❌ ${K.ic} ${K.n}</span> — ${C.lead?'단서는 남는다(이틀까지)':'다음 외출에 다시 고른다'}</div>`;
+  if(applyNote)TDO.settleH=h;try{save()}catch(e){}return h}
+/* 이번 외출에서 작전을 해냈으면 '둘러봤지만 별다른 수확은 없었다'(줍거나 데려온 것만 세는 기본 요약)를 고쳐 쓴다 — 보상 칩과 어긋나지 않게 */
+const TDO_NOGAIN='둘러봤지만 별다른 수확은 없었다.',TDO_GAIN='오늘의 작전을 해내고 돌아왔다.';
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(why){let h=null;const dn=!!TDO.doneOut;TDO.doneOut=0;try{if(OUT.on&&tdoOn()){const C=tdoS()&&tdoS().cur;const ends=OUT.mode==='card'||!OUT.timed||OUT.h<=.5||why==='dead';if(C&&C.k!=='none'&&!C.done&&!ends&&!C.settled){const K=TDO_K[C.k];TDO.settleH=`<div class="tdo-settle"><span class="tdo-k">📋 오늘의 작전 — ${K.ic} ${K.n} 진행 중</span> · 남은 시간에 다시 나가면 이어진다</div>`;h=TDO.settleH}else h=tdoSettle(true)}}catch(e){tdoErr(e)}tdoChip('');tdoCrateDrop();TDO.pend=0;TDO.retFix=dn&&OUT.on;const r=b.apply(this,arguments);
+  try{if(G&&G.cur&&G.step==='actres'&&typeof G.cur.at==='string'){if(TDO.retFix){G.cur.at=G.cur.at.replace(TDO_NOGAIN,TDO_GAIN);TDO.retFix=false}if(h){G.cur.at+=' '+h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();TDO.settleH=null}try{render()}catch(e){}}}catch(e){tdoErr(e)}return r}})();
+(function(){const b=window.freeNote;if(typeof b!=='function')return;window.freeNote=function(html,ms){try{if(typeof html==='string'&&/대피소로 돌아왔다/.test(html)){if(TDO.retFix){html=html.replace(TDO_NOGAIN,TDO_GAIN);TDO.retFix=false}if(TDO.settleH){const i=html.lastIndexOf('<small>');html=i>=0?html.slice(0,i)+TDO.settleH+html.slice(i):html+TDO.settleH;TDO.settleH=null;ms=Math.max(ms||0,7200)}}}catch(e){tdoErr(e)}return b.call(this,html,ms)}})();
+/* ---------- 화면 위 한 줄 ---------- */
+function tdoChip(h){let e=document.getElementById('tdoChip');if(!h){if(e)e.remove();return}if(typeof SV3==='undefined'||!SV3.el)return;if(!e||e.parentNode!==SV3.el){if(e)e.remove();e=document.createElement('div');e.id='tdoChip';e.className='tdo-chip';SV3.el.appendChild(e)}
+  if(e._h!==h){e._h=h;e.innerHTML=h;TDO.n.chip++}tdoChipPos(e)}
+/* 위쪽 가운데를 같이 쓰는 것(유래 칩 · 임무 · 협동 띠 · 처음 나왔을 때 안내 글)과 가로로 겹치면 그 아래로 비켜 선다 */
+function tdoChipPos(e){try{const host=SV3.el.getBoundingClientRect();const r=e.getBoundingClientRect();let top=80;
+  for(const o of SV3.el.querySelectorAll('#orgChip,.mis-hud,.mx-hud,.sv3-hint')){if(o===e||o.hidden||o.classList.contains('out')||o.classList.contains('docked'))continue;const cs=getComputedStyle(o);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)continue;
+    const q=o.getBoundingClientRect();if(q.width<4||q.height<4||q.top-host.top>160||q.bottom-host.top<60)continue;if(q.right<r.left-6||q.left>r.right+6)continue;top=Math.max(top,Math.round(q.bottom-host.top+5))}
+  if(e._top!==top){e._top=top;e.style.top=top+'px'}}catch(x){}}
+function tdoChipTxt(){const S=tdoS();const C=S&&S.cur;if(!C||C.k==='none')return '';const K=TDO_K[C.k];
+  if(C.done)return TDO.doneT>0?`✅ 오늘의 작전 완수 — ${K.ic} ${K.n}`:'';let tail='';
+  if(C.k==='crate'){if(tdoTown()&&C.pt)tail=`<b>${tdoDir(C.pt)}</b> · 주황 연기를 따라간다`;else tail=typeof DSB!=='undefined'&&DSB.on?'시내 — 아지트를 나가서':'시내 공터'}
+  else if(C.k==='fight')tail=`<b>${Math.min(C.need,C.prog)}/${C.need}</b>${C.zbN?` · 감염체 ${C.zbN}/20`:''}`;else if(C.k==='event')tail='시내에서 벌어지는 돌발 사건 하나';
+  else if(C.k==='gather'||C.k==='neigh'||C.k==='fam')tail=Object.keys(C.req||{}).map(k=>`${(TDO_RN[k]||[k])[0]} <b>${Math.min(C.req[k],C.got[k]||0)}/${C.req[k]}</b>`).join(' · ');
+  else if(C.k==='order')tail=`${C.oic||''} ${C.ot||''} <b>${Math.min(C.need||1,C.prog|0)}/${C.need||1}</b>`;return `📋 오늘의 작전 · ${K.ic} ${K.n} — ${tail}`}
+/* ---------- 매 프레임(시내 · 아지트) ---------- */
+function tdoTick(dt){if(!tdoOn()||!OUT.on){if(document.getElementById('tdoChip'))tdoChip('');return}const S=tdoS();if(!S)return;
+  if(TDO.pend){const scr=UI.screen+(typeof DSB!=='undefined'&&DSB.on?':dsb':'');if(scr!==TDO.scr){TDO.scr=scr;TDO.pendT=0}TDO.pendT+=dt;if(TDO.pendT>2.2&&tdoCanCard()){TDO.pend=0;tdoCard()}else if(TDO.pendT>60)TDO.pend=0}
+  const C=S.cur;if(C&&C.k==='crate'&&!C.done){tdoCrateMk(C);if(TDO.crate&&TDO.puff.length){const t=(performance.now()/1000);for(const P of TDO.puff){const u=(t*.06+P.ph)%1;P.s.position.set(u*u*14,.7+55*Math.pow(u,1.6),u*u*3);P.s.scale.setScalar(1.6+u*21);P.s.material.opacity=.92*Math.min(1,u*30)*Math.pow(1-u,.9)}}}
+  TDO.chkT-=dt;if(TDO.chkT<=0){TDO.chkT=1;try{tdoCheck()}catch(e){tdoErr(e)}}if(TDO.doneT>0)TDO.doneT-=dt;
+  TDO.chipT-=dt;if(TDO.chipT<=0){TDO.chipT=.4;const busy=OUT.enc&&OUT.enc.id==='tdo-card';tdoChip(busy?'':tdoChipTxt())}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{tdoTick(dt||0)}catch(e){tdoErr(e)}return r}})();
+(function(){const b=window.dsbStep;if(typeof b!=='function')return;window.dsbStep=function(dt){const r=b.apply(this,arguments);try{if(typeof DSB!=='undefined'&&DSB.on)tdoTick(dt||0)}catch(e){tdoErr(e)}return r}})();
+/* 지도 · 미니맵 표식(구호품) */
+(function(){const b=window.tjMarkers;if(typeof b!=='function')return;window.tjMarkers=function(x,toS,scale){const r=b.apply(this,arguments);try{if(tdoOn()){const C=tdoS()&&tdoS().cur;if(C&&C.k==='crate'&&!C.done&&C.pt){const [sx,sy]=toS(C.pt.x,C.pt.z);const s=6.5*scale;x.fillStyle='#d8742c';x.strokeStyle='#0a0c10';x.lineWidth=1.4*scale;x.fillRect(sx-s/2,sy-s/2,s,s);x.strokeRect(sx-s/2,sy-s/2,s,s);x.beginPath();x.moveTo(sx-s/2,sy);x.lineTo(sx+s/2,sy);x.stroke()}}}catch(e){}return r}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="tdo"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('tdo','오늘의 작전(v20.67)','외출을 시작할 때 하루 목표 하나를 고른다 · 대피소에서 한 일이 단서로 이어진다 · 돌아오면 정산 — 끄면 예전처럼',[[1,'켬'],[0,'끔']],store.get('sg.tdo',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){tdoErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='tdo')return;try{store.set('sg.tdo',b.dataset.v==='1');toast(b.dataset.v==='1'?'오늘의 작전 켬':'오늘의 작전 끔',1800)}catch(x){tdoErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['📋 오늘의 작전 · 🔀 대피소 갈림길(v20.67)','밖으로 나갈 때(아지트 거점이면 아지트에서) 카드 하나가 뜬다 — <b>오늘은 무엇에 집중할까</b>. 셋 중 하나를 고르면 화면 위에 한 줄로 남는다: 📦 구호품 회수(시내 공터의 주황 연기 기둥 · 상자를 열면 물 · 식량 · 의약품) · ⚔ 위협 제거(적 4명 또는 감염체 20) · 🚨 돌발 사건 하나 해결 · 🧺 보급 모으기 · 🧍 이웃 부탁 · ♥ 가족 부탁 · 🎖 대장 지시. 해내면 그 자리에서 보상, 연달아 해내면 연속 보너스(사기). 대피소에서 한 일이 단서가 된다 — 📻 라디오 → 구호품 낙하 · 🪖 군인에게 묻기 → 위협 제거 · 이웃과 이야기 → 이웃 부탁 · 가족 곁에서 → 가족 부탁 · 배급 줄 → 사건 소문(셋까지 · 이틀). 돌아오면 돌아온 알림에 ✅/❌ 정산 — 못 한 단서는 남는다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.tdo-chip{position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:21;max-width:calc(100% - 300px);overflow:hidden;text-overflow:ellipsis;padding:6px 13px;border-radius:999px;background:rgba(14,18,26,.86);border:1px solid rgba(120,220,160,.55);color:#f3f6f8;font:700 12.5px/1.3 system-ui,sans-serif;white-space:nowrap;pointer-events:none}.tdo-chip b{color:#9fe0b0;margin:0 2px}
+.tdo-card em{font-style:normal;color:#ffd27a}
+.fr-note .tdo-lead,.sv3 .fr-note.docked>.tdo-lead{display:block;margin:6px 0 0;padding:5px 9px;border-radius:9px;background:rgba(120,220,160,.1);border:1px solid rgba(120,220,160,.35);font-size:12px;line-height:1.45}
+.tdo-lead .tdo-q{display:block;color:#dfe6ea}.tdo-lead .tdo-k,.tdo-settle .tdo-k{font-weight:800}.tdo-lead .tdo-k{color:#9fe0b0}
+.fr-note .tdo-settle,.sv3 .fr-note.docked>.tdo-settle{display:block;margin:5px 0 0;font-size:12.5px}.tdo-settle .tdo-k{color:#ffe2a8}.tdo-settle.ok .tdo-k{color:#9fe0b0}.tdo-settle.no .tdo-k{color:#ffb4a8}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
