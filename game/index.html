@@ -14646,7 +14646,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.67';
+const APP_VER='20.68';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -44939,7 +44939,7 @@ function tdoKid(){try{return typeof hasKid==='function'&&hasKid()}catch(e){retur
 /* ---------- 🔀 단서(대피소에서 한 일 → 다음 외출) ---------- */
 function tdoLeadDef(k,v){if(k==='crate')return v==='phone'?{src:'📱 재난 문자',from:'📱 재난 문자로 받은 것',say:'"[재난 문자] 오늘 시내 공터에 구호품 투하 — 주황 연기 신호를 확인하십시오."'}:{src:'📻 라디오',from:'📻 라디오에서 들은 것',say:'"오늘 시내 공터에 구호품 상자를 떨어뜨립니다 — 주황 연기를 따라가십시오."'};
   if(k==='fight')return v==='police'?{src:'👮 경찰',from:'👮 경찰에게 들은 것',say:'"시내에 무장 괴한이 늘었어요. 넷만 제압해 주시면 순찰이 한결 낫겠습니다."'}:{src:'🪖 군인',from:'🪖 군인에게 들은 것',say:'"시내에 무장 괴한이 늘었습니다. 넷만 제압해 주시면 길이 트입니다."'};
-  if(k==='event')return {src:'🗣 배급 줄',from:'🗣 배급 줄에서 들은 소문',say:'"시내에 사고가 잦대요 — 누가 좀 나서 줬으면."'};
+  if(k==='event')return v==='cell'?{src:'🔒 옆 칸 수감자',from:'🔒 영창 옆 칸에서 들은 소문',say:'"시내에 사고가 잦다더군 — 누가 좀 나서 줘야 할 텐데."'}:{src:'🗣 배급 줄',from:'🗣 배급 줄에서 들은 소문',say:'"시내에 사고가 잦대요 — 누가 좀 나서 줬으면."'};
   if(k==='neigh'){const q=[{meds:2},{food:2},{water:3}][Math.floor(Math.random()*3)];return {src:'🧍 이웃',from:'🧍 이웃의 부탁',say:q.meds?'"약 두 통만 구해 줄 수 있어요? 꼭 갚을게요."':q.food?'"아이 먹일 게 떨어졌어요… 식량 둘만요."':'"물이 바닥났어요. 3리터만 부탁해요."',req:q}}
   if(k==='fam')return {src:'♥ 가족',from:'♥ 가족의 부탁',say:tdoKid()?'"아이 열이 조금 있어 — 해열제 하나랑 먹을 것 좀 구해 와 줄래?"':'"상비약이 떨어졌어 — 약 하나랑 먹을 것 좀 구해 와 줄래?"',req:{meds:1,food:1}};
   return null}
@@ -45061,6 +45061,202 @@ try{const st=document.createElement('style');st.textContent=`.tdo-chip{position:
 .fr-note .tdo-lead,.sv3 .fr-note.docked>.tdo-lead{display:block;margin:6px 0 0;padding:5px 9px;border-radius:9px;background:rgba(120,220,160,.1);border:1px solid rgba(120,220,160,.35);font-size:12px;line-height:1.45}
 .tdo-lead .tdo-q{display:block;color:#dfe6ea}.tdo-lead .tdo-k,.tdo-settle .tdo-k{font-weight:800}.tdo-lead .tdo-k{color:#9fe0b0}
 .fr-note .tdo-settle,.sv3 .fr-note.docked>.tdo-settle{display:block;margin:5px 0 0;font-size:12.5px}.tdo-settle .tdo-k{color:#ffe2a8}.tdo-settle.ok .tdo-k{color:#9fe0b0}.tdo-settle.no .tdo-k{color:#ffb4a8}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 285 · v20.68 🔒 국군 영창 2턴 · 🚔 여명 대장 수배 해제 ===================== */
+/* 사용자 요청(2026-12-06 21:49): "국군 공격하면, 국군의 감옥에 수용되게 해 주시고, 2턴이 지나면 새벽별 대장의 힘으로 석방되게 해 주세요.
+   계엄치안대 별5개를 한번에 없애는 기능도 넣아주세요 (여명 대장에게 부탁한다 식)"
+   고르기(답): 순서 = 맨 나중 · 첫 번째는 경고, 두 번째에 영창 · 수배 해제는 아지트 대장실에서만 · 압수품은 대장이 찾아 돌려준다
+   ■ 국군 공격(시내 · 자유 행동 외출): 국군(검문소 · 순찰 군인 — 경찰관은 빼고)을 쏘거나 · 폭발물(로켓 · 유탄 · 드론 폭탄)에 휘말리게 하거나 · 주먹을 대면
+     · 첫 번째: ⚠ 경고(가까운 군인이 소리친다 · 알림 '국군 경고 1/2') — 해결사는 연행 대신 경고 · 무법자는 수배 ★가 예전처럼 오른다 · 5초 안의 연사는 한 번으로 친다
+     · 두 번째: 🔒 헌병 체포 → 무기 압수(목록을 적어 둔다) · 수배 ★ 해제 · 외출 끝 → 탕정 방위사령부 헌병대 영창(따로 그린 화면 'brg')
+   ■ 영창: 복도 + 감방 셋(쇠창살 칸막이 · 침상 · 높은 창 · 간이 변기 칸막이) · 나는 가운데 칸(걸음은 칸 안에서만) · 헌병 근무자(국군 차림) · 옆 칸 수감자(가상) · 형광등 · 벽시계 · 수용자 준수사항
+     · 🛏 침상에 눕는다 = 6시간(한 턴) — 대피소는 그대로 흘러간다(배급 · 물 · 식량 · 가족 상태) · 그동안 돌발 사건은 없다(조용한 턴) · 나는 영창 밥을 먹는다(내 체력은 줄지 않는다)
+     · 🗣 옆 칸에 말을 건다(턴마다 한 번 — 가끔 다음 외출 단서) · 🚪 헌병을 부른다(남은 시간을 알려 준다)
+     · 두 턴이 지나면 석방: 헌병이 문을 열고 대장 '여명'이 직접 온다(합류 전이면 '검은 양복의 남자') · 압수품을 대장이 찾아 돌려준다 · 국군 경고는 처음으로 → 대피소로
+   ■ 🚔 수배 해제(아지트 대장실에서만): 계엄 치안대 수배(★)가 남아 있으면 대장실 판에 '수배를 지워 달라고 부탁한다' — 한 번에 ★ 없음 · 하루(4턴)에 한 번
+   지킨 선: 가상 부대 · 직함만(헌병 · 사령부) · 국군은 military_m_1만 · 수감자는 가족 · 팀 · 내 얼굴 아바타와 금지 목록 밖에서 · 신문 · 가혹행위 묘사 없음
+     · 카드 진행(자유 행동 끔) 외출은 예전처럼 · 끄기: 설정 '국군 영창(v20.68)' — 끄면 예전처럼(해결사 = 즉시 연행 · 무법자 = 수배만) · 자동 점검(webdriver)은 __brgTest일 때만 */
+const BRG={err:0,on:false,W:null,grace:0,arresting:0,leaving:0,busy:0,rel:null,card:0,uiT:0,first:'',n:{hit:0,warn:0,jail:0,sleep:0,talk:0,call:0,rel:0,ask:0,lead:0,view:0}};
+const BRG_L=13.2,BRG_CZ=-3.6,BRG_HZ=2.6,BRG_H=3.0;
+const BRG_CELLS=[[.15,4.45],[4.45,8.65],[8.65,13.05]];
+const BRG_ME={x0:4.85,x1:8.25,z0:-3.25,z1:-.42,cx:6.55};
+function brgErr(e){BRG.err++;if(BRG.err<6)try{console.error('[285]',e)}catch(x){}}
+function brgOn(){try{if(navigator.webdriver&&!window.__brgTest)return false;return store.get('sg.brg',true)!==false}catch(e){return false}}
+function brgS(){try{if(!G)return null;let S=G.brg;if(!S||typeof S!=='object'||S.v!==1)S=G.brg={v:1,warn:0,wT:-1,jail:null,askT:-99,talkN:0,n:{arr:0,rel:0,ask:0}};if(!S.n)S.n={arr:0,rel:0,ask:0};return S}catch(e){return null}}
+/* 자유 행동 외출(시내)에서만 — 카드 진행 외출은 예전처럼 */
+function brgCan(){try{return brgOn()&&!!G&&OUT.on&&OUT.mode!=='card'&&!(brgS()&&brgS().jail)}catch(e){return false}}
+function brgJoined(){try{return typeof orgIn!=='function'||orgIn()}catch(e){return true}}
+function brgNearRok(R){let best=null,bd=R||45;try{const p=FP3.pos;for(const a of OUT.npcs||[]){if(!a||a.dead||!a.h||a.h.dead||a.kind!=='rok')continue;const q=a.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;best=a}}}catch(e){}return best}
+/* ---------- ⚠ 경고 → 🔒 영창 ---------- */
+function brgHit(what,quiet){const S=brgS();if(!S||BRG.arresting)return 'off';const now=performance.now();if(now<BRG.grace)return 'grace';BRG.n.hit++;
+  if(!S.warn){S.warn=1;S.wT=G.turn|0;BRG.grace=now+5000;BRG.n.warn++;try{save()}catch(e){}if(!quiet)brgWarnFx(what);return 'warn'}
+  return 'jail'}
+function brgWarnFx(what){const r=brgNearRok(45);try{if(r)bubSay(r.h,'멈춰! 한 번만 더 국군을 건드리면 영창이다!',3.4,'')}catch(e){}
+  try{[0,.18,.36].forEach(t=>SND.tone(1240,.11,'square',.05,t))}catch(e){}try{vib([80,40,80])}catch(e){}
+  try{outNote(`<b>⚠ 국군 경고 — 1/2</b><div>${what}. "한 번만 더 국군을 건드리면 영창입니다." 두 번째면 헌병이 체포해 영창 2턴 · 무기 압수.</div>`,6000)}catch(e){}}
+function brgArrest(why){const S=brgS();if(!S||BRG.arresting||S.jail)return;BRG.arresting=1;BRG.n.jail++;
+  try{gunHolster()}catch(e){}let names=[];try{names=gunArms().map(a=>ARMS[a.id]?ARMS[a.id].n:a.id)}catch(e){}
+  let conf={arms:[],ammo:{},eq:null,names};try{conf={arms:JSON.parse(JSON.stringify(G.arms||[])),ammo:Object.assign({},G.ammo||{}),eq:G.eq||null,names}}catch(e){brgErr(e)}
+  G.arms=[];G.ammo={};G.eq=null;try{gunHolster()}catch(e){}
+  try{if(typeof olReset==='function')olReset();if(G.flags)G.flags.olPts=0}catch(e){}
+  S.jail={t0:G.turn|0,left:2,why,conf,org:brgJoined()?1:0,talk:-1,meal:0};S.warn=0;S.n.arr++;try{save()}catch(e){}
+  FX=[];try{mor(-6)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}try{sv3Shake(.4)}catch(e){}try{vib([120,60,160])}catch(e){}
+  try{const r=brgNearRok(70);if(r)bubSay(r.h,'경고했다 — 헌병 불러!',3,'')}catch(e){}
+  try{outEncShow({id:'brg-arrest',cat:'국군 · 헌병',art:'shield',tone:'red',title:'🔒 헌병 체포 — 영창 2턴',
+    text:`${why}. 경고를 받고도 또 국군을 공격했다 — 헌병이 달려와 제압했다. 가진 무기(${names.join(', ')||'없음'})를 압수당했다. ${RKB_NAME} 헌병대 영창에서 두 턴(12시간)을 보낸다.`,
+    choices:[{t:'영창으로 끌려간다',s:'두 턴 · 무기 압수 · 수배 ★ 해제',ok:null,go:()=>'헌병 지프 뒷좌석 — 기지 정문을 지나 헌병대 건물 지하로 내려간다.'}],after:()=>{brgGo()}})}catch(e){brgErr(e);brgGo()}}
+function brgGo(){BRG.arresting=0;const S=brgS();if(!S||!S.jail)return;
+  const go=()=>{try{if(OUT.on)outReturn('jail')}catch(e){brgErr(e)}try{if(typeof TDO!=='undefined')TDO.settleH=null}catch(e){}if(UI.screen!=='brg'){UI.screen='brg';render()}};
+  if(typeof ajtFade==='function')ajtFade(go);else go()}
+/* 해결사: 군인 사격 → 연행 대신 경고/영창 · 무법자: 폭발물(131이 수배 ★) 뒤에 경고/영창 */
+(function(){const b=window.gunArrest;if(typeof b!=='function')return;window.gunArrest=function(title,text){const T0=String(title||'');
+  if(/^군인/.test(T0)&&brgCan()&&!BRG.arresting){const boom=T0.indexOf('폭발')>=0;let r='off';try{r=brgHit(boom?'국군을 폭발물에 휘말리게 했다':'국군에게 총을 쐈다')}catch(e){brgErr(e)}
+    if(typeof olOn==='function'&&olOn()){try{b.apply(this,arguments)}catch(e){brgErr(e)}}
+    if(r==='jail')brgArrest(boom?'국군을 또 폭발물에 휘말리게 했다':'국군에게 또 총을 쐈다');return}
+  return b.apply(this,arguments)}})();
+/* 무법자: 군인이 맞으면(131 olHitGuard — 체력 · 수배 ★는 그대로) 뒤에 경고/영창 */
+(function(){const b=window.olHitGuard;if(typeof b!=='function')return;window.olHitGuard=function(t,pt,d,W){const a=(t&&t.a)||{};const rok=!!t&&(t.kind==='rok'||t.kind==='gsrok'||a.kind==='rok');const r0=b.apply(this,arguments);
+  try{if(rok&&brgCan()&&!BRG.arresting){const dead=!!(a.dead||(t.h&&t.h.dead));const r=brgHit(dead?'국군을 쏘아 쓰러뜨렸다':'국군에게 총을 쐈다');if(r==='jail')brgArrest(dead?'국군을 또 쏘아 쓰러뜨렸다':'국군에게 또 총을 쐈다')}}catch(e){brgErr(e)}return r0}})();
+/* 주먹: 첫 번째는 47의 경고("한 번만 더 그러면…") 그대로 · 두 번째에 영창 */
+(function(){const b=window.punReact;if(typeof b!=='function')return;window.punReact=function(c){let r='off';try{if(c&&c.kind==='rok'&&brgCan()&&!BRG.arresting){r=brgHit('국군에게 주먹을 댔다',true);if(r==='jail'){brgArrest('국군에게 또 주먹을 댔다');return}}}catch(e){brgErr(e)}const r0=b.apply(this,arguments);
+  if(r==='warn')try{const n=document.getElementById('oNote');if(n&&!n.hidden&&n.innerHTML.indexOf('brg-w')<0)n.insertAdjacentHTML('beforeend','<div class="brg-w">⚠ 국군 경고 1/2 — 두 번째면 헌병 체포 · 영창 2턴</div>')}catch(e){}return r0}})();
+/* ---------- 영창 화면(따로 그린 'brg') ---------- */
+function brgAv(n){const ban=new Set(['m_10','m_12','f_5','mc_1','fc_1','military_m_2','m_3','f_14','m_8','business_m_1']);try{const B=typeof opvBan==='function'?opvBan():(typeof mstBan==='function'?mstBan():null);if(B)B.forEach(k=>ban.add(String(k)))}catch(e){}
+  const out=[];for(const k of ['m_20','m_5','m_14','m_1','construction_m_1'])if(!ban.has(k)&&out.length<n)out.push(k);while(out.length<n)out.push('construction_m_1');return out}
+function brgHuman(key,pose,seed){let h=null;try{if(typeof RBX!=='undefined'&&RBX.ok)h=makeHumanRBX(key,{pose:pose||'idle',seed:seed||1})}catch(e){h=null}if(!h)try{h=civHuman(seed||1,pose||'idle','civ')}catch(e){h=null}if(h)h.kind='civ';return h}
+function brgSkyTex(day){return rkbTex(day?'brgSkyD':'brgSkyN',64,32,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);if(day){g.addColorStop(0,'#8ec3ea');g.addColorStop(1,'#d9eef8')}else{g.addColorStop(0,'#0b1530');g.addColorStop(1,'#1d2c4e')}x.fillStyle=g;x.fillRect(0,0,w,h);if(!day){x.fillStyle='#f4f1d8';for(const [a,b] of [[9,7],[30,12],[50,6],[44,20]])x.fillRect(a,b,1.5,1.5)}})}
+function brgRulesTex(){return rkbTex('brgRules',256,192,(x,w,h)=>{x.fillStyle='#efe9d6';x.fillRect(0,0,w,h);x.strokeStyle='#5b5446';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#2b2a26';x.font='800 22px system-ui,sans-serif';x.textAlign='center';x.fillText('수용자 준수사항',w/2,34);
+  x.textAlign='left';x.font='600 17px system-ui,sans-serif';['1. 정숙 — 큰 소리 금지','2. 점호 때 제자리','3. 식사는 여섯 시간마다','4. 근무자 지시에 따른다','5. 면회 없음'].forEach((t,i)=>x.fillText(t,18,70+i*25))})}
+function brgClockDraw(cv){const x=cv.getContext('2d');const w=cv.width,h=cv.height;x.clearRect(0,0,w,h);x.fillStyle='#f6f4ee';x.beginPath();x.arc(w/2,h/2,w/2-3,0,7);x.fill();x.lineWidth=6;x.strokeStyle='#2b2d30';x.stroke();
+  x.fillStyle='#2b2d30';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;x.fillRect(w/2+Math.sin(a)*(w/2-14)-2,h/2-Math.cos(a)*(h/2-14)-2,4,4)}
+  let hh=12,mm=0;try{const c=String(clockAt(G.turn|0)).match(/(\d+):(\d+)/);if(c){hh=+c[1];mm=+c[2]}}catch(e){}const ah=((hh%12)+mm/60)/12*Math.PI*2,am=mm/60*Math.PI*2;
+  x.lineCap='round';x.strokeStyle='#1b1c1e';x.lineWidth=7;x.beginPath();x.moveTo(w/2,h/2);x.lineTo(w/2+Math.sin(ah)*w*.24,h/2-Math.cos(ah)*h*.24);x.stroke();x.lineWidth=4;x.beginPath();x.moveTo(w/2,h/2);x.lineTo(w/2+Math.sin(am)*w*.36,h/2-Math.cos(am)*h*.36);x.stroke()}
+function brgDay(){try{const c=String(clockAt(G.turn|0)).match(/(\d+):/);const hh=c?+c[1]:12;return hh>=6&&hh<19}catch(e){return true}}
+function brgBuild(){const sc=new T.Scene();sc.background=new T.Color('#15181b');sc.fog=new T.Fog('#15181b',18,42);const W={sc,boxes:[],ppl:[],door:null,mp:null,nb:null,sl:null,cm:null,clock:null,win:[],tray:null};
+  sc.add(new T.HemisphereLight('#f4f1e8','#4a4842',1.45));const dl=new T.DirectionalLight('#fff6e6',.7);dl.position.set(4,10,6);sc.add(dl);
+  const D=new T.Group();D.name='brgD';sc.add(D);const K=q20Kit(D,W.boxes);const M0=q20Mats();
+  const M={floor:mat('#7e7b74',{r:.55}),lo:mat('#62705c',{r:.85}),hi:mat('#e2dccd',{r:.92}),ceil:mat('#c9c4b6',{r:.95}),steel:mat('#3b4045',{r:.42,m:.55}),wood:mat('#7a5a3a',{r:.8}),blank:mat('#5f676d',{r:.95}),pil:mat('#d8d4c8',{r:.95}),wc:mat('#e6e8e6',{r:.35}),desk:mat('#6f6a5c',{r:.7}),lamp:mat('#fbf9f0',{e:'#fbf9f0',ei:1.1}),dk:mat('#25282b',{r:.6}),tray:mat('#a9adb0',{r:.35,m:.5})};
+  const zc=(BRG_HZ+BRG_CZ)/2,zl=BRG_HZ-BRG_CZ;K.box(BRG_L,.1,zl,M.floor,BRG_L/2,-.05,zc);K.box(BRG_L,.1,zl,M.ceil,BRG_L/2,BRG_H+.05,zc);
+  /* 벽: 아래 1.2m 짙은 녹회색 · 위는 미색 */const wall2=(x0,z0,x1,z1)=>{const hor=Math.abs(z1-z0)<1e-6;const L=hor?Math.abs(x1-x0):Math.abs(z1-z0);const cx=(x0+x1)/2,cz=(z0+z1)/2;const w=hor?L:.2,d=hor?.2:L;K.box(w,1.2,d,M.lo,cx,.6,cz,{solid:1});K.box(w,BRG_H-1.2,d,M.hi,cx,1.2+(BRG_H-1.2)/2,cz)};
+  wall2(0,BRG_CZ,BRG_L,BRG_CZ);wall2(0,BRG_HZ,BRG_L,BRG_HZ);wall2(0,BRG_CZ,0,BRG_HZ);wall2(BRG_L,BRG_CZ,BRG_L,BRG_HZ);
+  /* 창살: 복도 쪽(z=0) · 칸막이(x=4.45 · 8.65) — 가운데 칸 문(1.1m)은 따로 움직인다 */const bars=[];const doorX0=BRG_ME.cx-.55,doorX1=BRG_ME.cx+.55;
+  for(let x=.22;x<BRG_L-.1;x+=.15){if(x>doorX0-.02&&x<doorX1+.02)continue;bars.push([x,0,0])}for(const xd of [4.45,8.65])for(let z=BRG_CZ+.15;z<-.05;z+=.16)bars.push([xd,z,1]);
+  const bg=GG.cyl(.021,.021,2.6,6);const bim=new T.InstancedMesh(bg,M.steel,bars.length);const o3=new T.Object3D();bars.forEach(([x,z],i)=>{o3.position.set(x,1.3,z);o3.rotation.set(0,0,0);o3.updateMatrix();bim.setMatrixAt(i,o3.matrix)});D.add(bim);
+  for(const y of [.06,1.1,2.58]){K.box(BRG_L,.05,.06,M.steel,BRG_L/2,y,0);for(const xd of [4.45,8.65])K.box(.06,.05,-BRG_CZ,M.steel,xd,y,BRG_CZ/2)}K.box(BRG_L,BRG_H-2.6,.22,M.hi,BRG_L/2,2.6+(BRG_H-2.6)/2,0);
+  {const g=grp(0,0,0,D);for(let x=doorX0+.08;x<doorX1;x+=.15)MM(GG.cyl(.021,.021,2.5,6),M.steel,x,1.29,.05,{p:g,cast:false});for(const y of [.1,1.1,2.5])MM(GG.box(1.1,.05,.06),M.steel,BRG_ME.cx,y,.05,{p:g,cast:false});MM(GG.box(.12,.2,.1),M.dk,doorX1-.12,1.05,.12,{p:g,cast:false});W.door=g}
+  /* 감방 셋: 침상(뒷벽) · 담요 · 베개 · 변기 칸막이 · 높은 창 · 칸 번호 · 형광등 */
+  BRG_CELLS.forEach(([a,b],i)=>{const cx=(a+b)/2;K.box(2.1,.08,.95,M.wood,a+1.3,.45,BRG_CZ+.62,{solid:1});for(const [lx,lz] of [[-.95,-.4],[.95,-.4],[-.95,.4],[.95,.4]])K.box(.06,.41,.06,M.dk,a+1.3+lx,.21,BRG_CZ+.62+lz);
+    K.box(.9,.07,.8,M.blank,a+1.85,.525,BRG_CZ+.62);K.box(.48,.1,.3,M.pil,a+.55,.54,BRG_CZ+.62);
+    K.box(.08,1.0,1.15,M.lo,b-1.2,.5,BRG_CZ+.68);K.box(.95,1.0,.08,M.lo,b-.72,.5,BRG_CZ+1.22);K.box(.42,.1,.56,M.wc,b-.6,.05,BRG_CZ+.55);
+    const wm=mat('#ffffff',{map:brgSkyTex(brgDay()),e:'#ffffff',ei:.55,r:.5});W.win.push(wm);K.box(.92,.5,.04,M.dk,cx+.4,2.35,BRG_CZ+.12);K.box(.84,.42,.02,wm,cx+.4,2.35,BRG_CZ+.15);for(let k=0;k<5;k++)K.box(.025,.42,.03,M.steel,cx+.4-.34+k*.17,2.35,BRG_CZ+.17);
+    MM(GG.pl(.86,.22),mat('#ffffff',{map:rkbSignTex(`${i+1}실`,'','#2a2f36','#f2efe4'),r:.6}),cx,2.78,.12,{p:D,cast:false});K.box(.95,.05,.26,M.lamp,cx,2.97,BRG_CZ/2)});
+  /* 내 칸 식판(밥이 오면 보인다) */{const g=grp(BRG_ME.cx-1.1,0,-.55,D);MM(GG.box(.42,.035,.3),M.tray,0,.02,0,{p:g,cast:false});MM(GG.cyl(.05,.045,.1,10),M.wc,.12,.08,0,{p:g,cast:false});g.visible=false;W.tray=g}
+  /* 복도: 형광등 · 헌병 책상 · 동쪽 문 · 표지 · 벽시계 · 준수사항 */for(const x of [1.8,5.2,8.6,11.8])K.box(1.15,.05,.24,M.lamp,x,2.97,1.3);
+  q20PTable(D,M0,11.75,1.95,1.4,.7,.76,M.desk,Math.PI/2);q20PChair(D,M0,12.35,1.95,-Math.PI/2,M.dk);K.box(.3,.04,.22,mat('#2c4a78',{r:.7}),11.7,.8,2.0);K.box(.16,.08,.12,M.dk,11.85,.82,1.7);
+  K.box(.08,2.15,1.05,mat('#4a5056',{r:.5,m:.3}),BRG_L-.13,1.075,1.3);K.box(.03,.3,.4,mat('#9fb8c8',{e:'#9fb8c8',ei:.3,r:.3}),BRG_L-.18,1.65,1.3);
+  MM(GG.pl(3.2,.8),mat('#ffffff',{map:rkbSignTex('영창',`${RKB_NAME} 헌병대`,'#2a2f36','#f2efe4'),r:.6}),5.0,2.36,BRG_HZ-.12,{p:D,cast:false,ry:Math.PI});
+  MM(GG.pl(1.1,.82),mat('#ffffff',{map:brgRulesTex(),r:.85}),2.1,1.6,BRG_HZ-.12,{p:D,cast:false,ry:Math.PI});
+  {const cv=cvs(128,128);brgClockDraw(cv);const tx=new T.CanvasTexture(cv);try{tx.colorSpace=T.SRGBColorSpace}catch(e){}W.clock={cv,tx};MM(GG.pl(.46,.46),mat('#ffffff',{map:tx,r:.6}),8.4,2.32,BRG_HZ-.12,{p:D,cast:false,ry:Math.PI})}
+  /* 사람: 헌병(국군 차림 · 직함만) · 옆 칸 둘(가상 수감자) */
+  {let h=null;try{h=civHuman(1205,'idle','rok')}catch(e){h=null}if(h){h.root.position.set(11.0,0,1.55);h.root.rotation.y=-Math.PI/2;D.add(h.root);try{h.update(0,true)}catch(e){}W.mp={h,home:{x:11.0,z:1.55,ry:-Math.PI/2},sp:1.3,title:'헌병'};W.ppl.push(W.mp)}}
+  const av=brgAv(2);
+  {const h=brgHuman(av[0],'sit',41);if(h){h.root.position.set(BRG_CELLS[0][0]+1.55,0,BRG_CZ+1.08);h.root.rotation.y=.35;D.add(h.root);try{h.update(0,true)}catch(e){}W.nb={h,title:'옆 칸 수감자'};W.ppl.push(W.nb)}}
+  {const h=brgHuman(av[1],'sleep',43);if(h){const a=BRG_CELLS[2][0];h.root.rotation.order='YXZ';h.root.rotation.set(-Math.PI/2,Math.PI/2,0);h.root.position.set(a+2.2,.6,BRG_CZ+.62);D.add(h.root);try{h.update(0,true)}catch(e){}W.sl={h,title:'잠든 수감자'};W.ppl.push(W.sl)}}
+  return W}
+function brgSay(n,txt,who){if(!n||!n.h)return;try{bubSay(n.h,txt,3.2,'')}catch(e){}try{outNote(`<b>${who||n.title||''}</b><div>"${txt}"</div>`,3600)}catch(e){}}
+function vBrg3(){const S=brgS();const J=S&&S.jail;if(!BRG.W)BRG.W=brgBuild();const W=BRG.W;SV3.scene=W.sc;BRG.n.view++;
+  const html=`${hud()}<div class="fr-bar" id="brgBar"></div><div class="sv3-hint" id="sv3Hint" style="top:76px;left:10px;right:auto;bottom:auto">${RKB_NAME} 헌병대 영창 · 두 턴이 지나야 나간다 · 🛏 침상에 누우면 6시간</div>
+    <div class="fr-acts" id="oActs"></div><div class="fr-note" id="oNote" hidden></div><div class="out-enc" id="oEnc" hidden></div>${SV3_JOY}<div class="sv3-vig" id="sv3Vig"></div><div class="sv3-flash" id="sv3Flash"></div>`;
+  sv3Mount('brg',html);SV3.el.classList.add('fr-on','brg-on');FP3.attach(SV3.el);
+  const key=J?(J.t0+':'+J.why):'';const fresh=BRG.first!==key;if(fresh||!BRG.on){if(!BRG.rel){FP3.pos.set(BRG_ME.cx,0,-2.1);FP3.yaw=Math.PI;FP3.pitch=-.03}}
+  FP3.eye=1.55;FP3.boxes=W.boxes;FP3.bounds=[BRG_ME.x0,BRG_ME.z0,BRG_ME.x1,BRG_ME.z1];FP3.speed=1.5;FP3.surface='concrete';FP3.nav=null;FP3.lock=!!(BRG.rel||BRG.card);FP3.onTap=null;FP3.occ=null;FP3.noWalk=false;
+  try{SV3.cam.far=60;SV3.cam.near=.05;SV3.cam.updateProjectionMatrix()}catch(e){}try{if(typeof GUN!=='undefined'&&GUN.on)gunHolster(true)}catch(e){}SV3.exp=1.05;
+  BRG.on=true;BRG.uiT=0;SV3.step=brgStep;brgClock();brgBar();brgActs();setTimeout(()=>{const h=$('#sv3Hint');if(h)h.classList.add('out')},7000);
+  if(BRG.card)setTimeout(()=>{try{brgCard()}catch(e){brgErr(e)}},60);
+  if(fresh&&J){BRG.first=key;setTimeout(()=>{try{outNote(`<b>🔒 ${RKB_NAME} 헌병대 영창</b><div>${J.why} — 영창 두 턴. 🛏 침상에 누우면 6시간이 흐른다(대피소는 그대로 흘러간다) · 🗣 옆 칸 · 🚪 헌병.</div>`,6200)}catch(e){}},500)}
+  return ''}
+function brgBar(){const b=$('#brgBar');if(!b)return;const S=brgS();const J=S&&S.jail;let when='';try{when=`${dayOf(G.turn|0)}일차 ${clockAt(G.turn|0)}`}catch(e){}
+  const html=`<span>🔒 영창 · ${RKB_NAME} 헌병대</span><span>${J&&J.left>0?`남은 <b>${J.left}턴</b>(${J.left*6}시간)`:'🌅 석방 — 문이 열린다'}</span><span>${when}</span>`;if(b._h!==html){b._h=html;b.innerHTML=html}}
+function brgClock(){const W=BRG.W;if(!W)return;try{if(W.clock){brgClockDraw(W.clock.cv);W.clock.tx.needsUpdate=true}const day=brgDay();for(const m of W.win){const t=brgSkyTex(day);if(m.map!==t){m.map=t;m.needsUpdate=true}}}catch(e){brgErr(e)}}
+function brgActs(){const a=$('#oActs');if(!a)return;const S=brgS();const J=S&&S.jail;if(!J||BRG.rel||BRG.busy||BRG.card){if(a.innerHTML){a.innerHTML='';a._h=''}return}
+  const said=J.talk===(G.turn|0);const L=[{k:'sleep',g:'🛏',n:'침상에 눕는다 — 눈을 붙인다',s:`6시간이 흐른다 · 남은 ${J.left}턴`},{k:'talk',g:'🗣',n:'옆 칸에 말을 건다',s:said?'이번 턴엔 이미 말했다':'턴마다 한 번 · 가끔 바깥 소문'},{k:'call',g:'🚪',n:'철창 — 헌병을 부른다',s:'언제 나가는지 묻는다'}];
+  const h=L.map(c=>`<button class="fr-act" data-brg="${c.k}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('');if(a._h!==h){a._h=h;a.innerHTML=h}}
+function brgMove(n,dt){if(!n||!n.to||!n.h)return;const q=n.h.root.position;const dx=n.to.x-q.x,dz=n.to.z-q.z;const d=Math.hypot(dx,dz);
+  if(d<.05){n.to=null;n.walk=0;try{n.h.setPose(n.endPose||'idle')}catch(e){}if(n.face!=null)n.h.root.rotation.y=n.face;if(n.onArr){const f=n.onArr;n.onArr=null;try{f()}catch(e){brgErr(e)}}return}const s=Math.min(d,(n.sp||1.3)*dt);q.x+=dx/d*s;q.z+=dz/d*s;n.h.root.rotation.y=Math.atan2(dx,dz);if(!n.walk){n.walk=1;try{n.h.setPose('walk')}catch(e){}}}
+function brgStep(dt){if(!BRG.on)return;const W=BRG.W;if(!W)return;const lock=!!(BRG.rel||BRG.card||BRG.busy);if(!lock){FP3.step(dt)}else{FP3.mv.x=FP3.mv.y=0;FP3.step(0)}
+  const p=FP3.pos;for(const n of W.ppl){try{brgMove(n,dt);const q=n.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)<20)n.h.update(dt)}catch(e){brgErr(e)}}
+  if(W.mp&&W.mp.back>0){W.mp.back-=dt;if(W.mp.back<=0&&!BRG.rel){const H=W.mp.home;W.mp.to={x:H.x,z:H.z};W.mp.face=H.ry}}
+  if(BRG.rel)try{brgRelStep(dt)}catch(e){brgErr(e)}
+  BRG.uiT-=dt;if(BRG.uiT<=0){BRG.uiT=.3;brgBar();brgActs()}}
+/* ---------- 할 일: 🛏 · 🗣 · 🚪 ---------- */
+function brgPass(){let notes=[];try{if(G.step==='ration')G.flags['r'+G.turn]=1}catch(e){}
+  const me=M('me');const hp0=me?me.hp:0;try{notes=endTurn()||[]}catch(e){brgErr(e)}
+  /* 영창 밥 — 내 체력은 대피소 물 · 식량과 상관없다 */try{if(me){if(me.hp<hp0)me.hp=hp0;if(me.hp<=0)me.hp=8}if(G.over&&me&&me.hp>0)G.over=false}catch(e){}
+  G.turn=(G.turn|0)+1;try{beginTurn()}catch(e){brgErr(e)}
+  /* 그동안 돌발 사건은 없다(가족이 조용히 지낸다) — 배급은 지난번과 같게 · 72시간 마지막 사건은 돌아가서 */
+  try{if(G.step==='ration'){G.flags['r'+G.turn]=1;G.cur={ev:'quiet',q:'영창에 있는 동안 배급은 지난번과 같게 나왔다.'};G.step='event'}
+    else if(G.step==='event'&&G.cur&&G.cur.ev&&G.cur.ev!=='quiet'){try{if(G.fired)delete G.fired[G.cur.ev]}catch(e){}G.cur={ev:'quiet',q:'영창에 있는 동안 대피소는 조용했다.'};G.step='event'}}catch(e){brgErr(e)}
+  try{if(typeof FREE!=='undefined'){FREE.open=false;FREE.force=false}}catch(e){}return notes}
+function brgSleep(){const S=brgS();const J=S&&S.jail;if(!J||J.left<=0||BRG.busy||BRG.rel)return false;BRG.busy=1;BRG.n.sleep++;try{brgActs()}catch(e){}
+  const go=()=>{let notes=[],fx=[];try{notes=brgPass();fx=(G.turnFx||[]).slice()}catch(e){brgErr(e)}J.left=Math.max(0,J.left-1);J.meal=1;try{save()}catch(e){}BRG.busy=0;/* 위쪽 시계(T+ · 일차)를 새로 — 화면만 다시 그린다(자리 · 상태는 그대로) */try{if(UI.screen==='brg')render()}catch(e){brgErr(e)}
+    try{if(BRG.W&&BRG.W.tray)BRG.W.tray.visible=true}catch(e){}brgClock();brgBar();brgActs();let when='';try{when=`${dayOf(G.turn|0)}일차 ${clockAt(G.turn|0)}`}catch(e){}
+    try{outNote(`<b>🛏 6시간이 흘렀다 — ${when}</b><div>${notes.length?'대피소 소식: '+notes.join(' '):'대피소는 조용했다 — 가족은 무사하다.'} 식판이 들어왔다.${J.left?` 남은 ${J.left}턴.`:''}</div>${typeof fxChips==='function'?fxChips(fx):''}`,6400)}catch(e){}
+    if(J.left<=0)setTimeout(()=>{try{brgRelStart()}catch(e){brgErr(e)}},1600)};
+  if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+const BRG_TALK=[{t:'여기 처음이오? 나는 배급표 두 장 받으려다 걸렸소. 창피한 일이지.'},{t:'국군을 건드렸다고? 대담하구먼. 그래도 여기 밥은 제때 나와.'},
+  {t:'밖 소식 하나 줄까 — 시내에 사고가 잦다더군. 누가 좀 나서 줘야 할 텐데.',lead:'event'},{t:'저 헌병 친구, 무뚝뚝해도 물은 꼬박꼬박 갖다 줘.'},{t:'나가면 가족부터 보시오. 여기 있으면 그 생각만 나더군.'}];
+function brgTalk(){const S=brgS();const J=S&&S.jail;const W=BRG.W;if(!J||!W||BRG.busy||BRG.rel)return false;if(J.talk===(G.turn|0)){brgSay(W.nb,'…(벽 쪽으로 돌아누웠다 — 다음에 말을 걸자)','옆 칸 수감자');return false}
+  J.talk=G.turn|0;S.talkN=(S.talkN|0)+1;BRG.n.talk++;const L=BRG_TALK[(S.talkN-1)%BRG_TALK.length];let lead=null;
+  if(L.lead){try{if(typeof tdoAddLead==='function'&&typeof tdoOn==='function'&&tdoOn())lead=tdoAddLead(L.lead,'cell')}catch(e){brgErr(e)}if(lead)BRG.n.lead++}
+  try{bubSay(W.nb&&W.nb.h,L.t,3.4,'')}catch(e){}
+  try{outNote(lead&&typeof tdoLeadBox==='function'?`<b>🗣 옆 칸 수감자</b>${tdoLeadBox(lead)}`:`<b>🗣 옆 칸 수감자</b><div>"${L.t}"</div>`,lead?6800:4200)}catch(e){}try{save()}catch(e){}brgActs();return true}
+function brgCall(){const S=brgS();const J=S&&S.jail;const W=BRG.W;if(!J||!W||!W.mp||BRG.busy||BRG.rel)return false;BRG.n.call++;W.mp.to={x:BRG_ME.cx+1.05,z:.9};W.mp.face=Math.PI;W.mp.back=7;
+  const L=[`조용히 하십시오. 남은 시간은 ${J.left}턴(${J.left*6}시간)입니다.`,'위에서 정할 일입니다. 기다리십시오.','물은 거기 있습니다. 식사는 여섯 시간마다 나옵니다.'];const t=L[(BRG.n.call-1)%L.length];W.mp.onArr=()=>{if(BRG.on&&!BRG.rel)brgSay(W.mp,t,'헌병')};return true}
+/* ---------- 🌅 석방: 문이 열리고 대장이 온다 ---------- */
+function brgRelStart(){const S=brgS();const J=S&&S.jail;if(!J||BRG.rel||!BRG.on)return false;BRG.rel={t:0,ph:0};FP3.lock=true;brgActs();return true}
+function brgCmd(){const W=BRG.W;if(!W)return null;if(!W.cm){const h=brgHuman('business_m_1','walk',7);if(!h)return null;W.sc.add(h.root);W.cm={h,sp:1.4,title:''};W.ppl.push(W.cm)}
+  const n=W.cm;const S=brgS();const org=!!(S&&S.jail&&S.jail.org);n.title=org?"대장 '여명'":'검은 양복의 남자';n.h.root.visible=true;n.h.root.position.set(BRG_L-.7,0,1.3);n.to={x:BRG_ME.cx-.15,z:1.25};n.face=Math.PI;n.endPose='idle';n.walk=0;return n}
+function brgRelStep(dt){const R=BRG.rel,W=BRG.W;R.t+=dt;const S=brgS();const org=!!(S&&S.jail&&S.jail.org);
+  if(R.ph===0){R.ph=1;FP3.pos.set(BRG_ME.cx,0,-1.45);FP3.yaw=Math.PI;FP3.pitch=.02;if(W.mp){W.mp.to={x:BRG_ME.cx+1.05,z:.9};W.mp.face=Math.PI;W.mp.back=0}}
+  if(R.ph===1&&R.t>1.8){R.ph=2;brgSay(W.mp,'나오십시오 — 위에서 석방 명령이 내려왔습니다.','헌병')}
+  if(R.ph===2&&R.t>2.6){R.ph=3;R.d0=R.t;try{SND.tone(180,.18,'square',.06);SND.tone(120,.22,'square',.05,.12)}catch(e){}}
+  if(R.ph>=3&&W.door){const u=Math.min(1,(R.t-R.d0)/.9);W.door.position.x=-u*1.02}
+  if(R.ph===3&&R.t>3.4){R.ph=4;brgCmd()}
+  if(R.ph===4&&W.cm&&!W.cm.to&&R.t>4.4){R.ph=5;R.s0=R.t;try{W.cm.h.setPose('talk')}catch(e){}brgSay(W.cm,org?'나와라. 자네 일은 내가 정리했다.':'나와도 됩니다. 누가 손을 썼는지는 묻지 마십시오.',W.cm.title)}
+  if(R.ph===5&&R.t>R.s0+3){R.ph=6;brgSay(W.cm,org?'압수된 무기는 내가 헌병대에서 찾아 왔다 — 받아라. 다음엔 국군을 건드리지 마라.':'압수품은 찾아 왔습니다. 곧 다시 보게 될 겁니다 — 그땐 국군을 건드리지 마십시오.',W.cm.title)}
+  if(R.ph===6&&R.t>R.s0+6){R.ph=7;try{W.cm.h.setPose('idle')}catch(e){}BRG.card=1;brgCard()}}
+function brgCard(){const el=document.getElementById('oEnc');if(!el)return;const S=brgS();const J=S&&S.jail;if(!J)return;const org=!!J.org;const names=(J.conf&&J.conf.names)||[];FP3.lock=true;
+  el.hidden=false;el.innerHTML=`<div class="sheet brg-card"><div class="lead"><div class="badge green">${ic('check')}</div><div><div class="eyebrow">영창 · 석방 · ${J.why}</div><h2>🌅 ${org?"대장 '여명'이 손을 썼다":'누군가 손을 썼다'}</h2></div></div>
+    <p>${org?'"자네 일은 내가 정리했다." 대장이 직접 헌병대에 와 나를 데리고 나왔다.':'검은 양복의 남자가 서류 한 장으로 문을 열었다 — 이름은 끝내 말하지 않았다.'} 영창 두 턴을 마쳤다. ${names.length?`압수된 무기(${names.join(', ')})를 ${org?'대장이':'그 남자가'} 찾아 돌려줬다.`:'압수된 무기는 없었다.'} 국군 경고는 처음(0/2)으로 돌아간다.</p>
+    <div class="choices"><button class="choice" data-brg="free"><span class="k">A</span><span class="ct"><b>대피소로 돌아간다</b><small>가족 곁으로 · 다음 외출부터 다시 시내로</small></span></button></div></div>`}
+function brgFree(){const S=brgS();const J=S&&S.jail;if(!J)return false;const C=J.conf||{};
+  try{if(Array.isArray(C.arms)&&C.arms.length){const have=new Set((G.arms||[]).map(a=>a.id));G.arms=(G.arms||[]).concat(C.arms.filter(a=>a&&!have.has(a.id)))}if(C.ammo){G.ammo=G.ammo||{};for(const k in C.ammo)G.ammo[k]=(+G.ammo[k]||0)+(+C.ammo[k]||0)}if(C.eq&&!G.eq)G.eq=C.eq}catch(e){brgErr(e)}
+  S.jail=null;S.warn=0;S.n.rel++;BRG.n.rel++;try{save()}catch(e){}brgClean();BRG.leaving=1;try{UI.screen='shelter';render()}catch(e){brgErr(e)}finally{BRG.leaving=0}
+  setTimeout(()=>{try{freeNote(`<b>🌅 영창에서 풀려났다</b><div>${J.org?"대장 '여명'이":'누군가'} 손을 써 두 턴 만에 나왔다 · 압수품을 돌려받았다 · 국군 경고는 처음으로.</div>`,6000)}catch(e){}},500);return true}
+function brgClean(){BRG.on=false;BRG.rel=null;BRG.card=0;BRG.busy=0;FP3.lock=false;const W=BRG.W;if(!W)return;try{if(W.door)W.door.position.x=0;if(W.tray)W.tray.visible=false;if(W.cm)W.cm.h.root.visible=false;if(W.mp){const H=W.mp.home;W.mp.h.root.position.set(H.x,0,H.z);W.mp.h.root.rotation.y=H.ry;W.mp.to=null;W.mp.back=0}}catch(e){brgErr(e)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-brg]');if(!b)return;const k=b.dataset.brg;if(k==='clr'){e.preventDefault();e.stopPropagation();try{brgClear()}catch(x){brgErr(x)}return}if(!BRG.on)return;e.preventDefault();e.stopPropagation();
+  try{if(k==='sleep')brgSleep();else if(k==='talk')brgTalk();else if(k==='call')brgCall();else if(k==='free'){const el=document.getElementById('oEnc');if(el){el.hidden=true;el.innerHTML=''}brgFree()}}catch(x){brgErr(x)}},true);
+SV3.screens.push('brg');SV3.views=Object.assign(SV3.views||{},{brg:vBrg3});
+/* 갇혀 있는 동안: 대피소로 가는 화면은 영창으로(다시 열어도) · 6시간 넘기기(자유 행동)와 '대피소로 돌아왔다' 알림은 쉰다 */
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){try{if(typeof UI!=='undefined'&&UI.screen==='shelter'&&!BRG.leaving&&G&&G.brg&&G.brg.v===1&&G.brg.jail){if(brgOn()&&typeof SV3!=='undefined'&&SV3.handles&&SV3.handles('brg'))UI.screen='brg';else brgAuto()}}catch(e){brgErr(e)}return b.apply(this,arguments)}})();
+function brgAuto(){const S=brgS();if(!S||!S.jail)return;const J=S.jail;try{while(J.left>0){brgPass();J.left--}}catch(e){brgErr(e)}const C=J.conf||{};try{if(Array.isArray(C.arms))G.arms=(G.arms||[]).concat(C.arms);if(C.ammo){G.ammo=G.ammo||{};for(const k in C.ammo)G.ammo[k]=(+G.ammo[k]||0)+(+C.ammo[k]||0)}if(C.eq&&!G.eq)G.eq=C.eq}catch(e){}S.jail=null;S.warn=0;try{save()}catch(e){}}
+(function(){const b=window.freeEndTurn;if(typeof b!=='function')return;window.freeEndTurn=function(){try{if(G&&G.brg&&G.brg.jail)return}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.freeNote;if(typeof b!=='function')return;window.freeNote=function(html,ms){try{if(G&&G.brg&&G.brg.jail&&typeof html==='string'&&/대피소로 돌아왔다/.test(html)){try{if(typeof TDO!=='undefined')TDO.settleH=null}catch(e){}return}}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 🚔 수배 해제(대장실에서만 · 하루 한 번) ---------- */
+function brgWanted(){try{if(typeof OL!=='undefined'&&OL.star>0)return OL.star|0;const p=+((G.flags&&G.flags.olPts)||0);if(p>0&&typeof olStarOf==='function'){const gone=Math.max(0,(G.turn|0)-((G.flags.olTurn)|0));return Math.max(0,olStarOf(p)-gone)}}catch(e){}return 0}
+function brgQ13(){const p=document.getElementById('q13Panel');if(!p||!brgOn()||!G)return;const st=brgWanted();let sec=p.querySelector('.brg-sec');if(!st){if(sec)sec.remove();return}const S=brgS();const cd=(G.turn|0)-(S.askT|0)<4;
+  const h=`<div class="q13-h">🚔 계엄 치안대 수배 <b class="brg-st">${'★'.repeat(st)}</b></div><p class="mis-note">${cd?'오늘은 이미 부탁했다 — 대장: "하루에 한 번이다."':'대장에게 부탁하면 수배가 한 번에 지워진다 — 하루에 한 번.'}</p><button class="btn sm q13-go" data-brg="clr" ${cd?'disabled':''}>🚔 수배를 지워 달라고 부탁한다</button>`;
+  if(!sec){sec=document.createElement('div');sec.className='q13-sec brg-sec';const say=p.querySelector('.q13-say');if(say)say.after(sec);else{const foot=p.querySelector('.q13-foot');if(foot)foot.before(sec);else p.appendChild(sec)}}if(sec._h!==h){sec._h=h;sec.innerHTML=h}}
+function brgClear(){const S=brgS();if(!S||!brgOn())return false;const st=brgWanted();if(!st)return false;if((G.turn|0)-(S.askT|0)<4){try{toast('오늘은 이미 부탁했다 — 하루에 한 번',1800)}catch(e){}return false}
+  S.askT=G.turn|0;S.n.ask++;BRG.n.ask++;try{if(typeof olReset==='function')olReset()}catch(e){brgErr(e)}try{if(G.flags){G.flags.olPts=0}}catch(e){}try{save()}catch(e){}
+  try{if(typeof q13SayNow==='function')q13SayNow(st>=4?`별이 ${st}개라 — 꽤 시끄럽게 굴었군. 치안대 쪽엔 내가 말해 두지. 오늘은 조용히 다녀라.`:'치안대 쪽엔 내가 말해 두지. 대신 — 오늘은 조용히 다녀라.')}catch(e){}
+  try{toast(`🚔 수배 해제 — ${'★'.repeat(st)} → 없음`,2400)}catch(e){}try{if(typeof q13Render==='function')q13Render()}catch(e){}return true}
+(function(){const b=window.q13Render;if(typeof b!=='function')return;window.q13Render=function(){const r=b.apply(this,arguments);try{brgQ13()}catch(e){brgErr(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="brg"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('brg','국군 영창(v20.68)','국군을 공격하면 첫 번째는 경고, 두 번째는 헌병 체포 → 영창 2턴(무기 압수 · 석방 때 대장이 돌려준다) · 대장실에서 수배 해제 — 끄면 예전처럼',[[1,'켬'],[0,'끔']],store.get('sg.brg',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){brgErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='brg')return;try{store.set('sg.brg',b.dataset.v==='1');toast(b.dataset.v==='1'?'국군 영창 켬':'국군 영창 끔',1800)}catch(x){brgErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔒 국군 영창 · 🚔 수배 해제(v20.68)','시내에서 국군(검문소 · 순찰 군인)을 쏘거나 · 폭발물에 휘말리게 하거나 · 주먹을 대면 <b>첫 번째는 경고</b>("한 번만 더 건드리면 영창") — <b>두 번째에 헌병 체포</b>: 무기를 압수당하고 탕정 방위사령부 헌병대 영창에서 <b>두 턴</b>을 보낸다. 영창에서는 🛏 침상에 누우면 6시간(대피소는 그대로 흘러간다 · 그동안 돌발 사건은 없다) · 🗣 옆 칸에 말 걸기(가끔 바깥 소문) · 🚪 헌병 부르기. 두 턴이 지나면 대장 \'여명\'이 직접 와서 꺼내 주고 압수품을 찾아 돌려준다(합류 전이면 검은 양복의 남자). 계엄 치안대 수배(★)는 <b>아지트 대장실</b>에서 대장에게 부탁하면 한 번에 지워진다 — 하루에 한 번. 설정 \'국군 영창(v20.68)\'으로 끈다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.sv3.brg-on .fr-bar span{white-space:nowrap}.q13-panel .brg-sec .brg-st{color:#ffd24a;letter-spacing:1px;margin-left:4px}.q13-panel .brg-sec .q13-go[disabled]{opacity:.5}.brg-card p{line-height:1.5}.fr-note .brg-w{color:#ffb4a8;font-weight:800;margin-top:3px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
