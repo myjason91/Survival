@@ -14672,7 +14672,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.71';
+const APP_VER='20.72';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -46263,6 +46263,456 @@ for(const fn of ['dvShoot','dvMissile','dfrDrop','rdaCityShot','rdaDrop','npmDro
 /* 권역 드론: 출혈 · 상처로 깎인 체력은 '공격받았다 — 복귀'에서 뺀다 */
 (function(){const b=window.wndStep;if(typeof b!=='function')return;window.wndStep=function(dt){let me=null,h0=0;try{me=M('me');h0=me?me.hp:0}catch(e){}const r=b.apply(this,arguments);try{if(me&&me.hp<h0){const B=typeof ADR!=='undefined'?ADR.B:null;if(B&&B.hp0!=null){B.hp0=Math.max(0,B.hp0-(h0-me.hp));DSL.n.bleed++}}}catch(e){dslErr(e)}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🥷 드론 은밀 비행(v20.71)','시내에서 정찰 · 공격 드론을 띄우면 ⏩ 가속 위에 🥷 은밀 버튼 — 켜면 적이 알아보는 거리가 절반 아래로 줄고, 들켜도 2초쯤 경고 뒤에야 쏘며 명중도 절반이다. 들킨 적에게서 멀어지거나 건물 뒤로 숨으면 놓친다. 대신 느려지고 가속이 꺼지며, 쏘거나 떨어뜨리면 2.5초 동안 드러난다. 고른 것은 다음 비행에도 기억한다. 권역 드론은 내가 피를 흘려 체력이 조금씩 깎이는 것만으로는 돌아오지 않는다.'])}catch(e){}
+
+/* ===================== 295a · v20.72 🎭 새 지도 '적 전방 지휘소'(가상) — 밤 · 울타리 · 정문 검문소 · 감시탑 4 · 지휘소 2층(발코니 · 집무실) · 연병장 · 막사 · 식당 천막 · 정비장 · 급수탑(저격 자리) · 남쪽 숲 · 집결지 ===================== */
+/* 사용자 고르기(2026-12-08 20:30 암살 작전 · 무대 = "새 지도 — 적 전방 지휘소")
+   게임용으로 지은 가상의 땅이다(실제 지도 · 위치 아님 — OSM을 쓰지 않는다) · 부대 이름 · 휘장 · 깃발은 모두 가상(국기 없음 — 무늬 없는 올리브 기)
+   좌표(m): 울타리 안 x −60~60 · z −45~45(북쪽이 −z) · 정문 북쪽 가운데 · 옆문 동쪽 · 지휘소 x −10~10 · z −20~−8(2층 발코니는 남쪽)
+   · 급수탑(저격 자리) x 92 · z 34(동쪽 숲 · 울타리 밖) · 높이 16m(사다리는 남쪽 z +3.5 · 위 발판 7×7m · 물통은 동쪽) — 연병장 · 발코니 · 집무실 창이 보인다(약 100m)
+   · 지휘소 2층: 바깥 계단(동쪽 x 10~12 · 북쪽 z −18에서 올라 남쪽 끝이 발코니) → 발코니 → 집무실 문(x 6~7.4) — 걷는 벽은 층마다 따로(W.c[0] 땅 · [1] 2층 · [2] 급수탑 위) · 시선은 W.boxes · 집결지(탈출) x 24 · z 112 · 잠입 시작 x −6 · z 120(남쪽 숲) · 남쪽 울타리 x −31 근처에 찢어진 틈(몰래 드나드는 길)
+   폰 부담: 그림자 없음 · 점광원 6(투광등 4 — 서쪽 막사 · 식당 · 연병장 · 지휘소 앞 · 집무실 1 · 경보 1) · 나무 · 울타리 기둥은 묶음(InstancedMesh) · 탐조등 빛줄기는 반투명 원뿔 */
+const ASN_M={W:60,D:45,HQ:{x0:-10,x1:10,z0:-20,z1:-8,f2:3.6,top:7.2},BAL:{x0:-10,x1:10,z0:-8,z1:-6.2},STR:{x0:10,x1:12.2,z0:-18,z1:-8},WT:{x:92,z:34,top:16.2},LZ:{x:24,z:112},HOLE:{x0:-31.6,x1:-30.2},IN:{x:-6,z:120},PG:{x:0,z:12},
+  OFF:{x0:-4,x1:9.6,z0:-19.6,z1:-8.4},BOARD:{x:31,z:-17},GATE:{x:0,z:-45},SIDE:{x:60,z:23}};
+function asnTex(k,w,h,fn){ASN.tex=ASN.tex||{};if(ASN.tex[k])return ASN.tex[k];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;try{t.colorSpace=T.SRGBColorSpace}catch(e){}ASN.tex[k]=t;return t}
+function asnTexNz(x,w,h,base,n,a,b){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=Math.random()<.5?a:b;const s=1+Math.random()*3;x.fillRect(Math.random()*w,Math.random()*h,s,s)}}
+function asnBuild(){const sc=new T.Scene();sc.background=new T.Color('#0a1322');sc.fog=new T.Fog('#0e1726',34,240);
+  const W={sc,boxes:[],c:[[],[],[]],beams:[],flood:[],win:[],sir:null,mk:[],trees:null};const M=ASN_M;
+  const mat=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const tDirt=asnTex('dirt',128,128,(x,w,h)=>asnTexNz(x,w,h,'#4b4a3a',900,'#3d3d30','#5a5847'));tDirt.repeat.set(70,70);
+  const tGrav=asnTex('grav',128,128,(x,w,h)=>asnTexNz(x,w,h,'#5a5850',1400,'#4a4943','#6c6a62'));tGrav.repeat.set(22,17);
+  const tCan=asnTex('canvas',128,128,(x,w,h)=>{asnTexNz(x,w,h,'#4a5236',500,'#40472f','#565e40');x.strokeStyle='rgba(0,0,0,.18)';for(let i=0;i<w;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}});
+  const tCont=asnTex('cont',128,64,(x,w,h)=>{x.fillStyle='#4b5340';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=8){x.fillStyle=i%16?'#434b39':'#58614b';x.fillRect(i,0,4,h)}});
+  const tCon=asnTex('conc',128,128,(x,w,h)=>asnTexNz(x,w,h,'#6b6a64',700,'#5f5e58','#77766f'));tCon.repeat.set(3,2);
+  const tLink=asnTex('link',64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(170,178,180,.75)';x.lineWidth=1.4;for(let i=-64;i<128;i+=10){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.stroke();x.beginPath();x.moveTo(i+64,0);x.lineTo(i,64);x.stroke()}});
+  const mDirt=mat('#ffffff',{map:tDirt}),mGrav=mat('#ffffff',{map:tGrav}),mConc=mat('#ffffff',{map:tCon}),mWall=mat('#7a7a6e'),mDark=mat('#2b2d27'),mMetal=mat('#565c55'),mWood=mat('#5a4630'),mCan=mat('#ffffff',{map:tCan}),mCont=mat('#ffffff',{map:tCont}),mSand=mat('#6e6448'),mRoad=mat('#24252a');
+  /* lv: 0 땅에서 걷는 벽(기본) · 1 지휘소 2층 · 2 급수탑 위 · 'los' 시선만 막음 · 'vis' 그림만 — 시선(W.boxes)은 'vis' 말고 모두 */
+  const B3=(x0,y0,z0,x1,y1,z1)=>new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));const col=(b,lv)=>{if(lv==='vis')return;W.boxes.push(b);if(lv===0||lv===1||lv===2)W.c[lv].push(b)};
+  const box=(x0,y0,z0,x1,y1,z1,m,lv)=>{if(lv===undefined)lv=0;const g=new T.BoxGeometry(Math.max(.02,x1-x0),Math.max(.02,y1-y0),Math.max(.02,z1-z0));const o=new T.Mesh(g,m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);sc.add(o);col(B3(x0,y0,z0,x1,y1,z1),lv);return o};
+  /* 땅 · 길 · 연병장 */
+  const g0=new T.Mesh(new T.PlaneGeometry(560,560),mDirt);g0.rotation.x=-Math.PI/2;sc.add(g0);
+  const gi=new T.Mesh(new T.PlaneGeometry(122,92),mGrav);gi.rotation.x=-Math.PI/2;gi.position.y=.02;sc.add(gi);
+  const rd=new T.Mesh(new T.PlaneGeometry(8,190),mRoad);rd.rotation.x=-Math.PI/2;rd.position.set(0,.03,-140);sc.add(rd);
+  const pg=new T.Mesh(new T.PlaneGeometry(46,24),mat('#4c4b45'));pg.rotation.x=-Math.PI/2;pg.position.set(0,.035,12);sc.add(pg);
+  /* 울타리: 그물 판(반투명) + 기둥(묶음) + 위 철조망 · 정문(북 x −4~4) · 옆문(동 z 20~26) 자리는 비운다 */
+  const mLink=new T.MeshBasicMaterial({map:tLink,transparent:true,depthWrite:false,side:T.DoubleSide,fog:true,opacity:.85});const posts=[];
+  const fence=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az);const t=tLink.clone();t.needsUpdate=true;t.repeat.set(L/1.6,1.6);const m=new T.Mesh(new T.PlaneGeometry(L,2.6),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.85}));m.position.set((ax+bx)/2,1.3,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);sc.add(m);
+    const n=Math.max(1,Math.round(L/3));for(let i=0;i<=n;i++)posts.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n]);const pad=.12;W.c[0].push(B3(Math.min(ax,bx)-pad,0,Math.min(az,bz)-pad,Math.max(ax,bx)+pad,3,Math.max(az,bz)+pad))};/* 울타리는 걸음만 막는다(그물이라 보인다) */
+  fence(-M.W,-M.D,-4,-M.D);fence(4,-M.D,M.W,-M.D);fence(-M.W,M.D,M.HOLE.x0,M.D);fence(M.HOLE.x1,M.D,M.W,M.D);fence(-M.W,-M.D,-M.W,M.D);fence(M.W,-M.D,M.W,20);fence(M.W,26,M.W,M.D);
+  /* 찢어진 틈: 벌어진 그물 조각 */{const t2=tLink.clone();t2.needsUpdate=true;const fp=new T.Mesh(new T.PlaneGeometry(1.3,1.2),new T.MeshBasicMaterial({map:t2,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.85}));fp.position.set((M.HOLE.x0+M.HOLE.x1)/2+.3,.5,M.D+.55);fp.rotation.set(-.9,.5,.15);sc.add(fp)}
+  {const pg2=new T.CylinderGeometry(.06,.06,2.9,6);const im=new T.InstancedMesh(pg2,mMetal,posts.length);const o=new T.Object3D();posts.forEach((p,i)=>{o.position.set(p[0],1.45,p[1]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});sc.add(im)}
+  /* 정문: 차단봉 · 검문 초소 · 모래주머니 */
+  box(4.2,0,-46.6,8.2,2.6,-43.4,mConc);box(4.2,2.6,-47,8.6,2.8,-43,mDark,'vis');const bar=box(-4,1,-45.1,4,1.12,-44.9,mat('#b8432f'),'vis');W.gateBar=bar;
+  box(-7.5,0,-48.6,-4.5,.9,-47.4,mSand);box(4.5,0,-50.6,7.5,.9,-49.4,mSand);
+  /* 감시탑 4 */
+  for(const [sx,sz] of [[-56,-41],[56,-41],[-56,41],[56,41]]){for(const [dx,dz] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]])box(sx+dx-.12,0,sz+dz-.12,sx+dx+.12,4,sz+dz+.12,mWood,'vis');
+    box(sx-1.6,4,sz-1.6,sx+1.6,4.15,sz+1.6,mWood,'los');box(sx-1.6,4.15,sz-1.6,sx+1.6,5.1,sz-1.5,mWood,'vis');box(sx-1.6,4.15,sz+1.5,sx+1.6,5.1,sz+1.6,mWood,'vis');box(sx-1.8,6.4,sz-1.8,sx+1.8,6.55,sz+1.8,mDark,'vis');
+    W.c[0].push(B3(sx-1.5,0,sz-1.5,sx+1.5,4,sz+1.5));
+    /* 탐조등 빛줄기(반투명 원뿔) — 돌린다 */const bm=new T.Mesh(new T.CylinderGeometry(.25,5.5,32,16,1,true),new T.MeshBasicMaterial({color:'#fff1c4',transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
+    bm.geometry.translate(0,-16,0);const piv=new T.Object3D();piv.position.set(sx,5.6,sz);piv.add(bm);bm.rotation.x=Math.PI/2+.42;sc.add(piv);const pool=new T.Mesh(new T.CircleGeometry(4.2,24),new T.MeshBasicMaterial({color:'#fff1c4',transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.06;sc.add(pool);
+    W.beams.push({piv,pool,x:sx,z:sz,ph:Math.random()*6.28,sp:.25+Math.random()*.15,base:Math.atan2(-sx,-sz)})}
+  /* 지휘소(2층): 1층 벽(남쪽 문 x −1~1) · 2층 바닥 · 2층 벽(남쪽 집무실 문 x 6~7.4 · 창 셋) · 지붕 · 발코니 · 동쪽 바깥 계단 */
+  const H=M.HQ;const t=.25;box(H.x0,0,H.z0,H.x1,H.f2,H.z0+t,mWall);box(H.x0,0,H.z0,H.x0+t,H.f2,H.z1,mWall);box(H.x1-t,0,H.z0,H.x1,H.f2,H.z1,mWall);box(H.x0,0,H.z1-t,-1,H.f2,H.z1,mWall);box(1,0,H.z1-t,H.x1,H.f2,H.z1,mWall);box(-1,2.3,H.z1-t,1,H.f2,H.z1,mWall,'los');
+  box(H.x0,H.f2,H.z0,H.x1,H.f2+.2,H.z1,mConc,'los');box(H.x0,H.f2+.2,H.z0,H.x1,H.top,H.z0+t,mWall,1);box(H.x0,H.f2+.2,H.z0,H.x0+t,H.top,H.z1,mWall,1);box(H.x1-t,H.f2+.2,H.z0,H.x1,H.top,H.z1,mWall,1);
+  /* 2층 남쪽 벽: 창(−8~−5 · −3~0 · 2~5)과 문(6~7.4) 자리를 남긴다 */for(const [a,b,lo,hi] of [[H.x0,-8,H.f2+.2,H.top],[-5,-3,H.f2+.2,H.top],[0,2,H.f2+.2,H.top],[5,6,H.f2+.2,H.top],[7.4,H.x1,H.f2+.2,H.top],[-8,-5,H.f2+.2,H.f2+1.1],[-3,0,H.f2+.2,H.f2+1.1],[2,5,H.f2+.2,H.f2+1.1],[-8,-5,H.f2+2.6,H.top],[-3,0,H.f2+2.6,H.top],[2,5,H.f2+2.6,H.top],[6,7.4,H.f2+2.4,H.top]])box(a,lo,H.z1-t,b,hi,H.z1,mWall,hi<H.f2+1.2||lo<H.f2+.3?1:'los');
+  for(const [a,b] of [[-8,-5],[-3,0],[2,5]]){const w=new T.Mesh(new T.PlaneGeometry(b-a,1.5),new T.MeshBasicMaterial({color:'#ffcf86',transparent:true,opacity:.35,fog:true}));w.position.set((a+b)/2,H.f2+1.85,H.z1-t-.02);w.rotation.y=Math.PI;sc.add(w);W.win.push(w)}
+  box(H.x0-.2,H.top,H.z0-.2,H.x1+.2,H.top+.25,H.z1+.2,mDark,'los');
+  const B=M.BAL;box(B.x0,H.f2,B.z0,B.x1+2.2,H.f2+.18,B.z1,mConc,'los');box(B.x0,H.f2+.18,B.z1-.08,B.x1+2.2,H.f2+1.1,B.z1,mMetal,1);box(B.x0,H.f2+.18,B.z0,B.x0+.08,H.f2+1.1,B.z1,mMetal,1);
+  /* 바깥 계단: 북쪽(z −18)에서 올라 남쪽 끝(z −8)이 발코니 동쪽 끝과 이어진다 · 2층에서 계단 구멍으로는 걸어 내려가지 못한다(🪜 행동으로) */const S=M.STR;for(let i=0;i<10;i++){const y=(i+1)*H.f2/10;box(S.x0,y-.1,S.z0+i,S.x1,y,S.z0+i+1,mMetal,'vis')}W.c[1].push(B3(S.x0,H.f2,S.z0,S.x1,H.f2+1,-8.05));W.c[0].push(B3(S.x0,0,S.z0+1.2,S.x1,H.f2,S.z1));box(S.x1-.06,H.f2+.15,-8,S.x1,H.f2+1.1,B.z1,mMetal,1);
+  /* 집무실 안: 책상 · 의자 · 문서함 · 지도판 · 등 */const O=M.OFF;box(2,H.f2+.2,-17.2,5.6,H.f2+.95,-15.8,mWood,1);box(-3.2,H.f2+.2,-19.5,-1.6,H.f2+2,-18.9,mMetal,1);
+  const mp=new T.Mesh(new T.PlaneGeometry(3.2,1.8),new T.MeshBasicMaterial({map:asnTex('opmap',256,144,(x,w,h)=>{x.fillStyle='#cfc4a2';x.fillRect(0,0,w,h);x.strokeStyle='#7a6a48';for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*20);x.bezierCurveTo(80,i*20+12,170,i*20-10,w,i*20+6);x.stroke()}x.strokeStyle='#a0302a';x.lineWidth=3;x.beginPath();x.moveTo(30,120);x.lineTo(110,70);x.lineTo(220,40);x.stroke();x.fillStyle='#2a2a2a';x.font='700 16px sans-serif';x.fillText('작전 지도(가상)',8,20)}),fog:true}));
+  mp.position.set(3.8,H.f2+2,-19.68);sc.add(mp);const lamp=new T.PointLight('#ffcf8a',60,14,2);lamp.position.set(3.8,H.f2+2.6,-14);sc.add(lamp);W.lamp=lamp;
+  box(-9.5,0,-19.5,-6,1,-17.5,mWood);box(4,0,-19.4,9.4,.9,-18.2,mMetal);
+  /* 간판(가상) */const sg=new T.Mesh(new T.PlaneGeometry(4.6,.9),new T.MeshBasicMaterial({map:asnTex('sign',256,52,(x,w,h)=>{x.fillStyle='#20231d';x.fillRect(0,0,w,h);x.fillStyle='#e6dcc0';x.font='800 26px sans-serif';x.textAlign='center';x.fillText('지휘소 — 출입 통제',w/2,36)}),fog:true}));sg.position.set(0,2.85,H.z1+.02);sc.add(sg);
+  /* 연병장 깃대(무늬 없는 올리브 기 — 국기 아님) · 단상 */box(-.08,0,11.92,.08,8,12.08,mMetal,'vis');const fl=new T.Mesh(new T.PlaneGeometry(2.4,1.4,8,1),new T.MeshLambertMaterial({color:'#4d5a38',side:T.DoubleSide}));fl.position.set(1.25,7.2,12);sc.add(fl);W.flag=fl;box(-3,0,8.5,3,.6,10.5,mConc);
+  /* 막사 천막 4(서쪽) · 식당 천막(북동) */const tent=(cx,cz,w,d,rot)=>{const g=new T.CylinderGeometry(w/2,w/2,d,3,1);g.rotateZ(Math.PI/2);g.rotateY(Math.PI/2);const m=new T.Mesh(g,mCan);m.position.set(cx,w*.27,cz);m.scale.set(1,.85,1);if(rot)m.rotation.y=rot;sc.add(m);col(B3(cx-w/2+.4,0,cz-d/2,cx+w/2-.4,2.4,cz+d/2),0)};
+  for(const [cx,cz] of [[-42,-28],[-42,-8],[-42,12],[-42,32]])tent(cx,cz,6,10);tent(36,-24,7,11);box(30,0,-17.6,32,1.9,-16.4,mWood);
+  const bd=new T.Mesh(new T.PlaneGeometry(1.6,1.1),new T.MeshBasicMaterial({map:asnTex('board',128,88,(x,w,h)=>{x.fillStyle='#6a5236';x.fillRect(0,0,w,h);x.fillStyle='#efe6cf';for(let i=0;i<3;i++)x.fillRect(8+i*40,10,34,64);x.fillStyle='#333';x.font='700 11px sans-serif';x.fillText('근무표',10,84)}),fog:true}));bd.position.set(M.BOARD.x,1.55,M.BOARD.z+.62);sc.add(bd);
+  /* 정비장: 화물차 2 · 장갑차 1 · 연료통 */const truck=(cx,cz,ry)=>{const g=new T.Group();const add=(x0,y0,z0,x1,y1,z1,m)=>{const o=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(o)};add(-1.2,.8,-3.6,1.2,2.6,-2,mat('#3f4a33'));add(-1.25,.8,-2,1.25,1.3,3.6,mat('#3a4430'));add(-1.25,1.3,-1.9,1.25,3,3.6,mCan);
+    for(const [wx,wz] of [[-1.2,-2.8],[1.2,-2.8],[-1.2,1.6],[1.2,1.6],[-1.2,2.9],[1.2,2.9]]){const w=new T.Mesh(new T.CylinderGeometry(.5,.5,.35,10),mDark);w.rotation.z=Math.PI/2;w.position.set(wx,.5,wz);g.add(w)}g.position.set(cx,0,cz);g.rotation.y=ry||0;sc.add(g);
+    const c=Math.cos(ry||0),s=Math.sin(ry||0);const hw=Math.abs(1.3*c)+Math.abs(3.7*s),hd=Math.abs(1.3*s)+Math.abs(3.7*c);col(B3(cx-hw,0,cz-hd,cx+hw,3,cz+hd),0)};
+  truck(40,8,0);truck(47,8,0);{const g=new T.Group();const a=new T.Mesh(new T.BoxGeometry(2.6,1.6,5.4),mat('#46503a'));a.position.y=1.2;g.add(a);const tu=new T.Mesh(new T.BoxGeometry(1.4,.6,1.6),mat('#404a35'));tu.position.set(0,2.3,-.3);g.add(tu);g.position.set(52,0,24);sc.add(g);col(B3(50.6,0,21.2,53.4,2.6,26.8),0)}
+  for(let i=0;i<6;i++)box(34+i*.7,0,30,34.6+i*.7,1,30.6,mat('#3c4a3a'),i===0);
+  /* 컨테이너(엄폐) · 발전기 · 무선 철탑 */for(const [cx,cz,ry] of [[-20,-36,0],[18,-34,0],[-24,30,1.57],[22,30,1.57],[-8,36,0],[44,-38,0]]){const L=6.1,Wd=2.45,Hh=2.6;const sx=ry?Wd:L,sz=ry?L:Wd;box(cx-sx/2,0,cz-sz/2,cx+sx/2,Hh,cz+sz/2,mCont)}
+  box(-30,0,-42,-27.6,1.5,-40.4,mMetal);{const r=new T.Mesh(new T.CylinderGeometry(.12,.6,22,4,1,true),new T.MeshBasicMaterial({color:'#5c605c',wireframe:true,fog:true}));r.position.set(-50,11,-36);sc.add(r);const red=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:'#ff3a2a',fog:false}));red.position.set(-50,22.2,-36);sc.add(red);W.red=red}
+  const gTex=asnTex('glow',64,64,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,1,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,248,226,1)');g.addColorStop(.25,'rgba(255,226,170,.55)');g.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+  /* 투광등 4(점광원) */for(const [fx,fz] of [[-28,-14],[30,-8],[0,24],[6,-1]]){box(fx-.1,0,fz-.1,fx+.1,7,fz+.1,mMetal,'vis');const hd=new T.Mesh(new T.BoxGeometry(.8,.35,.5),new T.MeshBasicMaterial({color:'#fff4d8',fog:false}));hd.position.set(fx,7.1,fz);sc.add(hd);const L=new T.PointLight('#ffe2b0',300,40,2);L.position.set(fx,6.6,fz);sc.add(L);W.flood.push({L,hd,i0:300});
+    /* 멀리서도 보이는 불빛 번짐(숲에서 다가갈 때 기지가 불빛 무리로 보이게) */const gs=new T.Sprite(new T.SpriteMaterial({map:gTex,color:'#ffe9c0',transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.8}));gs.position.set(fx,7.1,fz);gs.scale.set(5.5,5.5,1);sc.add(gs)}
+  /* 급수탑(저격 자리): 다리 4 · 물통 · 둘레 발판 · 사다리 */const WT=M.WT;for(const [dx,dz] of [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]])box(WT.x+dx-.15,0,WT.z+dz-.15,WT.x+dx+.15,WT.top,WT.z+dz+.15,mMetal,'vis');
+  box(WT.x-3.5,WT.top-.15,WT.z-3.5,WT.x+3.5,WT.top,WT.z+3.5,mMetal,'los');{const tk=new T.Mesh(new T.CylinderGeometry(1.6,1.6,3.6,14),mat('#52594f'));tk.position.set(WT.x+1.4,WT.top+1.8,WT.z);sc.add(tk);W.c[2].push(B3(WT.x-.2,WT.top,WT.z-1.6,WT.x+3,WT.top+3.6,WT.z+1.6))}
+  /* 난간: 걸음만 막는다(파이프 난간이라 엎드려도 쏠 수 있게 시선 · 총알은 막지 않는다) */for(const [a,b,c,d] of [[-3.5,-3.5,3.5,-3.42],[-3.5,3.42,3.5,3.5],[-3.5,-3.5,-3.42,3.5]]){box(WT.x+a,WT.top+.94,WT.z+b,WT.x+c,WT.top+1,WT.z+d,mMetal,'vis');W.c[2].push(B3(WT.x+a,WT.top,WT.z+b,WT.x+c,WT.top+1,WT.z+d))}
+  for(const [px,pz] of [[-3.46,-3.46],[3.46,-3.46],[-3.46,3.46],[3.46,3.46],[-3.46,0],[0,-3.46],[0,3.46]])box(WT.x+px-.03,WT.top,WT.z+pz-.03,WT.x+px+.03,WT.top+1,WT.z+pz+.03,mMetal,'vis');
+  for(let i=0;i<16;i++)box(WT.x-.4,i+.5,WT.z+3.5,WT.x+.4,i+.56,WT.z+3.56,mMetal,'vis');W.c[0].push(B3(WT.x-2.4,0,WT.z-2.4,WT.x+2.4,WT.top,WT.z+2.4));
+  /* 집결지: 숲속 빈터 · 초록 연막 · 차량(불 끔) */const LZ=M.LZ;{const g=new T.Group();const a=new T.Mesh(new T.BoxGeometry(2,1.3,4.4),mat('#2f3a2c'));a.position.y=1;g.add(a);const c2=new T.Mesh(new T.BoxGeometry(1.9,.8,2.2),mat('#2b3529'));c2.position.set(0,2,-.4);g.add(c2);g.position.set(LZ.x+4,0,LZ.z+2);g.rotation.y=.6;sc.add(g)}
+  /* 숲(남 · 서 · 동 — 울타리에서 14m 떨어져) */{const N=320,tr=new T.InstancedMesh(new T.ConeGeometry(2.2,7.5,7),mat('#2c3d2c'),N),tk=new T.InstancedMesh(new T.CylinderGeometry(.22,.3,2.4,6),mWood,N);const o=new T.Object3D();let n=0;
+    for(let k=0;k<4000&&n<N;k++){const x=(Math.random()-.5)*400,z=(Math.random()-.5)*400;if(z<-60&&Math.abs(x)<30)continue;if(Math.abs(x)<M.W+14&&Math.abs(z)<M.D+14)continue;if(Math.hypot(x-WT.x,z-WT.z)<9||Math.hypot(x-LZ.x,z-LZ.z)<14||Math.hypot(x-M.IN.x,z-M.IN.z)<6)continue;if(Math.abs(x)<4&&z<-45)continue;
+      const s=.75+Math.random()*.6;o.position.set(x,1.2*s+3.6*s,z);o.scale.set(s,s,s);o.rotation.y=Math.random()*6;o.updateMatrix();tr.setMatrixAt(n,o.matrix);o.position.y=1.2*s;o.updateMatrix();tk.setMatrixAt(n,o.matrix);if(n%3===0){const b=B3(x-.35,0,z-.35,x+.35,6,z+.35);W.boxes.push(b);W.c[0].push(b)}n++}
+    tr.count=tk.count=n;sc.add(tr);sc.add(tk);W.trees=n}
+  /* 하늘: 달빛 · 별 */const hemi=new T.HemisphereLight('#5d74a3','#232831',1.7);sc.add(hemi);const moon=new T.DirectionalLight('#b8c9ec',1.35);moon.position.set(-60,90,40);sc.add(moon);W.hemi=hemi;W.moon=moon;
+  {const n=380,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.28,e=.15+Math.random()*1.25,r=240;pos[i*3]=Math.cos(a)*Math.cos(e)*r;pos[i*3+1]=Math.sin(e)*r;pos[i*3+2]=Math.sin(a)*Math.cos(e)*r}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));const p=new T.Points(g,new T.PointsMaterial({color:'#dfe6ff',size:1.3,sizeAttenuation:false,fog:false}));sc.add(p)}
+  /* 경보등(평소 꺼짐) */const sir=new T.PointLight('#ff3a2a',0,70,1.6);sir.position.set(0,9,-14);sc.add(sir);W.sir=sir;
+  return W}
+/* 탐조등 · 깃발 · 철탑 불 · 경보 빛: 매 걸음 */
+function asnMapStep(W,dt){const t=ASN.t;for(const b of W.beams){const al=ASN.alert>=2;const a=b.base+Math.sin(t*b.sp+b.ph)*(al?1.2:.85);b.piv.rotation.y=a;const r=al?13:16;b.pool.position.set(b.x-Math.sin(a)*r,.06,b.z-Math.cos(a)*r);b.cx=b.pool.position.x;b.cz=b.pool.position.z;b.pool.material.opacity=al?.22:.15}
+  if(W.flag){const a=W.flag.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i);a.setZ(i,Math.sin(t*3+x*2.2)*.12*(x+1.2))}a.needsUpdate=true}
+  if(W.red)W.red.visible=(t%1.6)<.25;if(W.sir){const on=ASN.alert>=2;W.sir.intensity=on?(Math.sin(t*9)>0?180:30):0}
+  for(const f of W.flood){f.L.intensity=ASN.alert>=2?f.i0*1.5:f.i0}}
+
+/* ===================== 295 · v20.72 🎭 적 간부 암살 작전 — 위장 · 잠입 · 처리(🗡 · 🔇 · 🎯 · 🛸) · 철수 (새 지도 295a) ===================== */
+/* 사용자 요청(2026-12-08 20:30): "그리고 적간부 암살작전 이런 것도 되나? 적군으로 위장 및 스파이처럼해서 암살 후 철수하는 작전. 이런게 겁나스릴있고 몰입감있을듯. 게임에 쏙 빠지도록 잘 만들어주세요.ㅎ"
+   고르기: 순서 = 암살 작전 먼저 · 무대 = 새 지도 '적 전방 지휘소' · 처리 방법 = 🗡 조용히 베기 · 🔇 소음 권총 · 🎯 저격 · 🛸 드론 타격(넷 다 — 작전 중에 내가 고른다)
+   흐름: 대장 지시 '🎭 적 간부 제거'(221) · 시내 표식 '🎭 적 전방 지휘소 방면'(북쪽 숲 가장자리) → 브리핑(표적 · 일정 · 암구호 · 처리 방법 · 지급 장비) → 남쪽 숲에서 시작(밤 · 적 군복)
+   ■ 위장: 보초마다 의심(머리 위 👁) — 보이는 곳에서 🏃 달리기 · 숙이고 걷기 · 총 겨누기 · 저격총 들기 · 통제 구역(지휘소 · 2층 · 표적 4m 안) · 시신 곁 · 3m 안이면 찬다
+     밝은 곳(투광등 · 탐조등 빛 · 발코니)에선 멀리서도 · 어두운 곳에선 가까이서만 본다 · 아무 일 없으면 내려간다
+     가득 차면 🪖 검문 — '정지! 암구호!'(대답 셋 · 6초) — 맞히면 통과: 그 보초는 60초 동안 걸음걸이를 묻지 않는다(그 사이 통제 구역 · 총 겨누기 · 시신으로 또 차면 바로 경보) · 틀리거나 머뭇거리면 경보
+     암구호는 2분 30초에 바뀐다 — 식당 천막 앞 📋 근무표를 보면 새 암구호를 안다
+   ■ 처리: 🗡 단검(뒤나 옆 1.8m · 눈치채지 못한 적 · 소리 없음) · 🔇 9mm 소음 권총(작전 지급 · 총성 4m — 가까운 보초가 보러 온다 · 맞고 살아남은 적은 0.8초 뒤 소리친다)
+     · 🎯 급수탑 위(동쪽 숲 · 약 100m) 지급 K14(총성 — 경보. 멀리서 쏘면 적은 쏜 곳을 모른다) · 🛸 드론 지원(한 번 · 25초 — 🔥 네이팜 2 · 🔫 기관총 — 경보)
+     표적 '흑표'(가상 지휘관 · 붉은 띠 정모 · 경호 2) 일정(5분마다 돈다): 집무실 → 0:40 창가 → 1:02 집무실 → 1:15 계단으로 연병장 사열 → 2:40 정비장 → 3:20 집무실 → 4:12 발코니 담배 → 4:50 집무실
+   ■ 시신: 다른 보초가 보면 '수색'(45초 — 의심이 두 배로 찬다 · 그 자리로 가 본다) · 곁에서 🫥 치우기(2.5초 — 보이면 경보)
+   ■ 경보: 사이렌 · 붉은 빛 · 모두 찾아다닌다(보이면 쏜다) · 35초 뒤 증원 트럭(5명) · 표적이 살아 있으면 집무실로 숨는다
+   ■ 철수: 표적을 처리하면 🚙 집결지(남쪽 숲 빈터 · 초록 연막) — 닿으면 성공 · 쓰러지면 지원조가 끌어낸다(실패 · 받은 피해의 40%만 실제 체력) · ↩ 철수(언제든 · 실패)
+     작전 지급(소음 권총 · 저격총 · 그 탄)은 나올 때 반납한다(원래 가진 총 · 탄은 그대로)
+   ■ 지킨 선: 표적 · 부대 · 깃발은 모두 가상(호출부호만 — 실존 인물 · 부대 · 휘장 · 국기 없음) · 신문 · 가혹행위 장면 없음 · 가족 · 아이는 끌어들이지 않는다 · 시민 없음
+   자동 점검(webdriver)은 __asnTest일 때만 · 끄기: 설정 '🎭 암살 작전' */
+const ASN={err:0,on:false,W:null,Wc:null,t:0,hp:100,hp0:100,dmg:0,en:[],tg:null,bgs:[],bodies:[],alert:0,alarmT:0,searchT:0,qrfT:-1,qrf:0,src:null,done:0,how:'',kills:0,cr:false,crK:0,run:false,lvl:0,act:null,ch:null,pw:0,dr:null,drUsed:0,drT:-99,shotT:-99,shotW:null,
+  uiT:0,mkT:0,tvT:0,tgVis:false,sirT:0,last:null,back:null,lz:[],gear:null,mkPool:[],
+  n:{card:0,enter:0,ok:0,fail:0,abort:0,blade:0,quiet:0,snipe:0,drone:0,chal:0,pass:0,alarm:0,hide:0,body:0,qrf:0,kill:0,search:0,board:0,climb:0,shot:0,nap:0,mg:0,cap:0,warm:0}};
+const ASN_PW=['그림자','새벽안개','은하수'],ASN_SWAP=150,ASN_CYC=300;
+const _asn=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+function asnErr(e){ASN.err++;if(ASN.err<8)try{console.error('[295]',e)}catch(x){}}
+function asnOn(){try{if(navigator.webdriver&&!window.__asnTest)return false;return store.get('sg.asn',true)!==false}catch(e){return false}}
+function asnS(){if(!G)return null;G.asn=G.asn||{tries:0,done:0,best:'',site:null,last:null};return G.asn}
+function asnPw(){return ASN.t<ASN_SWAP?ASN_PW[0]:ASN_PW[1]}
+function asnMs(s){s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+/* ---------- 시내 표식(북쪽 숲 가장자리) · 대장 지시 ---------- */
+function asnSite(){const S=asnS();if(!S)return null;if(S.site&&isFinite(S.site.x)&&isFinite(S.site.z))return S.site;
+  try{const L=(typeof evSites==='function'?evSites():[]).filter(q=>q.far||typeof pmeHomeD!=='function'||pmeHomeD(q.x,q.z)>300);if(L.length){const q=L.find(s=>/북쪽 숲/.test(s.n||''))||L.slice().sort((a,b)=>a.z-b.z)[0];S.site={x:q.x+4,z:q.z+3};return S.site}}catch(e){asnErr(e)}return null}
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{/* 작전 중 앱이 닫혔으면: 지급 장비를 돌려준다 */if(!ASN.on&&G&&G.asn&&G.asn.gear){ASN.gear=G.asn.gear;asnGearOut()}}catch(e){asnErr(e)}try{if(Array.isArray(L)&&OUT.on&&!OUT.drv&&!OUT.ride&&asnOn()){const p=asnSite();if(p){const S=asnS();
+      L.push({id:'asn',k:'asn',x:p.x,z:p.z,r:3,g:'🎭',n:'적 전방 지휘소 방면 — 잠입',s:`표적 '흑표' · 위장 · 처리 · 철수${S&&S.done?` · 성공 ${S.done}`:''}`,h:0,nomap:0})}}}catch(e){asnErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='asn'){if(!OUT.busy&&!OUT.enc)asnCard();return}return b.apply(this,arguments)}})();
+try{if(typeof Q13_ORD!=='undefined'&&!Q13_ORD.some(o=>o.id==='asn'))Q13_ORD.push({id:'asn',ic:'🎭',t:'적 간부 제거',d:"적 전방 지휘소의 지휘관 '흑표'(가상)를 제거하고 살아 돌아와라 — 시내 북쪽 숲 가장자리 '🎭 적 전방 지휘소 방면'.",g:1,dl:3,cnt:()=>{const S=asnS();return S?S.done|0:0},av:()=>asnOn(),rw:{xp:45,parts:8,meds:2},
+  say:"놈들 전방 지휘소에 '흑표'라는 자가 앉았다. 적 군복을 내주지. 소리 없이 들어가서, 소리 없이 끝내고, 살아서 나와라.",fin:'흑표가 사라졌다. 놈들 지휘가 한동안 엉킬 거다 — 수고했다.'})}catch(e){asnErr(e)}
+/* ---------- 브리핑 카드 ---------- */
+function asnBusy(){try{if(typeof OWC!=='undefined'&&OWC.on)return '교전 중이다';if(typeof IS!=='undefined'&&IS.on)return '사건이 벌어지는 중이다';if(typeof SFQ!=='undefined'&&SFQ.sq)return '특수조와 싸우는 중이다';if(typeof EBI!=='undefined'&&EBI.on)return '다른 작전 중이다'}catch(e){}return ''}
+function asnCard(){const el=$('#oEnc');if(!el||ASN.on)return false;const busy=asnBusy();if(busy){outNote(`<b>🎭 적 전방 지휘소 방면</b><div>${busy} — 먼저 정리하고 간다.</div>`,2800);return false}
+  const S=asnS()||{};const short=OUT.timed&&OUT.h<2;const dis=short?'disabled':'';OUT.enc={id:'asn-card',cat:'암살 작전',title:'흑표 제거',noLog:1};FP3.lock=true;FP3.mv.x=FP3.mv.y=0;ASN.n.card++;
+  el.hidden=false;el.innerHTML=`<div class="sheet asn-card"><div class="lead"><div class="badge red">🎭</div><div><div class="eyebrow">암살 작전 · 적 전방 지휘소(가상) · 밤 · ${S.tries?`시도 ${S.tries} · 성공 ${S.done|0}`:'첫 잠입'}</div><h2>표적 '흑표' — 처리하고 살아 나온다</h2></div></div>
+    <div class="asn-brief"><p><b>🎖 표적</b> 적 전방 지휘관(호출부호 '흑표' · 가상) — 붉은 띠 정모 · 경호원 2명이 붙어 다닌다</p>
+    <p><b>🕰 일정</b> 2층 집무실 → 창가 → 연병장 사열 → 정비장 → 집무실 → 발코니 담배 · 5분마다 돈다</p>
+    <p><b>🎭 위장</b> 적 군복 — 걸으면 아무도 모른다. 🏃 달리기 · 숙이고 걷기 · 총 겨누기 · 통제 구역(지휘소 · 2층 · 표적 곁)은 의심 👁을 산다 — 가득 차면 검문</p>
+    <p><b>🔑 암구호</b> '${ASN_PW[0]}' — 2분 30초에 바뀐다(식당 천막 앞 📋 근무표)</p>
+    <p><b>🗡 처리</b> 뒤에서 단검 · 🔇 소음 권총(지급) · 🎯 동쪽 숲 급수탑 위 저격총 · 🛸 드론 지원 한 번 — 총성 · 드론은 경보</p>
+    <p><b>🚙 철수</b> 처리 뒤 남쪽 숲 집결지(초록 연막) · 쓰러지면 지원조가 끌어낸다 · 작전 2시간</p></div>
+    ${short?'<p class="mis-note">남은 외출 시간이 2시간도 안 된다 — 다음 외출에 오자.</p>':''}
+    <div class="choices"><button class="choice" data-asn="go" ${dis}><span class="k">A</span><span class="ct"><b>🎭 잠입 시작</b><small>남쪽 숲에서 — 밤 · 적 군복 · 소음 권총</small></span></button>
+    <button class="choice" data-asn="no"><span class="k">✕</span><span class="ct"><b>지금은 가지 않는다</b><small>표식은 남는다</small></span></button></div></div>`;return true}
+function asnCardClose(){const el=$('#oEnc');if(el){el.hidden=true;el.innerHTML=''}if(OUT.enc&&(OUT.enc.id==='asn-card'||OUT.enc.id==='asn-chal'))OUT.enc=null;FP3.lock=false}
+/* ---------- 들어가기 ---------- */
+function asnEnter(){if(ASN.on||!OUT.on)return false;if(OUT.timed){if(OUT.h<2){toast('남은 외출 시간이 모자란다',1800);return false}OUT.h=Math.max(0,OUT.h-2)}
+  try{if(typeof GUN!=='undefined'&&GUN.on)gunHolster(true)}catch(e){}ASN.back={x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw};ASN.n.enter++;const S=asnS();if(S)S.tries=(S.tries|0)+1;try{SND.tone(160,.14,'sine',.05)}catch(e){}
+  const go=()=>{UI.screen='asn';render()};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+/* 작전 지급: 소음 권총(15+15) · 급수탑 저격총(5) — 원래 없던 총과 그 탄은 나올 때 돌려준다 */
+function asnGearIn(){const g={p9s:false,k14:false,eq:null,a9:0,a7:0};try{g.p9s=gunHas('p9s');g.k14=gunHas('k14');g.eq=GUN.eq||G.eq||null;g.a9=gunAmmoOf('9mm');g.a7=gunAmmoOf('762')}catch(e){asnErr(e)}ASN.gear=g;try{const S=asnS();if(S)S.gear=g}catch(e){}
+  try{if(!g.p9s)gunAdd('p9s',{force:true,mag:15,ammo:15});else gunAmmoAdd('9mm',15);GUN.sheathed=false;gunEquip('p9s',true)}catch(e){asnErr(e)}}
+function asnGearOut(){const g=ASN.gear;if(!g)return;ASN.gear=null;try{const S=asnS();if(S)delete S.gear}catch(e){}try{if(typeof GUN!=='undefined'&&GUN.on)gunHolster(true)}catch(e){}
+  try{if(!g.p9s&&gunHas('p9s'))gunDrop('p9s');if(G.ammo&&G.ammo['9mm']!=null)G.ammo['9mm']=Math.min(G.ammo['9mm'],g.a9)}catch(e){asnErr(e)}
+  try{if(!g.k14&&gunHas('k14'))gunDrop('k14');if(G.ammo&&G.ammo['762']!=null)G.ammo['762']=Math.min(G.ammo['762'],g.a7)}catch(e){asnErr(e)}
+  try{if(g.eq&&gunHas(g.eq)){GUN.eq=g.eq;G.eq=g.eq}else if(GUN.eq&&!gunHas(GUN.eq)){GUN.eq=null;G.eq=null}GUN.sheathed=false;if(typeof gunAmmoUI==='function')gunAmmoUI()}catch(e){asnErr(e)}}
+/* ---------- 적 ---------- */
+/* 표적 '흑표': 붉은 띠 정모(가상 · 휘장 없음) — 조준경으로 알아보게 */
+function asnCap(h){try{const hd=h&&h.b&&h.b.head;if(!hd)return;const g=new T.Group();const top=new T.Mesh(new T.CylinderGeometry(.118,.106,.07,14),new T.MeshLambertMaterial({color:'#2f3424'}));top.position.set(-.004,.2,0);g.add(top);
+  const band=new T.Mesh(new T.CylinderGeometry(.109,.109,.032,14),new T.MeshLambertMaterial({color:'#9a2219'}));band.position.set(-.004,.168,0);g.add(band);const brim=new T.Mesh(new T.BoxGeometry(.09,.012,.17),new T.MeshLambertMaterial({color:'#121410'}));brim.position.set(.098,.152,0);g.add(brim);hd.add(g);h.cap=g;ASN.n.cap++}catch(e){asnErr(e)}}
+function asnFoe(role,i,x,z,ry,o){o=o||{};const W=ASN.W;let sp=null;try{sp=owcLook(role==='tg'||role==='bg'?'elite':role==='tower'||role==='mg'?'mg':'rifle',2200+i*11);if(sp&&role==='tg')sp.gun='p9'}catch(e){asnErr(e)}
+  let h=null;try{if(typeof SFQ!=='undefined')SFQ.av=null;h=makeHuman(sp)}catch(e){asnErr(e)}if(!h)return null;const y=o.y||0;h.root.position.set(x,y,z);h.root.rotation.y=ry||0;h.lookKeep=true;W.sc.add(h.root);try{h.setPose(o.pose||'idle',true)}catch(e){}if(role==='tg')asnCap(h);
+  const hp=role==='bg'?2:1.4;const nm=role==='tg'?'🎖 흑표':role==='bg'?'🪖 경호원':role==='tower'?'🪖 감시탑':role==='qrf'||role==='mg'?'🪖 증원':'🪖 보초';
+  const a={h,kind:'en',side:'en',asn:1,i,hp,hpL:hp,nm,tagL:nm,role,home:{x,z,y,ry:ry||0},st:o.st||'idle',t:0,s:0,sT:Math.random()*.15,pass:-99,los:false,losT:Math.random()*.3,see:false,flinch:0,stunT:0,hurtT:0,aimP:0,shotT:0,path:o.path||null,pi:0,wait:0,stk:0,lv:o.lv||0,cnt:0,lx:null,lz:null};
+  OUT.npcs.push(a);ASN.en.push(a);try{GUN.hits=[]}catch(e){}return a}
+function asnSpawn(){ASN.en=[];ASN.bgs=[];ASN.tg=null;let i=0;const P=(role,x,z,ry,o)=>asnFoe(role,i++,x,z,ry,o);
+  P('gate',-3,-49,Math.PI);P('gate',3,-49,Math.PI);P('gate',63,23,Math.PI/2);
+  for(const [sx,sz] of [[-56,-41],[56,-41],[-56,41],[56,41]])P('tower',sx,sz,Math.atan2(sx,sz),{y:4.15,lv:3});
+  P('post',2,-6.6,0);P('post',8.2,-7.1,0,{y:3.78,lv:1});
+  P('patrol',-52,-36,0,{path:[[-52,-36],[-52,36],[-20,38],[-20,-32]]});P('patrol',25,-36,0,{path:[[25,-36],[56,-30],[56,36],[25,36]]});P('patrol',-45,52,0,{path:[[-45,52],[45,52]]});
+  P('idle',34,-16.8,1.68);P('idle',37.5,-17.2,-1.46);P('mech',45,13,1.2,{pose:'crouch'});P('idle',-37,-10,1.5);
+  P('walker',22,-12,0,{path:[[22,-12],[34,-4],[28,22],[12,-2]]});for(let k=0;k<3;k++)P('troop',-3+k*3,17.5,Math.PI);
+  const D=ASN_N.D;const tg=P('tg',D[0],D[1],0,{y:D[2],lv:1});if(tg){ASN.tg=tg;tg.node='D';tg.dest='D';tg.seg=null;tg.route=[];tg.trail=[{x:D[0],y:D[2],z:D[1]}]}
+  ASN.bgs=[P('bg',1.8,-18.4,0,{y:3.8,lv:1}),P('bg',6.2,-17.9,0,{y:3.8,lv:1})].filter(Boolean);ASN.bgs.forEach((b,k)=>{b.k=k})}
+function asnClear(){for(const a of ASN.en){try{a.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(a.h)}catch(e){}a.gone=1}OUT.npcs=(OUT.npcs||[]).filter(x=>!x.asn);ASN.en=[];ASN.tg=null;ASN.bgs=[];ASN.bodies=[];try{GUN.hits=[]}catch(e){}
+  for(const s of ASN.lz)try{s.removeFromParent()}catch(e){}ASN.lz=[];for(const m of ASN.mkPool)try{m.remove()}catch(e){}ASN.mkPool=[];for(const id of ['asnUI','asnDr'])try{const u=document.getElementById(id);if(u)u.remove()}catch(e){}}
+/* ---------- 층(땅 · 지휘소 2층 · 급수탑 위) ---------- */
+const ASN_LV=[{y:0,b:[-205,-205,205,205]},{y:3.78,b:[-9.85,-19.8,12.15,-6.3]},{y:ASN_M.WT.top,b:[ASN_M.WT.x-3.4,ASN_M.WT.z-3.4,ASN_M.WT.x+3.4,ASN_M.WT.z+3.4]}];
+function asnLvl(lv,x,z,yaw){const L=ASN_LV[lv];ASN.lvl=lv;FP3.surface=lv===2?'metal':lv===1?'concrete':'dirt';FP3.boxes=ASN.W.c[lv];FP3.bounds=L.b;FP3.pos.set(x,L.y,z);if(yaw!=null)FP3.yaw=yaw;FP3.pitch=0;FP3.jy=0;FP3.vy=0;FP3.air=false;FP3.mv.x=FP3.mv.y=0;FP3.ptr={};const j=$('#sv3Joy');if(j)j.hidden=true;ASN.uiT=0}
+function asnLvlGo(lv,x,z,yaw,msg){const go=()=>{if(!ASN.on)return;asnLvl(lv,x,z,yaw);if(msg)toast(msg,1800)};if(typeof ajtFade==='function')ajtFade(go);else go()}
+/* ---------- 시선 · 빛 ---------- */
+function asnLos(ax,ay,az,bx,by,bz){const W=ASN.W;if(!W)return false;const o=_asn[0].set(ax,ay,az),d=_asn[1].set(bx-ax,by-ay,bz-az);const L=d.length();if(L<.01)return true;d.multiplyScalar(1/L);for(const b of W.boxes){const t=aptwRayBox(o,d,b);if(t!=null&&t>.05&&t<L-.05)return false}return true}
+function asnLight(x,z,y){let k=.55;const W=ASN.W;if(!W)return k;for(const f of W.flood){const d=Math.hypot(f.L.position.x-x,f.L.position.z-z);if(d<14)k=Math.max(k,1.25-d/14*.5)}for(const b of W.beams){if(b.cx!=null&&Math.hypot(b.cx-x,b.cz-z)<4.6)k=Math.max(k,1.6)}
+  if(y>3&&y<5&&x>-10&&x<12.3&&z>-8.3&&z<-6)k=Math.max(k,.95);else if(y>3&&y<5&&z<-8.2)k=Math.max(k,1);else if(y<2&&x>-11&&x<13&&z>-8&&z<-2)k=Math.max(k,.8);return k}
+function asnRestricted(){const P=FP3.pos;if(ASN.lvl===1)return true;const H=ASN_M.HQ;if(ASN.lvl===0&&P.x>H.x0&&P.x<H.x1&&P.z>H.z0&&P.z<H.z1)return true;const tg=ASN.tg;if(tg&&!tg.dead&&!tg.h.dead){const q=tg.h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)<4&&Math.abs(q.y-P.y)<2)return true}return false}
+function asnAiming(){try{if(typeof GUN==='undefined'||!GUN.on||GUN.sheathed)return 0;if(GUN.ads||ASN.t-ASN.shotT<1.2)return 2;const W=gunW();if(W&&W.cat==='sr')return 1;return 0}catch(e){return 0}}
+function asnMoving(){return ASN.act||ASN.dr?0:FP3.moving}
+function asnRunning(){return ASN.run&&!ASN.cr&&asnMoving()>.3}
+/* ---------- 의심 ---------- */
+function asnEye(a){const p=a.h.root.position;return [p.x,p.y+1.6,p.z]}
+function asnFov(a,x,z,c0){const p=a.h.root.position;const dx=x-p.x,dz=z-p.z;const L=Math.hypot(dx,dz);if(L<2.2)return true;const f=a.h.root.rotation.y;return (dx*Math.sin(f)+dz*Math.cos(f))/L>=c0}
+function asnSee(a,R){const p=a.h.root.position,P=FP3.pos;const d=Math.hypot(P.x-p.x,P.z-p.z,(P.y+FP3.eye)-(p.y+1.6));if(d>R)return 0;if(a.role!=='tower'&&!asnFov(a,P.x,P.z,.25))return 0;
+  a.losT-=.15;if(a.losT<=0){a.losT=.3;const e=asnEye(a);a.los=asnLos(e[0],e[1],e[2],P.x,P.y+FP3.eye-.2,P.z)}return a.los?Math.max(.01,d):0}
+function asnSus(a,dt){if(ASN.alert>=2||a.dead||a.h.dead||a.st==='chal')return;const P=FP3.pos;const lk=asnLight(P.x,P.z,P.y);const R=(a.role==='tower'?34:22)*(lk>1?1.15:lk<.7?.58:1)*(ASN.cr?.8:1);const d=asnSee(a,R);a.see=!!d;
+  const cool=ASN.t-a.pass<60;let r=0;
+  if(d){const rs=asnRestricted();const aim=asnAiming();const body=ASN.bodies.some(b=>!b.hid&&Math.hypot(b.x-P.x,b.z-P.z)<3&&Math.abs(b.y-P.y)<2);const mv=asnMoving();
+    r=(cool?0:(d<10?.05:0)+(asnRunning()?.25:0)+(ASN.cr&&mv>.2?.18:0)+(d<3?.3:0))+aim*.3+(rs?1.1:0)+(body?.9:0);r*=lk*(1-d/R*.5)*(ASN.searchT>0?2:1);if(a.role==='bg'&&rs)r*=1.6}
+  if(r>.02)a.s=Math.min(1.05,a.s+r*dt);else a.s=Math.max(0,a.s-.1*dt);
+  asnBodyLook(a);if(!ASN.on||ASN.alert>=2)return;
+  if(a.s>=1){if(cool){asnAlarm('검문을 통과한 뒤 또 수상하게 굴었다');return}asnChal(a)}}
+/* 시신을 봤다 → 수색(곁에서 나를 보면 경보) */
+function asnBodyLook(a){const p=a.h.root.position;for(const b of ASN.bodies){if(b.found||b.hid||b.a===a)continue;const bd=Math.hypot(b.x-p.x,b.z-p.z);if(bd>16||Math.abs(b.y-p.y)>2.5)continue;if(bd>4&&a.role!=='tower'&&!asnFov(a,b.x,b.z,.2))continue;
+    if(!asnLos(p.x,p.y+1.6,p.z,b.x,b.y+.35,b.z))continue;b.found=1;ASN.n.body++;const P=FP3.pos;if(a.see&&Math.hypot(P.x-b.x,P.z-b.z)<8){asnAlarm('시신 곁에서 들켰다');return}asnSearch(b.x,b.z,a);return}}
+/* ---------- 검문 ---------- */
+function asnChal(a){if(ASN.ch||ASN.alert>=2||ASN.dr)return;const el=$('#oEnc');if(!el||OUT.enc)return;ASN.ch={a,t:0};ASN.n.chal++;a.st='chal';try{a.h.setPose('aim')}catch(e){}if(ASN.act)ASN.act=null;
+  const opts=ASN_PW.slice().sort(()=>Math.random()-.5);const know=ASN.t<ASN_SWAP?ASN_PW[0]:ASN.pw?ASN_PW[1]:'';OUT.enc={id:'asn-chal',cat:'검문',title:'암구호',noLog:1};FP3.lock=true;FP3.mv.x=FP3.mv.y=0;FP3.ptr={};try{SND.tone(520,.12,'square',.04);vib([40,30,40])}catch(e){}
+  el.hidden=false;el.innerHTML=`<div class="sheet asn-chal"><div class="lead"><div class="badge red">🪖</div><div><div class="eyebrow">검문 · ${a.nm} · <b id="asnChT">6</b>초 안에</div><h2>"정지! 암구호!"</h2></div></div>
+    <p class="asn-hint">${know?`아는 암구호: <b>${know}</b>`:'암구호가 바뀌었다 — 근무표를 못 봤다(골라야 한다)'}</p>
+    <div class="choices">${opts.map((o,k)=>`<button class="choice" data-asn="pw" data-v="${o}"><span class="k">${k+1}</span><span class="ct"><b>"${o}"</b></span></button>`).join('')}</div></div>`}
+function asnChalAns(v){const C=ASN.ch;if(!C)return;ASN.ch=null;asnCardClose();const a=C.a;if(a.dead||a.h.dead)return;if(v&&v===asnPw()){ASN.n.pass++;a.pass=ASN.t;a.s=.2;a.st='idle';try{a.h.setPose('idle')}catch(e){}
+    outNote(`<b>🪖 "수고한다. 가 봐."</b><div>${a.nm}가 총을 내렸다 — 1분 동안은 걸음걸이를 묻지 않는다. 그 사이 통제 구역 · 총 겨누기로 또 의심을 사면 바로 경보다.</div>`,3000)}else asnAlarm(v?'암구호가 틀렸다':'대답을 못 했다')}
+/* ---------- 수색 · 소리 · 경보 ---------- */
+function asnSearch(x,z,by){if(ASN.alert>=2)return;ASN.alert=Math.max(ASN.alert,1);ASN.searchT=45;ASN.n.search++;outNote('<b>⚠ "누가 쓰러져 있다!"</b><div>수색이 시작됐다(45초) — 의심이 두 배로 찬다. 어둠 쪽으로 비켜서라.</div>',3000);try{SND.tone(660,.2,'square',.04,0);SND.tone(520,.2,'square',.04,.25)}catch(e){}
+  const by0=by?by.h.root.position.y:0;for(const a of ASN.en){if(a.dead||a.h.dead||a.role==='tower'||a.role==='tg'||a.role==='bg'||a.role==='post'||a.st==='chal')continue;const p=a.h.root.position;if(a===by||Math.hypot(p.x-x,p.z-z)<30&&Math.abs(p.y-by0)<2){a.st='inv';a.lx=x+(Math.random()-.5)*3;a.lz=z+(Math.random()-.5)*3;a.wait=6+Math.random()*4;a.stk=0}}}
+function asnNoise(x,z,R){if(ASN.alert>=2)return;for(const a of ASN.en){if(a.dead||a.h.dead||a.st==='chal'||a.role==='tower'||a.role==='tg')continue;const p=a.h.root.position;if(Math.hypot(p.x-x,p.z-z)<R){a.s=Math.max(a.s,.5);if(a.role!=='bg'&&a.role!=='post'){a.st='inv';a.lx=x;a.lz=z;a.wait=4;a.stk=0}}}}
+function asnAlarm(why,src){if(ASN.alert>=2||!ASN.on)return;ASN.alert=2;ASN.alarmT=0;ASN.qrfT=35;ASN.n.alarm++;ASN.run=true;if(ASN.ch){ASN.ch=null;asnCardClose()}ASN.act=null;
+  const P=FP3.pos;const S=src||{x:P.x,z:P.z};ASN.src={x:S.x,z:S.z};
+  for(const a of ASN.en){if(a.dead||a.h.dead)continue;a.st=a.role==='tower'||a.role==='post'?'aim':'hunt';a.lx=S.x+(Math.random()-.5)*8;a.lz=S.z+(Math.random()-.5)*8;a.aimP=0;a.shotT=.4+Math.random()*.8;a.losT=Math.random()*.25;a.stk=0}
+  outNote(`<b>🚨 경보 — ${why}</b><div>사이렌이 울린다. 모두 찾아다닌다(보이면 쏜다) — ${ASN.done?'🚙 집결지로 뛰어라!':'흑표가 집무실로 숨는다. 끝내거나, 물러나라(↩).'}</div>`,3600);try{vib([120,60,120])}catch(e){}ASN.uiT=0}
+/* ---------- 쓰러짐 ---------- */
+function asnWitness(a){const p=a.h.root.position;for(const o of ASN.en){if(o===a||o.dead||o.h.dead||o.gone)continue;const q=o.h.root.position;if(o.see&&Math.hypot(q.x-p.x,q.z-p.z)<(o.role==='tower'?20:14)&&Math.abs(q.y-p.y)<4.5){asnAlarm('처리하는 것을 들켰다');return true}}return false}
+function asnDied(a){a.cnt=1;ASN.kills++;ASN.n.kill++;const p=a.h.root.position;ASN.bodies.push({a,x:p.x,y:p.y,z:p.z,found:0,hid:0});ASN.uiT=0;if(ASN.ch&&ASN.ch.a===a){ASN.ch=null;asnCardClose()}
+  let how='blade';const W0=ASN.shotW;if(a.bladeK)how='blade';else if(ASN.t-ASN.drT<3||a.ft&&ASN.t-ASN.drT<16)how='drone';else if(a.ft)how='gun';else if(ASN.t-ASN.shotT<.9&&W0)how=W0.cat==='sr'?'snipe':W0.quiet?'quiet':'gun';
+  if(how==='blade'&&!a.bladeK)asnWitness(a);if(how==='gun'&&a.ft&&ASN.alert<2)asnAlarm('불길이 치솟았다',{x:p.x,z:p.z});
+  if(a===ASN.tg&&!ASN.done){ASN.done=1;ASN.how=how;ASN.n[how==='snipe'?'snipe':how==='drone'?'drone':how==='blade'?'blade':'quiet']++;
+    outNote(`<b>✅ 표적 제거 — 흑표</b><div>${{blade:'🗡 단검 — 소리 없이',quiet:'🔇 소음 권총',snipe:'🎯 저격',drone:'🛸 드론 타격',gun:'총격'}[how]||''} · 이제 🚙 남쪽 숲 집결지(초록 연막)로 — 살아서 나가야 끝난다.</div>`,4600);asnLzOn();try{SND.tone(880,.15,'sine',.05);SND.tone(1320,.2,'sine',.05,.18)}catch(e){}
+    for(const b of ASN.bgs){if(b.dead||b.h.dead)continue;const q=b.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)<10&&Math.abs(q.y-p.y)<2.5){asnAlarm('경호원이 소리쳤다',{x:p.x,z:p.z});break}}}}
+function asnLzOn(){const W=ASN.W;if(!W||ASN.lz.length)return;const L=ASN_M.LZ;for(let i=0;i<12;i++){const s=new T.Sprite(new T.SpriteMaterial({map:smokeTex(),color:'#7dff9a',transparent:true,opacity:0,depthWrite:false}));s.position.set(L.x+(Math.random()-.5)*2,1,L.z+(Math.random()-.5)*2);s.userData.ph=Math.random();W.sc.add(s);ASN.lz.push(s)}}
+/* ---------- 적 걸음 · 총 ---------- */
+function asnFree(x,z,lv,pad){const L=ASN.W.c[lv]||[];for(const b of L){if(x>b.min.x-pad&&x<b.max.x+pad&&z>b.min.z-pad&&z<b.max.z+pad)return false}return true}
+function asnPose(h,want){if(h.pose!==want)try{h.setPose(want)}catch(e){}}
+function asnWalk(a,tx,tz,sp,dt){const p=a.h.root.position;const dx=tx-p.x,dz=tz-p.z,L=Math.hypot(dx,dz);if(L<.3){a.stk=0;return true}const s=Math.min(L,sp*dt);const lv=a.lv===1?1:0;const x0=p.x,z0=p.z;let nx=p.x+dx/L*s,nz=p.z+dz/L*s;
+  if(asnFree(nx,nz,lv,.3)){p.x=nx;p.z=nz}else if(asnFree(nx,p.z,lv,.3))p.x=nx;else if(asnFree(p.x,nz,lv,.3))p.z=nz;else{const q=a.i%2?1:-1;const sx=-dz/L*q,sz=dx/L*q;if(asnFree(p.x+sx*s,p.z+sz*s,lv,.3)){p.x+=sx*s;p.z+=sz*s}}
+  const mv=Math.hypot(p.x-x0,p.z-z0);a.stk=mv<s*.3?(a.stk||0)+dt:0;if(a.stk>1.6){a.stk=0;return true}owcFace(a.h,tx,tz,dt,10);asnPose(a.h,sp>2.2?'run':'walk');return false}
+/* 울타리 안팎이 다르면 가까운 문 · 틈(정문 · 동쪽 옆문 · 남쪽 찢어진 틈)을 거쳐 간다 */
+const ASN_GAP=[[[0,-47.5],[0,-42.5]],[[62.5,23],[57.5,23]],[[-30.9,47.5],[-30.9,42.5]]];
+function asnIn(x,z){return Math.abs(x)<60&&Math.abs(z)<45}
+function asnHunt(a,tx,tz,sp,dt){const p=a.h.root.position;if(a.lv!==1){const iA=asnIn(p.x,p.z),iB=asnIn(tx,tz);if(iA!==iB){if(!a.via||a.via.tx!==tx||a.via.tz!==tz){let best=null,bd=1e9;for(const g of ASN_GAP){const n=iA?g[1]:g[0],f=iA?g[0]:g[1];const d=Math.hypot(n[0]-p.x,n[1]-p.z)+Math.hypot(f[0]-tx,f[1]-tz);if(d<bd){bd=d;best=[n,f]}}a.via={tx,tz,pts:best}}}else a.via=null}
+  if(a.via&&a.via.pts.length){const w=a.via.pts[0];if(asnWalk(a,w[0],w[1],sp,dt)){a.via.pts.shift();a.stk=0}return false}return asnWalk(a,tx,tz,sp,dt)}
+function asnShoot(a,d){const h=a.h;let mz=null;try{mz=owcMuz(h,new T.Vector3()).clone()}catch(e){mz=h.root.position.clone();mz.y+=1.4}try{owcNpcFlash(mz)}catch(e){}try{owcShotSnd('rifle',mz)}catch(e){}ASN.n.shot++;
+  const tp=new T.Vector3(FP3.pos.x,FP3.pos.y+FP3.eye-.25,FP3.pos.z);const p=.34*owcDiff()*clamp(1.25-d/14,.3,1)*(ASN.crK>.6?.6:1)*(asnMoving()>.3?.75:1)*(a.flinch>0?.5:1)*(a.role==='tower'?.8:1);const hit=Math.random()<p;
+  const end=hit?tp:tp.clone().add(new T.Vector3((Math.random()-.5)*1.8,(Math.random()-.3)*1,(Math.random()-.5)*1.8));try{owcTracer(mz,end,1)}catch(e){}if(hit)asnHurt(8+Math.random()*6);else{if(Math.random()<.5)try{bSnap()}catch(e){}try{owcImpact(end,'#d8d2c4',null)}catch(e){}}}
+function asnHurt(n){if(!ASN.on)return;n=Math.round(n*(G&&G.diff==='train'?.72:G&&G.diff==='hard'?1.15:1));if(n<=0)return;ASN.hp=Math.max(0,ASN.hp-n);ASN.dmg+=n;vib([90,30,60]);try{SND.tone(70,.18,'sine',.3);if(ASN.hp<35&&SND.heart)SND.heart()}catch(e){}try{sv3Shake(.25)}catch(e){}
+  const v=$('#asnHit');if(v){v.classList.remove('on');void v.offsetWidth;v.classList.add('on')}ASN.uiT=0;if(ASN.act){ASN.act=null}if(ASN.hp<=0)asnLeave('down')}
+function asnFoeStep(a,dt){const h=a.h,p=h.root.position;try{h.update(dt)}catch(e){}if(a.gone)return;if(a.dead||h.dead){if(!a.cnt)asnDied(a);return}a.t+=dt;a.flinch=Math.max(0,a.flinch-dt*3);
+  if(a.stunT>0){a.stunT-=dt;return}
+  /* 맞고 살아남았다 → 1.2초 뒤 소리친다(그 사이 마저 쓰러뜨리면 조용하다) */if(a.hp<a.hpL-.01){a.hpL=a.hp;if(ASN.alert<2&&!(a.hurtT>0))a.hurtT=1.2}if(a.hurtT>0){a.hurtT-=dt;if(a.hurtT<=0&&ASN.alert<2)asnAlarm('맞은 적이 소리쳤다',{x:p.x,z:p.z})}
+  /* 경보: 찾아다니다 보이면 쏜다 */if(ASN.alert>=2){if(a.role==='tg'){asnTgStep(a,dt);return}
+    const P=FP3.pos;const d=Math.hypot(P.x-p.x,P.z-p.z,P.y-p.y);a.losT-=dt;if(a.losT<=0){a.losT=.25;const e=asnEye(a);const R=ASN.t-ASN.shotT<1.5||asnLight(P.x,P.z,P.y)>=.7?55:25;a.los=d<R&&asnLos(e[0],e[1],e[2],P.x,P.y+FP3.eye-.2,P.z)}
+    if(a.los){a.lx=P.x;a.lz=P.z;owcFace(h,P.x,P.z,dt,14);asnPose(h,'aim');a.aimP+=dt;a.shotT-=dt;if(a.aimP>.55&&a.shotT<=0){a.shotT=(a.role==='mg'||a.role==='tower'?.35:.7)+Math.random()*.5;asnShoot(a,d)}return}
+    a.aimP=0;if(a.role==='tower'||a.role==='post'){asnPose(h,'aim');if(a.role==='tower')h.root.rotation.y=a.home.ry+Math.sin(ASN.t*.9+a.i)*1.2;return}
+    if(a.lx!=null&&asnHunt(a,a.lx,a.lz,3.1,dt)){const s=ASN.src||{x:p.x,z:p.z};a.lx=s.x+(Math.random()-.5)*24;a.lz=s.z+(Math.random()-.5)*24}return}
+  /* 검문 중: 나를 본다 */if(a.st==='chal'){owcFace(h,FP3.pos.x,FP3.pos.z,dt,10);return}
+  a.sT-=dt;if(a.sT<=0){a.sT=.15;asnSus(a,.15)}if(!ASN.on||ASN.alert>=2)return;
+  if(a.role==='tg'){asnTgStep(a,dt);return}if(a.role==='bg'){asnBgStep(a,dt);return}
+  /* 의심이 차면 나를 쳐다본다 */if(a.s>.45&&a.see){owcFace(h,FP3.pos.x,FP3.pos.z,dt,4);asnPose(h,a.role==='mech'?'crouch':'idle');return}
+  if(a.st==='inv'&&a.lx!=null){if(asnHunt(a,a.lx,a.lz,1.9,dt)){a.wait-=dt;asnPose(h,'idle');h.root.rotation.y+=dt*.6;if(a.wait<=0){a.st='idle';a.lx=null}}return}
+  if((a.role==='patrol'||a.role==='walker')&&a.path){const w=a.path[a.pi%a.path.length];if(a.wait>0){a.wait-=dt;asnPose(h,'idle');return}if(asnWalk(a,w[0],w[1],a.role==='walker'?1.1:1.3,dt)){a.pi++;a.wait=1.5+Math.random()*2}return}
+  if(a.role==='tower'){h.root.rotation.y=a.home.ry+Math.sin(ASN.t*.4+a.i)*.9;return}
+  const dx=a.home.x-p.x,dz=a.home.z-p.z;if(Math.hypot(dx,dz)>.6){asnHunt(a,a.home.x,a.home.z,1.2,dt);return}
+  if(a.role==='mech')asnPose(h,'crouch');else{asnPose(h,'idle');const want=a.home.ry+(a.role==='troop'||a.role==='gate'?0:Math.sin(ASN.t*.25+a.i*1.7)*.35);let dy=want-h.root.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));h.root.rotation.y+=dy*Math.min(1,dt*3)}}
+/* ---------- 표적 '흑표': 일정(5분)대로 마디 길(BFS)을 걷는다 · 경보면 집무실로 숨는다 ---------- */
+const ASN_N={D:[3.8,-18.3,3.8],E:[6.6,-18,3.8],I:[6.7,-9.6,3.8],WN:[3.4,-8.7,3.8],BD:[6.7,-7.1,3.78],BS:[2,-7,3.78],BE:[11.1,-7.1,3.78],ST:[11.1,-8.6,3.6],SF:[11.1,-18.8,0],G1:[14,-18.8,0],G2:[14,-4,0],P1:[2,6,0],PG:[0,9.5,.6],M2:[30,-2,0],MP:[43,3.5,0]};
+const ASN_E=[['D','E'],['E','I'],['I','WN'],['I','BD'],['BD','BS'],['BD','BE'],['BE','ST'],['ST','SF'],['SF','G1'],['G1','G2'],['G2','P1'],['P1','PG'],['G2','M2'],['M2','MP'],['P1','MP']];
+const ASN_SCH=[[0,'D'],[40,'WN'],[62,'D'],[75,'PG'],[160,'MP'],[200,'D'],[252,'BS'],[290,'D']];
+const ASN_LOOK={D:[3.8,-10],WN:[3.4,0],PG:[0,18],MP:[47,8],BS:[2,6]};
+const ASN_PN={D:'2층 집무실',WN:'집무실 창가',PG:'연병장 사열',MP:'정비장',BS:'발코니 — 담배'};
+function asnRoute(a,b){if(a===b)return [];const adj={};for(const [x,y] of ASN_E){(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)}const prev={};prev[a]=a;const q=[a];while(q.length){const c=q.shift();if(c===b)break;for(const n of adj[c]||[])if(!(n in prev)){prev[n]=c;q.push(n)}}
+  if(!(b in prev))return [b];const out=[];let c=b;while(c!==a){out.unshift(c);c=prev[c]}return out}
+function asnSchAt(t){const c=t%ASN_CYC;let k=ASN_SCH[0];for(const s of ASN_SCH)if(c>=s[0])k=s;return k[1]}
+function asnSchNext(t){const c=t%ASN_CYC;for(const s of ASN_SCH)if(s[0]>c)return {n:s[1],in:s[0]-c};return {n:ASN_SCH[0][1],in:ASN_CYC-c}}
+function asnSegGo(a,to){const p=a.h.root.position;const N=ASN_N[to];a.seg={to,y0:p.y,L:Math.max(.01,Math.hypot(N[0]-p.x,N[1]-p.z))}}
+function asnSegStep(a,sp,dt){const S=a.seg;const N=ASN_N[S.to];const p=a.h.root.position;const dx=N[0]-p.x,dz=N[1]-p.z;const L=Math.hypot(dx,dz);const s=Math.min(L,sp*dt);if(L>1e-4){p.x+=dx/L*s;p.z+=dz/L*s}
+  const k=1-Math.max(0,L-s)/S.L;p.y=S.y0+(N[2]-S.y0)*clamp(k,0,1);a.lv=p.y>2?1:0;if(L>.05)owcFace(a.h,N[0],N[1],dt,10);asnPose(a.h,sp>2.2?'run':'walk');return L-s<.04}
+function asnTrail(a){const p=a.h.root.position;const T0=a.trail;const l=T0[T0.length-1];if(!l||Math.hypot(p.x-l.x,p.z-l.z)>.45||Math.abs(p.y-l.y)>.3){T0.push({x:p.x,y:p.y,z:p.z});if(T0.length>18)T0.shift()}}
+function asnTgStep(a,dt){const al=ASN.alert>=2;const want=al?'D':asnSchAt(ASN.t);if(a.dest!==want){a.dest=want;a.route=asnRoute(a.seg?a.seg.to:a.node,want);if(!a.seg&&a.route.length)asnSegGo(a,a.route.shift())}
+  if(a.seg){if(asnSegStep(a,al?3.4:1.6,dt)){a.node=a.seg.to;a.seg=null;if(a.route.length)asnSegGo(a,a.route.shift())}asnTrail(a);return}
+  if(al){asnPose(a.h,'crouch');owcFace(a.h,6.7,-9,dt,4);return}asnPose(a.h,'idle');const lk=ASN_LOOK[a.node];if(lk)owcFace(a.h,lk[0],lk[1],dt,3)}
+/* 경호원: 표적이 지나간 자리(발자국)를 1.4 · 2.3m 뒤에서 따른다 — 계단도 그대로 */
+function asnBgStep(a,dt){const T0=ASN.tg;const h=a.h,p=h.root.position;if(!T0||T0.dead||T0.h.dead){asnPose(h,'aim');return}const tr=T0.trail||[];const idx=tr.length-1-(3+a.k*2);
+  if(idx<0){asnPose(h,'idle');owcFace(h,T0.h.root.position.x,T0.h.root.position.z,dt,3);return}const w=tr[idx];const dx=w.x-p.x,dz=w.z-p.z;const L=Math.hypot(dx,dz);
+  if(L>.12){const sp=L>2.2?2.6:1.7;const s=Math.min(L,sp*dt);p.x+=dx/L*s;p.z+=dz/L*s;p.y+=(w.y-p.y)*Math.min(1,dt*5);a.lv=p.y>2?1:0;owcFace(h,w.x,w.z,dt,10);asnPose(h,sp>2.2?'run':'walk');return}
+  p.y+=(w.y-p.y)*Math.min(1,dt*5);asnPose(h,'idle');const q=T0.h.root.position;const f=T0.h.root.rotation.y;owcFace(h,q.x+Math.sin(f)*8+(a.k?-3:3),q.z+Math.cos(f)*8,dt,3)}
+/* ---------- 내 행동 ---------- */
+function asnBladeT(){const P=FP3.pos;let best=null,bd=1.8;for(const a of ASN.en){if(a.dead||a.h.dead||a.gone||a.role==='tower')continue;const p=a.h.root.position;if(Math.abs(p.y-P.y)>1.4)continue;const d=Math.hypot(p.x-P.x,p.z-P.z);if(d>bd)continue;
+    const f=a.h.root.rotation.y;const c=((P.x-p.x)*Math.sin(f)+(P.z-p.z)*Math.cos(f))/Math.max(.01,d);if(c>.35&&(a.s>.5||ASN.alert>=2||a.st==='chal'))continue;best=a;bd=d}return best}
+function asnHit(a){try{gunHitList(true)}catch(e){}let t=null;try{GUN.hitMap.forEach(v=>{if(!t&&v&&v.a===a)t=v})}catch(e){}return t}
+function asnBlade(){const a=asnBladeT();if(!a)return false;a.bladeK=1;ASN.n.blade++;const t=asnHit(a);const p=a.h.root.position;const dir=new T.Vector3(p.x-FP3.pos.x,0,p.z-FP3.pos.z).normalize();
+  try{if(t)gunHitPerson(Object.assign({},t,{part:'body'}),p.clone().setY(p.y+1.2),dir,{id:'asnk',n:'전투 단검',dmg:99},true)}catch(e){asnErr(e)}
+  if(!(a.dead||a.h.dead)){try{if(t)gunKill(t,'en',dir,false)}catch(e){asnErr(e)}}if(!(a.dead||a.h.dead)){a.dead=1;try{humanDie(a.h,null)}catch(e){}}try{SND.tone(180,.08,'sine',.06);vib([30,20,60])}catch(e){}
+  asnWitness(a);return true}
+function asnBody(){const P=FP3.pos;return ASN.bodies.find(b=>!b.hid&&Math.hypot(b.x-P.x,b.z-P.z)<2.2&&Math.abs(b.y-P.y)<1.5)}
+function asnActStep(dt){const A=ASN.act;if(!A)return;if(FP3.moving>.3){ASN.act=null;toast('움직여서 끊겼다',900);return}A.t+=dt;
+  if(A.k==='hide'){if(ASN.en.some(o=>!o.dead&&!o.h.dead&&!o.gone&&o.see&&o.role!=='tower')){ASN.act=null;asnAlarm('시신을 치우다 들켰다');return}
+    if(A.t>=2.5){ASN.act=null;const b=A.b;b.hid=1;ASN.n.hide++;try{b.a.h.root.visible=false;b.a.gone=1}catch(e){}toast('🫥 시신을 어둠 속으로 끌어 숨겼다',1600)}}
+  else if(A.k==='board'&&A.t>=1.6){ASN.act=null;ASN.pw=1;ASN.n.board++;outNote(`<b>📋 근무표 — 오늘 밤</b><div>1부 암구호 '${ASN_PW[0]}' · 2부(2분 30초부터) '<b>${ASN_PW[1]}</b>'</div>`,4200)}ASN.uiT=Math.min(ASN.uiT,.05)}
+function asnNear(x,z,r){const P=FP3.pos;return Math.hypot(P.x-x,P.z-z)<r}
+function asnActs(){const L=[];if(ASN.dr||ASN.act||ASN.ch||OUT.enc)return L;const lv=ASN.lvl;const M=ASN_M;const WT=M.WT;
+  if(asnBladeT())L.push(['blade','🗡','처리','뒤에서 조용히']);const b=asnBody();if(b)L.push(['hide','🫥','시신 치우기','2.5초 · 들키면 경보']);
+  if(!ASN.pw&&lv===0&&asnNear(M.BOARD.x,M.BOARD.z+1,2.6))L.push(['board','📋','근무표 보기','새 암구호']);
+  if(lv===0&&asnNear(11.1,-19.4,2.4))L.push(['up','🪜','2층 발코니로','바깥 계단 · 통제 구역']);if(lv===1&&asnNear(11.1,-7.1,2))L.push(['down','🪜','내려가기','바깥 계단']);
+  if(lv===0&&asnNear(WT.x,WT.z+4.2,2.8))L.push(['wtup','🪜','급수탑 오르기','저격 자리 · 16m']);
+  if(lv===2){let has=false;try{has=gunHas('k14')}catch(e){}if(!has)L.push(['rifle','🎯','저격총 집기','K14 · 5발(작전 지급)']);L.push(['wtdn','🪜','내려가기','급수탑'])}
+  return L.slice(0,3)}
+function asnDo(k){const M=ASN_M,WT=M.WT;ASN.uiT=0;if(k==='blade'){asnBlade();return}if(k==='hide'){const b=asnBody();if(b){ASN.act={k:'hide',b,t:0,n:'🫥 시신을 끌어 숨기는 중'}}return}if(k==='board'){ASN.act={k:'board',t:0,n:'📋 근무표를 읽는 중'};return}
+  if(k==='up'){ASN.n.climb++;asnLvlGo(1,11.1,-7.3,Math.PI/2,'🪜 2층 발코니 — 통제 구역이다');return}if(k==='down'){asnLvlGo(0,11.1,-20.3,0);return}
+  if(k==='wtup'){ASN.n.climb++;asnLvlGo(2,WT.x-2.2,WT.z,Math.atan2(WT.x,WT.z),'🪜 급수탑 위 — 연병장 · 발코니가 보인다');return}if(k==='wtdn'){asnLvlGo(0,WT.x,WT.z+4.8,Math.PI);return}
+  if(k==='rifle'){try{gunAdd('k14',{force:true,mag:5,ammo:0});GUN.sheathed=false;gunEquip('k14',true);toast('🎯 K14 저격소총 — 5발(작전 지급) · 조준 4배',1800)}catch(e){asnErr(e)}return}
+  if(k==='drone'){asnDrStart();return}if(k==='cr'){ASN.cr=!ASN.cr;return}if(k==='run'){ASN.run=!ASN.run;if(ASN.run)ASN.cr=false;return}if(k==='abort'){asnLeave('abort');return}}
+/* ---------- 🛸 드론 지원(한 번 · 25초): 내려다보며 왼쪽 막대로 조준선 · 🔥 네이팜 2 · 🔫 기관총(누르고 있기) ---------- */
+function asnDrStart(){if(ASN.drUsed||ASN.dr||ASN.ch||OUT.enc)return false;ASN.drUsed=1;ASN.n.drone++;const tg=ASN.tg;const c=tg&&!tg.dead&&!tg.h.dead?tg.h.root.position:{x:0,z:-4};ASN.dr={t:0,x:c.x,z:c.z,nap:2,fire:false,pid:null,mgT:0,eq:null};
+  try{ASN.dr.eq=GUN.eq;if(GUN.on)gunHolster(true)}catch(e){}ASN.act=null;FP3.mv.x=FP3.mv.y=0;
+  const el=document.createElement('div');el.id='asnDr';el.className='asn-dr';el.innerHTML=`<div class="asn-dr-x"></div><div class="asn-dr-t">🛸 드론 지원 · <b id="asnDrT">25</b>초 · 왼쪽 막대로 조준선</div><button class="asn-db asn-np" data-asn="dnap">🔥<small id="asnDrN">네이팜 2</small></button><button class="asn-db asn-mg" data-asn="dmg">🔫<small>누르고 있기</small></button><button class="asn-db asn-dq" data-asn="dend">복귀</button>`;SV3.el.appendChild(el);SV3.el.classList.add('asn-drv');
+  outNote('<b>🛸 드론 지원 — 지휘소 위 46m</b><div>🔥 네이팜은 조준선 자리에 길게 불바다 · 🔫 기관총은 누르고 있으면 따따따. 크게 울린다(경보) — 그동안 내 몸은 제자리에 서 있다.</div>',3000);try{SND.tone(300,.3,'sawtooth',.02)}catch(e){}ASN.uiT=0;return true}
+function asnDrEnd(quiet){const D=ASN.dr;if(!D)return;ASN.dr=null;const el=$('#asnDr');if(el)el.remove();try{SV3.el.classList.remove('asn-drv')}catch(e){}FP3.mv.x=FP3.mv.y=0;
+  if(!quiet&&ASN.on){try{const id=D.eq&&gunHas(D.eq)?D.eq:gunHas('p9s')?'p9s':null;if(id){GUN.sheathed=false;gunEquip(id,true)}}catch(e){asnErr(e)}}ASN.uiT=0}
+function asnDrTop(x,z){let y=0;for(const b of ASN.W.boxes){if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z&&b.max.y<20&&b.max.y>y)y=b.max.y}return y}
+function asnDrCam(){const D=ASN.dr;const cam=SV3.cam;cam.position.set(D.x,46,D.z+16);cam.lookAt(D.x,0,D.z);cam.updateMatrixWorld(true)}
+function asnDrStep(dt){const D=ASN.dr;D.t+=dt;const sp=15;D.x=clamp(D.x+FP3.mv.x*sp*dt,-95,110);D.z=clamp(D.z-FP3.mv.y*sp*dt,-70,100);asnDrCam();
+  const t=$('#asnDrT');if(t){const s=String(Math.max(0,Math.ceil(25-D.t)));if(t.textContent!==s)t.textContent=s}if(D.fire){D.mgT-=dt;let k=0;while(D.mgT<=0&&k<3){D.mgT+=.085;k++;asnDrShot(D)}}else if(D.mgT<0)D.mgT=0;if(D.t>=25)asnDrEnd()}
+function asnDrShot(D){ASN.drT=ASN.t;ASN.n.mg++;const g=Math.random()*6.283,r=Math.random()*1.3;const x=D.x+Math.cos(g)*r,z=D.z+Math.sin(g)*r;const y=asnDrTop(x,z);const pt=new T.Vector3(x,y+.05,z);
+  try{owcTracer(new T.Vector3(D.x+.4,44,D.z+6),pt,0)}catch(e){}try{if(typeof SFX!=='undefined'&&SFX.shot&&SND.on)SFX.shot('mg',{mine:true,az:0});else SND.tone(150+Math.random()*40,.04,'square',.03)}catch(e){}
+  let best=null,bd=1.15;for(const a of ASN.en){if(a.dead||a.h.dead||a.gone)continue;const q=a.h.root.position;if(Math.abs(q.y-y)>2.4)continue;const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;best=a}}
+  if(best){const t2=asnHit(best);try{if(t2)gunHitPerson(Object.assign({},t2,{part:'body'}),new T.Vector3(x,best.h.root.position.y+1,z),new T.Vector3(0,-1,.2).normalize(),{id:'asndr',n:'드론 기관총',dmg:.9},true)}catch(e){asnErr(e)}}
+  else try{owcImpact(pt,'#d8d2c4',null)}catch(e){}if(ASN.alert<2)asnAlarm('하늘에서 기관총',{x,z})}
+function asnDrNap(){const D=ASN.dr;if(!D||D.nap<=0)return;D.nap--;ASN.n.nap++;const n=$('#asnDrN');if(n)n.textContent=`네이팜 ${D.nap}`;ASN.drT=ASN.t;const gy=asnDrTop(D.x,D.z);
+  try{const G0=npmCanGeo();const m=new T.Mesh(G0.g,G0.m);m.position.set(D.x,40,D.z);ASN.W.sc.add(m);NPM.c.push({m,sc:ASN.W.sc,sys:'asn',gy,p:new T.Vector3(D.x,40,D.z),vx:0,vz:0,vy:-4,fw:{x:0,z:-1}})}catch(e){asnErr(e)}
+  try{SND.tone(520,.08,'square',.03);SND.tone(260,.35,'sine',.03,.06)}catch(e){}if(!ASN.napA){ASN.napA=ASN.t+2.4;ASN.napP={x:D.x,z:D.z}}}
+/* ---------- 증원 ---------- */
+function asnQrf(){ASN.qrf=1;ASN.n.qrf++;outNote('<b>🚚 증원 트럭 — 정문</b><div>다섯 명이 내린다. 집결지로 가는 길을 끊으려 한다.</div>',2800);const s=ASN.src||{x:0,z:0};
+  for(let k=0;k<5;k++){const a=asnFoe(k===0?'mg':'qrf',60+k,-3+k*1.5,-52,0);if(a){a.st='hunt';a.lx=s.x+(Math.random()-.5)*10;a.lz=s.z+(Math.random()-.5)*10;a.shotT=1+Math.random()}}}
+/* ---------- 화면 ---------- */
+function vAsn3(){if(!OUT.on){setTimeout(()=>{try{if(UI.screen==='asn'){UI.screen=OUT.on?'outside':'shelter';render()}}catch(e){}},0);return ''}
+  if(!ASN.Wc){try{if(typeof FX3!=='undefined'&&FX3.park)FX3.park()}catch(e){}ASN.Wc=asnBuild()}const W=ASN.W=ASN.Wc;SV3.scene=W.sc;
+  const html=`${hud()}<div class="fr-stat" id="oStat"></div><div class="fr-acts" id="oActs"></div><div class="fr-note" id="oNote" hidden></div><div class="out-enc" id="oEnc" hidden></div>${SV3_JOY}${SV3_JUMP()}<div class="sv3-vig" id="sv3Vig"></div><div class="sv3-flash" id="sv3Flash"></div>`;
+  sv3Mount('asn',html);SV3.el.classList.add('fr-on','asn-on');FP3.attach(SV3.el);
+  Object.assign(ASN,{on:true,napA:0,napP:null,t:0,hp:100,hp0:100,dmg:0,cr:false,crK:0,run:false,alert:0,alarmT:0,searchT:0,qrfT:-1,qrf:0,src:null,done:0,how:'',kills:0,act:null,ch:null,pw:0,dr:null,drUsed:0,drT:-99,shotT:-99,shotW:null,uiT:0,mkT:0,tvT:0,tgVis:false,sirT:0,bodies:[],lz:[]});
+  FP3.eye=1.55;FP3.speed=2.2;FP3.nav=null;FP3.lock=false;FP3.onTap=null;FP3.occ=null;FP3.noWalk=false;asnLvl(0,ASN_M.IN.x,ASN_M.IN.z,0);
+  try{SV3.cam.far=340;SV3.cam.near=.05;SV3.cam.updateProjectionMatrix()}catch(e){}SV3.exp=1.4;
+  try{if(typeof FX3!=='undefined'&&FX3.swap){FX3.swap(W.sc,{ground:0});if(FX3.scene===W.sc&&FX3.lights){FX3.keepVis=true;for(const l of FX3.lights){if(!l.visible){l.visible=true;l.intensity=0}}}}}catch(e){asnErr(e)}
+  try{if(typeof owcPoolInit==='function'){owcPoolInit();for(const r of OWC.pool)if(r.m){W.sc.add(r.m);r.on=false;r.m.visible=false}}}catch(e){asnErr(e)}
+  asnSpawn();asnGearIn();asnUI();outStat();SV3.step=asnStep;
+  try{if(!W.warm&&typeof perfWarm==='function'){W.warm=1;if(perfWarm(W.sc,SV3.cam,{cx:0,cz:20,R:240}))ASN.n.warm++}}catch(e){asnErr(e)}
+  outNote("<b>🎭 남쪽 숲 — 적 군복을 입었다</b><div>북쪽 불빛이 적 전방 지휘소다. 걸으면 아무도 모른다 — 머리 위 👁가 붉어지면 검문. 드나드는 길: 북쪽 정문 · 동쪽 옆문 · 남쪽 울타리 서편의 찢어진 틈.</div>",6400);return ''}
+function asnUI(){let el=$('#asnUI');if(!ASN.on){if(el)el.remove();return}if(!SV3.el)return;if(!el){el=document.createElement('div');el.id='asnUI';el.className='aw-ui';SV3.el.appendChild(el);
+    el.innerHTML=`<div class="aw-top"><b id="asnT">🎭 위장 중</b><span id="asnC"></span><i class="aw-hp"><i id="asnHp"></i></i><em id="asnHpN"></em><button class="asn-ab" data-asn="abort">↩ 철수</button></div><div class="ebi-obj asn-obj" id="asnObj"></div><div class="aw-tip" id="asnTip"></div>
+      <div class="aw-btns"><button class="aw-b" data-asn="cr" id="asnCr"><b>⤓</b><span>숙이기</span></button><button class="aw-b" data-asn="run" id="asnRun"><b>🏃</b><span>달리기</span></button><button class="aw-b" data-asn="drone" id="asnDrB"><b>🛸</b><span>드론</span></button></div><div class="aw-hit" id="asnHit"></div>`}
+  const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+  set('#asnT',ASN.alert>=2?'🚨 위장 들킴':'🎭 위장 중');set('#asnC',ASN.alert>=2?'경보':ASN.alert===1&&ASN.searchT>0?`⚠ 수색 ${Math.ceil(ASN.searchT)}초`:'🌙 평시');set('#asnHpN',String(Math.max(0,Math.round(ASN.hp))));
+  const hp=$('#asnHp');if(hp){const w=Math.max(0,ASN.hp)+'%';if(hp.style.width!==w){hp.style.width=w;hp.style.background=ASN.hp<30?'#e0503a':ASN.hp<60?'#e6a23a':'#2ccf7c'}}
+  const pw=ASN.t<ASN_SWAP?ASN_PW[0]:ASN.pw?ASN_PW[1]:'? (바뀜 — 📋 근무표)';let obj='';
+  if(ASN.done){const L=ASN_M.LZ;const d=Math.round(Math.hypot(FP3.pos.x-L.x,FP3.pos.z-L.z));obj=`✅ 흑표 제거 · 🚙 집결지 ${d}m(남쪽 숲 · 초록 연막)`}
+  else{const tg=ASN.tg;let ph='—';if(tg){ph=ASN.alert>=2?'집무실로 숨었다':tg.seg?`이동 중 → ${ASN_PN[tg.dest]||''}`:ASN_PN[tg.node]||''}const nx=asnSchNext(ASN.t);obj=`🎖 흑표: ${ph}${ASN.alert>=2?'':` · 다음 ${ASN_PN[nx.n]} ${asnMs(nx.in)}`} · 🔑 ${pw}`}set('#asnObj',obj);
+  let tip='';if(ASN.dr)tip='🛸 왼쪽 막대로 조준선 · 🔥 네이팜 · 🔫 누르고 있기';else if(ASN.act)tip=`${ASN.act.n} — ${Math.max(0,(ASN.act.k==='hide'?2.5:1.6)-ASN.act.t).toFixed(1)}초(움직이면 끊긴다)`;
+  else if(ASN.alert>=2)tip=ASN.done?'🚨 경보 — 🚙 집결지로 뛰어라':'🚨 경보 — 숨거나 끝내거나 ↩ 철수';
+  else{let n=0,mx=0;for(const a of ASN.en){if(a.dead||a.h.dead||a.gone)continue;if(a.see)n++;if(a.s>mx)mx=a.s}const rs=asnRestricted();tip=n?`👁 ${n}명이 보고 있다 · 의심 ${Math.round(Math.min(1,mx)*100)}%${rs?' · ⚠ 통제 구역':''}${asnRunning()?' · 🏃 달리면 눈에 띈다':''}`:`🌙 아무도 보지 않는다${rs?' · ⚠ 통제 구역':''}`}set('#asnTip',tip);
+  const c=$('#asnCr');if(c)c.classList.toggle('on',ASN.cr);const r=$('#asnRun');if(r)r.classList.toggle('on',ASN.run);const db=$('#asnDrB');if(db)db.hidden=!!ASN.drUsed;
+  const box=$('#oActs');if(box){const L=asnActs();const key=L.map(q=>q[0]).join();if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.map(q=>`<button class="fr-act" data-asn="act" data-v="${q[0]}"><span class="g">${q[1]}</span><span class="t"><b>${q[2]}</b><small>${q[3]}</small></span></button>`).join('')}}}
+/* 머리 위 표시: 👁 의심 · ! 경보 중 나를 봄 · 🎖 표적(보이면 · 거리) · 🚙 집결지 — 화면 좌표에 맞춘다 */
+function asnMarks(){if(!SV3.el||!SV3.cam)return;const cam=SV3.cam;cam.updateMatrixWorld(true);const Wd=SV3.el.clientWidth,Hd=SV3.el.clientHeight;let n=0;
+  const put=(x,y,z,txt,cls)=>{let e=ASN.mkPool[n];if(!e){e=document.createElement('div');e.className='asn-mk';SV3.el.appendChild(e);ASN.mkPool.push(e)}n++;const p=_asn[2].set(x,y,z).project(cam);if(p.z>1||p.z<-1||Math.abs(p.x)>1.1||Math.abs(p.y)>1.1){e.hidden=true;return}
+    e.hidden=false;const tf=`translate(${Math.round((p.x+1)/2*Wd)}px,${Math.round((1-p.y)/2*Hd)}px)`;if(e.style.transform!==tf)e.style.transform=tf;if(e.textContent!==txt)e.textContent=txt;if(e.dataset.c!==cls){e.dataset.c=cls;e.className='asn-mk '+cls}};
+  const P=FP3.pos;const drv=!!ASN.dr;
+  for(const a of ASN.en){if(a.dead||a.h.dead||a.gone)continue;const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);
+    if(a===ASN.tg){/* 맨눈 45m · 조준경이면 멀리서도 */let sc=false;try{sc=GUN.on&&GUN.adsK>.5&&typeof gunScoped==='function'&&gunScoped()}catch(e){}if(drv||d<14||ASN.tgVis&&(d<45||sc))put(q.x,q.y+2.25,q.z,d>20&&!drv?`🎖 ${Math.round(d)}m`:'🎖','tg');continue}if(drv)continue;
+    if(ASN.alert>=2){if(a.los&&d<55)put(q.x,q.y+2.15,q.z,'!','al');continue}if(a.s>.12&&d<45)put(q.x,q.y+2.15,q.z,'👁',a.s>.75?'hi':a.s>.4?'md':'lo')}
+  if(ASN.done&&!drv){const L=ASN_M.LZ;put(L.x,3,L.z,`🚙 ${Math.round(Math.hypot(P.x-L.x,P.z-L.z))}m`,'lz')}
+  for(let i=n;i<ASN.mkPool.length;i++)ASN.mkPool[i].hidden=true}
+function asnTgSeen(){const tg=ASN.tg;ASN.tgVis=false;if(!tg||tg.dead||tg.h.dead||!SV3.cam)return;const c=SV3.cam.position;const q=tg.h.root.position;const d=Math.hypot(q.x-c.x,q.z-c.z);if(d>170)return;
+  const f=_asn[2].set(0,0,-1).applyQuaternion(SV3.cam.quaternion);if(f.x*(q.x-c.x)+f.y*(q.y+1.6-c.y)+f.z*(q.z-c.z)<0)return;ASN.tgVis=asnLos(c.x,c.y,c.z,q.x,q.y+1.65,q.z)}
+/* ---------- 한 걸음 ---------- */
+function asnStep(dt){if(!OUT.on||!ASN.on)return;ASN.t+=dt;const busy=!!(OUT.enc||ASN.ch);try{if(typeof FT!=='undefined')FT.gs=0}catch(e){}
+  if(ASN.dr){try{asnDrStep(dt)}catch(e){asnErr(e);asnDrEnd()}}
+  else if(!busy){FP3.speed=(asnRunning()?4.2:2.2)*(ASN.cr?.6:1);FP3.step(dt)}else{FP3.mv.x=FP3.mv.y=0;FP3.step(0)}
+  if(ASN.dr)asnDrCam();ASN.crK+=((ASN.cr?1:0)-ASN.crK)*Math.min(1,dt*9);FP3.eye=1.55-.62*ASN.crK;
+  if(!ASN.dr)try{if(typeof GUN!=='undefined'){if(GUN.on)gunStep(dt);else{if(GUN.eq&&!GUN.sheathed&&gunFpOk()&&!busy&&G.eq===GUN.eq)gunEquip(GUN.eq,true);if(typeof gunFxStep==='function')gunFxStep(dt)}}}catch(e){asnErr(e)}
+  try{asnMapStep(ASN.W,dt)}catch(e){asnErr(e)}for(const a of ASN.en.slice()){if(!ASN.on)return;try{asnFoeStep(a,dt)}catch(e){asnErr(e)}}if(!ASN.on)return;
+  try{asnActStep(dt)}catch(e){asnErr(e)}try{if(typeof npmTick==='function')npmTick(dt)}catch(e){asnErr(e)}try{if(typeof ftTick==='function'&&!(typeof FT!=='undefined'&&FT.gs))ftTick(dt)}catch(e){asnErr(e)}try{if(typeof FX3!=='undefined'&&FX3.scene===ASN.W.sc)FX3.step(dt)}catch(e){asnErr(e)}
+  if(!ASN.on)return;
+  if(ASN.ch){ASN.ch.t+=dt;const e=$('#asnChT');if(e){const s=String(Math.max(0,Math.ceil(6-ASN.ch.t)));if(e.textContent!==s)e.textContent=s}if(ASN.ch.t>=6)asnChalAns('')}
+  if(ASN.napA&&ASN.t>=ASN.napA){ASN.napA=0;if(ASN.alert<2)asnAlarm('네이팜',ASN.napP)}
+  if(ASN.searchT>0){ASN.searchT-=dt;if(ASN.searchT<=0&&ASN.alert===1){ASN.alert=0;toast('수색이 끝났다 — 다시 평시',1600)}}
+  if(ASN.alert>=2){ASN.alarmT+=dt;ASN.sirT-=dt;if(ASN.sirT<=0){ASN.sirT=1.1;try{SND.tone(640,.45,'sawtooth',.022);SND.tone(880,.45,'sawtooth',.022,.5)}catch(e){}}if(ASN.qrfT>0){ASN.qrfT-=dt;if(ASN.qrfT<=0&&!ASN.qrf)asnQrf()}}
+  /* 집결지 */if(ASN.done){for(const s of ASN.lz){const k=(ASN.t*.22+s.userData.ph)%1;s.position.y=1+k*10;const sz=2+k*6;s.scale.set(sz,sz,1);s.material.opacity=.45*(1-k)*Math.min(1,k*6)}const L=ASN_M.LZ;if(ASN.lvl===0&&Math.hypot(FP3.pos.x-L.x,FP3.pos.z-L.z)<7){asnLeave('ok');return}}
+  ASN.tvT-=dt;if(ASN.tvT<=0){ASN.tvT=.25;try{asnTgSeen()}catch(e){asnErr(e)}}
+  ASN.mkT-=dt;if(ASN.mkT<=0){ASN.mkT=.06;try{asnMarks()}catch(e){asnErr(e)}}ASN.uiT-=dt;if(ASN.uiT<=0){ASN.uiT=.25;try{asnUI();outStat()}catch(e){asnErr(e)}}}
+/* ---------- 나가기 · 정산 ---------- */
+function asnHome(){try{if(typeof OWC!=='undefined'&&OWC.pool&&OUT.scene&&ASN.W)for(const r of OWC.pool)if(r.m&&r.m.parent===ASN.W.sc){OUT.scene.add(r.m);r.on=false;r.m.visible=false}}catch(e){asnErr(e)}
+  try{if(typeof OWC!=='undefined'&&OWC.fxL&&ASN.W)OWC.fxL=OWC.fxL.filter(f=>{if(f.el&&f.el.parent===ASN.W.sc){f.el.parent.remove(f.el);try{f.el.material.dispose()}catch(e){}return false}return true})}catch(e){}
+  try{if(typeof npmClear==='function'&&typeof NPM!=='undefined'&&NPM.sc===ASN.W.sc){npmClear();NPM.sc=null}}catch(e){asnErr(e)}try{if(typeof FX3!=='undefined'&&FX3.swap&&OUT.scene&&FX3.scene===ASN.W.sc)FX3.swap(OUT.scene,{ground:0})}catch(e){asnErr(e)}}
+function asnLeave(why){if(!ASN.on)return;ASN.on=false;asnDrEnd(true);ASN.ch=null;ASN.act=null;asnCardClose();FP3.lock=false;FP3.noWalk=false;FP3.eye=1.55;const S=asnS();const ok=why==='ok';
+  const R={why,how:ASN.how,kills:ASN.kills,alarm:ASN.alert>=2,dmg:ASN.dmg|0,t:Math.round(ASN.t)};ASN.last=R;const loss=Math.round((ASN.hp0-ASN.hp)*.4);let txt='';FX=[];try{if(loss>0)hurt('me',loss)}catch(e){asnErr(e)}
+  if(ok){ASN.n.ok++;if(S){S.done=(S.done|0)+1;S.best=ASN.how;S.last=R}const T0=[];const xp=R.alarm?25:40;try{if(typeof rkGain==='function'&&rkGain(xp,'적 간부 제거'))T0.push(`공적 +${xp}`)}catch(e){asnErr(e)}
+    try{if(typeof ajtPartsAdd==='function'){ajtPartsAdd(4);T0.push('부품 +4')}}catch(e){asnErr(e)}try{mor(R.alarm?2:4)}catch(e){}
+    txt=`${{blade:'🗡 단검',quiet:'🔇 소음 권총',snipe:'🎯 저격',drone:'🛸 드론 타격',gun:'총격'}[ASN.how]||''}으로 흑표 제거 · ${R.alarm?'경보를 뚫고':'들키지 않고'} 철수 · 쓰러뜨린 적 ${R.kills}${T0.length?' · '+T0.join(' · '):''}`}
+  else{ASN.n[why==='abort'?'abort':'fail']++;try{mor(why==='down'?-3:-1)}catch(e){}}try{if(OUT.fx)OUT.fx.push(...FX)}catch(e){}
+  asnClear();asnGearOut();asnHome();const B=ASN.back||{x:FP3.pos.x,z:FP3.pos.z,yaw:0};
+  const go=()=>{FP3.pos.set(B.x,0,B.z);FP3.yaw=B.yaw||0;FP3.pitch=0;FP3.mv.x=FP3.mv.y=0;FP3.bounds=null;if(OUT.me)OUT.me.root.position.set(B.x,0,B.z);UI.screen='outside';render();try{if(typeof tmRegroup==='function')tmRegroup()}catch(e){}try{outStat()}catch(e){}
+    outNote(ok?`<b>🎭 작전 성공 — 흑표 제거</b><div>${txt}${loss>0?` · 받은 피해 ${R.dmg} → 실제 체력 −${loss}`:''}</div>`:why==='down'?`<b>쓰러졌다 — 지원조가 끌어냈다</b><div>${R.how?'흑표는 처리했지만 집결지에 닿지 못했다 — 작전은 다시.':'흑표는 살아 있다. 몸을 추스르고 다시.'}${loss>0?` · 실제 체력 −${loss}`:''}</div>`:`<b>↩ 철수</b><div>${R.how?'흑표는 처리했지만 집결지에 닿지 못했다 — 작전은 다시.':'흑표는 그대로다 — 다음 밤에 다시.'}${loss>0?` · 실제 체력 −${loss}`:''}</div>`,6200)};
+  if(typeof ajtFade==='function')ajtFade(go);else go()}
+/* 다른 길로 화면이 바뀌면(메뉴 · 3D 끔) 조용히 정리 — 보상 없이 피해만 */
+function asnAbort(){if(!ASN.on)return;ASN.on=false;ASN.n.abort++;asnDrEnd(true);ASN.ch=null;ASN.act=null;FP3.lock=false;FP3.noWalk=false;FP3.eye=1.55;try{FX=[];const loss=Math.round((ASN.hp0-ASN.hp)*.4);if(loss>0)hurt('me',loss);if(OUT.fx)OUT.fx.push(...FX)}catch(e){asnErr(e)}
+  try{const el=$('#oEnc');if(el&&OUT.enc&&(OUT.enc.id==='asn-chal'||OUT.enc.id==='asn-card')){el.hidden=true;el.innerHTML='';OUT.enc=null}}catch(e){}asnClear();asnGearOut();asnHome();const B=ASN.back;try{if(B){FP3.pos.set(B.x,0,B.z);FP3.yaw=B.yaw||0;FP3.bounds=null;if(OUT.me)OUT.me.root.position.set(B.x,0,B.z)}}catch(e){}}
+/* ---------- 총 · 효과를 이 장면으로 ---------- */
+function asnInScene(h){try{let o=h&&h.root;const sc=ASN.W&&ASN.W.sc;while(o){if(o===sc)return true;o=o.parent}}catch(e){}return false}
+(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(){const r=b.apply(this,arguments);try{if(ASN.on&&GUN.hitMap){const L=[],M=new Map();GUN.hitMap.forEach((t,m)=>{if(t&&t.a&&t.a.asn&&t.kind==='en'&&asnInScene(t.h)){L.push(m);M.set(m,t)}});GUN.hits=L;GUN.hitMap=M}}catch(e){asnErr(e)}return r}})();
+(function(){const b=window.gunNoise;if(typeof b!=='function')return;window.gunNoise=function(){if(ASN.on)return 0;return b.apply(this,arguments)}})();
+/* 총성: 소음 권총은 4m 안 보초만 보러 온다 · 그 밖은 경보 — 25m 안에 적이 있으면 쏜 곳(나)을 · 멀면(저격) 가까운 적 둘레를 찾는다 */
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){const pre=ASN.on?ASN.en.map(a=>a.hp):null;ASN.castPt=null;const r=b.apply(this,arguments);try{if(ASN.on&&r){const W0=gunW();ASN.shotT=ASN.t;ASN.shotW=W0;const P=FP3.pos;
+  if(W0&&W0.quiet)asnNoise(P.x,P.z,4);else if(ASN.alert<2){/* 25m 안에 적이 있으면 쏜 곳(나)을 안다 · 멀면 맞은 적 자리 · 빗나갔으면 총알이 떨어진 자리를 찾는다 */let v=null;if(pre)ASN.en.forEach((a,i)=>{if(!v&&pre[i]!=null&&a.hp<pre[i])v=a.h.root.position});let nd=1e9,nq=null;for(const a of ASN.en){if(a.dead||a.h.dead)continue;const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<nd){nd=d;nq=q}}
+    const c=ASN.castPt;const src=nd<25?{x:P.x,z:P.z}:v?{x:v.x,z:v.z}:c&&Math.hypot(c.x-P.x,c.z-P.z)>20?{x:c.x,z:c.z}:nq?{x:nq.x+(nq.x-P.x)*.3,z:nq.z+(nq.z-P.z)*.3}:{x:P.x,z:P.z};asnAlarm(W0&&W0.cat==='sr'?'총성(저격)':'총성',src)}}}catch(e){asnErr(e)}return r}})();
+/* 내가 떨군 네이팜에 내가 닿으면: 이 작전의 체력으로(나올 때 40%만 실제 체력) */
+(function(){const b=window.npmMe;if(typeof b!=='function')return;window.npmMe=function(z,dt){if(!ASN.on)return b.apply(this,arguments);try{const P=FP3.pos;if(Math.abs((P.y||0)-z.gy)>2.2||!npmIn(z,P.x,P.z,.4)){z.meT=0;return}z.meT-=dt;if(z.meT>0)return;z.meT=.5;const big=!z.me;z.me++;asnHurt(big?18:4);if(big)outNote('<b>🔥 네이팜이 내 쪽에 떨어졌다!</b><div>불바다 밖으로 나간다.</div>',2400)}catch(e){asnErr(e)}}})();
+(function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(o,d,maxD){if(!ASN.on||!ASN.W)return b.apply(this,arguments);gunHitList();GUN.ray=GUN.ray||new T.Raycaster();GUN.ray.set(o,d);GUN.ray.far=maxD;let best=null,bd=maxD;
+  try{const hs=GUN.ray.intersectObjects(GUN.hits,false);for(const h of hs){const t=GUN.hitMap.get(h.object);if(!t||t.h.dead)continue;best={pt:h.point,tgt:t,d:h.distance};bd=h.distance;break}}catch(e){}
+  for(const B of ASN.W.boxes){const t=aptwRayBox(o,d,B);if(t!=null&&t>.04&&t<bd){bd=t;best={pt:o.clone().addScaledVector(d,t),wall:1,inside:1,d:t}}}
+  if(!best&&d.y<-.01){const t=-o.y/d.y;if(t>0&&t<bd)best={pt:o.clone().addScaledVector(d,t),wall:1,ground:1,d:t}}if(best&&best.pt)ASN.castPt={x:best.pt.x,z:best.pt.z};return best}})();
+for(const fn of ['owcImpact','owcBlood','owcNpcFlash']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const L=(typeof OWC!=='undefined'&&OWC.fxL)||null;const n0=L?L.length:0;const r=b.apply(this,arguments);
+  try{if(ASN.on&&ASN.W&&OWC.fxL===L&&L){const sc=ASN.W.sc;for(let i=n0;i<L.length;i++){const f=L[i];if(f&&f.el&&f.el.parent!==sc)sc.add(f.el)}}}catch(e){asnErr(e)}return r}})()}
+/* 총을 든 1인칭 카메라: 65 gunStep은 눈높이를 땅 기준으로 놓는다 — 2층 · 급수탑 위 높이를 더하고(129와 같은 방식) 숙이면 0.62m 내린다 */
+(function(){const b=window.gunStep;if(typeof b!=='function')return;window.gunStep=function(dt){const r=b.apply(this,arguments);try{if(ASN.on&&GUN.on&&SV3.cam&&!ASN.dr){SV3.cam.position.y+=(FP3.pos.y||0)-(GUN.fp?.62*ASN.crK:0);SV3.cam.updateMatrixWorld(true)}}catch(e){asnErr(e)}return r}})();
+/* 폰 부담: 권역과 같은 조명 수 고정 · 먼 인물 뼈 계산 줄이기(209) */
+(function(){const b=window.fx22Zone;if(typeof b!=='function')return;window.fx22Zone=function(){try{if(ASN.on&&ASN.W&&SV3.scene===ASN.W.sc)return true}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 누르기 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-asn]');if(!b)return;const k=b.dataset.asn;if(k==='dmg')return;e.preventDefault();e.stopPropagation();if(b.disabled)return;try{
+  if(k==='go'){asnCardClose();asnEnter();return}if(k==='no'){asnCardClose();return}if(!ASN.on)return;
+  if(k==='pw'){asnChalAns(b.dataset.v||'');return}if(k==='act'){if(!OUT.enc&&!ASN.ch)asnDo(b.dataset.v);return}if(k==='dnap'){asnDrNap();return}if(k==='dend'){asnDrEnd();return}asnDo(k)}catch(x){asnErr(x)}},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-asn="dmg"]');if(!b||!ASN.dr)return;e.preventDefault();e.stopPropagation();ASN.dr.fire=true;ASN.dr.pid=e.pointerId;ASN.dr.mgT=0;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}},true);
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>document.addEventListener(t,e=>{const D=ASN.dr;if(!D||!D.fire)return;if(D.pid!=null&&e&&e.pointerId!==D.pid)return;D.fire=false;D.pid=null;document.querySelectorAll('.asn-mg.on').forEach(x=>x.classList.remove('on'))},true));
+/* 3D가 꺼졌거나 다른 길로 화면이 바뀌면 정리 */
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){try{if(UI.screen==='asn'&&!SV3.handles('asn')){asnAbort();UI.screen=OUT.on?'outside':'shelter'}else if(ASN.on&&UI.screen!=='asn')asnAbort()}catch(e){asnErr(e)}return b.apply(this,arguments)}})();
+SV3.screens.push('asn');SV3.views=Object.assign(SV3.views||{},{asn:vAsn3});
+try{if(typeof HS_ROOTS!=='undefined'&&!HS_ROOTS.includes('#asnUI'))HS_ROOTS.push('#asnUI')}catch(e){}
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="asn"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('asn','🎭 암살 작전(v20.72)',"시내 표식 '적 전방 지휘소 방면'(북쪽 숲 가장자리) — 적 군복으로 위장해 표적 '흑표'(가상)를 처리하고 철수",[[1,'켬'],[0,'끔']],store.get('sg.asn',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){asnErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='asn')return;try{store.set('sg.asn',b.dataset.v==='1');toast(b.dataset.v==='1'?'🎭 암살 작전 — 켬':'암살 작전 — 끔',1800)}catch(x){asnErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎭 적 간부 암살 작전(v20.72)',"시내 북쪽 숲 가장자리 표식 '🎭 적 전방 지휘소 방면'(대장 지시 '적 간부 제거')에서 브리핑을 보고 잠입한다(밤 · 작전 2시간). 적 군복으로 위장 — 걸으면 아무도 모른다. 보초 머리 위 👁가 의심이다: 🏃 달리기 · 숙이고 걷기 · 총 겨누기 · 지휘소 · 2층 · 표적 곁 · 시신 곁 · 밝은 곳이면 빨리 찬다. 가득 차면 검문 — 암구호를 대면 통과(2분 30초에 바뀐다 — 식당 천막 근무표). 처리: 🗡 뒤에서 단검 · 🔇 소음 권총 · 🎯 동쪽 숲 급수탑 위 저격총 · 🛸 드론 지원 한 번(네이팜 · 기관총). 총성 · 검문 실패 · 들킨 처리는 경보(사이렌 · 증원). 흑표(붉은 띠 정모 · 경호원 2)를 처리하면 남쪽 숲 초록 연막 집결지로 — 닿아야 성공. 지급 장비는 나올 때 반납한다."])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.asn-card .asn-brief{font:600 12px var(--sans,system-ui);line-height:1.42;max-height:40vh;overflow:auto;margin:4px 0 6px}.asn-card .asn-brief p{margin:2px 0}.asn-chal .asn-hint{font:700 12.5px var(--sans,system-ui);color:#ffe2a6;margin:4px 0 8px}
+.asn-obj{white-space:normal;max-width:min(58vw,420px);line-height:1.35}
+.asn-ab{pointer-events:auto;margin-left:4px;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(40,44,52,.85);color:#f1efe9;font:700 11px var(--sans,system-ui);touch-action:manipulation}
+.asn-mk{position:absolute;left:0;top:0;margin:-12px 0 0 -12px;min-width:24px;height:24px;padding:0 3px;display:grid;place-items:center;font:900 14px var(--sans,system-ui);pointer-events:none;border-radius:12px;text-shadow:0 1px 3px #000;z-index:7;white-space:nowrap;color:#fff}
+.asn-mk.lo{opacity:.55}.asn-mk.md{color:#ffd24a;filter:drop-shadow(0 0 4px rgba(255,200,60,.75))}.asn-mk.hi{color:#ff5a3a;filter:drop-shadow(0 0 6px rgba(255,80,50,.95))}.asn-mk.al{background:#e0403a;min-width:20px;height:20px;margin:-10px 0 0 -10px}
+.asn-mk.tg{background:rgba(150,26,18,.86);border:1px solid #ffd27a;font-size:12px;margin-left:-16px}.asn-mk.lz{background:rgba(30,120,60,.86);border:1px solid #9dffb8;font-size:12px;margin-left:-22px}
+.asn-dr{position:absolute;inset:0;pointer-events:none;z-index:9;box-shadow:inset 0 0 120px 40px rgba(0,8,4,.55)}.asn-dr-x{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid rgba(255,90,60,.9);border-radius:50%}
+.asn-dr-x::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,90,60,.95)}
+.asn-dr-t{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:5px 12px;border-radius:10px;background:rgba(6,10,8,.72);color:#bfffd0;font:800 12.5px var(--sans,system-ui);white-space:nowrap}
+.asn-db{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 22px var(--sans,system-ui);touch-action:none;box-shadow:0 6px 18px -6px rgba(0,0,0,.8)}
+.asn-db small{font:800 9.5px var(--sans,system-ui);margin-top:1px}.asn-mg{right:max(16px,calc(env(safe-area-inset-right,0px) + 10px));bottom:92px;width:78px;height:78px;background:radial-gradient(circle at 40% 35%,rgba(230,90,60,.95),rgba(120,24,14,.92) 70%)}.asn-mg.on{transform:scale(.94);border-color:#ffd2b0}
+.asn-np{right:max(104px,calc(env(safe-area-inset-right,0px) + 98px));bottom:22px;width:64px;height:64px;background:radial-gradient(circle at 40% 35%,rgba(255,126,46,.95),rgba(132,28,10,.92) 70%)}
+.asn-dq{right:max(16px,calc(env(safe-area-inset-right,0px) + 10px));bottom:16px;width:62px;height:62px;background:rgba(12,16,20,.78);font:800 13px var(--sans,system-ui)}
+.asn-drv .fr-acts,.asn-drv .aw-btns,.asn-drv #sv3Jump{visibility:hidden}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
