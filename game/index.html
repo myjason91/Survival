@@ -14672,7 +14672,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.72';
+const APP_VER='20.73';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -31522,9 +31522,13 @@ if(typeof HELP84!=='undefined')HELP84.push(['🌒 황혼회 파일(v20.1)','탕�
    ⑥ 운용: 건물에 가리면 신호가 약해진다 · 배터리 30%·15% 경고 → 8%에서 자동 귀환 · 투하탄은 기체 속도와 바람을 받아 흘러 떨어지고 예측 원이 그것까지 따진다 · 내리면 비행 결과
    ⑦ 타격: 폭발이 가까우면 영상이 번쩍이고 깨지고 흔들린다 · 폭발 자리에 연기 기둥이 한동안 남는다(내 자리에서도 보인다)
    ⑧ 권역: 정찰·폭탄 드론도 짐벌 카메라(오른쪽 끌기 위아래 = 짐벌 각) — 설정 '드론 시점'이 뒤따라 보기면 예전처럼 · 자폭 드론은 1인칭(오른쪽 끌기 = 카메라 각) — [돌입]은 화면 가운데 땅으로 내리꽂힌다
-   가상의 장비다 — 실제 제품명·사양·제작법이 아니다. 판정(주민·가족·팀원 보호)과 유혈 수위는 그대로. 자동 점검은 __dr2Test일 때만 · 설정 '드론 2.0'(sg.dr2) */
-const DR2={err:0,feed:null,pp:null,sym:null,snd:null,ret:[],th:0,thOn:0,thSet:new Set(),thSky:null,thCrowd:null,thT:0,fx:{fl:0,gl:0,sh:0},wind:{x:0,z:0,s:0,a:0},glChk:0,
-  n:{start:0,tk:0,feed:0,ret:0,land:0,blast:0,plume:0,th:0,zoom:0,warn:0,rth:0,term:0,drop:0,swap:0,sym:0,occ:0,dive:0}};
+   ⑨ v20.73 화면 보호(사용자 제보 2026-12-09 00:15 "드론운행 시 화면이 안보이는 버그"): 일부 폰 GPU에서는 화면 복사본이 까맣게 와서 영상 효과가 검은 바탕에 잡음만 그렸다
+      → 비행마다 첫 프레임들에서 복사본을 작은 판(8×4)에 옮겨 읽어 본다 · 세 번 잇달아 까마면 효과를 끄고 원본 화면으로(설정 '드론 영상 효과'에 기억 — 다시 켤 수 있다)
+      · 복사 직전에 쌓인 GL 오류를 비우고 직후에 확인(비행마다 첫 3프레임) · 화면 문맥이 돌아오면 영상 판을 새로 만든다
+   가상의 장비다 — 실제 제품명·사양·제작법이 아니다. 판정(주민·가족·팀원 보호)과 유혈 수위는 그대로. 자동 점검은 __dr2Test일 때만 · 설정 '드론 2.0'(sg.dr2) · '드론 영상 효과'(sg.dr2fx) */
+const DR2={err:0,feed:null,pp:null,sym:null,snd:null,ret:[],th:0,thOn:0,thSet:new Set(),thSky:null,thCrowd:null,thT:0,fx:{fl:0,gl:0,sh:0},wind:{x:0,z:0,s:0,a:0},glChk:0,pq:null,pb:{f:0,bad:0,n:0,ok:0,last:-1,mk:null},ppFail:'',
+  n:{start:0,tk:0,feed:0,ret:0,land:0,blast:0,plume:0,th:0,zoom:0,warn:0,rth:0,term:0,drop:0,swap:0,sym:0,occ:0,dive:0,probe:0,ppFail:0,ppReset:0,mk:0}};
+const DR2_BLK=3;/* 복사본 판정: 장면 31점의 가장 밝은 채널이 이 이하면 '까맣다'(밤하늘도 2~7 · 안개 13~25) — 단, 복사 직전에 화면 왼쪽 아래 2×2에 찍은 자홍 표식이 복사본에 그대로 있으면 복사는 정상(굴 · 정전처럼 정말 까만 장면을 고장으로 오판하지 않는다) */
 const _q2=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
 function dr2Err(e){if(DR2.err<8){DR2.err++;try{console.error('[207]',e)}catch(x){}}}
 function dr2On(){try{if(navigator.webdriver&&!window.__dr2Test)return false;return store.get('sg.dr2',true)!==false}catch(e){return false}}
@@ -31609,8 +31613,29 @@ void main(){vec2 uv=vUv;vec2 c=uv-.5;float asp=uRes.x/uRes.y;float r2=c.x*c.x*as
 function dr2PP(){const R=R3.r;if(!R)return null;const v=R.getDrawingBufferSize(DR2._v||(DR2._v=new T.Vector2()));let P=DR2.pp;if(P&&P.tex&&P.w===v.x&&P.h===v.y)return P;
   if(!P){const mat=new T.ShaderMaterial({uniforms:{tD:{value:null},uRes:{value:new T.Vector2(1,1)},uT:{value:0},uMode:{value:0},uTh:{value:0},uSig:{value:1},uFl:{value:0},uGl:{value:0},uSpd:{value:0},uQ:{value:1},uBoot:{value:0}},vertexShader:DR2_VS,fragmentShader:DR2_FS,depthTest:false,depthWrite:false});
     const q=new T.Mesh(new T.PlaneGeometry(2,2),mat);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);P=DR2.pp={mat,sc,cam:new T.OrthographicCamera(-1,1,1,-1,0,1),ok:1,n:0,tex:null}}
-  if(P.tex)try{P.tex.dispose()}catch(e){}const tex=new T.Texture();tex.image={width:v.x,height:v.y};tex.isFramebufferTexture=true;tex.minFilter=tex.magFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;P.tex=tex;P.w=v.x;P.h=v.y;P.mat.uniforms.tD.value=tex;P.mat.uniforms.uRes.value.set(v.x,v.y);return P}
-function dr2PPok(){return !DR2.pp||DR2.pp.ok!==0}
+  if(P.tex)try{P.tex.dispose()}catch(e){}const tex=new T.Texture();tex.image={width:v.x,height:v.y};tex.isFramebufferTexture=true;tex.minFilter=tex.magFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;P.tex=tex;P.w=v.x;P.h=v.y;P.mat.uniforms.tD.value=tex;P.mat.uniforms.uRes.value.set(v.x,v.y);dr2PbReset();return P}
+function dr2FxOn(){try{return store.get('sg.dr2fx',true)!==false}catch(e){return true}}
+function dr2PPok(){return dr2FxOn()&&(!DR2.pp||DR2.pp.ok!==0)}
+/* v20.73 화면 보호 — 복사본(P.tex)을 8×4 판에 옮겨 그려 읽는다(화면 자체가 아니라 셰이더가 실제로 보는 그림을 잰다)
+   · 판의 (0,0) = 표식 자리(복사본 왼쪽 아래) · 나머지 31점 = 장면 가운데 70% · 돌려주는 값 {mk:[r,g,b], mx:장면 31점의 가장 밝은 채널} · 못 재면 null */
+function dr2PbReset(){DR2.pb={f:0,bad:0,n:0,ok:0,last:-1,mk:null}}
+const _d2s=new T.Vector4(),_d2c=new T.Color();
+function dr2Mark(R){/* 복사 직전: 화면 왼쪽 아래 2×2(기기 화소)에 자홍 — 효과가 화면 전체를 덮어 그리므로 보이지 않는다 */try{const pr=R.getPixelRatio()||1;R.getScissor(_d2s);const st=R.getScissorTest();R.getClearColor(_d2c);const ca=R.getClearAlpha();
+    try{R.state.buffers.color.setMask(true)}catch(e){}R.setScissorTest(true);R.setScissor(0,0,2/pr,2/pr);R.setClearColor(0xff00ff,1);R.clear(true,false,false);R.setScissor(_d2s);R.setScissorTest(st);R.setClearColor(_d2c,ca);return true}catch(e){dr2Err(e);return false}}
+function dr2Probe(R,o,P){let Q=DR2.pq;if(!Q){const rt=new T.WebGLRenderTarget(8,4,{depthBuffer:false,stencilBuffer:false});rt.texture.generateMipmaps=false;rt.texture.minFilter=rt.texture.magFilter=T.NearestFilter;
+    const mat=new T.ShaderMaterial({uniforms:{tD:{value:null},uMk:{value:new T.Vector2(0,0)}},vertexShader:DR2_VS,fragmentShader:'uniform sampler2D tD;uniform vec2 uMk;varying vec2 vUv;void main(){vec2 u=(gl_FragCoord.x<1.&&gl_FragCoord.y<1.)?uMk:(.15+vUv*.7);gl_FragColor=vec4(texture2D(tD,u).rgb,1.);}',depthTest:false,depthWrite:false,toneMapped:false});
+    const q=new T.Mesh(new T.PlaneGeometry(2,2),mat);q.frustumCulled=false;const sc=new T.Scene();sc.add(q);Q=DR2.pq={rt,mat,sc,cam:new T.OrthographicCamera(-1,1,1,-1,0,1),px:new Uint8Array(128)}}
+  Q.mat.uniforms.tD.value=P.tex;Q.mat.uniforms.uMk.value.set(1/Math.max(2,P.w||2),1/Math.max(2,P.h||2));const ac=R.autoClear;let r=null;
+  try{R.setRenderTarget(Q.rt);R.autoClear=false;o.call(R,Q.sc,Q.cam);Q.px.fill(0);R.readRenderTargetPixels(Q.rt,0,0,8,4,Q.px);let mx=0;for(let i=4;i<128;i+=4)mx=Math.max(mx,Q.px[i],Q.px[i+1],Q.px[i+2]);r={mk:[Q.px[0],Q.px[1],Q.px[2]],mx}}
+  catch(e){r=null;dr2Err(e)}finally{R.setRenderTarget(null);R.autoClear=ac}DR2.n.probe++;DR2.pb.last=r?r.mx:-1;DR2.pb.mk=r?r.mk:null;return r}
+/* 판정: 1 = 복사 정상(표식이 그대로 있거나 장면이 보인다) · -1 = 고장(표식도 장면도 까맣다) · 0 = 못 잼 */
+function dr2Judge(r){if(!r)return 0;const m=r.mk;if(m[0]>180&&m[1]<100&&m[2]>180)return 1;return Math.max(m[0],m[1],m[2])<=DR2_BLK&&r.mx<=DR2_BLK?-1:1}
+/* 효과를 끄고 원본 화면으로 — 이 폰에서 다시 켜도 또 까마면 또 꺼진다 */
+function dr2PPFail(why){const P=DR2.pp;if(P)P.ok=0;DR2.ppFail=why;DR2.n.ppFail++;DR2.th=0;dr2ThSet(0);try{const B=(typeof DFR!=='undefined'&&DFR.B)||(typeof ADR!=='undefined'&&ADR.B);if(B&&B.x2)B.x2.autoTh=0}catch(e){}
+  try{store.set('sg.dr2fx',false);store.set('sg.dr2fxAuto',why)}catch(e){}try{toast('📺 이 폰에서는 드론 영상 효과가 화면을 까맣게 가려 효과를 껐다 — 원본 화면으로 본다(설정 → 드론 영상 효과)',3400)}catch(e){}}
+/* 화면 문맥이 끊겼다 돌아오면(앱 전환 · 메모리 부족) 영상 판을 버리고 다음 프레임에 새로 만든다 */
+function dr2PPReset(){const P=DR2.pp;DR2.pp=null;if(P){try{if(P.tex)P.tex.dispose()}catch(e){}try{P.mat.dispose();P.sc.children[0].geometry.dispose()}catch(e){}}
+  const Q=DR2.pq;DR2.pq=null;if(Q){try{Q.rt.dispose();Q.mat.dispose();Q.sc.children[0].geometry.dispose()}catch(e){}}DR2.glChk=0;dr2PbReset();DR2.n.ppReset++}
 /* 기호(표적 표시 · 예측 원 · 물자 빛기둥)는 영상 처리에서 빼고 뒤에 따로 그린다 */
 function dr2SymList(){const L=[];try{if(typeof DFR!=='undefined'){for(const k of DFR.marks)L.push(k.m);for(const c of DFR.caches)if(c.dfrB)L.push(c.dfrB);if(DFR.B){if(DFR.B.ring)L.push(DFR.B.ring);if(DFR.B.dot)L.push(DFR.B.dot)}}}catch(e){}
   try{if(typeof ADR!=='undefined'){for(const k of ADR.marks)L.push(k.m);if(ADR.B){if(ADR.B.ring)L.push(ADR.B.ring);if(ADR.B.dot)L.push(ADR.B.dot)}}}catch(e){}
@@ -31620,9 +31645,14 @@ function dr2SymDraw(o,R,cam,L){const S=DR2.sym||(DR2.sym={sc:new T.Scene(),px:[]
     p.o.visible=true;p.o.material=m.material;if(!m.isSprite)p.o.geometry=m.geometry;else if(m.center)p.o.center.copy(m.center);p.o.matrix.copy(m.matrixWorld);p.o.renderOrder=m.renderOrder||0;n++}
   for(let i=n;i<S.px.length;i++)S.px[i].o.visible=false;if(!n)return;R.clearDepth();o.call(R,S.sc,cam);DR2.n.sym++}
 function dr2Hook(){const R=typeof R3!=='undefined'?R3.r:null;if(!R||R.__dr2)return;R.__dr2=1;const o=R.render;
-  R.render=function(sc,cam){const F=DR2.feed;if(!F||!dr2On()||sc!==SV3.scene||cam!==SV3.cam||R.getRenderTarget()!==null||(DR2.pp&&DR2.pp.ok===0))return o.apply(this,arguments);
+  try{const cv=R.domElement;if(cv&&!cv.__dr2c){cv.__dr2c=1;cv.addEventListener('webglcontextrestored',()=>{try{dr2PPReset()}catch(e){}},false)}}catch(e){}
+  R.render=function(sc,cam){const F=DR2.feed;if(!F||!dr2On()||!dr2FxOn()||sc!==SV3.scene||cam!==SV3.cam||R.getRenderTarget()!==null||(DR2.pp&&DR2.pp.ok===0))return o.apply(this,arguments);
     const L=[];for(const m of dr2SymList()){if(m&&dr2Vis(m)){m.visible=false;L.push(m)}}let res;try{res=o.apply(this,arguments)}finally{for(const m of L)m.visible=true}
-    try{const P=dr2PP();if(P&&P.ok){if(!F.fz||!P.n)R.copyFramebufferToTexture(P.tex);if(DR2.glChk<3){DR2.glChk++;const gl=R.getContext();const er=gl.getError();if(er){P.ok=0;DR2.ppErr=er;dr2ThSet(0);return res}}
+    try{const P=dr2PP();if(P&&P.ok){const chk=DR2.glChk<3;const gl=chk?R.getContext():null;if(chk){DR2.glChk++;for(let i=0;i<4&&gl.getError();i++);}
+      /* v20.73 화면 보호: 확인 프레임(비행 첫 18프레임 동안 3프레임마다 · 확인이 끝나면 300프레임마다)엔 복사 직전에 표식을 찍고, 복사본을 읽어 판정 — 잇달아 세 번 고장이면 효과를 끄고 이번 프레임부터 원본 화면(방금 그린 장면이 그대로 남아 있다) */
+      const pb=DR2.pb;pb.f++;const due=!F.fz&&!(F.gl>0)&&(pb.ok?pb.f%300===0:pb.f%3===0);const mk=due&&dr2Mark(R);
+      if(!F.fz||!P.n)R.copyFramebufferToTexture(P.tex);if(chk){const er=gl.getError();if(er){P.ok=0;DR2.ppErr=er;dr2ThSet(0);return res}}
+      if(due){const v=dr2Judge(dr2Probe(R,o,P));if(v<0){pb.n=0;if(++pb.bad>=3){dr2PPFail('black');return res}}else if(v>0){pb.bad=0;if(++pb.n>=6)pb.ok=1}DR2.n.mk+=mk?1:0}
       const U=P.mat.uniforms;U.uT.value=SV3.t||0;U.uMode.value=F.mode;U.uTh.value=F.th;U.uSig.value=F.sig;U.uFl.value=DR2.fx.fl;U.uGl.value=Math.max(DR2.fx.gl,F.gl||0);U.uSpd.value=F.spd||0;U.uQ.value=dr2Q()==='low'?0:1;U.uBoot.value=F.boot||0;
       const ac=R.autoClear;R.autoClear=false;try{o.call(R,P.sc,P.cam);dr2SymDraw(o,R,cam,L)}finally{R.autoClear=ac}P.n++;DR2.n.feed++}}catch(e){if(DR2.pp)DR2.pp.ok=0;dr2ThSet(0);dr2Err(e)}return res}}
 /* ---------- 🌡 열상: 사람 모형에 표식 재질(자홍 = 살아 있는 사람 · 청록 = 감염체)을 잠깐 입힌다 · 하늘·안개는 어둡게 ---------- */
@@ -31690,6 +31720,7 @@ function dr2Begin(B,sys){if(B.x2)return B.x2;const fpv=B.type==='fpv';const x=B.
   try{const bl=new T.Mesh(GEO.dr2blob||(GEO.dr2blob=new T.CircleGeometry(.5,20)),new T.MeshBasicMaterial({map:dr2BlobTex(),transparent:true,depthWrite:false,opacity:.5}));bl.rotation.x=-Math.PI/2;bl.renderOrder=1;if(sc)sc.add(bl);x.blob=bl}catch(e){dr2Err(e)}
   const fx=-Math.sin(FP3.yaw),fz=-Math.cos(FP3.yaw);const hx=FP3.pos.x+fx*1.7,hz=FP3.pos.z+fz*1.7;x.home={x:hx,z:hz,g:dr2Gnd(sys,hx,hz),yaw:FP3.yaw};B.pos.set(hx,x.home.g+.12,hz);
   const ov=dr2Ov(sys);if(ov){ov.classList.add('dr2','dr2-tk');dr2OsdMk(B,ov)}
+  /* v20.73: 비행마다 GL 오류 확인 · 복사본 확인을 처음부터 다시 */DR2.glChk=0;dr2PbReset();
   if(!fpv&&(OUT.tod==='night'||OUT.tod==='dawn')&&!DR2.th&&dr2PPok()){DR2.th=1;x.autoTh=1}
   try{if(typeof fpvSound==='function')fpvSound(false)}catch(e){}dr2RetClear();dr2SndStop(true);DR2.snd=dr2SndMk(B.type);DR2.n.start++;dr2Hook();return x}
 /* ---------- 비행 중(기본 걸음 뒤에) ---------- */
@@ -31808,10 +31839,14 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   if(b.dataset.d2==='th'){if(!dr2PPok()){toast('이 기기에서는 열상 영상을 만들 수 없다',1800);return}DR2.th=(DR2.th+1)%3;x.autoTh=0;DR2.n.th++;try{SND.tone(DR2.th?980:620,.06,'square',.03)}catch(er){}toast(DR2.th===1?'🌡 열상 — 백열(뜨거울수록 하얗다)':DR2.th===2?'🌡 열상 — 흑열(뜨거울수록 검다)':'🌡 열상 끔 — 주간 영상',1500)}
   else if(b.dataset.d2==='zm'){const Z=[1,2,4,8];x.zm=Z[(Z.indexOf(x.zm)+1)%Z.length];DR2.n.zoom++;try{SND.tone(1200+x.zm*60,.05,'sine',.03)}catch(er){}}x.osdT=0}catch(er){dr2Err(er)}},true);
 /* 설정: '드론 2.0' 켬/끔 */
-(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="dr2"')<0&&h.indexOf('data-k="dview"')>=0){const add=s4Seg('dr2','드론 2.0','영상 효과(렌즈·열상·신호) · 새 기체 · 이착륙·귀환 · 바람 — 폰이 버거우면 끈다',[[1,'켬'],[0,'끔']],store.get('sg.dr2',true)!==false?1:0);
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="dr2"')<0&&h.indexOf('data-k="dview"')>=0){const auto=store.get('sg.dr2fxAuto',null);const add=s4Seg('dr2','드론 2.0','영상 효과(렌즈·열상·신호) · 새 기체 · 이착륙·귀환 · 바람 — 폰이 버거우면 끈다',[[1,'켬'],[0,'끔']],store.get('sg.dr2',true)!==false?1:0)
+    +s4Seg('dr2fx','드론 영상 효과',auto&&!dr2FxOn()?'이 폰에서 화면을 까맣게 가려 저절로 꺼졌다 — 켜 보고 또 까마면 다시 꺼진다':'렌즈·잡음·열상 — 드론 화면이 까맣게 나오면 끈다(저절로 꺼지기도 한다)',[[1,'켬'],[0,'끔']],dr2FxOn()?1:0);
   h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){dr2Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dr2')return;try{store.set('sg.dr2',b.dataset.v==='1');toast(b.dataset.v==='1'?'🛸 드론 2.0: 켬 (다음 비행부터)':'🛸 드론 2.0: 끔 (예전 드론)',1800)}catch(x){dr2Err(x)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dr2fx')return;try{const on=b.dataset.v==='1';store.set('sg.dr2fx',on);store.del('sg.dr2fxAuto');if(on){if(DR2.pp)DR2.pp.ok=1;DR2.glChk=0;dr2PbReset()}else{DR2.th=0;dr2ThSet(0)}
+  toast(on?'📺 드론 영상 효과: 켬 — 화면이 까맣게 나오면 저절로 다시 꺼진다':'📺 드론 영상 효과: 끔 — 원본 화면으로 본다',2200)}catch(x){dr2Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🛸 드론 2.0(v20.2)','띄우면 발 앞에서 모터가 돌고 떠오르는 것을 어깨 너머로 본 뒤 영상이 연결된다. 정찰·공격 드론은 디지털 짐벌 카메라(🌡 열상 — 사람은 하얗게, 감염체는 잿빛 · 🔍 줌 1~8배 · 나침반 띠 · 고도·거리·속도·바람 · 거리계), 자폭 드론은 아날로그 FPV(인공 수평선 · 전압 · 스로틀 · 집 방향). 바람이 기체와 투하탄을 민다(붉은 원이 그것까지 따진다 · ▼ 낙하 초). 건물에 가리거나 멀어지면 영상이 깨지고, 배터리 8%면 스스로 돌아온다. 복귀하면 조종은 바로 돌아오고 기체가 날아와 내려앉는다. 권역에서는 정찰·폭탄 드론도 짐벌 카메라(오른쪽 끌기 위아래 = 짐벌 각), 자폭 드론은 1인칭 — [돌입]은 화면 가운데 땅으로. 설정 → 드론 2.0에서 끌 수 있다.']);
+if(typeof HELP84!=='undefined')HELP84.push(['📺 드론 영상 효과(v20.73)','드론 화면이 까맣게 나오는 폰이 있다(영상 효과용 화면 복사가 그 폰 GPU에서 검게 온다). 비행을 시작하면 처음 1초쯤 저절로 확인해서, 까맣게 오면 효과(렌즈·잡음·열상)를 끄고 원본 화면으로 바꾼다 — 그 폰에서는 다음부터 처음부터 원본 화면. 설정 → 드론 영상 효과에서 다시 켤 수 있고, 또 까마면 다시 꺼진다. 효과를 끄면 열상은 쓸 수 없다.']);
 
 /* ===================== 208 · v20.2.1 긴급 수정 — 3D 화면이 뿌예지는 문제 · 휴대폰에 PC용 안내가 뜨는 문제 ===================== */
 /* 사용자 지적(2026-11-29 13:07 "탕정역에서 황혼회 멤버에게 말거니깐 화면이 뿌예진다")
