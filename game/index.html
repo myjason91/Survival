@@ -14797,7 +14797,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.81';
+const APP_VER='20.82';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -41677,11 +41677,16 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['🎗 사상자 연출(v20.61)',
    ■ 멀리서는 겉모습만: 260m 밖은 세부(기둥 · 모래주머니 · 깃발 · 표적 · 차량 정비장 지붕)를 끈다 · 900m 밖은 전부 끈다 · 사람 · 차량은 180m 안에서 만들고 240m 밖이면 치운다
    ■ 사람(가상 · 직함): 위병 2(K2 · 경례) · 담장 순찰 2 · 옥상초소 2 · 연병장 제식 훈련 8 + 구령 조교 · 정비병 2 · 사격장 통제관 — 90m 안만 움직인다
    ■ 차량: 전차 3 · 군용 트럭 4(144 mvMesh · '운전석에 타기')
+   ■ v20.82 자리 옮김 — 사용자 요청(2026-12-10 16:34) "국군기지가 너무 멀어요 새벽별부대랑 가까운 곳에 위치해 주시고"
+     · 새벽별 아지트(출발점 옆 빨래방)에서 가까운 빈 땅을 먼저 고른다 — 정문이 아지트 쪽 · 아지트 둘레 64m · 정류장 · 검문소 · 마을 광장 · 단지 · 학교는 비운다
+     · 저장 키를 sg.rkbSite3으로 바꿔 이미 정해진 먼 자리(sg.rkbSite2)도 새 자리로 옮긴다 · 들어갈 빈 땅이 없으면 예전 방식(출발점 380~1050m)
+     · 폭 240 → 220m(사격장 25 · 100 · 200m 사로는 그대로 — 사대를 4m 당기고 200m 표적을 방탄 둔덕 바로 앞에)
+     · 기지 안에 든 가로등은 숨기고, 약탈자 골목 · 사건 자리 · 작은 시설(빈 땅 찾기)이 기지 안에 오지 않게 한다
    끄기: 설정 '국군 기지'(sg.rkb) · 자동 점검(webdriver)은 문 __rkbTest일 때만 */
 const RKB={err:0,site:null,root:null,g:null,gD:null,built:false,boxes:[],cells:[],ppl:[],veh:[],lod:-1,lodT:0,d:1e9,drill:null,pat:[],n:{site:0,build:0,trees:0,ppl:0,veh:0,salute:0,lod:0}};
-const RKB_W=240,RKB_D=120,RKB_NAME='탕정 방위사령부';
+const RKB_W=220,RKB_D=120,RKB_NAME='탕정 방위사령부';
 /* 본관(본관 앞 = 남쪽 −v) · 연병장 · 정비장 · 사격장(로컬 u,v · m) */
-const RKB_L={bld:{u:-70,v:8,w:64,d:16,fl:4,fh:3.6},gate:{u:-69,w:12},parade:{u0:-102,u1:-38,v0:-50,v1:-12},park:{u0:-28,u1:22,v0:-52,v1:-24},range:{u0:-112,u1:112,v0:34,v1:56,line:-108},roof:[{u:-97,v:8},{u:-43,v:8}]};
+const RKB_L={bld:{u:-70,v:8,w:64,d:16,fl:4,fh:3.6},gate:{u:-69,w:12},parade:{u0:-102,u1:-38,v0:-50,v1:-12},park:{u0:-28,u1:22,v0:-52,v1:-24},range:{u0:-108,u1:108,v0:34,v1:56,line:-104},roof:[{u:-97,v:8},{u:-43,v:8}]};
 const RKB_RNG=[25,100,200];
 function rkbErr(e){RKB.err++;if(RKB.err<6)try{console.error('[277]',e)}catch(x){}}
 function rkbOn(){try{if(navigator.webdriver&&!window.__rkbTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.rkb',true)!==false}catch(e){return false}}
@@ -41689,7 +41694,45 @@ function rkbToW(u,v){const S=RKB.site;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);
 function rkbToL(x,z){const S=RKB.site;const dx=x-S.x,dz=z-S.z;const c=Math.cos(S.yaw),s=Math.sin(S.yaw);return{u:c*dx-s*dz,v:s*dx+c*dz}}
 function rkbIn(x,z,pad){if(!RKB.site)return false;const L=rkbToL(x,z);pad=pad||0;return Math.abs(L.u)<=RKB_W/2+pad&&Math.abs(L.v)<=RKB_D/2+pad}
 /* ---------- 자리 고르기 ---------- */
-function rkbSite(){const O=TJ.occ;if(!O)return null;try{const c=store.get('sg.rkbSite2',null);if(c&&c.v===1&&isFinite(c.x)&&isFinite(c.z))return c}catch(e){}
+/* v20.82: 아지트 가까운 빈 땅(아래 rkbSiteNear) → 없으면 예전 방식(rkbSiteFar) · 고른 자리는 sg.rkbSite3에 한 번 저장 */
+function rkbSite(){const O=TJ.occ;if(!O)return null;try{const c=store.get('sg.rkbSite3',null);if(c&&c.v===1&&isFinite(c.x)&&isFinite(c.z)){rkbGateU(c);return c}}catch(e){}
+  let best=null;try{best=rkbSiteNear()}catch(e){rkbErr(e)}if(!best)try{best=rkbSiteFar()}catch(e){rkbErr(e)}if(best){try{store.set('sg.rkbSite3',best)}catch(e){}RKB.n.site++;rkbGateU(best)}return best}
+/* 자리마다 정문 u(연병장 앞 -96 ~ -44) — 정문을 쓰는 모든 곳(277 · 279 · 302)이 RKB_L.gate.u를 읽는다 */
+function rkbGateU(S){const u=S&&+S.gu;RKB_L.gate.u=isFinite(u)&&u>=-100&&u<=-40?u:-69}
+/* 빈 칸 격자(4m) · 도로 띠 · 누적 합 — band = 도로 폭/2에 더하는 여유(m) · foot = 보행로(t 3)도 띠로 막을지 */
+function rkbGrid(band,foot){const O=TJ.occ;const C=4,N=Math.floor(O.n/C),W1=N+1;const B=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let occ=0;for(let b=0;b<C&&!occ;b++){const base=(j*C+b)*O.n+i*C;for(let a=0;a<C;a++)if(O.b[base+a]){occ=1;break}}B[j*N+i]=occ}
+  const R=new Uint8Array(N*N);const mark=(x,z,r)=>{const i0=Math.floor((x-r-O.x0)/C),i1=Math.floor((x+r-O.x0)/C),j0=Math.floor((z-r-O.z0)/C),j1=Math.floor((z+r-O.z0)/C);for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++)R[j*N+i]=1};
+  for(const [t,w,p] of TJ_DATA.roads||[]){if(t===3&&!foot)continue;const r=(+w||6)/2+band;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/2));for(let q=0;q<=n;q++){const u=q/n;mark(ax+(bx-ax)*u,az+(bz-az)*u,r)}}}
+  const I=new Int32Array(W1*W1);for(let j=0;j<N;j++){let row=0;for(let i=0;i<N;i++){row+=(B[j*N+i]||R[j*N+i])?1:0;I[(j+1)*W1+i+1]=I[j*W1+i+1]+row}}
+  return {C,N,O,sum:(i0,j0,i1,j1)=>I[j1*W1+i1]-I[j0*W1+i1]-I[j1*W1+i0]+I[j0*W1+i0]}}
+function rkbRoadD(x,z){let bd=1e9;for(const [t,w,p] of TJ_DATA.roads||[]){if(t===3)continue;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const vx=bx-ax,vz=bz-az;const L2=vx*vx+vz*vz||1;let u=((x-ax)*vx+(z-az)*vz)/L2;u=Math.max(0,Math.min(1,u));const d=Math.hypot(x-ax-vx*u,z-az-vz*u)-(+w||6)/2;if(d<bd)bd=d}}return bd}
+/* 정문 자리(로컬 u = 정문 · v = 앞 담장 밖 dv m) — rkbToW와 같은 식 */
+function rkbGateAt(cx,cz,yaw,dv){const c=Math.cos(yaw),s=Math.sin(yaw);const u=RKB_L.gate.u,v=-RKB_D/2-(dv||0);return {x:cx+c*u+s*v,z:cz-s*u+c*v}}
+/* 볼록 다각형 ↔ 축 정렬 사각형 겹침(분리축) */
+function rkbPolyHit(poly,cx,cz,hx,hz){const ax=[[1,0],[0,1]];for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length];ax.push([-(b[1]-a[1]),b[0]-a[0]])}
+  for(const [nx,nz] of ax){let p0=1e9,p1=-1e9;for(const q of poly){const d=q[0]*nx+q[1]*nz;if(d<p0)p0=d;if(d>p1)p1=d}const c=cx*nx+cz*nz,r=Math.abs(nx)*hx+Math.abs(nz)*hz;if(c+r<p0||c-r>p1)return false}return true}
+/* 아지트 가까운 빈 땅: 건물 · 차도(폭/2 + 1m)는 피하고, 마을 골목 같은 보행로는 덮어도 된다(기지 안 보행로 · 가로등 · 약탈자 골목은 rkbClear · pedFree에서 치운다) */
+function rkbSiteNear(){const G4=rkbGrid(1,false);const {C,N,O,sum}=G4;let A=null;try{A=tjStartPt()}catch(e){}if(!A)return null;const sx=A.x,sz=A.z;const Rm=TJ_DATA.R-70;const P=TJ_DATA.POI||{};
+  /* 비워 둘 곳(점 · 반경 m): 아지트 둘레 64 · 정류장 · 검문소 · 구호 트럭 · 상가 문 · 대피소 · 놀이터 · 체육관 · 마을 광장 · 단지 입구 · 적 기지(저장돼 있으면) */
+  const pts=[[sx,sz,64]];const pt=(q,r)=>{if(Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]))pts.push([q[0],q[1],r])};
+  (P.bus||[]).forEach(b=>pt(b.p,6));if(P.check)pt(P.check.p,10);if(P.truck)pt(P.truck.p,8);if(P.shelterB)pt(P.shelterB.door,8);(P.shops||[]).forEach(q=>pt(q.door,6));pt(P.play,20);pt(P.gym,20);pt(P.vgreen,40);pt(P.ramp,20);pt(P.gate,20);if(P.subway)pt(P.subway.p,20);
+  try{const e=store.get('sg.ebqSite1',null);if(e){if(e.kpa)pt([e.kpa.x,e.kpa.z],80);if(e.tw)pt([e.tw.x,e.tw.z],80)}}catch(e){}
+  const polys=[P.site,P.school,P.field].filter(q=>Array.isArray(q)&&q.length>=3);const L=[];
+  for(const rot of [0,1]){const ex=(rot?RKB_D:RKB_W)+4,ez=(rot?RKB_W:RKB_D)+4;const wc=Math.ceil(ex/C),dc=Math.ceil(ez/C);const hx=ex/2,hz=ez/2;
+    for(let j=0;j+dc<N;j++)for(let i=0;i+wc<N;i++){if(sum(i,j,i+wc,j+dc))continue;const cx=O.x0+(i+wc/2)*C,cz=O.z0+(j+dc/2)*C;if(Math.abs(cx)+hx>Rm||Math.abs(cz)+hz>Rm)continue;
+      const dA=Math.hypot(cx-sx,cz-sz);if(dA>520)continue;let bad=false;for(const q of pts){if(Math.hypot(Math.max(0,Math.abs(q[0]-cx)-hx),Math.max(0,Math.abs(q[1]-cz)-hz))<q[2]){bad=true;break}}if(bad)continue;
+      if(polys.some(q=>rkbPolyHit(q,cx,cz,hx+8,hz+8)))continue;
+      for(const yaw of rot?[Math.PI/2,-Math.PI/2]:[0,Math.PI]){const g=rkbGateAt(cx,cz,yaw,2);L.push({cx,cz,yaw,dg:Math.hypot(g.x-sx,g.z-sz)})}}}
+  if(!L.length)return null;L.sort((a,b)=>a.dg-b.dg);let best=null,bs=1e9;
+  /* 가까운 후보 60개만 길(정문 앞 8m)까지 잰다 — 길이 멀면 벌점 */for(const c of L.slice(0,60)){const g=rkbGateAt(c.cx,c.cz,c.yaw,8);const gd=rkbRoadD(g.x,g.z);const sc=c.dg+(gd<30?0:gd<80?40:150);if(sc<bs){bs=sc;best={v:1,x:+c.cx.toFixed(1),z:+c.cz.toFixed(1),yaw:c.yaw,road:+gd.toFixed(1),near:1,dg:Math.round(c.dg)}}}
+  /* 정문 자리(u): 연병장 앞 다섯 곳 가운데 문 앞 마당이 트인(건물 없이 20m 이상) 곳 · 그중 아지트에 가장 가까운 곳 */
+  if(best){const O=TJ.occ;const occ=(x,z)=>{const i=Math.floor(x-O.x0),j=Math.floor(z-O.z0);return i<0||j<0||i>=O.n||j>=O.n||!!O.b[j*O.n+i]};const c=Math.cos(best.yaw),sn=Math.sin(best.yaw);const W=(u,v)=>({x:best.x+c*u+sn*v,z:best.z-sn*u+c*v});let gb=null;
+    for(const u of [-96,-84,-69,-56,-44]){let free=0;for(let k=1;k<=30;k++){let blk=false;for(const du of [-5,0,5]){const w=W(u+du,-RKB_D/2-k);if(occ(w.x,w.z)){blk=true;break}}if(blk)break;free=k}const g=W(u,-RKB_D/2-2);const dd=Math.hypot(g.x-sx,g.z-sz)+(free>=20?0:free>=12?60:200);if(!gb||dd<gb.dd)gb={u,dd,free}}
+    if(gb){best.gu=gb.u;best.apron=gb.free;const g=W(gb.u,-RKB_D/2-2);best.dg=Math.round(Math.hypot(g.x-sx,g.z-sz))}}
+  return best}
+/* 예전 방식(v20.62): 출발점 380~1050m · 집 350m 밖 — 가까운 빈 땅이 없을 때만 */
+function rkbSiteFar(){const O=TJ.occ;if(!O)return null;
   const C=4,N=Math.floor(O.n/C),W1=N+1;const B=new Uint8Array(N*N);
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){let occ=0;for(let b=0;b<C&&!occ;b++){const base=(j*C+b)*O.n+i*C;for(let a=0;a<C;a++)if(O.b[base+a]){occ=1;break}}B[j*N+i]=occ}
   /* 도로 띠(폭/2 + 3m) — 길이 기지를 가로지르지 않게 */const R=new Uint8Array(N*N);const mark=(x,z,r)=>{const i0=Math.floor((x-r-O.x0)/C),i1=Math.floor((x+r-O.x0)/C),j0=Math.floor((z-r-O.z0)/C),j1=Math.floor((z+r-O.z0)/C);for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++)R[j*N+i]=1};
@@ -41703,7 +41746,7 @@ function rkbSite(){const O=TJ.occ;if(!O)return null;try{const c=store.get('sg.rk
       const ds=Math.hypot(cx-sx,cz-sz);if(ds<380||ds>1050)continue;if(H&&Math.hypot(cx-H[0],cz-H[1])<350)continue;const sc=Math.abs(ds-620)/10;if(sc<bs+40){
         /* 정문 쪽: 네 방향 가운데 바깥 30m에 길이 가장 가까운 쪽 */let gy=null,gd=1e9;for(const yaw of rot?[Math.PI/2,-Math.PI/2]:[0,Math.PI]){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);const hd=(RKB_D/2)+8;const gx=cx+fx*hd,gz=cz+fz*hd;const d=roadD(gx,gz);if(d<gd){gd=d;gy=yaw}}
         const s2=sc+(gd<30?0:gd<80?25:60);if(s2<bs){bs=s2;best={v:1,x:+cx.toFixed(1),z:+cz.toFixed(1),yaw:gy,road:+gd.toFixed(1)}}}}}
-  if(best){try{store.set('sg.rkbSite2',best)}catch(e){}RKB.n.site++}return best}
+  return best}
 /* ---------- 재질 · 질감 ---------- */
 function rkbTex(k,w,h,draw){const key='rkb_'+k;if(TEX[key])return TEX[key];const c=cvs(w,h),x=c.getContext('2d');try{draw(x,w,h)}catch(e){rkbErr(e)}return TEX[key]=mkTex(c)}
 function rkbWinTex(){return rkbTex('win',512,256,(x,w,h)=>{x.fillStyle='#c9c4b8';x.fillRect(0,0,w,h);for(let f=0;f<4;f++){const y0=h-(f+1)*h/4;x.fillStyle='#b7b2a6';x.fillRect(0,y0+h/4-6,w,6);for(let i=0;i<8;i++){const xx=i*w/8+10,yy=y0+14;x.fillStyle='#2a3a48';x.fillRect(xx,yy,w/8-20,h/4-34);x.fillStyle='rgba(180,210,230,.28)';x.fillRect(xx+3,yy+3,(w/8-26)/2,h/4-40);x.strokeStyle='#e8e4da';x.lineWidth=3;x.strokeRect(xx,yy,w/8-20,h/4-34)}}})}
@@ -41767,7 +41810,12 @@ function rkbSolids(){const S=RKB.site,L=RKB_L;const out=[];const add=(u,v,w,d,h)
   add(gu+gw/2+3.6,-hd+4,3.2,3.2,2.8);const pd=L.parade;add(pd.u0-4,(pd.v0+pd.v1)/2,4,12,4.6);const rg=L.range;for(const dist of RKB_RNG)add(rg.line+dist+2.6,(rg.v0+rg.v1)/2,2.4,22,dist>=100?1.4:.9);add(rg.u1-3,(rg.v0+rg.v1)/2,8,rg.v1-rg.v0+4,6);return out}
 /* 나무: 기지 안 나무 인스턴스는 크기 0으로 */
 function rkbTrees(){let n=0;try{const m4=new T.Matrix4(),p=new T.Vector3(),z0=new T.Matrix4().makeScale(0,0,0);for(const c of TJ.treeCells||[]){if(Math.hypot(c.x-RKB.site.x,c.z-RKB.site.z)>480)continue;for(const m of c.m){if(!m.isInstancedMesh)continue;let ch=false;for(let i=0;i<m.count;i++){m.getMatrixAt(i,m4);p.setFromMatrixPosition(m4);if(rkbIn(p.x,p.z,4)){m.setMatrixAt(i,z0);ch=true;n++}}if(ch)m.instanceMatrix.needsUpdate=true}}}catch(e){rkbErr(e)}RKB.n.trees+=n;return n}
-(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&rkbOn()&&!RKB.built){RKB.built=true;RKB.site=rkbSite();if(RKB.site){rkbBuild(r);rkbTrees();RKB.boxes=rkbSolids();RKB.cells=[];for(const bx of RKB.boxes)try{dfMark(bx,RKB.cells)}catch(e){}}}}catch(e){rkbErr(e)}return r}})();
+/* v20.82: 기지 안에 든 가로등(기둥 · 팔 · 등 — 같은 순번의 인스턴스 셋)은 숨기고 불빛 목록에서도 뺀다 · 약탈자 골목(POI.loot) 가운데 기지 안을 지나는 길은 뺀다(하나는 남긴다) */
+function rkbClear(root){let n=0;try{const LM=TJ_DATA.LM||[];const cnt=LM.length/4;const hide=[];for(let i=0;i<cnt;i++)if(rkbIn(LM[4*i],LM[4*i+1],3))hide.push(i);
+    if(hide.length){const z0=new T.Matrix4().makeScale(0,0,0);for(const m of root.children){if(!m.isInstancedMesh||m.count!==cnt)continue;for(const i of hide)m.setMatrixAt(i,z0);m.instanceMatrix.needsUpdate=true}n=hide.length;
+      const LP=root.userData&&root.userData.lampPos;if(Array.isArray(LP))for(let k=LP.length-1;k>=0;k--){const q=LP[k].p;if(q&&rkbIn(q.x,q.z,3))LP.splice(k,1)}}}catch(e){rkbErr(e)}RKB.n.lamps=n;
+  try{const P=TJ_DATA.POI;if(P&&Array.isArray(P.loot)){const keep=P.loot.filter(path=>!path.some(q=>rkbIn(q[0],q[1],2)));if(keep.length&&keep.length<P.loot.length){RKB.n.loot=P.loot.length-keep.length;P.loot=keep}}}catch(e){rkbErr(e)}return n}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&rkbOn()&&!RKB.built){RKB.built=true;RKB.site=rkbSite();if(RKB.site){rkbBuild(r);rkbTrees();rkbClear(r);RKB.boxes=rkbSolids();RKB.cells=[];for(const bx of RKB.boxes)try{dfMark(bx,RKB.cells)}catch(e){}}}}catch(e){rkbErr(e)}return r}})();
 /* 매 외출: 충돌 상자 · 차량 · 사람 */
 function rkbPopulate(sc){if(!RKB.site||!RKB.g)return;try{if(typeof TOWN!=='undefined'&&TOWN.solids){for(const bx of RKB.boxes){const i=TOWN.solids.indexOf(bx);if(i>=0)TOWN.solids.splice(i,1)}for(const bx of RKB.boxes)TOWN.solids.push(bx)}}catch(e){rkbErr(e)}
   for(const p of RKB.ppl){try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}for(const dc of RKB.veh){try{dc.car.removeFromParent()}catch(e){}}
@@ -41782,16 +41830,19 @@ function rkbVehOn(sc){if(RKB.vehOn||typeof mvMesh!=='function')return;RKB.vehOn=
 function rkbVehOff(){if(!RKB.vehOn)return;RKB.vehOn=false;for(const dc of RKB.veh){if(OUT.drv&&OUT.drv===dc)continue;try{dc.car.removeFromParent()}catch(e){}try{for(const b of [dc.box,...(dc.boxes||[])]){const i=TOWN.solids.indexOf(b);if(i>=0)TOWN.solids.splice(i,1)}}catch(e){}try{OUT.dcars=(OUT.dcars||[]).filter(x=>x!==dc);OUT.spots=OUT.spots.filter(s=>s.dc!==dc)}catch(e){}}RKB.veh=RKB.veh.filter(dc=>OUT.drv===dc);try{FP3.boxes=TOWN.solids.filter(b=>b.max.y>.4)}catch(e){}}
 /* ---------- 사람(180m 안에서 · 90m 안만 움직임) ---------- */
 function rkbSoldier(seed,armed,pose){let h=null;try{if(armed)h=makeHuman(Object.assign({skin:SKINC[(seed*7+3)%SKINC.length],seed:860+seed},LOOKS3.rok,{gun:armed===2?'k3':'k2c1',nameTag:null}));else h=civHuman(500+seed,pose||'idle','rok')}catch(e){rkbErr(e);h=null}if(!h)return null;h.lookKeep=true;try{h.setPose(pose||'idle',true)}catch(e){}return h}
-function rkbPplOn(sc){if(RKB.pplOn)return;RKB.pplOn=true;const L=RKB_L;const add=(o)=>{const h=rkbSoldier(o.seed,o.armed,o.pose);if(!h)return null;const w=rkbToW(o.u,o.v);h.root.position.set(w.x,o.y||0,w.z);h.root.rotation.y=RKB.site.yaw+(o.ry||0);sc.add(h.root);const p=Object.assign({h},o);RKB.ppl.push(p);RKB.n.ppl++;return p};
-  const gu=L.gate.u,hd=RKB_D/2;add({k:'gate',seed:1,armed:1,u:gu-gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성! 신분 확인 — 들어가십시오.','충성! 기지 안은 서행입니다.']});add({k:'gate',seed:2,armed:1,u:gu+gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성!','위병소 이상 없습니다.']});
-  const BH=L.bld.fl*L.bld.fh;for(const [i,R] of L.roof.entries())add({k:'roof',seed:10+i,armed:2,u:R.u,v:R.v-1.1,y:BH+.15,ry:Math.PI,pose:'kneel'});
-  const pts=[[-110,-52],[110,-52],[110,52],[-110,52]];for(let i=0;i<2;i++){const p=add({k:'pat',seed:20+i,armed:1,u:pts[i*2][0],v:pts[i*2][1],pose:'walk',path:pts,pi:(i*2+1)%4,sp:1.25})}
+/* v20.82: 두 겹 — tier 1(담장 180m 안) = 위병 2 · 옥상초소 2 · tier 2(60m 안) = 순찰 · 제식 훈련 · 정비병 · 사격장 통제관(기지가 아지트 옆이라 집 앞 화면을 가볍게) */
+function rkbPplOn(sc,tier){tier=tier||2;const had=RKB.pplOn?(RKB.pplT|0)||2:0;if(had>=tier)return;RKB.pplOn=true;RKB.pplT=tier;const L=RKB_L;const add=(o)=>{const h=rkbSoldier(o.seed,o.armed,o.pose);if(!h)return null;const w=rkbToW(o.u,o.v);h.root.position.set(w.x,o.y||0,w.z);h.root.rotation.y=RKB.site.yaw+(o.ry||0);sc.add(h.root);const p=Object.assign({h},o);RKB.ppl.push(p);RKB.n.ppl++;return p};
+  const gu=L.gate.u,hd=RKB_D/2;if(had<1){add({k:'gate',seed:1,armed:1,u:gu-gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성! 신분 확인 — 들어가십시오.','충성! 기지 안은 서행입니다.']});add({k:'gate',seed:2,armed:1,u:gu+gw2(),v:-hd-1.8,ry:Math.PI,pose:'idle',line:['충성!','위병소 이상 없습니다.']});
+  const BH=L.bld.fl*L.bld.fh;for(const [i,R] of L.roof.entries())add({k:'roof',seed:10+i,armed:2,u:R.u,v:R.v-1.1,y:BH+.15,ry:Math.PI,pose:'kneel'})}if(tier<2)return;
+  const pu=RKB_W/2-10,pts=[[-pu,-52],[pu,-52],[pu,52],[-pu,52]];for(let i=0;i<2;i++){const p=add({k:'pat',seed:20+i,armed:1,u:pts[i*2][0],v:pts[i*2][1],pose:'walk',path:pts,pi:(i*2+1)%4,sp:1.25})}
   const pd=L.parade;RKB.drill={t:0,pi:0,lead:null,say:0,path:[[pd.u0+8,pd.v0+8],[pd.u1-8,pd.v0+8],[pd.u1-8,pd.v1-8],[pd.u0+8,pd.v1-8]],pos:{u:pd.u0+8,v:pd.v0+8},sq:[]};for(let r=0;r<2;r++)for(let c=0;c<4;c++){const p=add({k:'drill',seed:30+r*4+c,armed:0,u:pd.u0+8+c*1.4,v:pd.v0+8-r*1.6,pose:'walk',dr:r,dc:c});if(p)RKB.drill.sq.push(p)}
   RKB.drill.lead=add({k:'drillLead',seed:40,armed:0,u:pd.u0+6,v:pd.v0+10,pose:'walk'});
   const pk=L.park;add({k:'mech',seed:45,armed:0,u:pk.u0+7,v:pk.v0+12.5,pose:'crouch',ry:Math.PI});add({k:'mech',seed:46,armed:0,u:pk.u0+28,v:pk.v0+12.8,pose:'idle',ry:Math.PI/2});
   add({k:'rngOff',seed:50,armed:1,u:L.range.line-3,v:L.range.v0-1.5,pose:'idle',ry:-Math.PI/2,line:['사격장 통제관입니다 — 사로에 서면 시작합니다.','귀마개 착용!']})}
 function gw2(){return RKB_L.gate.w/2-1.4}
-function rkbPplOff(){if(!RKB.pplOn)return;RKB.pplOn=false;for(const p of RKB.ppl){try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}RKB.ppl=[];RKB.drill=null}
+function rkbPplOff(){if(!RKB.pplOn)return;RKB.pplOn=false;RKB.pplT=0;for(const p of RKB.ppl){try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}RKB.ppl=[];RKB.drill=null}
+/* tier 2만 치운다(위병 · 옥상초소는 남김) */
+function rkbPpl2Off(){if(!RKB.pplOn||(RKB.pplT|0)<2)return;const keep=[];for(const p of RKB.ppl){if(p.k==='gate'||p.k==='roof'){keep.push(p);continue}try{p.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(p.h)}catch(e){}}RKB.ppl=keep;RKB.drill=null;RKB.pplT=1}
 const RKB_CAD=['하나!','둘!','셋!','넷!','하나 둘 셋 넷!'];
 function rkbPplStep(dt){const P=FP3.pos;const S=RKB.site;const D=RKB.drill;
   if(D&&D.sq.length){const tp=D.path[D.pi];const du=tp[0]-D.pos.u,dv=tp[1]-D.pos.v,dl=Math.hypot(du,dv);if(dl<.3)D.pi=(D.pi+1)%D.path.length;else{const s=Math.min(dl,1.15*dt);D.pos.u+=du/dl*s;D.pos.v+=dv/dl*s}const fu=dl>.01?du/dl:1,fv=dl>.01?dv/dl:0;
@@ -41803,7 +41854,9 @@ function rkbPplStep(dt){const P=FP3.pos;const S=RKB.site;const D=RKB.drill;
     if(d<90){try{h.update(dt)}catch(e){}}}}
 /* ---------- 거리별(0.5초마다) ---------- */
 function rkbLod(dt){if(!RKB.site||!RKB.g)return;RKB.lodT-=dt;if(RKB.lodT>0)return;RKB.lodT=.5;const P=FP3.pos;const d=Math.hypot(P.x-RKB.site.x,P.z-RKB.site.z)-RKB_W/2;RKB.d=d;const lv=d>900?2:d>260?1:0;
-  if(lv!==RKB.lod){RKB.lod=lv;RKB.n.lod++;RKB.g.visible=lv<2;RKB.gD.visible=lv===0}const sc=OUT.scene;if(d<180){if(!RKB.vehOn)rkbVehOn(sc);if(!RKB.pplOn)rkbPplOn(sc)}else if(d>240){rkbVehOff();rkbPplOff()}
+  if(lv!==RKB.lod){RKB.lod=lv;RKB.n.lod++;RKB.g.visible=lv<2;RKB.gD.visible=lv===0}const sc=OUT.scene;/* 사람 · 차량은 담장까지의 실제 거리(dr)로: 180m 안 tier 1 · 60m 안 tier 2 + 차량 · 90m 밖이면 tier 2 · 차량 치움 · 240m 밖이면 모두 치움 */
+  const Lp=rkbToL(P.x,P.z);const dr=Math.hypot(Math.max(0,Math.abs(Lp.u)-RKB_W/2),Math.max(0,Math.abs(Lp.v)-RKB_D/2));RKB.dr=dr;
+  if(dr>240){rkbVehOff();rkbPplOff()}else{if(dr<60){if(!RKB.vehOn)rkbVehOn(sc);if((RKB.pplT|0)<2||!RKB.pplOn)rkbPplOn(sc,2)}else if(dr<180){if(!RKB.pplOn)rkbPplOn(sc,1)}if(dr>90){if(RKB.vehOn)rkbVehOff();if((RKB.pplT|0)>=2)rkbPpl2Off()}}
   try{const night=OUT.tod==='night'||OUT.tod==='dawn';RKB.gD.traverse(o=>{if(o.userData&&o.userData.lamp&&o.material)o.material.emissiveIntensity=night?2.2:.4})}catch(e){}}
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on&&RKB.site&&RKB.g&&RKB.g.parent&&!(typeof OWC!=='undefined'&&OWC.on)){rkbLod(dt||0);if(RKB.pplOn)rkbPplStep(dt||0);if(RKB.gD&&RKB.gD.visible){const t=(SV3.t||0);RKB.gD.children.forEach(o=>{if(o.userData&&o.userData.wave){o.rotation.x=Math.sin(t*2.2+o.position.z)*.12;o.updateMatrix()}})}}}catch(e){rkbErr(e)}return r}})();
 /* ---------- 지도 표시 ---------- */
@@ -41813,6 +41866,10 @@ function rkbLod(dt){if(!RKB.site||!RKB.g)return;RKB.lodT-=dt;if(RKB.lodT>0)retur
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&h.indexOf('data-k="rkb"')<0){let i=h.indexOf('data-k="cs2"');if(i<0)i=h.indexOf('data-k="sfq"');const e=i>=0?h.indexOf('</div></div>',i):-1;
     if(e>0){const seg=s4Seg('rkb','국군 기지','시내의 국군 기지(4층 본관 · 연병장 · 사격장 · 전차 · 트럭) — 끄면 다음 외출부터 사라진다',[[1,'켬'],[0,'끔']],store.get('sg.rkb',true)!==false?1:0);h=h.slice(0,e+12)+seg+h.slice(e+12)}}}catch(e){rkbErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rkb')return;e.preventDefault();e.stopPropagation();try{const on=String(b.dataset.v)==='1';store.set('sg.rkb',on);toast(on?'🪖 국군 기지 — 켬(다음에 지도를 다시 그릴 때)':'국군 기지를 껐다(다음에 지도를 다시 그릴 때)',2400);if(typeof s4Render==='function')s4Render();else if(typeof s4Re==='function')s4Re()}catch(x){rkbErr(x)}},true);
+/* v20.82: 기지가 아지트 가까이 오면서 — 행인 길(보행로 조각) · 작은 시설 자리(빈 땅 찾기) · 사건 자리가 기지 안(담장 안 빈 마당)에 생기지 않게 */
+(function(){const b=window.pedFree;if(typeof b!=='function')return;window.pedFree=function(x,z){try{if(RKB.site&&rkbIn(x,z,2))return false}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.dfRectOK;if(typeof b!=='function')return;window.dfRectOK=function(cx,cz,yaw,hw,hd,front){try{if(RKB.site&&rkbIn(cx,cz,Math.max(hw,hd)+(front||0)+2))return false}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.evSites;if(typeof b!=='function')return;window.evSites=function(){const had=typeof EVD!=='undefined'&&!!EVD.sites;const L=b.apply(this,arguments);try{if(!had&&RKB.site&&Array.isArray(L))for(let k=L.length-1;k>=0;k--){if(rkbIn(L[k].x,L[k].z,8)){L.splice(k,1);RKB.n.ev=(RKB.n.ev|0)+1}}}catch(e){rkbErr(e)}return L}})();
 
 /* ===================== 278 · v20.62 🪖 국군 기지 본관 실내(따로 그린 화면 'rkb') — 지상 4층 · 부서 · 중대장실 · 대대장실 · 사령관실 ===================== */
 /* 시내 화면은 걷는 높이가 하나라(층을 오르내릴 수 없다) 본관 현관으로 들어가면 실내 화면 — 아파트 · 안전가옥과 같은 방식. 층은 계단실의 '⬆ ⬇'으로 오간다(잠깐 어두워짐)
@@ -42039,7 +42096,7 @@ function rkoDo(c){const k=c.k;const S=rkoS();
 /* 매 프레임(시내) */
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on){if(RKO.rng&&RKO.rng.on)rkoRngStep(dt||0);if(RKO.tank)rkoTankStep(dt||0);RKO.uiT=(RKO.uiT||0)-(dt||0);if(RKO.uiT<=0){RKO.uiT=.4;rkoSupUI()}}}catch(e){rkoErr(e)}return r}})();
 (function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{if(RKO.rng&&RKO.rng.on)rkoRngEnd(true);RKO.tank=null;RKO.escort=0}catch(e){}return b.apply(this,arguments)}})();
-try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 기지(v20.62)',`시내의 ${RKB_NAME}(가상) — 지상 4층 본관(1층 행정반 · 상황실 · 의무실 · 식당 / 2층 작전과 · 정보과 · 통신실 · 무기고 / 3층 중대장실 · 회의실 · 생활관 / 4층 대대장실 · 사령관실 · 브리핑실) · 연병장 · 사격장 · 전차 · 군용 트럭 · 옥상초소. 🎯 사격장은 25 · 100 · 200m 기록 도전, 🪖 사령관은 작전과 국군 지원 요청권(교전 중 분대 · 전차)을 준다. 🚚 트럭으로 분대와 출동하고, 전차는 직접 몬다. 기지가 습격받으면 무전이 온다 — 정문으로 가 함께 막는다.`])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 기지(v20.62 · v20.82 자리 옮김)',`시내의 ${RKB_NAME}(가상) — v20.82부터 새벽별 아지트(빨래방) 바로 건너편, 큰길 북쪽 빈 땅에 있다(아지트에서 정문까지 약 85m — 큰길만 건너면 정문). 지상 4층 본관(1층 행정반 · 상황실 · 의무실 · 식당 / 2층 작전과 · 정보과 · 통신실 · 무기고 / 3층 중대장실 · 회의실 · 생활관 / 4층 대대장실 · 사령관실 · 브리핑실) · 연병장 · 사격장 · 전차 · 군용 트럭 · 옥상초소. 🎯 사격장은 25 · 100 · 200m 기록 도전, 🪖 사령관은 작전과 국군 지원 요청권(교전 중 분대 · 전차)을 준다. 🚚 트럭으로 분대와 출동하고, 전차는 직접 몬다. 기지가 습격받으면 무전이 온다 — 정문으로 가 함께 막는다.`])}catch(e){}
 
 /* ===================== 280 · v20.63 📚 새벽별반도체 시험문제 1차 — 보기마다 '왜 틀렸나' · 🧾 원가회계팀(9번째 부서) · 계산 문제 해설 ===================== */
 /* 사용자 요청(2026-12-06 19:34): "시험문제 최대한 많이 만들어 주시고 해설도 최대한 자세하고 쉽게 표현해 주세요. 그리고 정답인 이유도 잘 해설해 주시겠지만,
@@ -48291,7 +48348,7 @@ function njFree(x,z){try{return owcFree(x,z,.45)}catch(e){return true}}
 function njSandbag(on){try{if(NJ.sb){NJ.sb.removeFromParent();NJ.sb=null}if(!on||!OUT.scene||!RKB.site)return;const M=njMats();const g=new T.Group();const c=rkbToW(RKB_L.bld.u,-2.6);g.position.set(c.x,0,c.z);g.rotation.y=RKB.site.yaw+Math.PI;
   for(let row=0;row<2;row++){const n=row?6:7;for(let i=0;i<n;i++){const a=-1.05+(i+(row?.5:0))*(2.1/6);const r=1.55;MM(GG.box(.62,.3,.34,.06),(i+row)%2?M.sb:M.sb2,Math.sin(a)*r,.16+row*.3,Math.cos(a)*r,{p:g,ry:a})}}OUT.scene.add(g);NJ.sb=g}catch(e){njErr(e)}}
 function njHqSpawn(){if(NJ.ag.length||typeof RKB==='undefined'||!RKB.site)return false;const o=njOpt('hq');const yaw=RKB.site.yaw+Math.PI;const L=[];let i=0;
-  for(const [u,v,type] of NJ_GAR){let w=rkbToW(u,v);if(!njFree(w.x,w.z)){for(const [du,dv] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2,1],[-2,1],[2,-1],[-2,-1]]){const q=rkbToW(u+du,v+dv);if(njFree(q.x,q.z)){w=q;break}}}
+  for(const [u0,v,type] of NJ_GAR){/* v20.82: 정문 무리(v −50 앞)는 자리마다 옮겨진 정문(RKB_L.gate.u)을 따라간다 */const u=v<=-50?u0+(RKB_L.gate.u+69):u0;let w=rkbToW(u,v);if(!njFree(w.x,w.z)){for(const [du,dv] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2,1],[-2,1],[2,-1],[-2,-1]]){const q=rkbToW(u+du,v+dv);if(njFree(q.x,q.z)){w=q;break}}}
     let a=null;try{a=isHoldMk(type,w.x,w.z,700+i*13,o)}catch(e){njErr(e)}i++;if(!a)continue;a.h.root.rotation.y=yaw;a.njHq=1;a.flinch=0;
     if(type==='boss'){a.njBoss=1;NJ.boss=a;NJ.post={x:w.x,z:w.z}}else if(type==='guard')a.njLeash={x:w.x,z:w.z,r:5};L.push(a)}
   NJ.ag=L;NJ.sus=0;NJ.fight='';NJ.alarm=null;NJ.n.spawn++;njSandbag(true);try{GUN.hits=[]}catch(e){}return L.length>0}
@@ -48311,7 +48368,7 @@ function njHqFight(why){if(NJ.fight||IS.on)return false;const W=njWar();if(!W)re
 function njHqGo(){const W=njWar();if(!W)return false;if(!NJ.ag.length&&!njHqSpawn())return false;return njHqFight('돌입')}
 function njHqEnd(r){const B=NJ.boss;NJ.fight='';NJ.ag=[];NJ.boss=null;NJ.post=null;NJ.respT=60;njSandbag(false);if(B&&(B.dead||(B.h&&B.h.dead))){njWin('fight');return ' · 계엄사령관 사망'}return r&&r.why==='down'?' · 계엄사령부는 아직 버틴다':' · 계엄사령관은 살아 있다 — 다시 친다'}
 function njHqStep(W,dt){const c=njHqW('post');if(!c)return;const p=FP3.pos;const d=Math.hypot(p.x-c.x,p.z-c.z);if(NJ.respT>0)NJ.respT-=dt;
-  if(!NJ.ag.length){if(d<200&&NJ.respT<=0&&!IS.on&&RKB.g&&RKB.g.parent)njHqSpawn();return}
+  if(!NJ.ag.length){/* v20.82: 기지가 아지트 옆(약 145m)이라 130m 안에서만 배치 — 아지트 앞에서는 계엄사령부 병력이 나오지 않는다 */if(d<130&&NJ.respT<=0&&!IS.on&&RKB.g&&RKB.g.parent)njHqSpawn();return}
   const B=NJ.boss;if(B&&(B.dead||(B.h&&B.h.dead))){njWin(NJ.fight?'fight':'snipe');return}
   if(NJ.fight||IS.on)return;if(d>330){njHqDrop();return}
   if(NJ.alarm){NJ.alarm.t-=dt;if(NJ.alarm.t<=0){const w=NJ.alarm.why;NJ.alarm=null;njHqFight(w)}return}
