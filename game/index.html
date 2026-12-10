@@ -2560,6 +2560,29 @@ canvas.im-shk{animation:im-shk .18s linear}
 .nj-sheet .nj-brief p{margin:4px 0;font-size:13px;line-height:1.45}
 .nj-sheet .nj-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .nj-endn{margin:8px 0}
+/* v20.81 🕵 새벽별의 두 업무 — 🪖 국군 견제 · 🕵 스파이 색출 · 황혼회 표식 */
+.q13-panel .nj-duty{margin:0 0 6px;font-size:11.5px;color:#cfd8e0}
+.q13-panel .nj-duty b{color:#ffe08a}
+.nj-mark{margin:7px 0;padding:6px 10px;border:1px dashed rgba(255,170,80,.6);border-radius:8px;background:rgba(255,140,40,.08);font-size:12.5px;line-height:1.45}
+#njOvl.court .nj-mark{border-color:rgba(122,60,20,.55);background:rgba(160,90,30,.08);color:#3a2a18}
+.q13-panel .sph-sus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:4px 0}
+.q13-panel .sph-s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:6px 2px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;font:600 11px/1.2 var(--sans);cursor:pointer;word-break:keep-all;text-align:center}
+.q13-panel .sph-s b{font-weight:700}
+.q13-panel .sph-s small{font-size:10.5px;letter-spacing:1px;color:#ffb35c}
+.q13-panel .sph-s.sel{border-color:#ffb35c;background:rgba(255,179,92,.18);box-shadow:0 0 0 1px #ffb35c inset}
+.q13-panel .sph-s.out{opacity:.45}
+.q13-panel .sph-s.out b{text-decoration:line-through}
+.q13-panel .sph-s.out small{color:#9fb0bd;letter-spacing:0}
+.q13-panel .sph-s.got{border-color:#ff6b57;background:rgba(255,107,87,.16);opacity:1}
+.q13-panel .sph-s.got small{color:#ff8b78;letter-spacing:0}
+.q13-panel .sph-cl{margin:5px 0;padding:0;list-style:none;font-size:12px;line-height:1.4}
+.q13-panel .sph-cl li{margin:3px 0}
+.q13-panel .sph-cl li.no{opacity:.6}
+.q13-panel .sph-got{margin:6px 0;padding:6px 9px;border:1px solid rgba(255,107,87,.45);border-radius:8px;background:rgba(255,107,87,.08);display:flex;flex-direction:column;gap:5px}
+.q13-panel .sph-got .btn{width:100%;min-height:0;padding:7px 8px;font-size:13px}
+.q13-panel .sph-got small{opacity:.85}
+.q13-panel .sph-hint{margin:2px 0 4px}
+.q13-panel .sph-cell{margin-top:4px}
 .zw-fix small{opacity:.85;margin-left:4px}
 .zw-in{font-style:normal;color:#ffb48a}
 /* v20.23 친위대 동(232) — 진도 점검 막대 · 버튼 줄 */
@@ -14774,7 +14797,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.80';
+const APP_VER='20.81';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -48173,44 +48196,55 @@ function njCmd(){try{return !!(G&&njOn()&&njS().cmd)}catch(e){return false}}
 function njLbl(r){return r>=70?'우호':r>=45?'보통':r>NJ_HOT?'냉랭':'적대'}
 function njMs2(s){s=Math.max(0,Math.round(s||0));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 function njNote(h,ms){try{if(typeof OUT!=='undefined'&&OUT.on&&document.getElementById('oNote')){outNote(h,ms||3200);return}}catch(e){}try{toast(String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),ms||3000)}catch(e){}}
-/* ---------- 🪖 국군 관계 ---------- */
-function njRel(d,why){const S=njS();if(!S||!njOn()||S.cmd||S.war||S.lost)return 0;const b=S.rel;S.rel=Math.max(0,Math.min(100,Math.round(b+d)));const dd=S.rel-b;if(!dd)return 0;
-  S.log.push({t:G.turn|0,d:dd,w:String(why||'')});if(S.log.length>8)S.log.splice(0,S.log.length-8);
-  if(b>NJ_HOT&&S.rel<=NJ_HOT){S.hot=1;njNote(`<b>🪖 국군과의 관계 — 적대(${S.rel})</b><div>국군 지원 요청이 끊겼다. 여명 대장이 대장실에서 기다린다 — 내전을 결정할 수 있다.</div>`,5200)}
+/* ---------- 🪖 국군 관계 = 군 신임 ----------
+   v20.81: 국군과의 관계는 하나다 — 261의 '🪖 군 신임'(라이벌 모태건 중장 쪽 · 처음 50)을 그대로 쓴다. 261이 꺼져 있으면 예전 자체 수치(처음 60)
+   v20.80에서 떨어뜨린 관계는 처음 한 번 군 신임으로 이어받는다(더 낮은 쪽) */
+function njTrOn(){try{return typeof rvlOn==='function'&&rvlOn()&&typeof rvlS==='function'&&!!rvlS()}catch(e){return false}}
+function njMig(){const S=njS();if(!S||S.mig||!njTrOn())return;S.mig=1;try{const R=rvlS();if(S.rel<NJ_REL0&&R.tr>S.rel)rvlAdd(S.rel-R.tr,'국군 관계 이어받기')}catch(e){njErr(e)}}
+function njTr(){const S=njS();if(!S)return 50;if(njTrOn()){njMig();return rvlTr()}return S.rel}
+function njRel(d,why){const S=njS();if(!S||!njOn()||S.cmd||S.war||S.lost)return 0;const b=njTr();let dd=0;
+  if(njTrOn()){try{dd=rvlAdd(d,why)||0}catch(e){njErr(e)}}else{S.rel=Math.max(0,Math.min(100,Math.round(b+d)));dd=S.rel-b}if(!dd)return 0;const a=njTr();
+  S.log.push({t:G.turn|0,d:Math.round(dd),w:String(why||'')});if(S.log.length>8)S.log.splice(0,S.log.length-8);
+  if(b>NJ_HOT&&a<=NJ_HOT){S.hot=1;njNote(`<b>🪖 군 신임 — 적대(${Math.round(a)})</b><div>국군 지원 요청이 끊겼다. 여명 대장이 대장실에서 기다린다 — 내전을 결정할 수 있다.</div>`,5200)}
   try{save()}catch(e){}try{if(document.getElementById('q13Panel')&&typeof q13Render==='function')q13Render()}catch(e){}return dd}
-function njDemNow(){const S=njS();if(!S||S.war||S.cmd||S.lost)return null;const t=G.turn|0;if(!S.dem&&S.demT!==t){const k=(t+(S.n.dem|0))%NJ_DEM.length;S.dem={id:NJ_DEM[k].id,t};S.n.dem=(S.n.dem|0)+1}return S.dem?NJ_DEM.find(d=>d.id===S.dem.id)||null:null}
+function njSpyOut(){try{return typeof sphOut==='function'?sphOut():''}catch(e){return ''}}
+function njDemNow(){const S=njS();if(!S||S.war||S.cmd||S.lost||njSpyOut()==='arrest')return null;const t=G.turn|0;if(!S.dem&&S.demT!==t){const k=(t+(S.n.dem|0))%NJ_DEM.length;S.dem={id:NJ_DEM[k].id,t};S.n.dem=(S.n.dem|0)+1}return S.dem?NJ_DEM.find(d=>d.id===S.dem.id)||null:null}
 function njDem(acc){const S=njS();const D=njDemNow();if(!S||!D)return false;S.dem=null;S.demT=G.turn|0;
   if(acc){NJ.n.acc++;njRel(10,`요구서 수용 — ${D.t}`);try{mor(-3)}catch(e){}try{q13SayNow('받아들였다. 굴욕이지만 — 지금은 국군과 싸울 때가 아니다.')}catch(e){}}
-  else{NJ.n.ref++;njRel(-15,`요구서 거부 — ${D.t}`);try{mor(2)}catch(e){}try{q13SayNow(S.rel<=NJ_HOT?'거부했다. 이제 놈들은 우리를 반란 세력으로 본다 — 각오해라.':'거부했다. 새벽별은 국군의 하수인이 아니다.')}catch(e){}}
+  else{NJ.n.ref++;njRel(-15,`요구서 거부 — ${D.t}`);try{mor(2)}catch(e){}try{q13SayNow(njTr()<=NJ_HOT?'거부했다. 이제 놈들은 우리를 반란 세력으로 본다 — 각오해라.':'거부했다. 새벽별은 국군의 하수인이 아니다.')}catch(e){}}
   try{save()}catch(e){}try{q13Render()}catch(e){}return true}
 /* ---------- 대장실 판 ---------- */
 function njQ13(){const p=document.getElementById('q13Panel');if(!p||!G)return;let sec=p.querySelector('.nj-sec');if(!njOn()){if(sec)sec.remove();return}const S=njS();const W=S.war&&!S.war.end?S.war:null;let h='';
-  if(S.cmd)h=`<div class="q13-h">🎖 국군 작전지휘권 — 새벽별</div><p class="mis-note">계엄은 끝났다. ${RKB_NAME} 예하 부대는 새벽별의 지휘를 받는다 — 국군 지원 요청 매 턴 2회 · 관계 100 고정.</p>`;
-  else if(W){const inf=Math.floor(W.inf);h=`<div class="q13-h">⚔ 내전 중 — 계엄군 침투 <b class="nj-hot">${inf}%</b> · ${njStage(W.inf)}</div>${njRoute(W.inf)}<p class="mis-note">계엄사령관을 쳐라 — 국군 기지(계엄사령부) 본관 현관. 침투조가 대장실에 닿기 전에.</p><button class="btn sm nj-red" data-nj="go">⚔ 출격 — 시내로</button>`}
-  else{const r=S.rel;const D=njDemNow();const L=S.log.slice(-2).reverse().map(x=>`<span class="${x.d<0?'neg':'pos'}">${x.d>0?'+':''}${x.d} ${x.w}</span>`).join(' · ');
-    h=`<div class="q13-h">🪖 국군 관계 <b class="nj-rel${r<=NJ_HOT?' nj-hot':''}">${r}/100 · ${njLbl(r)}</b></div><i class="q13-bar nj-relbar${r<=NJ_HOT?' hot':''}"><i style="width:${r}%"></i></i>${L?`<p class="mis-note nj-log">${L}</p>`:''}`
+  const duty=`<p class="nj-duty">새벽별의 일 — <b>🪖 국군 견제</b> · <b>🕵 스파이 색출</b></p>`;
+  if(S.cmd)h=`${duty}<div class="q13-h">🎖 국군 작전지휘권 — 새벽별</div><p class="mis-note">계엄은 끝났다 — 황혼회 '저녁별'의 갈라치기였다. ${RKB_NAME} 예하 부대는 새벽별의 지휘를 받는다 — 국군 지원 요청 매 턴 2회 · 군 신임 크게 올랐다.</p>`;
+  else if(njSpyOut()==='arrest'){const r=Math.round(njTr());h=`${duty}<div class="q13-h">🪖 국군 견제 — 군 신임 <b class="nj-rel">${r}/100 · ${njLbl(r)}</b></div><i class="q13-bar nj-relbar"><i style="width:${r}%"></i></i><p class="mis-note">사령관 '저녁별'이 감찰에 연행됐다 — 황혼회의 갈라치기는 실패했다. 계엄도, 요구서도 없다. 국군과는 서로 견제하며 간다.</p>`}
+  else if(W){const inf=Math.floor(W.inf);h=`${duty}<div class="q13-h">⚔ 내전 중 — 계엄군 침투 <b class="nj-hot">${inf}%</b> · ${njStage(W.inf)}</div>${njRoute(W.inf)}<p class="mis-note">계엄사령관을 쳐라 — 국군 기지(계엄사령부) 본관 현관. 침투조가 대장실에 닿기 전에.</p><button class="btn sm nj-red" data-nj="go">⚔ 출격 — 시내로</button>`}
+  else{const r=Math.round(njTr());const D=njDemNow();const L=S.log.slice(-2).reverse().map(x=>`<span class="${x.d<0?'neg':'pos'}">${x.d>0?'+':''}${x.d} ${x.w}</span>`).join(' · ');
+    h=`${duty}<div class="q13-h">🪖 국군 견제 — 군 신임 <b class="nj-rel${r<=NJ_HOT?' nj-hot':''}">${r}/100 · ${njLbl(r)}</b></div><i class="q13-bar nj-relbar${r<=NJ_HOT?' hot':''}"><i style="width:${r}%"></i></i>${L?`<p class="mis-note nj-log">${L}</p>`:''}`
       +(D?`<div class="nj-dem"><b>📜 국군 요구서 — ${D.t}</b><small>${D.d}</small><div class="nj-btns"><button class="btn sm" data-nj="acc">수용 (+10 · 사기 −3)</button><button class="btn sm" data-nj="ref">거부 (−15 · 사기 +2)</button></div></div>`:'')
-      +(r<=NJ_HOT?`<div class="nj-warq"><p class="mis-note">여명: "국군이 우리를 반란 세력 취급한다. 먼저 치든, 당하든 — 결정은 자네 몫이다."</p><button class="btn sm nj-red" data-nj="war">⚔ 내전 개시 — 계엄군과 맞선다</button></div>`:`<p class="mis-note nj-tip">관계가 30 이하(적대)로 떨어지면 내전을 결정할 수 있다.</p>`)}
+      +(r<=NJ_HOT?`<div class="nj-warq"><p class="mis-note">여명: "국군이 우리를 반란 세력 취급한다. 먼저 치든, 당하든 — 결정은 자네 몫이다."</p><button class="btn sm nj-red" data-nj="war">⚔ 내전 개시 — 계엄군과 맞선다</button></div>`:`<p class="mis-note nj-tip">군 신임이 30 이하(적대)로 떨어지면 내전을 결정할 수 있다.</p>`)}
   if(!sec){sec=document.createElement('div');sec.className='q13-sec nj-sec';const say=p.querySelector('.q13-say');if(say)say.after(sec);else{const foot=p.querySelector('.q13-foot');if(foot)foot.before(sec);else p.appendChild(sec)}}if(sec._h!==h){sec._h=h;sec.innerHTML=h}}
 function njStage(v){return v>=100?'대장실':v>=90?'B1 복도':v>=75?'지하 계단':v>=50?'빨래방 입구':v>=25?'빨래방 쪽 이동':'시내 집결'}
 function njRoute(v){const P=['시내','빨래방 입구','지하 계단','B1 복도','대장실'];const i=v>=100?4:v>=90?3:v>=75?2:v>=50?1:0;return `<div class="nj-route">${P.map((t,k)=>`<span class="${k<i?'pass':k===i?'now':''}">${t}</span>`).join('<i>›</i>')}</div>`}
 /* ---------- 덮는 화면(전체) ---------- */
 function njOvl(html,cls){let o=document.getElementById('njOvl');if(!o){o=document.createElement('div');o.id='njOvl';document.body.appendChild(o)}o.className=cls||'';o.innerHTML=`<div class="nj-card">${html}</div>`;NJ.ovl=cls||'on';NJ.n.ovl++;try{FP3.lock=true;FP3.mv.x=FP3.mv.y=0}catch(e){}return o}
 function njOvlOff(){const o=document.getElementById('njOvl');if(o)o.remove();NJ.ovl='';try{if(!(typeof OUT!=='undefined'&&OUT.enc)&&!(typeof Q13!=='undefined'&&Q13.open))FP3.lock=false}catch(e){}}
-function njAsk(){const S=njS();if(!S||S.war||S.cmd||S.lost||S.rel>NJ_HOT)return false;
+function njAsk(){const S=njS();if(!S||S.war||S.cmd||S.lost||njTr()>NJ_HOT||njSpyOut()==='arrest')return false;
   njOvl(`<div class="nj-k">🎖 대장실 · 결정</div><h2>⚔ 내전을 시작할까?</h2><p>되돌릴 수 없다. 이기는 쪽은 <b>상대 대장을 먼저 제거한 쪽</b>이다.</p>
     <ul class="nj-rule"><li>🎯 이기면 — 계엄 해제 · <b>국군 작전지휘권이 새벽별로</b> 넘어온다</li><li>⚖ 지면 — 여명 전사 → 계엄 군사재판 → 사형 판결 · <b>이 저장은 지워진다(영구 게임 오버)</b></li><li>🔴 계엄군 침투조는 외출 중 10분이면 대장실에 닿는다 — 외출을 끝내면 +25%</li></ul>
     <div class="nj-btns"><button class="btn nj-red" data-nj="yes">⚔ 개전한다</button><button class="btn" data-nj="no">아직은 아니다</button></div>`,'ask');return true}
-function njStart(){const S=njS();if(!S||S.war||S.cmd||S.lost||S.rel>NJ_HOT||!njOn())return false;
+function njStart(){const S=njS();if(!S||S.war||S.cmd||S.lost||njTr()>NJ_HOT||njSpyOut()==='arrest'||!njOn())return false;
   S.war={t:0,inf:0,ms:{},k:{st:0,def:0,hq:0},turn:G.turn|0,stT:40,away:0};S.n.war=(S.n.war|0)+1;NJ.n.start++;NJ.ag=[];NJ.boss=null;NJ.respT=0;NJ.defT=0;NJ.sus=0;NJ.fight='';NJ.alarm=null;
-  njFamHome();try{save()}catch(e){}try{if(typeof q13Panel==='function')q13Panel(false)}catch(e){}try{if(typeof RKB!=='undefined'&&RKB.pplOn)rkbPplOff()}catch(e){}njDeclare();return true}
+  njFamHome();try{if(typeof wstAdd==='function'){wstAdd('tw',8,'갈라치기 — 새벽별과 국군이 서로 총을 겨눴다');wstChr('계엄 선포 — 새벽별과 국군의 내전')}}catch(e){njErr(e)}try{if(typeof sphClue==='function')sphClue('d',true)}catch(e){njErr(e)}
+  try{save()}catch(e){}try{if(typeof q13Panel==='function')q13Panel(false)}catch(e){}try{if(typeof RKB!=='undefined'&&RKB.pplOn)rkbPplOff()}catch(e){}njDeclare();return true}
 /* 가족은 내전에 끌어들이지 않는다: 개전하면 함께 나온 가족은 대피소로 먼저 돌려보내고, 내전 중엔 동행 없이 나간다 */
 function njFamHome(){try{if(typeof FAM!=='undefined'&&FAM.list&&FAM.list.length){famClear();try{famUI()}catch(e){}NJ.n.fam=(NJ.n.fam|0)+1;return true}}catch(e){njErr(e)}return false}
 (function(){const b=window.famSpawn;if(typeof b!=='function')return;window.famSpawn=function(sc){try{if(njWar()){famClear();return}}catch(e){}return b.apply(this,arguments)}})();
 function njDeclare(){try{if(SND.siren)SND.siren(5)}catch(e){}try{vib([220,90,220,90,320])}catch(e){}
   njOvl(`<div class="nj-k">📻 긴급 방송 · ${RKB_NAME}</div><h2>비상계엄 선포</h2>
     <p class="nj-q">"탕정 일대에 비상계엄을 선포한다. 무장 조직 <b>새벽별</b>을 반란 세력으로 규정한다 — 즉시 무장을 해제하고 투항하라."</p>
-    <div class="nj-yeo">🎖 여명: "놈들이 먼저 칼을 뽑았다. 계엄사령관을 쳐라 — 놈들 침투조가 여기 닿기 전에."</div>
+    <p class="nj-mark">선포문 맨 아래, 직인 옆에 작게 찍힌 <b>반쯤 뜬 해</b> — 황혼회 표식이다.</p>
+    <div class="nj-yeo">🎖 여명: "계엄사령관이 황혼회의 '저녁별'이었군. 놈들이 노린 건 국군과 우리가 서로 죽이는 거다. 계엄사령관을 쳐라 — 놈들 침투조가 여기 닿기 전에."</div>
     <ul class="nj-rule"><li>🎯 <b>계엄사령관 제거 = 승리</b> — 국군 기지(계엄사령부) 본관 현관 · 들키지 않고 저격하면 싸움 없이 끝</li><li>🔴 <b>계엄군 침투 100% = 패배</b> — 여명 전사 → 계엄 군사재판</li><li>⚔ 시가지 교전 승리 −6% · 🛡 아지트 입구 방어 −30%</li><li>👨‍👩‍👧 가족은 대피소에 남는다 — 내전 중엔 동행하지 않는다</li></ul>
     <div class="nj-btns"><button class="btn pri" data-nj="go">⚔ 출격</button></div>`,'decl')}
 /* ---------- 경쟁 시계 · 침투 ---------- */
@@ -48298,13 +48332,19 @@ function njCardClose(){const el=$('#oEnc');if(el){el.hidden=true;el.innerHTML=''
 (function(){const b=window.gunNoise;if(typeof b!=='function')return;window.gunNoise=function(pt,W){const r=b.apply(this,arguments);try{if(njWar()&&NJ.ag.length&&!IS.on&&!NJ.fight&&!NJ.alarm){const p=pt||FP3.pos;const c=njHqW('post');if(c&&Math.hypot(p.x-c.x,p.z-c.z)<170)NJ.alarm={t:.25,why:'총성'}}}catch(e){njErr(e)}return r}})();
 /* ---------- 승리 · 패배 ---------- */
 function njWin(how){const S=njS();const W=S&&S.war;if(!W||W.end)return;W.end='win';S.won=1;S.cmd=1;S.rel=100;S.winT=G.turn|0;S.res={t:Math.round(W.t),inf:Math.floor(W.inf),k:Object.assign({},W.k),how};S.war=null;NJ.keep=1;NJ.n.win++;if(how==='snipe')NJ.n.snipe++;
+  try{if(njTrOn())rvlAdd(100,'계엄 해제 · 작전지휘권 이양')}catch(e){njErr(e)}njLedger('계엄사령관');
   try{rkGain(150,'계엄사령관 제거 · 내전 승리')}catch(e){}try{mor(8)}catch(e){}try{if(IS.on&&IS.k==='njhq')isEnd('win')}catch(e){njErr(e)}try{if(typeof RKI!=='undefined')RKI.W=null}catch(e){}njCmdSup();try{save()}catch(e){}
   try{vib([120,60,120,60,260])}catch(e){}try{SND.tone(660,.2,'triangle',.06);SND.tone(880,.3,'triangle',.06,.22)}catch(e){}njNote('<b>🎖 계엄사령관 사망</b><div>계엄군 지휘가 무너진다 — 남은 계엄군이 흩어진다.</div>',3000);setTimeout(()=>{try{njWinOvl()}catch(e){njErr(e)}},how==='snipe'?1600:2200)}
+/* '일몰 장부' 한 장: 계엄사령관(=탕정 방위사령관) = 황혼회 '저녁별' — 장부의 다른 매수 인사마다 증거 +1 · 황혼회 −15 · 북한군 −5 · 연대기 */
+function njLedger(who){const S=njS();if(!S||S.ledger)return 0;S.ledger=1;let n=0;try{if(typeof twClue==='function')for(const id of ['mp','star','lamp','press','biz','seal'])if(twClue(id,true))n++}catch(e){njErr(e)}
+  try{if(typeof wstAdd==='function'){wstAdd('tw',-15,`${who} '저녁별' 제거 — 황혼회 갈라치기 실패`);wstAdd('kp',-5,'황혼회의 국군 안 줄이 끊겼다');wstChr(`${who} '저녁별' 제거 — 갈라치기 실패`)}}catch(e){njErr(e)}
+  try{if(typeof sphReveal==='function')sphReveal()}catch(e){njErr(e)}S.ledgerN=n;return n}
 function njWinOvl(){const S=njS();const R=(S&&S.res)||{t:0,inf:0,k:{},how:''};const k=R.k||{};const how={snipe:'🎯 저격 — 싸움 없이',fight:'🔥 전면전'}[R.how]||'—';
   njOvl(`<div class="nj-k">📻 ${RKB_NAME} · 전 부대 통신망</div><h2>계엄사령관 사망 — 계엄 해제</h2><p class="nj-q">"계엄사령관의 사망을 확인했다. 비상계엄을 해제한다. ${RKB_NAME} 예하 전 부대의 작전지휘권을 <b>새벽별</b>에 이양한다."</p>
     <div class="nj-stats"><div><b>${njMs2(R.t)}</b><span>내전 시간</span></div><div><b>${R.inf}%</b><span>계엄군 침투(멈춤)</span></div><div><b>${how}</b><span>처리</span></div><div><b>${k.st|0} · ${k.def|0}</b><span>수색조 · 입구 방어</span></div></div>
-    <div class="nj-yeo">🎖 여명: "끝났다. 이제 국군도 우리 지휘를 받는다 — 함부로 쓰지 마라."</div>
-    <ul class="nj-rule"><li>🪖 국군 관계 100 고정</li><li>📻 국군 지원 요청 매 턴 2회(교전 중 '국군 지원')</li><li>🎖 본관 사령관실 — 부사령관이 지시를 기다린다</li><li>공적 +150</li></ul>
+    <p class="nj-mark">사령관실 금고에서 나온 <b>'일몰 장부'</b> 한 장 — 황혼회 암호명 <b>'저녁별'</b>. 계엄은 황혼회가 짠 갈라치기였다.${S&&S.ledgerN?` 장부에서 매수 인사 ${S.ledgerN}명의 증거가 나왔다.`:''}</p>
+    <div class="nj-yeo">🎖 여명: "새벽별과 저녁별은 같은 별이다 — 뜨는 때만 다르지. 놈들은 우리 별을 저녁에 지게 하려 했다. 이제 국군도 우리 지휘를 받는다 — 함부로 쓰지 마라."</div>
+    <ul class="nj-rule"><li>🪖 군 신임 크게 오름</li><li>🌒 전황판 — 황혼회 −15 · 북한군 −5</li><li>📻 국군 지원 요청 매 턴 2회(교전 중 '국군 지원')</li><li>🎖 본관 사령관실 — 부사령관이 지시를 기다린다</li><li>공적 +150</li></ul>
     <div class="nj-btns"><button class="btn pri" data-nj="ok">🎖 작전지휘권 인수</button></div>`,'win')}
 function njAfterWin(){njOvlOff();NJ.keep=0;try{if(NJ.ag.length&&!IS.on)njHqDrop()}catch(e){njErr(e)}njSandbag(false);njBar()}
 function njCmdSup(){try{if(njCmd()&&typeof rkoS==='function'&&G){const R=rkoS();if(R&&(R.supT!==(G.turn|0)||(R.sup|0)<2)){R.supT=G.turn|0;R.sup=2}}}catch(e){njErr(e)}}
@@ -48314,9 +48354,10 @@ function njLose(){const S=njS();const W=S&&S.war;if(!W||W.end)return;W.end='lose
     <div class="nj-btns"><button class="btn" data-nj="court">⚖ 계엄 군사재판으로</button></div>`,'cctv')}
 function njCourt(){const S=njS();const R=(S&&S.res)||{t:0,k:{}};let rk='지휘관';try{if(typeof rkName==='function')rk=rkName()}catch(e){}
   njOvl(`<div class="nj-k">계엄 군사재판(가상) · 판결문</div><h2>사건 — 반란 수괴</h2><table class="nj-tbl"><tr><th>피고인</th><td>새벽별 ${rk} — 나</td></tr><tr><th>죄명</th><td>반란 수괴 · 계엄군 공격 · 군용물 탈취</td></tr><tr><th>경위</th><td>내전 ${njMs2(R.t)} — 계엄군 침투조가 먼저 대장실에 닿았다</td></tr><tr><th>주문</th><td><b>피고인을 사형에 처한다.</b></td></tr></table>
+    <p class="nj-mark">판결문 맨 아래, 재판장 직인 옆에 작게 찍힌 <b>반쯤 뜬 해</b> — 이 재판을 짠 것도 황혼회였다.</p>
     <p class="nj-dim">새벽별은 해산됐다. 이 기록은 여기서 끝난다.</p><div class="nj-btns"><button class="btn nj-red" data-nj="over">기록 종료</button></div>`,'court')}
 function njGameOver(){njOvlOff();const S=njS();const R=(S&&S.res)||{t:0,k:{}};
-  try{G.over=true;G.end={nj:1,grade:'F',title:'계엄 군사재판 — 사형 판결',sub:'계엄군 침투조가 먼저 대장실에 닿았다. 여명 대장 전사 · 새벽별 해산.',know:0,right:0,total:0,health:0,score:0,crit:false,res:R};G.phase='end';try{recordRun(G.end)}catch(e){njErr(e)}clearSave()}catch(e){njErr(e)}
+  try{G.over=true;G.end={nj:1,grade:'F',title:'계엄 군사재판 — 사형 판결',sub:'계엄군 침투조가 먼저 대장실에 닿았다. 여명 대장 전사 · 새벽별 해산 — 황혼회 저녁별의 갈라치기가 이겼다.',know:0,right:0,total:0,health:0,score:0,crit:false,res:R};G.phase='end';try{recordRun(G.end)}catch(e){njErr(e)}clearSave()}catch(e){njErr(e)}
   try{if(typeof DSB!=='undefined'&&DSB.on){DSB.on=false;FP3.lock=false}}catch(e){}
   try{if(OUT.on){outReturn('dead');setTimeout(()=>{try{clearSave()}catch(e){}},1800);return}}catch(e){njErr(e)}try{toEnd()}catch(e){njErr(e)}}
 function njEndHtml(){const R=(G.end&&G.end.res)||{t:0,k:{}};const k=R.k||{};let sky='';try{sky=skyline('dark')}catch(e){}
@@ -48360,14 +48401,15 @@ function njStep(dt){dt=Math.min(dt||0,.25);const W=njWar();if(!W){if(NJ.ag.lengt
 (function(){const b=window.brgCan;if(typeof b!=='function')return;window.brgCan=function(){try{if(njWar())return false}catch(e){}return b.apply(this,arguments)}})();
 (function(){const b=window.brgHit;if(typeof b!=='function')return;window.brgHit=function(){const r=b.apply(this,arguments);try{if(r==='warn')njRel(-12,'국군 경고');else if(r==='jail')njRel(-20,'국군 영창')}catch(e){njErr(e)}return r}})();
 (function(){const b=window.gunArrest;if(typeof b!=='function')return;window.gunArrest=function(title){try{if(njWar()&&/^군인/.test(String(title||'')))return}catch(e){}return b.apply(this,arguments)}})();
-(function(){const b=window.rkoSupN;if(typeof b!=='function')return;window.rkoSupN=function(){try{if(G&&njOn()){const S=njS();if(S.war&&!S.war.end)return 0;if(!S.cmd&&S.rel<=NJ_HOT)return 0}}catch(e){}return b.apply(this,arguments)}})();
-(function(){const b=window.zdEnd;if(typeof b!=='function')return;window.zdEnd=function(why){let on=false;try{on=!!(ZB.D&&ZB.D.on)}catch(e){}const r=b.apply(this,arguments);try{if(on&&why==='win')njRel(4,'탕정역 방어 승리')}catch(e){njErr(e)}return r}})();
-/* 사령관실: 이긴 뒤엔 부사령관(가상)이 지시를 기다린다 */
-(function(){const b=window.rkiNpc;if(typeof b!=='function')return;window.rkiNpc=function(W,D,fl,o){try{if(o&&o.title==='사령관(소장)'&&njCmd())o=Object.assign({},o,{title:'부사령관(준장)',line:['작전지휘권은 새벽별에 있습니다 — 지시를 기다리겠습니다.','계엄은 끝났습니다. 국군은 새벽별의 지휘를 따릅니다.']})}catch(e){}return b.call(this,W,D,fl,o)}})();
+(function(){const b=window.rkoSupN;if(typeof b!=='function')return;window.rkoSupN=function(){try{if(G&&njOn()){const S=njS();if(S.war&&!S.war.end)return 0;if(!S.cmd&&njTr()<=NJ_HOT)return 0}}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.zdEnd;if(typeof b!=='function')return;window.zdEnd=function(why){let on=false;try{on=!!(ZB.D&&ZB.D.on)}catch(e){}const r=b.apply(this,arguments);try{if(on&&why==='win'&&!njTrOn())njRel(4,'탕정역 방어 승리')}catch(e){njErr(e)}return r}})();
+/* 사령관실: 이긴 뒤엔 부사령관(가상)이 지시를 기다린다 · 감찰로 연행시켰으면 부사령관이 사령관 대리 */
+(function(){const b=window.rkiNpc;if(typeof b!=='function')return;window.rkiNpc=function(W,D,fl,o){try{if(o&&o.title==='사령관(소장)'){if(njCmd())o=Object.assign({},o,{title:'부사령관(준장)',line:['작전지휘권은 새벽별에 있습니다 — 지시를 기다리겠습니다.','계엄은 끝났습니다. 사령관이 황혼회 저녁별이었다니 — 국군은 새벽별의 지휘를 따릅니다.']});
+      else if(njSpyOut()==='arrest')o=Object.assign({},o,{title:'부사령관(준장)',line:['사령관은 감찰에 연행됐습니다 — 새벽별이 아니었으면 계엄까지 갔을 겁니다.','빚을 졌습니다. 다만 서로 견제는 하며 갑시다.']})}}catch(e){}return b.call(this,W,D,fl,o)}})();
 /* 턴: 내전 중 외출을 끝내면 침투 +25% · 아니면 관계가 조금씩 누그러진다 · 작전지휘권이면 국군 지원 2회 */
 function njTurn(){if(!G||!njOn())return;const S=njS();if(S.cmd){njCmdSup();return}const W=S.war&&!S.war.end?S.war:null;NJ.n.turn++;
   if(W){W.inf=Math.min(100,W.inf+25);W.away=(W.away|0)+1;try{save()}catch(e){}if(W.inf>=100)setTimeout(()=>{try{njLose()}catch(e){njErr(e)}},900);else setTimeout(()=>{try{toast(`🔴 밤사이 계엄군이 다가왔다 — 침투 ${Math.floor(W.inf)}%`,3400)}catch(e){}},600);return}
-  if(!S.lost&&S.rel<NJ_REL0)S.rel=Math.min(NJ_REL0,S.rel+2)}
+  if(!S.lost&&!njTrOn()&&S.rel<NJ_REL0)S.rel=Math.min(NJ_REL0,S.rel+2)}
 (function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{njTurn()}catch(e){njErr(e)}return r}})();
 (function(){const b=window.q13Render;if(typeof b!=='function')return;window.q13Render=function(){const r=b.apply(this,arguments);try{njQ13()}catch(e){njErr(e)}return r}})();
 /* ---------- 누름 ---------- */
@@ -48378,7 +48420,99 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---------- 설정 · 도움말 ---------- */
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="nj"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('nj','⚔ 내전 · 계엄(v20.80)','국군 관계 · 📜 요구서 · 관계가 나쁘면 대장실에서 내전 결정(계엄 선포 · 시가지 교전 · 계엄사령부 · 아지트 침투 경쟁) — 끄면 모두 꺼진다',[[1,'켬'],[0,'끔']],store.get('sg.nj',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){njErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='nj')return;try{store.set('sg.nj',b.dataset.v==='1');toast(b.dataset.v==='1'?'⚔ 내전 · 계엄 켬':'⚔ 내전 · 계엄 끔',1800)}catch(x){njErr(x)}},true);
-try{if(typeof HELP84!=='undefined')HELP84.push(['⚔ 내전 — 새벽별 vs 계엄군(v20.80)',"국군과의 관계(0~100)가 대장실 판에 막대로 뜬다. 국군 경고 −12 · 영창 −20 · 📜 국군 요구서(턴마다 하나 — 수용 +10 · 거부 −15) · 탕정역 방어 승리 +4. 30 이하(적대)면 국군 지원이 끊기고 대장실에 '⚔ 내전 개시'가 생긴다(되돌릴 수 없다). 개전하면 가상의 탕정 방위사령부가 비상계엄을 선포한다. 누가 먼저 상대 대장을 제거하느냐의 경쟁 — 🔴 계엄군 침투조는 외출 중 10분이면 아지트 대장실(여명)에 닿고, 나는 국군 기지(계엄사령부) 본관 현관의 계엄사령관(금띠 정모)을 쳐야 한다. 들키지 않고 저격하면(천천히 움직이면 덜 들킨다 · 위쪽 띠 👁) 싸움 없이 끝, 들키거나 총소리가 나면 전면전 — 새벽별 공격대 5명이 돌입하고 옥상 저격수 · 본관 증원이 나온다. 시내 수색조를 이기면 침투 −6%, 침투 50%부터 빨래방 앞 침투조를 막으면 −30%, 외출을 끝내면 +25%. 이기면 계엄 해제 · 국군 작전지휘권 새벽별 이양(관계 100 고정 · 국군 지원 매 턴 2회). 지면 여명 전사 → 계엄 군사재판(사형 판결) — 이 저장은 지워진다(영구 게임 오버). 모든 인물 · 부대 · 재판은 가상이다."])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['⚔ 내전 — 새벽별 vs 계엄군(v20.80 · v20.81)',"국군과의 관계는 🪖 군 신임 하나다(라이벌 모태건 중장 쪽과 같은 막대). 대장실 판 '🪖 국군 견제'에 뜬다 — 국군 경고 −12 · 영창 −20 · 📜 국군 요구서(턴마다 하나 — 수용 +10 · 거부 −15). 요구서 결재란의 반쯤 뜬 해 — 요구서와 계엄 뒤에는 국군 안의 황혼회 내통자 '저녁별'이 있다(🕵 스파이 색출로 먼저 찾아 감찰에 넘기면 계엄 자체가 없다). 30 이하(적대)면 국군 지원이 끊기고 대장실에 '⚔ 내전 개시'가 생긴다(되돌릴 수 없다). 개전하면 가상의 탕정 방위사령부가 비상계엄을 선포한다. 누가 먼저 상대 대장을 제거하느냐의 경쟁 — 🔴 계엄군 침투조는 외출 중 10분이면 아지트 대장실(여명)에 닿고, 나는 국군 기지(계엄사령부) 본관 현관의 계엄사령관(금띠 정모)을 쳐야 한다. 들키지 않고 저격하면(천천히 움직이면 덜 들킨다 · 위쪽 띠 👁) 싸움 없이 끝, 들키거나 총소리가 나면 전면전 — 새벽별 공격대 5명이 돌입하고 옥상 저격수 · 본관 증원이 나온다. 시내 수색조를 이기면 침투 −6%, 침투 50%부터 빨래방 앞 침투조를 막으면 −30%, 외출을 끝내면 +25%. 이기면 사령관실 금고에서 '일몰 장부'가 나온다(매수 인사 증거 +1 · 황혼회 −15 · 북한군 −5) — 계엄 해제 · 국군 작전지휘권 새벽별 이양(군 신임 크게 오름 · 국군 지원 매 턴 2회). 지면 여명 전사 → 계엄 군사재판(사형 판결) — 이 저장은 지워진다(영구 게임 오버). 모든 인물 · 부대 · 재판은 가상이다."])}catch(e){}
+
+/* ===================== 303 · v20.81 🕵 새벽별의 두 업무 — 🪖 국군 견제(📡 감청) · 🕵 스파이 색출(국군 안의 '저녁별') ===================== */
+/* 사용자 요청(2026-12-10): 세계관 평가(6.5점) 뒤 고칠 점 1번 "계엄사령관을 황혼회 매수 인물로 — 내전을 황혼회의 갈라치기로 묶기"에 "네. 1번은 바로 해 주세요" ·
+   이어서 "국군을 견제하면서 비밀스파이들 색출도 새벽별부대의 업무로"
+   ■ 정체: 탕정 방위사령관(소장 · 가상) = 황혼회 매수 인물, 암호명 '저녁별' — 새벽별과 같은 별(금성), 뜨는 때만 다르다. 국군 요구서와 계엄은 황혼회 '긴 밤 계획'의 갈라치기
+   ■ 🕵 스파이 색출(새벽별 합류 뒤 · 대장실 판): 국군 기지 본관의 네 사람 — 사령관(소장) · 대대장(중령) · 중대장(대위) · 부관(중위)
+     단서 셋 — 단서마다 세 사람이 걸리고, 셋이 겹치는 사람은 하나: 📜 요구서 결재선(두 번째 요구서부터) · 📡 밤 11시 무전(감청) · 🔍 저녁등불 나눔재단 영수증(본관 4층 사령관실 서류함)
+     지목(두 번 눌러 확정): 맞히면 정체 확정 → 단서 2개 이상 + 군 신임 31 이상이면 '📁 감찰에 넘긴다' — 사령관 연행 · 계엄과 요구서 끝 · 군 신임 +15 · 황혼회 −10 · 매수 인사 증거 +1 · 공적 +100
+       틀리면 군 신임 −10 · 사기 −3 · 그 사람은 결백으로 빠진다(증거 없이 지목하지 않는다) · 적대(30 이하)면 감찰이 믿지 않는다 — 남은 길은 내전(302)
+   ■ 🪖 국군 견제 — 📡 국군 통신 감청(턴마다 한 번): 처음엔 무전 단서 · 그다음엔 검증 첩보 +1(70%) 또는 들킴 — 군 신임 −5(30%)
+   ■ 시내 점조직(254) 와해 수도 '색출' 업무로 함께 보인다 · 내전(302): 개전하면 선포문의 반쯤 뜬 해 · 이기면 '일몰 장부'로 정체가 드러난다 · 지면 판결문에도 같은 표식
+   지킨 선: 모두 가상(직함만 · 실존 인물 · 부대 · 기관 · 사건 무관) · 신문 · 강압 없음(증거와 감찰로만) · 가족은 끌어들이지 않는다 · 교육용 모드 끔
+   끄기: 설정 '🕵 스파이 색출(v20.81)' · 자동 점검(webdriver)은 __sphTest일 때만 */
+const SPH={err:0,sel:'',selT:0,n:{start:0,clue:0,tap:0,det:0,acc:0,right:0,wrong:0,rep:0,srch:0}};
+const SPH_SUS=[{k:'cdr',t:'사령관(소장)',d:'작전을 내려 주는 사람'},{k:'bn',t:'대대장(중령)',d:'기지 경계 책임'},{k:'coy',t:'중대장(대위)',d:'당직 · 사격장'},{k:'aide',t:'부관(중위)',d:'일정 · 결재 문서'}];
+const SPH_CL={a:{ico:'📜',t:'요구서 결재선',d:'요구서마다 결재란 옆에 작게 찍힌 반쯤 뜬 해 — 본관 4층 결재선(사령관 · 대대장 · 부관)을 거쳐 나왔다',who:['cdr','bn','aide'],how:'국군 요구서가 두 번째로 오면'},
+  b:{ico:'📡',t:'밤 11시 무전',d:'"해가 깁니다." — 그 시간 본관 4층에 남아 있던 사람: 사령관 · 중대장(당직) · 부관',who:['cdr','coy','aide'],how:'📡 국군 통신 감청'},
+  c:{ico:'🔍',t:'저녁등불 나눔재단 영수증',d:'사령관실 서류함의 후원 영수증 — 서명은 지워졌지만, 그날 재단 행사에 간 사람: 사령관 · 대대장 · 중대장',who:['cdr','bn','coy'],how:'국군 기지 본관 4층 사령관실 서류함'},
+  d:{ico:'⚔',t:'계엄 선포문',d:'선포문 직인 옆 반쯤 뜬 해 — 계엄사령관(사령관)',who:['cdr'],how:'계엄이 선포되면'}};
+const SPH_MOLE='cdr';
+function sphErr(e){SPH.err++;if(SPH.err<8)try{console.error('[303]',e)}catch(x){}}
+function sphOn(){try{if(navigator.webdriver&&!window.__sphTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.sph',true)!==false}catch(e){return false}}
+function sphS(){try{if(!G)return null;let S=G.sph;if(!S||typeof S!=='object'||S.v!==1)S=G.sph={v:1,cl:{},wr:{},solved:0,out:'',tapT:-1,log:[],start:0};if(!S.cl)S.cl={};if(!S.wr)S.wr={};if(!Array.isArray(S.log))S.log=[];return S}catch(e){return null}}
+function sphIn(){try{return typeof orgIn==='function'?orgIn():true}catch(e){return true}}
+function sphOut(){try{if(!sphOn())return '';const S=sphS();return S?(S.out||''):''}catch(e){return ''}}
+function sphTr(){try{return typeof njTr==='function'?Math.round(njTr()):50}catch(e){return 50}}
+function sphNote(h,ms){try{if(typeof OUT!=='undefined'&&OUT.on&&document.getElementById('oNote')){outNote(h,ms||4200);return}}catch(e){}try{toast(String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),ms||3600)}catch(e){}}
+function sphRefresh(){try{save()}catch(e){}try{if(document.getElementById('q13Panel')&&typeof q13Render==='function')q13Render()}catch(e){}}
+function sphLog(t){const S=sphS();if(!S)return;S.log.push({t:G.turn|0,x:String(t).slice(0,60)});if(S.log.length>10)S.log.splice(0,S.log.length-10)}
+function sphN(){const S=sphS();return S?['a','b','c'].filter(k=>S.cl[k]).length:0}
+function sphHits(k){const S=sphS();if(!S)return 0;return Object.keys(S.cl).filter(c=>SPH_CL[c]&&SPH_CL[c].who.includes(k)).length}
+/* 단서 하나 */
+function sphAdd(k){if(!sphOn())return false;const S=sphS();const C=SPH_CL[k];if(!S||!C||S.cl[k])return false;S.cl[k]=(G.turn|0)+1;SPH.n.clue++;sphLog(`${C.ico} 단서 — ${C.t}`);return true}
+function sphClue(k,quiet){if(!sphAdd(k))return false;const C=SPH_CL[k];
+  if(!quiet)sphNote(`<b>🕵 단서 — ${C.ico} ${C.t}</b><div>${C.d}</div>`,5200);sphRefresh();return true}
+/* 지목: 두 번 눌러 확정 */
+function sphPick(k){const S=sphS();if(!S||S.solved||S.wr[k]||!SPH_SUS.find(x=>x.k===k))return false;const now=performance.now();if(SPH.sel!==k||now-SPH.selT>6000){SPH.sel=k;SPH.selT=now;sphRefresh();return 'sel'}SPH.sel='';return sphJudge(k)}
+function sphJudge(k){const S=sphS();if(!S||S.solved||S.wr[k])return false;SPH.n.acc++;const P=SPH_SUS.find(x=>x.k===k);
+  if(k===SPH_MOLE){S.solved=1;SPH.n.right++;sphLog(`🎯 지목 — ${P.t} = 황혼회 '저녁별'`);try{rkGain(30,'국군 안의 내통자 지목')}catch(e){}try{vib([60,40,120])}catch(e){}
+    try{q13SayNow(`${P.t}… 작전을 내려 주던 그 사람이 황혼회의 '저녁별'이었다. 새벽별과 저녁별 — 같은 별이지. 증거가 모이면 감찰에 넘긴다.`)}catch(e){}
+    sphNote(`<b>🎯 정체 확정 — ${P.t} = 황혼회 '저녁별'</b><div>${sphN()>=2?'증거가 모였다 — 대장실에서 감찰에 넘길 수 있다.':'증거가 아직 모자라다 — 단서를 더 모아야 감찰이 움직인다.'}</div>`,5200)}
+  else{S.wr[k]=1;SPH.n.wrong++;sphLog(`✗ 잘못 지목 — ${P.t}(결백)`);try{if(typeof njRel==='function')njRel(-10,`잘못된 지목 — ${P.t}`)}catch(e){sphErr(e)}try{mor(-3)}catch(e){}
+    try{q13SayNow(`${P.t}는 아니었다. 증거 없이 사람을 찍으면 국군이 우리를 믿지 않는다.`)}catch(e){}sphNote(`<b>✗ ${P.t} — 결백</b><div>군 신임 −10 · 사기 −3. 증거가 가리키는 사람을 찾아라.</div>`,4200)}
+  sphRefresh();return k===SPH_MOLE}
+/* 감찰에 넘긴다(견제): 증거 2 이상 · 군 신임 31 이상 · 내전 전 */
+function sphCanRep(){const S=sphS();if(!S||!S.solved||S.out)return '';if(sphN()<2)return 'ev';let war=false,cmd=false;try{war=!!(typeof njWar==='function'&&njWar());cmd=!!(typeof njCmd==='function'&&njCmd())}catch(e){}if(war||cmd)return 'war';if(sphTr()<=30)return 'tr';return 'ok'}
+function sphReport(){if(sphCanRep()!=='ok')return false;const S=sphS();S.out='arrest';S.repT=G.turn|0;SPH.n.rep++;sphLog("📁 감찰 — 사령관 '저녁별' 연행");
+  try{if(typeof njRel==='function')njRel(15,"내통자 감찰 — 사령관 '저녁별' 연행")}catch(e){sphErr(e)}
+  let n=0;try{if(typeof twClue==='function')for(const id of ['mp','star','lamp','press','biz','seal'])if(twClue(id,true))n++}catch(e){sphErr(e)}S.ledgerN=n;
+  try{if(typeof wstAdd==='function'){wstAdd('tw',-10,"국군 안의 '저녁별' 체포 — 갈라치기 실패");wstChr("탕정 방위사령관 '저녁별' 연행 — 갈라치기 실패")}}catch(e){sphErr(e)}
+  try{rkGain(100,'국군 안의 스파이 색출')}catch(e){}try{mor(5)}catch(e){}try{if(typeof RKI!=='undefined')RKI.W=null}catch(e){}try{const N=typeof njS==='function'?njS():null;if(N)N.dem=null}catch(e){}
+  try{q13SayNow('감찰이 사령관을 데려갔다. 계엄은 없다 — 놈들의 갈라치기는 실패했다. 국군에 빚을 지웠다. 그래도 견제는 계속한다.')}catch(e){}
+  sphNote(`<b>📁 감찰 — 사령관 '저녁별' 연행</b><div>계엄도, 요구서도 없다 · 군 신임 +15 · 황혼회 −10${n?` · 매수 인사 ${n}명 증거 +1`:''} · 공적 +100</div>`,5600);sphRefresh();return true}
+/* 내전에서 이겨 '일몰 장부'로 드러남(302 njLedger) */
+function sphReveal(){const S=sphS();if(!S||!sphOn())return;S.solved=1;if(!S.out)S.out='war';sphLog("⚔ 계엄사령관 '저녁별' — 내전으로 제거")}
+/* 📡 국군 통신 감청(턴마다 한 번) */
+function sphTap(){if(!sphOn()||!sphIn())return false;const S=sphS();const t=G.turn|0;if(S.tapT===t)return false;S.tapT=t;SPH.n.tap++;
+  if(!S.cl.b&&!S.out){sphClue('b');try{q13SayNow('"해가 깁니다." — 황혼회 암구호다. 그 시간 본관 4층에 누가 있었는지 보자.')}catch(e){}return 'clue'}
+  let canDet=true;try{canDet=!(typeof njCmd==='function'&&njCmd())&&!(typeof njWar==='function'&&njWar())}catch(e){}
+  if(canDet&&Math.random()<(window.__sphDet!=null?window.__sphDet:.3)){SPH.n.det++;sphLog('📡 감청이 들켰다');try{if(typeof njRel==='function')njRel(-5,'감청이 들켰다')}catch(e){sphErr(e)}
+    sphNote('<b>📡 감청이 들켰다</b><div>국군 보안대가 눈치챘다 — 군 신임 −5. 견제에는 값이 따른다.</div>',4200);sphRefresh();return 'det'}
+  let ok=false;try{if(typeof ajtS==='function'){const A=ajtS();if(A){A.iv=(A.iv|0)+1;ok=true}}}catch(e){sphErr(e)}sphLog('📡 감청 — 검증 첩보 +1');
+  sphNote(`<b>📡 감청 — 국군 동향</b><div>${['연병장 야간 훈련 계획 — 이상 없음','탕정역 방어선 탄약 보급 일정 — 이상 없음','헌병대 순찰 경로 변경 — 시내 검문 강화','본관 회의 — 새벽별 이야기는 없었다'][(t+SPH.n.tap)%4]} · 검증 첩보 +1</div>`,4200);sphRefresh();return ok?'iv':'note'}
+/* 대장실 판: 🕵 스파이 색출 */
+function sphQ13(){const p=document.getElementById('q13Panel');if(!p||!G)return;let sec=p.querySelector('.sph-sec');if(!sphOn()||!sphIn()){if(sec)sec.remove();return}const S=sphS();if(!S.start){S.start=(G.turn|0)+1;SPH.n.start++}
+  /* 두 번째 요구서부터 결재선 단서 */try{const N=typeof njS==='function'?njS():null;if(N&&(N.n.dem|0)>=2&&!S.cl.a&&!S.out&&sphAdd('a'))try{save()}catch(e){}}catch(e){sphErr(e)}if(SPH.sel&&performance.now()-SPH.selT>6000)SPH.sel='';
+  const n=sphN();let cells='';try{if(typeof celClearedAll==='function'&&typeof celOn==='function'&&celOn())cells=`<p class="mis-note sph-cell">🧩 시내 점조직 — 세포 ${celClearedAll()}곳 와해 · 이것도 색출이다</p>`}catch(e){}
+  const tapUsed=S.tapT===(G.turn|0);const tapBtn=`<button class="btn sm" data-sph="tap"${tapUsed?' disabled':''}>📡 국군 통신 감청${tapUsed?' — 이번 턴은 했다':' (턴마다 한 번)'}</button>`;let h;
+  if(S.out==='arrest')h=`<div class="q13-h">🕵 스파이 색출 — <b>사령관 '저녁별' 연행</b></div><p class="mis-note">감찰이 데려갔다 · 갈라치기 실패 · 계엄 없음.</p><div class="nj-btns">${tapBtn}</div>${cells}`;
+  else if(S.out==='war')h=`<div class="q13-h">🕵 스파이 색출 — <b>계엄사령관 '저녁별' 제거</b></div><p class="mis-note">'일몰 장부'로 드러났다 — 계엄은 황혼회의 갈라치기였다.</p><div class="nj-btns">${tapBtn}</div>${cells}`;
+  else{const sus=SPH_SUS.map(P=>{const hit=sphHits(P.k);const out=!!S.wr[P.k];const sel=SPH.sel===P.k&&!S.solved;const got=S.solved&&P.k===SPH_MOLE;
+      return `<button class="sph-s${sel?' sel':''}${out?' out':''}${got?' got':''}" data-sph="sus" data-k="${P.k}"${S.solved||out?' disabled':''}><b>${P.t}</b><small>${out?'결백':got?"🎯 '저녁별'":'●'.repeat(hit)+'○'.repeat(Math.max(0,3-hit))}</small></button>`}).join('');
+    const cl=['a','b','c'].map(k=>{const C=SPH_CL[k];return S.cl[k]?`<li>${C.ico} <b>${C.t}</b> — ${C.d}</li>`:`<li class="no">❔ 아직 — ${C.how}</li>`}).join('')+(S.cl.d?`<li>${SPH_CL.d.ico} <b>${SPH_CL.d.t}</b> — ${SPH_CL.d.d}</li>`:'');
+    const rep=sphCanRep();const repBox=S.solved?`<div class="sph-got"><b>🎯 정체 확정 — 사령관(소장) = 황혼회 '저녁별'</b>${rep==='ok'?`<button class="btn sm nj-red" data-sph="rep">📁 감찰에 넘긴다 — 계엄을 막는다</button>`:`<small>${rep==='ev'?'증거가 모자라다 — 단서 2개부터 감찰이 움직인다':rep==='tr'?'군 신임 적대(30 이하) — 감찰이 새벽별을 믿지 않는다. 남은 길은 내전':'내전 중 — 계엄사령관을 직접 쳐라'}</small>`}</div>`:'';
+    h=`<div class="q13-h">🕵 스파이 색출 — 국군 안의 내통자 <b>단서 ${n}/3</b></div>${S.solved?'':`<p class="mis-note">여명: "요구서가 이상하다 — 국군 안에 황혼회 줄이 있다. 국군을 믿되, 견제하라."</p>`}
+      <div class="sph-sus">${sus}</div>${S.solved?'':`<p class="mis-note sph-hint">${SPH.sel?'한 번 더 누르면 지목 — 틀리면 군 신임 −10':'단서가 가리키는 사람을 두 번 눌러 지목'}</p>`}<ul class="sph-cl">${cl}</ul>${repBox}<div class="nj-btns">${tapBtn}</div>${cells}`}
+  if(!sec){sec=document.createElement('div');sec.className='q13-sec sph-sec';const after=p.querySelector('.nj-sec')||p.querySelector('.q13-say');if(after)after.after(sec);else{const foot=p.querySelector('.q13-foot');if(foot)foot.before(sec);else p.appendChild(sec)}}
+  if(sec._h!==h){sec._h=h;sec.innerHTML=h}}
+(function(){const b=window.q13Render;if(typeof b!=='function')return;window.q13Render=function(){const r=b.apply(this,arguments);try{sphQ13()}catch(e){sphErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sph]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;const k=b.dataset.sph;try{
+  if(k==='sus')sphPick(b.dataset.k);else if(k==='tap')sphTap();else if(k==='rep')sphReport()}catch(x){sphErr(x)}},true);
+/* 본관 4층 사령관실 서류함(278): 살피면 영수증 단서 */
+(function(){const b=window.rkiBuild;if(typeof b!=='function')return;window.rkiBuild=function(){const W=b.apply(this,arguments);try{const F=W&&W.floors&&W.floors[3];if(F){const x=rkiX(4,39.4),z=-RKI_HD+.42;const M={c:mat('#8e969e',{r:.5,m:.3}),s:mat('#6f777f',{r:.6,m:.3}),h:mat('#d4d7da',{r:.35,m:.6}),l:mat('#ffffff',{map:rkbSignTex('결재 서류','','#efeee6','#22324a'),r:.7})};
+    const g=new T.Group();g.position.set(x,0,z);F.D.add(g);MM(GG.box(.92,1.12,.48),M.c,0,.56,0,{p:g});for(let i=0;i<3;i++){if(i<2)MM(GG.box(.86,.012,.01),M.s,0,.4+i*.36,.242,{p:g,cast:false});MM(GG.box(.2,.03,.03),M.h,0,.2+i*.36,.25,{p:g,cast:false})}MM(GG.pl(.3,.075),M.l,0,1.05,.242,{p:g,cast:false});
+    W.boxes.push(new T.Box3(new T.Vector3(x-.48,0,z-.26),new T.Vector3(x+.48,1.2,z+.26)));W.spots.push({id:'sphdesk',k:'sphdesk',fl:4,x,z:z+1.25,r:1.6,g:'🔍',n:'서류함을 살핀다',s:'사령관실 — 🕵 스파이 색출'})}}catch(e){sphErr(e)}return W}})();
+(function(){const b=window.rkiDo;if(typeof b!=='function')return;window.rkiDo=function(c){try{if(c&&c.k==='sphdesk'&&RKI.on&&!OUT.enc&&!OUT.busy){SPH.n.srch++;const S=sphS();
+    if(sphOn()&&sphIn()&&S&&!S.cl.c&&!S.out){sphClue('c',true);const C=SPH_CL.c;sphNote(`<b>🕵 단서 — ${C.ico} ${C.t}</b><div>사령관이 무전을 받는 사이 — 그의 등 뒤 서류함을 열었다. ${C.d}</div>`,5600);try{vib(40)}catch(e){}}else toast(S&&S.cl.c?'서류함 — 영수증은 이미 챙겼다':'서류함 — 결재 서류뿐이다',1800);return}}catch(e){sphErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.rkoSub;window.rkoSub=function(c){try{if(c&&c.k==='sphdesk'){const S=sphOn()&&sphIn()?sphS():null;return !S?'결재 서류 · 영수증 철':S.cl.c?'🔍 영수증 — 이미 챙겼다':S.out?'결재 서류뿐이다':'사령관실 — 🕵 스파이 색출'}}catch(e){sphErr(e)}return typeof b==='function'?b.apply(this,arguments):''}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="sph"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('sph','🕵 스파이 색출(v20.81)','새벽별의 두 업무 — 📡 국군 통신 감청(견제) · 국군 안의 내통자 찾기(단서 셋 · 지목 · 감찰) — 끄면 둘 다 꺼진다',[[1,'켬'],[0,'끔']],store.get('sg.sph',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){sphErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='sph')return;try{store.set('sg.sph',b.dataset.v==='1');toast(b.dataset.v==='1'?'🕵 스파이 색출 켬':'🕵 스파이 색출 끔',1800)}catch(x){sphErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🕵 새벽별의 두 업무 — 국군 견제 · 스파이 색출(v20.81)',"새벽별의 일은 둘이다. 🪖 국군 견제 — 대장실 '📡 국군 통신 감청'(턴마다 한 번): 처음엔 무전 단서, 그다음엔 검증 첩보 +1 — 30%는 들켜 군 신임 −5. 🕵 스파이 색출 — 국군 기지 본관의 네 사람(사령관 · 대대장 · 중대장 · 부관) 가운데 황혼회 내통자 '저녁별'이 있다. 단서 셋(📜 두 번째 국군 요구서의 결재선 · 📡 밤 11시 무전 · 🔍 본관 4층 사령관실 서류함)은 저마다 세 사람을 가리키고, 셋이 겹치는 사람은 하나다. 두 번 눌러 지목 — 틀리면 군 신임 −10. 맞히고 단서가 둘 이상이면 '📁 감찰에 넘긴다'(군 신임 31 이상일 때): 사령관 연행 · 계엄과 요구서가 끝난다 · 군 신임 +15 · 황혼회 −10 · 매수 인사 증거 +1. 적대(30 이하)면 감찰이 믿지 않는다 — 남은 길은 내전. 시내 점조직 세포 와해도 색출 업무다. 모든 인물 · 부대는 가상이다."])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
