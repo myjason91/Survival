@@ -2699,6 +2699,14 @@ canvas.im-shk{animation:im-shk .18s linear}
 .smu-grid button.on{color:#f6f1e2;border-color:#c9a24a;background:rgba(201,162,74,.16)}.smu-grid button.on i{opacity:1}.smu-grid button.on small{color:#e6d7ae}.smu-grid button.soon{border-style:dashed}
 .mis-btn.smu-btn.smu-ready{box-shadow:0 0 0 2px rgba(242,201,76,.75)}
 .smu-dvb{position:absolute;right:calc(104px + env(safe-area-inset-right));top:88px;z-index:6;display:grid;padding:6px 10px;border-radius:10px;border:1px solid #ffd27a;background:rgba(40,30,10,.82);color:#ffe7b0;font:800 12.5px var(--sans,system-ui);pointer-events:auto}.smu-dvb small{font-weight:600;font-size:9.5px;color:#e8cf95}
+/* v20.85 ⚖ 긴장 모드 · 🚀 포격 주민 확정 · 🔫 건물 안 무장(사격 금지 구역) */
+.dfr-pick .tns-ops,.adr-pick .tns-ops{grid-column:1/-1}
+.tns-ops{font:800 11.5px/1.35 var(--sans);color:#ffe39a;background:rgba(40,30,8,.72);border:1px solid rgba(255,210,90,.38);border-radius:8px;padding:4px 8px;margin:4px 0 6px;text-align:center}
+.tns-ops b{color:#fff3c4}.tns-ops .tns-jam{color:#ff9a8a}
+.tns-intro{margin-top:4px;font-weight:800;color:#ffcf6a}
+.b-fpv-ov .dw-drop.dx-btn.dx-civ{background:rgba(120,92,0,.82);border-color:#ffd23a;color:#fff6cc;box-shadow:0 0 0 2px rgba(255,210,58,.45)}
+.sv3.gun-on.arm-nf .gun-fire .owc-fb{opacity:.42;filter:grayscale(.85)}
+.sv3.gun-on.arm-nf .gun-xh i{background:#8fe0ff}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -14817,7 +14825,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.84';
+const APP_VER='20.85';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -23769,12 +23777,12 @@ function isTargets(a){const P=a.h.root.position;const L=[];try{for(const m of (t
   for(const m of IS.al){if(m.dead||m.h.dead)continue;const q=m.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<62&&owcLos(P.x,1.45,P.z,q.x,1.2,q.z))L.push({m,d,al:1})}return L}
 function isPickTg(a){const onMe=IS.en.filter(b=>b!==a&&!b.dead&&!b.gone&&(b.st==='aim'||b.st==='fire')&&b.tg==='me').length;const cap=(G&&G.diff==='hard')?3:2;const L=isTargets(a);if(a.los&&(onMe<cap||!L.length)&&(Math.random()<.64||!L.length))return'me';if(L.length)return L[Math.floor(Math.random()*L.length)];return a.los?'me':null}
 function isTgPos(a,out){const t=a.tg;if(t==='me'){const p=FP3.pos;return out.set(p.x,1.25+(FP3.jy||0),p.z)}if(t&&t.m&&t.m.h){const q=t.m.h.root.position;return out.set(q.x,1.15,q.z)}return null}
-function isShot(a){const h=a.h,P=h.root.position;const tp=isTgPos(a,_is[1]);if(!tp)return;const mz=owcMuz(h,_is[0]).clone();try{owcNpcFlash(mz)}catch(e){}if(a.E.quiet){try{SND.tone(240,.05,'square',.07)}catch(e){}}else isSnd(a.E.snd||(a.type==='mark'?'sniper':'rifle'),mz);a.seenT=2.5;
+function isShot(a){const h=a.h,P=h.root.position;if(typeof tnsSupSkip==='function'&&tnsSupSkip(a))return;const tp=isTgPos(a,_is[1]);if(!tp)return;const mz=owcMuz(h,_is[0]).clone();try{owcNpcFlash(mz)}catch(e){}if(a.E.quiet){try{SND.tone(240,.05,'square',.07)}catch(e){}}else isSnd(a.E.snd||(a.type==='mark'?'sniper':'rifle'),mz);a.seenT=2.5;
   const d=Math.hypot(tp.x-P.x,tp.z-P.z);const los=owcLos(mz.x,mz.y,mz.z,tp.x,tp.y,tp.z);const dk=owcDiff();const miss=()=>tp.clone().add(_is[2].set((Math.random()-.5)*2.4,(Math.random()-.35)*1.5,(Math.random()-.5)*2.4));
-  if(a.tg==='me'){const mv=FP3.air?.6:IS.pv>4.4?.55:IS.pv>1.1?.72:1;const pr=a.E.acc*.27*clamp(1.15-d/70,.22,1)*(a.E.sg?(d<12?1.3:d<20?.55:.2):1)*dk*(a.flinch>0?.5:1)*mv*(IS.grace>0?.35:1)*(OUT.drv?.6:1)*((OUT.tod==='night')?.8:1);const hit=los&&Math.random()<pr;
+  if(a.tg==='me'){const mv=FP3.air?.6:IS.pv>4.4?.55:IS.pv>1.1?.72:1;const pr=a.E.acc*.27*clamp(1.15-d/70,.22,1)*(a.E.sg?(d<12?1.3:d<20?.55:.2):1)*dk*(a.flinch>0?.5:1)*mv*(IS.grace>0?.35:1)*(OUT.drv?.6:1)*((OUT.tod==='night')?.8:1)*((a.supU||0)>IS.t&&typeof tnsK==='function'?tnsK('supAcc'):1);const hit=los&&Math.random()<pr;
     try{owcTracer(mz,hit?tp.clone():miss(),1)}catch(e){}if(hit)isHurt(a.E.dmg*(.85+Math.random()*.4)*(G&&G.diff==='train'?.72:G&&G.diff==='hard'?1.15:1),P);else{if(los&&Math.random()<.5)try{bSnap()}catch(e){}if(Math.random()<.5)try{owcImpact(miss().setY(.1),'#c9c2b2')}catch(e){}}return}
   const T0=a.tg;const end=miss();try{owcTracer(mz,end,1)}catch(e){}if(!los)return;
-  if(T0.team){if(IS.tmHitT<=0&&Math.random()<.17*dk*clamp(1.2-d/60,.3,1)*(a.flinch>0?.5:1)){IS.tmHitT=5;IS.st.tmHit++;try{tmHurt(T0.m,13+Math.random()*13,'교전 중 총에 맞았다.')}catch(e){isErr(e)}}}
+  if(T0.team){if(IS.tmHitT<=0&&Math.random()<.17*(typeof tnsK==='function'?tnsK('tmHitP'):1)*dk*clamp(1.2-d/60,.3,1)*(a.flinch>0?.5:1)){IS.tmHitT=5*(typeof tnsK==='function'?tnsK('tmHitCd'):1);IS.st.tmHit++;try{tmHurt(T0.m,(13+Math.random()*13)*(typeof tnsK==='function'?tnsK('tmDmg'):1),'교전 중 총에 맞았다.')}catch(e){isErr(e)}}}
   else if(T0.al){if(Math.random()<.16*dk*clamp(1.2-d/60,.3,1)){T0.m.hp-=1;if(T0.m.hp<=0){try{humanDie(T0.m.h,null)}catch(e){}T0.m.dead=1;T0.m.lying=1;T0.m.nm=T0.m.tagL=''}}}}
 function isFleeGo(a,dt){const P=a.h.root.position,p=FP3.pos;let dx=P.x-p.x,dz=P.z-p.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;a.fa=a.fa||0;const c=Math.cos(a.fa),s=Math.sin(a.fa);const vx=dx*c-dz*s,vz=dx*s+dz*c;const L=isGo(a,P.x+vx*6,P.z+vz*6,dt,a.E.sp+.6);if(a.stk>.25){a.stk=0;a.fa+=(a.fs||(a.fs=Math.random()<.5?1:-1))*.7}else a.fa*=Math.exp(-dt*.6);
   a.goT=(a.goT||0)+dt;if(d>96||(a.goT>2.5&&d>46&&!a.los)||a.goT>26){isGone(a);return}}
@@ -23810,11 +23818,11 @@ function isHitFx(from){const el=SV3.el;if(!el)return;let v=$('#isHit');if(!v){v=
 function isHurt(n,from){if(!IS.on)return;n=Math.max(1,Math.round(n));IS.hp=Math.max(0,IS.hp-n);IS.dmg+=n;IS.uiT=0;try{vib([80,30,50])}catch(e){}try{SND.tone(70,.16,'sine',.28);if(IS.hp<35&&SND.heart)SND.heart()}catch(e){}try{sv3Shake(.22)}catch(e){}try{isHitFx(from)}catch(e){}if(IS.hp<=0)isEnd('down')}
 /* ---------- 내 편: 총 가진 팀원·합류한 사수 ---------- */
 function isFriends(dt){IS.tmT-=dt;if(IS.tmT>0)return;const step=.3;IS.tmT=step;const L=isLive();if(!L.length)return;const S=[];
-  try{for(const m of (typeof tmLive==='function'?tmLive():[])){const d=m.d;if(d.st!=='ok'&&d.st!=='hurt')continue;if(!m.h||!m.h.root.visible||m.carry||m.carried||m.vault)continue;let arm=null;try{arm=typeof taBest==='function'?taBest(d):null}catch(e){}m.isArm=!!arm;if(!arm)continue;S.push({m,h:m.h,team:1,acc:.24*(d.role==='사격'?1.5:1)*(1+.06*Math.max(0,((d.lv|0)||1)-1))*(d.st==='hurt'?.7:1)})}}catch(e){isErr(e)}
+  try{for(const m of (typeof tmLive==='function'?tmLive():[])){const d=m.d;if(d.st!=='ok'&&d.st!=='hurt')continue;if(!m.h||!m.h.root.visible||m.carry||m.carried||m.vault)continue;let arm=null;try{arm=typeof taBest==='function'?taBest(d):null}catch(e){}m.isArm=!!arm;if(!arm)continue;S.push({m,h:m.h,team:1,acc:.24*(typeof tnsK==='function'?tnsK('tmAcc'):1)*(d.role==='사격'?1.5:1)*(1+.06*Math.max(0,((d.lv|0)||1)-1))*(d.st==='hurt'?.7:1)})}}catch(e){isErr(e)}
   for(const a of IS.al){if(!a.dead&&!a.h.dead&&a.ready)S.push({m:a,h:a.h,acc:a.acc||.3})}
   for(const s of S){const m=s.m;m.isT=(m.isT==null?.5+Math.random()*1.2:m.isT)-step;if(m.isT>0)continue;const P=s.h.root.position;let best=null,bd=1e9;for(const a of L){const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>72||d>=bd)continue;if(!owcLos(P.x,1.45,P.z,q.x,1.2,q.z))continue;bd=d;best=a}
     if(!best){m.isT=.6;continue}m.isT=1.5+Math.random()*1.3;m.isHold=1.7;const q=best.h.root.position;m.isAt={x:q.x,z:q.z};const ux=(q.x-P.x)/(bd||1),uz=(q.z-P.z)/(bd||1);const mz=new T.Vector3(P.x+ux*.55,1.32,P.z+uz*.55);const tgt=new T.Vector3(q.x,1.15,q.z);
-    const hit=Math.random()<s.acc*clamp(1.25-bd/80,.35,1);try{owcNpcFlash(mz);owcTracer(mz,hit?tgt:tgt.clone().add(_is[2].set((Math.random()-.5)*2,(Math.random()-.4)*1.2,(Math.random()-.5)*2)),0)}catch(e){}isSnd('rifle',mz);if(!s.team)try{owcFace(s.h,q.x,q.z)}catch(e){}
+    const hit=Math.random()<s.acc*clamp(1.25-bd/80,.35,1);if(s.team&&typeof tnsSup==='function')tnsSup(best);try{owcNpcFlash(mz);owcTracer(mz,hit?tgt:tgt.clone().add(_is[2].set((Math.random()-.5)*2,(Math.random()-.4)*1.2,(Math.random()-.5)*2)),0)}catch(e){}isSnd('rifle',mz);if(!s.team)try{owcFace(s.h,q.x,q.z)}catch(e){}
     if(hit){best.hp-=1.2;best.flinch=1;try{owcBlood(tgt)}catch(e){}if(best.hp<=0){try{humanDie(best.h,null)}catch(e){}best.dead=1;best.lying=1;best.tk=1;try{GUN.hits=[]}catch(e){}if(s.team){m.d.kills=(m.d.kills|0)+1;try{bubSay(m.h,['하나 잡았어요!','쓰러졌어요!','한 명 정리!'][Math.floor(Math.random()*3)],1.8,'ok')}catch(e){}}}}}}
 /* 합류하는 사수(동맹·순찰조): 길을 따라 내 곁 5m까지 와서 무릎쏴 */
 function isAlMk(A,i){const p=FP3.pos;const L=isLive();let ang=Math.random()*6.283;if(L.length){let cx=0,cz=0;for(const a of L){cx+=a.h.root.position.x;cz+=a.h.root.position.z}ang=Math.atan2(p.x-cx/L.length,p.z-cz/L.length)}const q=isSpot(ang+(i?-.3:.3),24,44,'hid');if(!q)return null;let h=null;try{h=makeHuman(owcAllyLook(A.rok?{look:'rok',id:A.id||('isal'+i),n:A.n}:{look:'civ',seed:A.seed||(5+i*6),gun:A.gun||'k2'},i))}catch(e){isErr(e)}if(!h)return null;
@@ -30514,7 +30522,7 @@ function hzBurst(a,x,z,by){if(a.burstDone)return;a.burstDone=1;HRD.n.burst++;if(
   if(n>=3&&by==='me')try{if(typeof imOn==='function'&&imOn())imBanner('💥',`팽창체 유폭 — ${n}마리`,'','')}catch(e){}}
 /* ---------- 수비대·팀원이 물린다 ---------- */
 function hzAlHit(s,n){if(s.dead)return;s.hp=(s.hp==null?3:s.hp)-(n||1);if(s.hp>0)return;s.dead=1;HRD.n.alDown++;const D=ZB.D;try{humanDie(s.h,null)}catch(e){}if(D){D.al=D.al.filter(x=>x!==s);(D.alDead||(D.alDead=[])).push(s)}outNote(`<b>🪖 수비대원이 쓰러졌다</b><div>남은 수비대 ${D?D.al.length:0}명 — 넘어온 놈부터 잡는다.</div>`,2600)}
-function hzTmHit(m,a){if(!m||!m.d||m.zbOut>0)return;const dmg=a.dmg*.8*(m.d.vice?.65:1)*(m.d.role==='체력'?.75:1);if(m.d.hp-dmg<=25){m.d.hp=Math.max(24,Math.min(m.d.hp,26));if(m.d.st==='ok')m.d.st='hurt';m.zbOut=22;HRD.n.tmOut++;try{bubSay(m.h,'물렸어요 — 뒤로 빠집니다!',2.2,'')}catch(e){}try{tmTag(m)}catch(e){}return}try{tmHurt(m,a.dmg*.8,'감염체')}catch(e){hzErr(e)}}
+function hzTmHit(m,a){if(!m||!m.d||m.zbOut>0)return;const dmg=a.dmg*.8*(m.d.vice?.65:1)*(m.d.role==='체력'?.75:1);if(m.d.hp-dmg<=25&&typeof tnsZbCrit==='function'&&tnsZbCrit(m,a))return;if(m.d.hp-dmg<=25){m.d.hp=Math.max(24,Math.min(m.d.hp,26));if(m.d.st==='ok')m.d.st='hurt';m.zbOut=22;HRD.n.tmOut++;try{bubSay(m.h,'물렸어요 — 뒤로 빠집니다!',2.2,'')}catch(e){}try{tmTag(m)}catch(e){}return}try{tmHurt(m,a.dmg*.8,'감염체')}catch(e){hzErr(e)}}
 /* 넘어온 감염체의 표적 */
 function hzTarget(a,P,p,lvP,D){a.tgT=(a.tgT||0)-1;if(a.tg&&a.tgT>0){const T=a.tg;if(T.k==='me'?!lvP:T.k==='al'?!T.s.dead:(T.m.d.st==='ok'||T.m.d.st==='hurt')&&!(T.m.zbOut>0))return T}a.tgT=6;let best=null,bd=1e9;if(!lvP){bd=Math.hypot(p.x-P.x,p.z-P.z);best={k:'me'}}
   if(D&&D.on){for(const s of D.al){if(s.dead)continue;const q=s.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd-1){bd=d;best={k:'al',s}}}
@@ -30568,7 +30576,7 @@ function hzDmg(a,n,by,m){a.hp-=n*(a.armor?.35:a.boss?.6:1);a.stag=Math.max(a.sta
 window.zbAllies=function(dt){ZB.tmT-=dt;if(ZB.tmT>0)return;ZB.tmT=.3;const L=zbLive();if(!L.length)return;let nd=0;const D=ZB.D;const def=!!(D&&D.on);
   const near=(P,r,pri)=>{let best=null,bd=r;for(const a of L){if(a.climb)continue;const q=a.h.root.position;let d=Math.hypot(q.x-P.x,q.z-P.z);if(pri&&(a.over||a.type==='spit'||a.type==='blo'))d*=.6;if(d<bd){bd=d;best=a}}nd=best?Math.hypot(best.h.root.position.x-P.x,best.h.root.position.z-P.z):r;return best};const fk=(d,R)=>clamp(1.2-d/R,.15,1);const tfx=typeof tfOn==='function'&&tfOn();
   try{for(const m of tmLive()){const d=m.d;if((d.st!=='ok'&&d.st!=='hurt')||!m.h||!m.h.root.visible||m.zbOut>0)continue;if(typeof aplInScene==='function'&&!aplInScene(m.h))continue;if(typeof taBest==='function'&&!taBest(d))continue;m.zbT=(m.zbT==null?.5:m.zbT)-.3;if(m.zbT>0)continue;const P=m.h.root.getWorldPosition(_hz[1]).clone();const a=near(P,44,true);if(!a){m.zbT=.4;continue}const vi=!!d.vice;const w=a.h.root.getWorldPosition(_hz[2]);const tgt=new T.Vector3(w.x,w.y+1.15,w.z);
-    const acc=(.4*(d.role==='사격'?1.3:1))*(vi?1.45:(typeof vcAura==='function'&&vcAura(m))?1.15:1)*fk(nd,36)*(d.st==='hurt'?.75:1);
+    const acc=(.4*(typeof tnsK==='function'?tnsK('zbAcc'):1)*(d.role==='사격'?1.3:1))*(vi?1.45:(typeof vcAura==='function'&&vcAura(m))?1.15:1)*fk(nd,36)*(d.st==='hurt'?.75:1);
     if(tfx&&tfArmed(m)){if(m.tf&&m.tf.rl>0){m.zbT=.4;continue}if(!tfReady(m)){tfAim(m,tgt.x,tgt.y,tgt.z,1.8);m.zbT=.24;continue}m.zbT=vi?.5+Math.random()*.35:.85+Math.random()*.6;const hit=Math.random()<acc;tfFire(m,hit?tgt:tgt.clone().add(new T.Vector3((Math.random()-.5)*1.6,(Math.random()-.3),(Math.random()-.5)*1.6)),{n:vi?3:2});if(hit)hzDmg(a,1.4,'tm',m)}
     else{m.zbT=vi?.55+Math.random()*.4:1.1+Math.random()*.8;try{m.h.root.rotation.y=Math.atan2(w.x-P.x,w.z-P.z)}catch(e){}const hit=Math.random()<acc;try{owcTracer(P.clone().setY(P.y+1.35),hit?tgt:tgt.clone().add(new T.Vector3((Math.random()-.5)*1.6,(Math.random()-.3),(Math.random()-.5)*1.6)),0)}catch(e){}try{SFX.shot('rifle',{d:SV3.cam.position.distanceTo(P),az:0})}catch(e){}if(hit)hzDmg(a,1.4,'tm',m)}}}catch(e){zbErr(e)}
   if(def)for(const s of D.al){if(s.dead)continue;s.t-=.3;if(s.t>0)continue;const P=s.h.root.position;const a=near(P,60,true);if(!a){s.t=.5;continue}s.t=1.9+Math.random()*1.1;const q=a.h.root.position;s.h.root.rotation.y=Math.atan2(q.x-P.x,q.z-P.z);const from=new T.Vector3(P.x,1.4,P.z);const tgt=new T.Vector3(q.x,1.15,q.z);const hit=Math.random()<.36*fk(nd,40);
@@ -47058,10 +47066,10 @@ function dxSetup(B,sys,type){const ov=dxOv(sys);B.pay=type;B.heavy=0;B.mg=0;B.ms
     if(sc){sc.add(ring);sc.add(disc);sc.add(dot)}B.gd={ring,disc,dot,x:B.pos.x,z:B.pos.z,y:0,req:0,bad:0,chkT:0,pr:null,R:dxRad()}}
   if(ov){const t=ov.querySelector('.osd.tl b');if(t)t.textContent=(type==='gas'?'🧪 가스 살포 드론':'🚀 포격 유도 드론')+(B.g?' · '+B.g+'급':'');
     const inf=ov.querySelector(sys==='adr'?'#adrInf':'#dfrInf');if(inf)inf.textContent=type==='gas'?'가스통 3':'포격 요청 1';dxBtn(B,sys);
-    const tip=ov.querySelector('.fpv-tip');if(tip)tip.textContent=type==='gas'?'왼쪽 막대: 앞뒤 · 오른쪽 끌기: 기수 · 초록 원 = 가스가 퍼질 곳(반경 7m) · 감염체는 쓰러지고 적은 무기를 놓는다':`왼쪽 막대: 앞뒤 · 오른쪽 끌기: 기수 · 주황 원 = 포격 구역(반경 ${DX_GR}m) · 원이 붉으면 안에 사람이 있다(거부)`}
+    const tip=ov.querySelector('.fpv-tip');if(tip)tip.textContent=type==='gas'?'왼쪽 막대: 앞뒤 · 오른쪽 끌기: 기수 · 초록 원 = 가스가 퍼질 곳(반경 7m) · 감염체는 쓰러지고 적은 무기를 놓는다':`왼쪽 막대: 앞뒤 · 오른쪽 끌기: 기수 · 주황 원 = 포격 구역(반경 ${DX_GR}m) · 붉으면 거부(아이 · 가족 · 팀원 · 국군 · 투항자) · 노라면 주민 — 두 번 눌러 확정`}
   DX.n[type]++;try{outNote(type==='gas'?'<b>🧪 가스 살포 드론을 올렸다</b><div>초록 원이 가스가 퍼질 곳이다. 감염체는 쓰러지고, 적은 무기를 놓고 무릎을 꿇는다 — 다가가 묶으면 생포.</div>':`<b>🚀 포격 유도 드론을 올렸다</b><div>주황 원(반경 ${DX_GR}m)을 적 위에 두고 [포격 요청]. 원이 붉으면 안에 우리 편이나 주민이 있다. 나는 원 중심에서 ${DX_GR+DX_ME_GAP}m 밖에 있어야 한다.</div>`,3200)}catch(e){}}
 function dxBtn(B,sys){const ov=dxOv(sys);if(!ov)return;const db=ov.querySelector(sys==='adr'?'[data-g3=adrdrop]':'[data-g3=dfrdrop]');if(!db)return;
-  const h=B.pay==='gas'?`살포<small>${Math.max(0,B.bombs|0)}</small>`:B.pay==='guide'?(B.gd&&B.gd.req?'포격 중':'포격<small>요청</small>'):B.heavy?`투하<small>${Math.max(0,B.bombs|0)}</small>`:'';if(h&&db.innerHTML!==h)db.innerHTML=h;db.classList.toggle('dx-btn',!!(B.pay||B.heavy))}
+  const h=B.pay==='gas'?`살포<small>${Math.max(0,B.bombs|0)}</small>`:B.pay==='guide'?(B.gd&&B.gd.req?'포격 중':B.gd&&B.gd.civArm&&performance.now()-B.gd.civArm<6000?'확정<small>주민 피해</small>':'포격<small>요청</small>'):B.heavy?`투하<small>${Math.max(0,B.bombs|0)}</small>`:'';if(h&&db.innerHTML!==h)db.innerHTML=h;db.classList.toggle('dx-btn',!!(B.pay||B.heavy));db.classList.toggle('dx-civ',!!(B.pay==='guide'&&B.gd&&!B.gd.req&&B.gd.civ))}
 function dxHeavy(B,sys){B.heavy=1;DX.n.heavy++;let bonus=0;try{if(typeof ds5Bombs==='function')bonus=ds5Bombs()|0}catch(e){}B.bombs=4+bonus;dxRing(sys,B,(sys==='adr'?5.5:4.5)*DX_HV_K,null);
   const ov=dxOv(sys);if(ov){const t=ov.querySelector('.osd.tl b');if(t&&!/대형/.test(t.textContent))t.textContent=t.textContent.replace('폭탄 투하 드론','폭탄 드론 · 대형 투하탄');const inf=ov.querySelector(sys==='adr'?'#adrInf':'#dfrInf');if(inf)inf.textContent=`대형 투하탄 ${B.bombs}`}dxBtn(B,sys)}
 (function(){const b=window.dfrStart;if(typeof b!=='function')return;window.dfrStart=function(type){if(dxOn()&&(type==='gas'||type==='guide'))return dxStart('dfr',type,b);const r=b.apply(this,arguments);
@@ -47130,20 +47138,40 @@ function dxZoneTake(a){if(a.dxCap||a.dead)return '';a.dxCap=1;const hd=window.hu
 /* ---------- ③ 🚀 포격 유도 — 원 · 요청 · 거부 · 다연장 로켓 ---------- */
 function dxAimPt(sys,B){try{if(sys==='adr'){const P=typeof adrAimPt==='function'?adrAimPt(_dx[0]):null;if(P&&Math.hypot(P.x-B.pos.x,P.z-B.pos.z)<120)return {x:P.x,z:P.z,y:0};return {x:B.pos.x,z:B.pos.z,y:0}}
   if(typeof dvAim==='function'){const P=dvAim(B);if(P)return {x:P.x,z:P.z,y:0}}}catch(e){}return {x:B.pos.x,z:B.pos.z,y:0}}/* 원은 땅바닥 높이(지붕이 아니라) — 깊이 검사 없이 그리므로 건물 위로도 보인다 */
-function dxProt(sys,cx,cz,R){const o={me:0,fam:0,tm:0,civ:0,rok:0,al:0,surr:0,meD:0};const inC=p=>!!p&&Math.hypot(p.x-cx,p.z-cz)<=R;const pos=h=>h&&h.root&&h.root.parent&&h.root.visible!==false?h.root.position:null;
+function dxProt(sys,cx,cz,R){const o={me:0,fam:0,tm:0,civ:0,kid:0,esc:0,npc:0,rok:0,al:0,surr:0,meD:0};const inC=p=>!!p&&Math.hypot(p.x-cx,p.z-cz)<=R;const pos=h=>h&&h.root&&h.root.parent&&h.root.visible!==false?h.root.position:null;
   o.meD=Math.hypot(FP3.pos.x-cx,FP3.pos.z-cz);if(o.meD<R+DX_ME_GAP)o.me=1;
   try{if(typeof TEAM!=='undefined')for(const m of TEAM.list){if(m.d&&m.d.st==='kia')continue;if(inC(pos(m.h)))o.tm++}}catch(e){}
   try{if(typeof FAM!=='undefined'&&FAM.list)for(const f of FAM.list)if(inC(pos(f.h)))o.fam++}catch(e){}
-  if(sys==='dfr'){const tl=typeof TEAM!=='undefined'?TEAM.list:[];for(const a of OUT.npcs||[]){if(!a||a.dead||a.gone||!a.h||a.h.dead||tl.includes(a))continue;const p=pos(a.h);if(!inC(p))continue;if(a.surr){if(!a.cap)o.surr++;continue}let host=null;try{host=gunHostile({a,kind:a.kind})}catch(e){}if(host)continue;if(a.kind==='rok')o.rok++;else o.civ++}
-    for(const f of OUT.follow||[])if(inC(pos(f.h)))o.civ++;try{if(typeof IS!=='undefined')for(const a of IS.after||[])if(a&&a.surr&&!a.cap&&!a.gone&&!a.dead&&!(OUT.npcs||[]).includes(a)&&inC(pos(a.h)))o.surr++}catch(e){}}
+  if(sys==='dfr'){const tl=typeof TEAM!=='undefined'?TEAM.list:[];const leads=new Set();for(const a of OUT.npcs||[])if(a&&a.lead)leads.add(a.lead);const fol=OUT.follow||[];
+    for(const a of OUT.npcs||[]){if(!a||a.dead||a.gone||!a.h||a.h.dead||tl.includes(a))continue;const p=pos(a.h);if(!inC(p))continue;if(a.surr){if(!a.cap)o.surr++;continue}let host=null;try{host=gunHostile({a,kind:a.kind})}catch(e){}if(host)continue;if(a.kind==='rok')o.rok++;else if(dxKid(a)||a.lead||leads.has(a))o.kid++;else if(fol.includes(a))o.esc++;else if(dxCivK(a))o.civ++;else o.npc++}
+    for(const f of fol)if(!(OUT.npcs||[]).includes(f)&&inC(pos(f.h)))o.esc++;try{if(typeof IS!=='undefined')for(const a of IS.after||[])if(a&&a.surr&&!a.cap&&!a.gone&&!a.dead&&!(OUT.npcs||[]).includes(a)&&inC(pos(a.h)))o.surr++}catch(e){}}
   else{try{const D=ZB.D;if(D&&D.al)for(const q of D.al)if(inC(pos(q.h)))o.rok++}catch(e){}try{if(typeof ALY!=='undefined')for(const q of ALY.sq||[])if(inC(pos(q.h)))o.al++}catch(e){}
     try{for(const a of ZB.list)if(a&&!a.dead&&a.dxS&&!a.dxCap&&inC(pos(a.h)))o.surr++}catch(e){}}
   return o}
-function dxProtN(o){return o.me+o.fam+o.tm+o.civ+o.rok+o.al+o.surr}
-function dxProtTxt(o){const L=[];if(o.me)L.push(`내 자리가 너무 가깝다(${Math.round(o.meD)}m — 원 중심이 ${dxRad()+DX_ME_GAP}m 밖이어야)`);if(o.fam)L.push(`가족 ${o.fam}`);if(o.tm)L.push(`팀원 ${o.tm}`);if(o.civ)L.push(`주민 ${o.civ}`);if(o.rok)L.push(`국군 ${o.rok}`);if(o.al)L.push(`연합 대원 ${o.al}`);if(o.surr)L.push(`투항자 ${o.surr}`);return L.join(' · ')}
+/* v20.85: 주민(어른)은 거부 사유가 아니다 — 두 번 눌러 확정하면 쏠 수 있다(대가가 따른다). 아이 · 아이 손잡은 어른 · 가족 · 팀원 · 호위 중인 사람 · 보호 인물 · 국군 · 연합 · 투항자는 그대로 거부 */
+function dxHard(o){return o.me+o.fam+o.tm+(o.kid|0)+(o.esc|0)+(o.npc|0)+o.rok+o.al+o.surr}
+function dxProtN(o){return dxHard(o)}
+function dxKid(a){try{const h=a&&a.h;return !!(a&&(a.kid||a.mode==='kid'||a.k==='kid'||a.kind==='kid'||a.fam||a.kind==='fam'))||!!(h&&(h.kind==='kid'||h.fam||/^(mc|fc)_/.test(h.key||'')))}catch(e){return true}}
+function dxCivK(a){return !!a&&(a.kind==='ped'||a.kind==='walkp'||a.kind==='crowd'||a.kind==='civ')&&!a.cap&&!a.vip&&!a.guard&&!a.esc}
+function dxProtTxt(o){const L=[];if(o.me)L.push(`내 자리가 너무 가깝다(${Math.round(o.meD)}m — 원 중심이 ${dxRad()+DX_ME_GAP}m 밖이어야)`);if(o.fam)L.push(`가족 ${o.fam}`);if(o.tm)L.push(`팀원 ${o.tm}`);if(o.kid)L.push(`아이 ${o.kid}`);if(o.esc)L.push(`호위 중인 사람 ${o.esc}`);if(o.npc)L.push(`보호 인물 ${o.npc}`);if(o.civ&&!dxHard(o))L.push(`주민 ${o.civ}`);if(o.rok)L.push(`국군 ${o.rok}`);if(o.al)L.push(`연합 대원 ${o.al}`);if(o.surr)L.push(`투항자 ${o.surr}`);return L.join(' · ')}
+/* v20.85 사용자 요청(2026-12-10 22:38): "포격유도드론에 민간인 있어도 포격 가능하게 해 주세요." → 고르기 '쏠 수 있음 · 대가 있음'
+   원 안에 어른 주민만 있으면 원이 노래진다 → [포격 요청] 1번째는 경고 · 6초 안에 [확정]을 한 번 더 → 포격. 원 안의 어른 주민은 휘말려 쓰러진다(아이 · 아이 손잡은 어른 · 가족 · 팀원 · 호위 · 보호 인물 · 국군 · 연합 · 투항자가 있으면 예전처럼 거부)
+   대가: 군 신임 −3/명(최대 −20) · 이웃 신뢰 −2/명(최대 −10) · 사기 −(2+명)(최대 −12) · 기록(G.dxCiv — 경고를 무시하고 쏜 기록 · 다음 업데이트의 군사재판 증거) */
+function dxCivArm(sys,B,g,o){const now=performance.now();if(g.civArm&&now-g.civArm<6000)return true;g.civArm=now;DX.n.civArm=(DX.n.civArm|0)+1;
+  dxMsg(sys,`⚠ 원 안에 주민 ${o.civ}명 — 6초 안에 한 번 더 누르면 포격`,2.6);try{SND.tone(520,.1,'square',.04);SND.tone(520,.1,'square',.04,.16)}catch(e){}try{vib([30,30,30])}catch(e){}
+  try{outNote(`<b>⚠ 원 안에 주민 ${o.civ}명이 있다</b><div>그래도 쏘면 주민이 휘말린다 — 군 신임 · 이웃 신뢰 · 사기가 떨어지고 기록에 남는다. 6초 안에 [확정]을 한 번 더 누르면 포격한다.</div>`,4200)}catch(e){}try{dxBtn(B,sys)}catch(e){}return false}
+function dxCivHit(P,RR){let n=0;const tl=typeof TEAM!=='undefined'?TEAM.list:[];const leads=new Set();for(const a of OUT.npcs||[])if(a&&a.lead)leads.add(a.lead);const fol=OUT.follow||[];
+  for(const a of OUT.npcs||[]){if(!a||a.dead||a.gone||a.surr||!a.h||a.h.dead||!a.h.root.parent||a.h.root.visible===false||tl.includes(a))continue;if(!dxCivK(a)||dxKid(a)||a.lead||leads.has(a)||fol.includes(a))continue;let host=null;try{host=gunHostile({a,kind:a.kind})}catch(e){}if(host)continue;
+    const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>RR-.3)continue;a.dead=1;a.lying=1;a.dxCiv=1;try{humanDie(a.h,{x:(q.x-P.x)/(d||1),z:(q.z-P.z)/(d||1)})}catch(e){}n++}
+  if(n)DX.n.civHit=(DX.n.civHit|0)+n;return n}
+function dxCivS(){if(!G)return null;let C=G.dxCiv;if(!C||typeof C!=='object'||C.v!==1)C=G.dxCiv={v:1,n:0,shots:0,log:[]};return C}
+function dxCivCost(bar){const n=bar.civHit|0;const C=dxCivS();if(C){C.shots++;C.n+=n;C.log.push({turn:G.turn|0,n,saw:bar.civN|0,warn:1,x:Math.round(bar.x),z:Math.round(bar.z)});if(C.log.length>20)C.log.shift()}
+  if(!n){try{rvlAdd(-1,'주민 경고를 무시한 포격')}catch(e){}try{outNote('<b>🎗 주민은 피했다</b><div>포격 직전에 원 밖으로 달아났다. 그래도 경고를 무시하고 쏜 일은 기록에 남는다(군 신임 −1).</div>',3600)}catch(e){}return}
+  const tr=Math.min(20,3*n),tu=Math.min(10,2*n),mo=Math.min(12,2+n);FX=[];try{trust(-tu)}catch(e){}try{mor(-mo)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}let real=0;try{real=rvlAdd(-tr,`포격에 주민 ${n}명이 휘말림`)}catch(e){}
+  try{outNote(`<b>🎗 주민 ${n}명이 포격에 휘말렸다</b><div>군 신임 ${real?real:-tr} · 이웃 신뢰 −${tu} · 사기 −${mo}. 이 일은 기록에 남는다.</div>`,5600)}catch(e){}try{SND.tone(196,.5,'sine',.05)}catch(e){}}
 function dxReq(sys,B){const g=B.gd;if(!g||B.end||(B.t|0)<1)return false;if(g.req){dxMsg(sys,'이미 요청했다 — 탄착을 기다린다',1.2);return false}
-  const R=dxRad(),N=dxCnt(),RR=dxBlast(),SPAN=dxSpn();const o=dxProt(sys,g.x,g.z,R);if(dxProtN(o)>0){DX.n.deny++;g.bad=1;g.pr=o;dxMsg(sys,'🚫 포격 거부 — '+dxProtTxt(o),2.4);try{SND.tone(330,.12,'square',.04);SND.tone(260,.18,'square',.04,.14)}catch(e){}try{outNote(`<b>📡 포병: 사격 불가</b><div>원 안에 ${dxProtTxt(o)}. 원을 옮겨 다시 요청한다(원이 주황색일 때).</div>`,3200)}catch(e){}return false}
-  g.req=1;DX.n.req++;/* B.bombs는 포격이 끝날 때 0 — 그때까지 기체가 남아 지켜본다(105·197: 다 쓰면 1.8초 뒤 복귀) */const sc=FX3.scene||dxSc(sys);const bar={sys,sc,x:g.x,z:g.z,y:g.y||0,t:0,shots:[],ring:g.ring,disc:g.disc,dot:g.dot,kills:{en:0,zb:0,veh:0,tk:0},cd:-1,B,R,N,rr:RR,prec:DX.prec?1:0};if(DX.prec){DX.prec=0;DX.n.prec=(DX.n.prec|0)+1}
+  const R=dxRad(),N=dxCnt(),RR=dxBlast(),SPAN=dxSpn();const o=dxProt(sys,g.x,g.z,R);let civN=0;if(!dxHard(o)&&o.civ>0){if(!dxCivArm(sys,B,g,o))return false;civN=o.civ}if(dxHard(o)>0){DX.n.deny++;g.bad=1;g.pr=o;dxMsg(sys,'🚫 포격 거부 — '+dxProtTxt(o),2.4);try{SND.tone(330,.12,'square',.04);SND.tone(260,.18,'square',.04,.14)}catch(e){}try{outNote(`<b>📡 포병: 사격 불가</b><div>원 안에 ${dxProtTxt(o)}. 원을 옮겨 다시 요청한다(원이 주황색일 때).</div>`,3200)}catch(e){}return false}
+  g.req=1;DX.n.req++;/* B.bombs는 포격이 끝날 때 0 — 그때까지 기체가 남아 지켜본다(105·197: 다 쓰면 1.8초 뒤 복귀) */const sc=FX3.scene||dxSc(sys);const bar={sys,sc,x:g.x,z:g.z,y:g.y||0,t:0,shots:[],ring:g.ring,disc:g.disc,dot:g.dot,kills:{en:0,zb:0,veh:0,tk:0},cd:-1,B,R,N,rr:RR,prec:DX.prec?1:0,civ:civN?1:0,civN,civHit:0};g.civArm=0;if(DX.prec){DX.prec=0;DX.n.prec=(DX.n.prec|0)+1}
   /* 탄착점: 해바라기 배치(원 안을 고르게 — 어느 자리든 9m 안에 한 발은 떨어진다) + 흔들림 · 떨어지는 순서는 섞는다 */const pts=[];const ga=Math.PI*(3-Math.sqrt(5)),a0=Math.random()*6.283;for(let i=0;i<N;i++){const rr=R*.9*Math.sqrt((i+.5)/N),a=a0+i*ga;pts.push({x:g.x+Math.cos(a)*rr+(Math.random()-.5)*1.6,z:g.z+Math.sin(a)*rr+(Math.random()-.5)*1.6})}
   for(let i=pts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pts[i];pts[i]=pts[j];pts[j]=t}
   for(let i=0;i<N;i++)bar.shots.push({at:DX_RK_DELAY+i*(SPAN/(N-1))+(Math.random()-.5)*.08,x:pts[i].x,z:pts[i].z,go:0,hit:0})
@@ -47160,6 +47188,7 @@ function dxRocketHit(bar,s){const RR=bar.rr||DX_RK_R;const sys=bar.sys;const P=n
     const v0=window.vib;if(DX.n.rk%4)window.vib=function(){};DX.safe=1;try{gunBoom(P,RR,8,{n:'다연장 로켓',rocket:1})}catch(e){dxErr(e)}finally{DX.safe=0;window.vib=v0}
     let k=pre.filter(t=>t.a&&(t.a.dead||t.a.hp<=0||t.h.dead)).length;
     /* 맞는 판(hits)이 꺼진 먼 인물도 — 폭발 반경 안의 적대는 쓰러진다 */try{for(const a of OUT.npcs||[]){if(!a||a.dead||a.surr||a.gone||!a.h||a.h.dead||!a.h.root.parent)continue;const q=a.h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)>RR-.3)continue;let host=null;try{host=gunHostile({a,kind:a.kind})}catch(e){}if(!host)continue;try{a.hp=0;gunKill({a,h:a.h,kind:a.kind,part:'body'},host,null,false);k++}catch(e){dxErr(e)}}}catch(e){dxErr(e)}
+    if(bar.civ)try{bar.civHit+=dxCivHit(P,RR)}catch(e){dxErr(e)}
     bar.kills.en+=k;bar.kills.veh+=V.filter(v=>v.dead).length;DX.n.rkKill+=k}
   else{try{FX3.explode(new T.Vector3(P.x,.6,P.z),{r:4.2,kind:'he'})}catch(e){}try{SND.boom(true,.75);sv3Shake(.35);if(DX.n.rk%4===0)vib([40,20,60])}catch(e){}let n=0;
     try{for(const a of zbLive()){if(a.dxS)continue;const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>RR)continue;const inner=d<RR*.65;a.hp-=inner?(a.boss?26:a.armor?9:99):(a.boss?7:3.5);if(a.hp<=0){zbKill(a,'me',false,null,'rk');n++}else a.stag=Math.max(a.stag||0,.5)}}catch(e){dxErr(e)}
@@ -47170,7 +47199,8 @@ function dxBarStep(bar,dt){bar.t+=dt;if(!bar.sc||(FX3.scene&&FX3.scene!==bar.sc)
   const left=Math.ceil(DX_RK_DELAY-bar.t);if(left>0&&left!==bar.cd){bar.cd=left;dxMsg(bar.sys,`🚀 탄착 ${left}초`,1)}
   for(const s of bar.shots){if(!s.go&&bar.t>=s.at-DX_RK_FLY){s.go=1;try{dxRocketFx(bar,s)}catch(e){dxErr(e)}if(s===bar.shots[0])try{SND.tone(520,1.2,'sine',.022,0,180)}catch(e){}}if(!s.hit&&bar.t>=s.at){s.hit=1;try{dxRocketHit(bar,s)}catch(e){dxErr(e)}}}
   const last=bar.shots[bar.shots.length-1];if(last.hit&&bar.t>last.at+1.2&&!bar.sum){bar.sum=1;const K=bar.kills;const L=[];if(K.en)L.push(`적 ${K.en}`);if(K.zb)L.push(`감염체 · 적병 ${K.zb}`);if(K.veh)L.push(`차량 ${K.veh}`);if(K.tk)L.push(`전차 ${K.tk}`);
-    dxMsg(bar.sys,'🚀 포격 끝 — '+(L.join(' · ')||'맞은 적 없음'),2.4);try{outNote(`<b>🚀 포격 끝 — ${bar.prec?'🗼 정밀 유도 · ':''}다연장 로켓 ${bar.N||DX_RK_N}발</b><div>${L.length?L.join(' · ')+' 무력화.':'원 안에 적이 없었다.'}</div>`,3200)}catch(e){}
+    dxMsg(bar.sys,'🚀 포격 끝 — '+(L.join(' · ')||'맞은 적 없음')+(bar.civHit?` · 🎗 주민 ${bar.civHit}명 휘말림`:''),2.8);try{outNote(`<b>🚀 포격 끝 — ${bar.prec?'🗼 정밀 유도 · ':''}다연장 로켓 ${bar.N||DX_RK_N}발</b><div>${L.length?L.join(' · ')+' 무력화.':'원 안에 적이 없었다.'}</div>`,3200)}catch(e){}
+    if(bar.civ)try{dxCivCost(bar)}catch(e){dxErr(e)}
     if(K.en+K.zb+K.tk+K.veh>=3)try{if(typeof imOn==='function'&&imOn())imBanner('🚀',`국군 다연장 포격 — ${K.en+K.zb+K.tk+K.veh}`,'',K.en+K.zb>=6?'big':'')}catch(e){}}
   if(bar.sum&&bar.B&&bar.B.pay==='guide'&&bar.B.bombs>0){bar.B.bombs=0}if(bar.sum&&bar.t>last.at+3){bar.done=1}}
 function dxBarEnd(bar){for(const m of [bar.ring,bar.disc,bar.dot]){if(!m)continue;try{m.removeFromParent();m.geometry.dispose();m.material.dispose()}catch(e){}}}
@@ -47183,8 +47213,8 @@ for(const fn of ['gunCivShot','gunArrest','tmHurt']){(function(){const b=window[
 function dxStep(dt){
   for(const [sys,B] of [['dfr',typeof DFR!=='undefined'?DFR.B:null],['adr',typeof ADR!=='undefined'?ADR.B:null]]){if(!B||!B.gd||B.gd.own)continue;const g=B.gd;const P=dxAimPt(sys,B);g.x=P.x;g.z=P.z;g.y=P.y||0;
     g.ring.position.set(g.x,g.y+.12,g.z);g.disc.position.set(g.x,g.y+.1,g.z);g.dot.position.set(g.x,g.y+.13,g.z);/* v20.84: 🗼 정밀 유도가 켜지거나 꺼지면 원 크기를 다시 만든다 */if(!g.own&&g.R!==dxRad()){try{const R=dxRad();g.ring.geometry.dispose();g.ring.geometry=new T.RingGeometry(R-1.6,R,96);g.disc.geometry.dispose();g.disc.geometry=new T.CircleGeometry(R-1.6,64);g.R=R;g.chkT=0}catch(e){dxErr(e)}}
-    g.chkT-=dt;if(g.chkT<=0){g.chkT=.35;g.pr=dxProt(sys,g.x,g.z,g.R||dxRad());g.bad=dxProtN(g.pr)>0?1:0;const col=g.bad?'#ff3b30':'#ff9f1a';g.ring.material.color.set(col);g.disc.material.color.set(col)}
-    g.ring.material.opacity=.6+Math.sin((B.t||0)*5)*.18;if(B.pay==='guide')dxBtn(B,sys)}
+    g.chkT-=dt;if(g.chkT<=0){g.chkT=.35;g.pr=dxProt(sys,g.x,g.z,g.R||dxRad());g.bad=dxProtN(g.pr)>0?1:0;g.civ=!g.bad&&g.pr.civ>0?g.pr.civ:0;if(!g.civ)g.civArm=0;const col=g.bad?'#ff3b30':g.civ?'#ffd23a':'#ff9f1a';g.ring.material.color.set(col);g.disc.material.color.set(col)}
+    g.ring.material.opacity=(g.civ?.84:.6)+Math.sin((B.t||0)*5)*(g.civ?.12:.18);if(B.pay==='guide')dxBtn(B,sys)}
   if(DX.gas.length){DX.gas=DX.gas.filter(C=>{C.t+=dt;if(C.t>DX_GAS_T||(FX3.scene&&C.sc&&FX3.scene!==C.sc))return false;C.tick-=dt;if(C.tick<=0){C.tick=.25;try{dxGasTick(C)}catch(e){dxErr(e)}}return true})}
   if(DX.pin.length){DX.pin=DX.pin.filter(a=>{if(!a||a.cap||a.gone||a.dead||!a.h||a.h.dead||!a.h.root.parent)return false;const S=a.dxS;if(!S)return false;const p=a.h.root.position;p.x=S.x;p.z=S.z;if(a.h.pose!=='kneel')try{a.h.setPose('kneel')}catch(e){}return true})}
   if(DX.pinZ.length){DX.pinZ=DX.pinZ.filter(a=>{if(!a||a.dead||a.dxCap||!a.h)return false;const S=a.dxS;S.t+=dt;const p=a.h.root.position;p.x=S.x;p.z=S.z;a.sp=0;if(a.h.pose!=='kneel')try{a.h.setPose('kneel')}catch(e){}if(S.t>3){dxZoneTake(a);return false}return true})}
@@ -47195,7 +47225,7 @@ for(const fn of ['outStep','anxStep']){(function(){const b=window[fn];if(typeof 
 /* 시내로 돌아가거나 장면이 바뀌면 남은 원 · 구름 표시는 버린다 */
 (function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{for(const bar of DX.bar)dxBarEnd(bar);DX.bar=[];DX.gas=[];DX.pin=[];DX.pinZ=[]}catch(e){}return b.apply(this,arguments)}})();
 
-if(typeof HELP84!=='undefined')HELP84.push(['🛸 드론 역할 · 🧪 가스 · 🚀 포격 유도(v20.74)','🛰 정찰 드론은 보기 · 표시 · 🔫 기관총 · 🔥 네이팜(투하탄은 뺐다). 💣 폭탄 드론은 대형 투하탄 4발 — 반경 1.5배, 차량 · 전차도 부순다(🔥 6발은 그대로 · 9m 안에 떨어뜨리면 나도 다친다). 🧪 가스 살포 드론(공방 · 부품 6): 가상의 진압 가스통 3개 — 반경 7m 구름이 18초 남는다. 감염체는 쓰러지고(거대 감염체는 버티며 깎인다), 적은 무기를 놓고 무릎을 꿇는다 — 시내에선 다가가 🔗 묶으면 생포, 권역에선 3초 뒤 수비대가 데려간다. 우리 편 · 주민에게는 효과 없음. 🚀 포격 유도 드론(공방 · 부품 8): 내려다보는 화면 가운데 반경 48m 원(v20.83 — 예전의 3배)을 적 위에 두고 [포격 요청] → 1.5초 뒤 국군 다연장 로켓 48발이 2초 동안 원 안에 떨어진다(한 발 반경 9m · 나는 원 중심에서 55m 밖). 원 안에 나 · 가족 · 팀원 · 주민 · 국군 · 연합 대원 · 투항자가 있으면 원이 붉어지고 요청이 거부된다. 시내 · 탕정역 권역 모두. 가상의 장비다.']);
+if(typeof HELP84!=='undefined')HELP84.push(['🛸 드론 역할 · 🧪 가스 · 🚀 포격 유도(v20.74)','🛰 정찰 드론은 보기 · 표시 · 🔫 기관총 · 🔥 네이팜(투하탄은 뺐다). 💣 폭탄 드론은 대형 투하탄 4발 — 반경 1.5배, 차량 · 전차도 부순다(🔥 6발은 그대로 · 9m 안에 떨어뜨리면 나도 다친다). 🧪 가스 살포 드론(공방 · 부품 6): 가상의 진압 가스통 3개 — 반경 7m 구름이 18초 남는다. 감염체는 쓰러지고(거대 감염체는 버티며 깎인다), 적은 무기를 놓고 무릎을 꿇는다 — 시내에선 다가가 🔗 묶으면 생포, 권역에선 3초 뒤 수비대가 데려간다. 우리 편 · 주민에게는 효과 없음. 🚀 포격 유도 드론(공방 · 부품 8): 내려다보는 화면 가운데 반경 48m 원(v20.83 — 예전의 3배)을 적 위에 두고 [포격 요청] → 1.5초 뒤 국군 다연장 로켓 48발이 2초 동안 원 안에 떨어진다(한 발 반경 9m · 나는 원 중심에서 55m 밖). 원 안에 아이 · 가족 · 팀원 · 국군 · 연합 대원 · 투항자가 있거나 내가 너무 가까우면 원이 붉어지고 요청이 거부된다. 어른 주민만 있으면 원이 노래진다 — 6초 안에 한 번 더 눌러 확정하면 쏠 수 있지만, 휘말린 주민만큼 군 신임 · 이웃 신뢰 · 사기가 떨어지고 기록에 남는다(v20.85). 시내 · 탕정역 권역 모두. 가상의 장비다.']);
 
 /* ===================== 297 · v20.75 📺 아산역 섬멸 생중계 — 위임한 '🚩 아산역 섬멸' 작전 영상을 실제 아산역 권역 무대로 · 대규모 · 예측 못 할 사건 · 움직이는 카메라 ===================== */
 /* 사용자 요청(2026-12-08 23:20): "Cctv 영상이 너무 지루해요." → 고른 답: B 아산역 실전 무대 · 드론 먼저 → 영상 다음
@@ -48984,6 +49014,126 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['🎖 특수임무대 12팀(v20.
 function smuDvBtn(){try{const ov=document.getElementById('dfrOv');const B=typeof DFR!=='undefined'?DFR.B:null;let b=ov?ov.querySelector('.smu-dvb'):null;const t=SMU_ID.act;const show=!!(ov&&B&&B.pay==='guide'&&smuOn()&&!smuWhy(t));
   if(!show){if(b)b.remove();return}if(!b){b=document.createElement('button');b.className='smu-dvb';b.dataset.smu='call';b.dataset.id='act';b.innerHTML='🗼 등대 정밀<small>원 16m · 24발</small>';ov.appendChild(b)}}catch(e){smuErr(e)}}
 (function(){const b=window.dfrStep;if(typeof b!=='function')return;window.dfrStep=function(){const r=b.apply(this,arguments);try{SMU.dvT=(SMU.dvT||0)-1;if(SMU.dvT<=0){SMU.dvT=8;smuDvBtn()}}catch(e){smuErr(e)}return r}})();
+
+/* ===================== 306 · v20.85 ⚖ 긴장 모드 — 회복에 대가 · 친위대 전사 가능 · 친위대 제압형 · 적 위협 지수 · 작전 점수 · 적이 배운다 ===================== */
+/* 사용자 요청(2026-12-10 22:37): "스토리 세계관을 더욱 탄탄하게 해 주시고 제 친위대들이 너무 강해서 재미가없네요 긴장감도없고..ㅎㅎ 밸런스가 넘 붕괴라 좋은방법 추천 좀여"
+   + 22:38 "포격유도드론에 민간인 있어도 포격 가능하게 해 주세요." → 원인 넷(회복이 공짜 · 화력 겹치기 · 적이 안 자람 · 잃을 게 없음) · 추천 '긴장 모드'
+   → 고르기(22:4x): 긴장 모드 전체 · 친위대 전사 가능 · 포격은 쏠 수 있음 · 대가 있음 · 순서 밸런스 → 금성 파일 → 특수임무대 2차
+   ■ 회복에 대가(253 자동 간호 감싸기): 치료마다 의약품 1개 · 걸리는 시간 중상 ×3(4 → 12초 — 그동안 응급 대원도 무릎 꿇고 노출) · 부상 ×2 · 내 치료 ×2
+       · 의약품이 없으면 '압박만': 중상은 피가 멎지 않고 골든타임만 +30초(두 번까지) · 부상 · 나는 조금만(부상 60 · 나 +8)
+   ■ 골든타임 60초(체력 역할 80초): 그 안에 의약품으로 처치하거나 후송하지 못하면 전사 → 추모 · 빈자리
+   ■ 친위대 제압형: 명중 ×0.6(권역 ×0.62) · 팀원이 쏜 적은 2.5초 '눌림'(쏘기 45% 건너뜀 · 나를 맞힐 확률 ×0.6) · 적이 팀원을 노리는 틈 5 → 2.2초 · 확률 ×1.4 · 피해 ×1.25
+       · 권역에서 크게 물리면 넷 중 하나는 중상(예전엔 늘 뒤로 빠졌다)
+   ■ 위협 지수(전력 → 0~4단계): 살아 있는 팀원 수 + 평균 레벨 ÷ 5 + 오늘 쓴 화력 지원(최대 3) + 계급(소령 이상 +1)
+       · 시내 교전: 적 수 +15%/단계 · 2단계부터 늘어난 적 가운데 명사수 · 4단계는 조장도 · 교전 시작 알림 '⚠ 위협 n단계' / 권역 파 크기 +12%/단계
+   ■ 작전 점수(하루 10점 · 교전에서 이기면 +1): 💣 폭탄 드론 2 · 🧪 가스 2 · 🚀 포격 유도 4 · 💥 자폭 드론 1 · 🎖 특수임무대 3 · 🛰 정찰 0 — 모자라면 띄우지 않는다(드론 고르기 · 🎖 고르기에 남은 점수)
+   ■ 적이 배운다(오늘 쓴 만큼 · 그날 교전): 화력 드론 3번 넘게 → 교전 40%에 📡 전파 방해(45초 동안 드론을 못 띄운다) · 포격 2번 넘게 → 적이 흩어져 온다(더 먼 곳에서)
+       · 특수임무대 2번 넘게 → 명사수가 섞인다 — 알림으로 까닭을 알려 준다(황혼회가 새벽별의 전술을 배운다)
+   지킨 선: 가족 · 아이는 다치지 않는다(전사는 친위대 팀원만) · 끄기 설정 '⚖ 긴장 모드'(끄면 예전 그대로) · 자동 점검은 __tnsTest */
+const TNS={err:0,on:false,onT:-1e9,n:{med:0,press:0,noMed:0,golden:0,sup:0,supSkip:0,zbCrit:0,lv:[0,0,0,0,0],extra:0,spend:0,deny:0,jam:0,jamDeny:0,spread:0,mark:0,win:0}};
+const TNS_OPS=10,TNS_COST={bomb:2,gas:2,guide:4,fpv:1,smu:3},TNS_K={tmAcc:.6,zbAcc:.62,tmHitP:1.4,tmHitCd:.44,tmDmg:1.25,supAcc:.6};
+function tnsErr(e){if(TNS.err<6){TNS.err++;try{console.error('[306]',e)}catch(x){}}}
+function tnsOn(){const t=performance.now();if(t-TNS.onT<1000)return TNS.on;TNS.onT=t;let v=false;try{v=!(navigator.webdriver&&!window.__tnsTest)&&store.get('sg.tns',true)!==false}catch(e){v=false}return TNS.on=v}
+function tnsK(k){return tnsOn()&&TNS_K[k]!=null?TNS_K[k]:1}
+function tnsDay(){try{return Math.floor((G.turn|0)/4)}catch(e){return 0}}
+function tnsS(){if(!G)return null;let S=G.tns;if(!S||typeof S!=='object'||S.v!==1)S=G.tns={v:1,day:-1,ops:TNS_OPS,use:{dr:0,rk:0,smu:0},civ:0,civLog:[],jamU:0};const d=tnsDay();if(S.day!==d){S.day=d;S.ops=TNS_OPS;S.use={dr:0,rk:0,smu:0}}return S}
+/* ---------- 친위대 제압 ---------- */
+function tnsSup(a){try{if(!tnsOn()||!a||a.dead)return;a.supU=(typeof IS!=='undefined'?IS.t:0)+2.5;TNS.n.sup++}catch(e){}}
+function tnsSupSkip(a){try{if(!tnsOn()||!a||!((a.supU||0)>IS.t))return false;if(Math.random()<.45){TNS.n.supSkip++;return true}}catch(e){}return false}
+/* 권역: 크게 물리면 넷 중 하나는 중상(골든타임) */
+function tnsZbCrit(m,a){try{if(!tnsOn()||!m||!m.d||m.d.st==='crit'||m.d.st==='kia')return false;if(Math.random()>=.25)return false;const d=m.d;d.st='crit';d.hp=8;m.bleed=d.role==='체력'?80:60;m.why='감염체에 물렸다';try{tmLie(m,true)}catch(e){}try{tmTag(m);tmUI()}catch(e){}
+  try{bubSay(m.h,'윽… 물렸어요…',2.6,'vic')}catch(e){}try{outNote(`<b>🩸 ${clean(d.nm,12)} 씨 — 중상</b><div>감염체에 깊이 물렸다. 골든타임 ${Math.round(m.bleed)}초 — 응급 대원과 의약품이 필요하다.</div>`,3600)}catch(e){}TNS.n.zbCrit++;return true}catch(e){tnsErr(e);return false}}
+/* ---------- 골든타임 60초 ---------- */
+(function(){const b=window.tmHurt;if(typeof b!=='function')return;window.tmHurt=function(m){const was=m&&m.d&&m.d.st;const r=b.apply(this,arguments);try{if(tnsOn()&&m&&m.d&&m.d.st==='crit'&&was!=='crit'&&m.bleed!=null){const g=m.d.role==='체력'?80:60;if(m.bleed>g){m.bleed=g;TNS.n.golden++}}}catch(e){tnsErr(e)}return r}})();
+/* ---------- 회복에 대가(253) ---------- */
+(function(){const b=window.acrPatients;if(typeof b!=='function')return;window.acrPatients=function(){const L=b.apply(this,arguments);try{if(tnsOn()&&Array.isArray(L))for(const p of L){p.need*=p.k==='crit'?3:p.k==='hurt'?2:p.k==='me'?2:p.k==='bleed'?1.3:1}}catch(e){tnsErr(e)}return L}})();
+function tnsMeds(){try{return (G.res&&G.res.meds)|0}catch(e){return 0}}
+(function(){const b=window.acrDone;if(typeof b!=='function')return;window.acrDone=function(J){try{if(tnsOn()&&J&&J.k!=='bleed'){if(tnsMeds()>0){G.res.meds=Math.max(0,tnsMeds()-1);TNS.n.med++;try{toast(`⛑ 의약품 1개 사용 — 남은 ${tnsMeds()}개`)}catch(e){}}
+      else{TNS.n.noMed++;const m=J.m,w=J.who;const t=J.k==='self'?m:w;
+        if(J.k==='crit'&&t&&t.d){t.tnsPress=(t.tnsPress|0)+1;if(t.tnsPress<=2&&t.bleed!=null){t.bleed+=30;TNS.n.press++;try{bubSay(m.h,'약이 없어요 — 누르고만 있을게요!',2.4,'')}catch(e){}try{outNote(`<b>🩸 의약품이 없다 — 압박만</b><div>${clean(m.d.nm,12)} 씨가 상처를 눌러 피를 늦췄다. 골든타임 +30초(남은 ${Math.round(t.bleed)}초). 의약품을 구하거나 후송해야 살린다.</div>`,4200)}catch(e){}}
+          else{try{outNote(`<b>🩸 더는 압박으로 버틸 수 없다</b><div>${clean(t.d.nm,12)} 씨에게 의약품 또는 후송이 필요하다 — 다가가거나 팀(👥)에서 응급 처치 · 업어서 후송.</div>`,4200)}catch(e){}}try{acrRelease(J,'done')}catch(e){}if(t)t.acrNo=performance.now();return}
+        if(J.k==='me'){try{const me=M('me');if(me&&me.hp<50){FX=[];heal('me',Math.min(8,50-me.hp));try{OUT.fx.push(...FX);outStat()}catch(e){}}}catch(e){}ACR.tnsMeT=performance.now();try{bubSay(m.h,'약이 없어요 — 붕대만 감았어요.',2.2,'')}catch(e){}try{toast('⛑ 의약품이 없다 — 붕대만(체력 50까지)',1800)}catch(e){}try{acrRelease(J,'done');m.acrCd=6}catch(e){}return}
+        if(t&&t.d){t.d.st='ok';t.d.hp=Math.max(t.d.hp,60);try{tmTag(t);tmUI()}catch(e){}try{bubSay(m.h,'약이 없어요 — 일단 붕대만.',2.2,'')}catch(e){}try{acrRelease(J,'done');m.acrCd=3}catch(e){}return}}}}catch(e){tnsErr(e)}return b.apply(this,arguments)}})();
+/* 압박만 받은 중상자는 10초 동안 다시 부르지 않는다(무한 반복 방지) */
+(function(){const b=window.acrPatients;if(typeof b!=='function')return;window.acrPatients=function(){const L=b.apply(this,arguments);try{if(tnsOn()&&Array.isArray(L)&&tnsMeds()<=0){const now=performance.now();let me=null;try{me=M('me')}catch(e){}return L.filter(p=>!(p.k==='crit'&&p.who&&p.who.acrNo&&now-p.who.acrNo<10000)&&!(p.k==='me'&&((me&&me.hp>=50)||(ACR.tnsMeT&&now-ACR.tnsMeT<8000))))}}catch(e){tnsErr(e)}return L}})();
+/* ---------- 위협 지수 ---------- */
+function tnsPower(){let n=0,lv=0;try{const L=tmLive().filter(m=>m.d&&(m.d.st==='ok'||m.d.st==='hurt'));n=L.length;for(const m of L){let v=1;try{v=typeof tlvLv==='function'?tlvLv(m.d):((m.d.lv|0)||1)}catch(e){}lv+=v}lv=n?lv/n:0}catch(e){}const S=tnsS();const sup=S?Math.min(3,(S.use.dr+S.use.rk+S.use.smu)*.5):0;let rk=0;try{rk=typeof agwRankNow==='function'?agwRankNow()|0:0}catch(e){}
+  return n+Math.min(3,lv/8)+sup+(rk>=6?2:rk>=3?1:0)}
+function tnsLv(){const p=tnsPower();return p<3?0:p<5?1:p<7?2:p<9?3:4}
+(function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){try{if(tnsOn()&&o&&Array.isArray(o.waves)&&!o.tnsDone){o=Object.assign({},o);o.tnsDone=1;const L=tnsLv();TNS.n.lv[L]++;const S=tnsS();const W=o.waves.map(w=>Array.isArray(w)?w.slice():w);let tot=0;for(const w of W)if(Array.isArray(w))tot+=w.length;tot+=(o.agents&&o.agents.length)|0;
+      const add=Math.round(Math.max(tot,3)*.15*L);const ex=[];for(let i=0;i<add;i++)ex.push(L>=2&&i%3===1?'mark':L>=4&&i%4===3?'lead':'gun');const why=[];
+      if(S&&S.use.smu>=2){ex.push('mark');TNS.n.mark++;why.push('명사수 합류')}if(ex.length){let wi=W.length>1?1:0;if(!Array.isArray(W[wi]))W[wi]=[];W[wi]=W[wi].concat(ex);TNS.n.extra+=ex.length}
+      if(S&&S.use.rk>=2){o.dmin=(o.dmin||34)+6;o.dmax=(o.dmax||62)+10;TNS.n.spread++;why.push('흩어져 접근')}
+      if(S&&S.use.dr>=3&&Math.random()<.4){S.jamU=Date.now()+45000;TNS.n.jam++;why.push('📡 전파 방해(45초)')}
+      o.waves=W;if(L>0||why.length){const intro=o.intro||`<b>${o.ico||'⚔'} ${o.nm||'교전'}</b>`;o.intro=intro+`<div class="tns-intro">⚠ 위협 ${L}단계${ex.length?` · 적 +${ex.length}`:''}${why.length?` — 황혼회가 새벽별 전술을 배웠다: ${why.join(' · ')}`:''}</div>`}o.tnsLv=L}}catch(e){tnsErr(e)}return b.call(this,o)}})();
+(function(){const b=window.zdWaveStart;if(typeof b!=='function')return;window.zdWaveStart=function(){const r=b.apply(this,arguments);try{if(tnsOn()){const D=ZB.D;const L=tnsLv();if(D&&L>0){const n0=D.left|0;D.left=Math.round(n0*(1+.12*L));TNS.n.extra+=D.left-n0;TNS.n.lv[L]++;try{toast(`⚠ 위협 ${L}단계 — 감염체 +${D.left-n0}`,2200)}catch(e){}}}}catch(e){tnsErr(e)}return r}})();
+/* ---------- 작전 점수 ---------- */
+function tnsOpsLeft(){const S=tnsS();return S?S.ops:TNS_OPS}
+function tnsCost(kind){return TNS_COST[kind]||0}
+function tnsJam(){const S=tnsS();return !!(S&&S.jamU>Date.now())}
+function tnsGate(kind,quiet){if(!tnsOn())return true;const c=tnsCost(kind);if(c>0&&tnsJam()&&kind!=='smu'){TNS.n.jamDeny++;if(!quiet){try{toast('📡 전파 방해 — 지금은 드론을 띄울 수 없다')}catch(e){}try{outNote('<b>📡 전파 방해</b><div>황혼회가 새벽별의 드론 전술을 배웠다 — 전파 방해 장비 때문에 잠시 드론을 못 띄운다.</div>',3600)}catch(e){}}return false}
+  if(c>tnsOpsLeft()){TNS.n.deny++;if(!quiet){try{toast(`⚡ 작전 점수 부족 — ${c}점 필요 · 남은 ${tnsOpsLeft()}점`)}catch(e){}try{outNote(`<b>⚡ 작전 점수 부족</b><div>${({bomb:'💣 폭탄 드론',gas:'🧪 가스 드론',guide:'🚀 포격 유도',fpv:'💥 자폭 드론',smu:'🎖 특수임무대'})[kind]||'화력 지원'} ${c}점 · 남은 ${tnsOpsLeft()}점. 날이 바뀌면 10점 · 교전에서 이기면 +1.</div>`,3600)}catch(e){}}return false}return true}
+function tnsSpend(kind){if(!tnsOn())return;const c=tnsCost(kind);if(c<=0)return;const S=tnsS();if(!S)return;S.ops=Math.max(0,S.ops-c);TNS.n.spend+=c;if(kind==='guide')S.use.rk++;else if(kind==='smu')S.use.smu++;else S.use.dr++;try{toast(`⚡ 작전 점수 −${c} — 남은 ${S.ops}/${TNS_OPS}`)}catch(e){}}
+function tnsKind(type){return type==='bomb'?'bomb':type==='gas'?'gas':type==='guide'?'guide':type==='fpv'?'fpv':null}
+(function(){const b=window.dfrStart;if(typeof b!=='function')return;window.dfrStart=function(type){const k=type==='fpv'?null:tnsKind(type);if(k&&!tnsGate(k))return false;const r=b.apply(this,arguments);try{if(k&&r!==false&&typeof DFR!=='undefined'&&DFR.B)tnsSpend(k)}catch(e){tnsErr(e)}return r}})();
+(function(){const b=window.dfkStart;if(typeof b!=='function')return;window.dfkStart=function(){if(!tnsGate('fpv'))return false;const r=b.apply(this,arguments);try{if(r!==false&&typeof DFR!=='undefined'&&DFR.B)tnsSpend('fpv')}catch(e){tnsErr(e)}return r}})();
+(function(){const b=window.adrStart;if(typeof b!=='function')return;window.adrStart=function(type){const k=tnsKind(type);if(k&&!tnsGate(k))return false;const r=b.apply(this,arguments);try{if(k&&r!==false&&typeof ADR!=='undefined'&&ADR.B)tnsSpend(k)}catch(e){tnsErr(e)}return r}})();
+/* 🎖 특수임무대(305): 하루 3번 대신 작전 점수 3점 */
+(function(){const b=window.smuWhy;if(typeof b!=='function')return;window.smuWhy=function(t){let w=b.apply(this,arguments);try{if(tnsOn()&&t&&t.cv){if(/오늘 \d+번 다 씀/.test(w||'')&&typeof smuS==='function'){const S=smuS();const n=S.dayN;S.dayN=0;try{w=b.apply(this,arguments)}finally{S.dayN=n}}if(!w&&tnsOpsLeft()<TNS_COST.smu)w=`작전 점수 부족(3점 · 남은 ${tnsOpsLeft()})`}}catch(e){tnsErr(e)}return w}})();
+(function(){const b=window.smuCall;if(typeof b!=='function')return;window.smuCall=function(id){const r=b.apply(this,arguments);try{if(r&&tnsOn())tnsSpend('smu')}catch(e){tnsErr(e)}return r}})();
+/* 이기면 +1 */
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const on=typeof IS!=='undefined'&&IS.on;const r=b.apply(this,arguments);try{if(on&&tnsOn()&&(why==='win'||why==='fled')){const S=tnsS();if(S&&S.ops<TNS_OPS){S.ops++;TNS.n.win++;try{toast(`⚡ 작전 점수 +1 — ${S.ops}/${TNS_OPS}`)}catch(e){}}}}catch(e){tnsErr(e)}return r}})();
+/* 고르기 창에 남은 점수 */
+function tnsOpsHtml(){return `<div class="tns-ops">⚡ 작전 점수 <b>${tnsOpsLeft()}/${TNS_OPS}</b> · 💣2 · 🧪2 · 🚀4 · 💥1 · 🎖3 · 🛰0${tnsJam()?' · <span class="tns-jam">📡 전파 방해 중</span>':''}</div>`}
+for(const fn of ['dfrPick','adrPick','smuPick']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);try{if(tnsOn()){const el=document.getElementById(fn==='smuPick'?'smuPick':fn==='adrPick'?'adrPick':'dfrPick');if(el&&!el.querySelector('.tns-ops')){const d=document.createElement('div');d.innerHTML=tnsOpsHtml();const n=d.firstChild;const at=el.querySelector('.smu-grid')||el.children[1]||null;el.insertBefore(n,at)}if(el&&fn==='smuPick'){/* 하루 3번 대신 작전 점수 */const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(/오늘 \d+\/\d+번/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/오늘 \d+\/\d+번/,'한 번에 작전 점수 3점')}}}}catch(e){tnsErr(e)}return r}})()}
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="tns"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('tns','⚖ 긴장 모드(v20.85)','회복에 의약품 · 친위대 전사 가능 · 친위대는 적을 누른다 · 내 전력만큼 적이 강해진다 · 화력 지원은 하루 작전 점수 10점 — 끄면 예전 그대로',[[1,'켬'],[0,'끔']],store.get('sg.tns',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){tnsErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='tns')return;try{store.set('sg.tns',b.dataset.v==='1');TNS.onT=-1e9;toast(b.dataset.v==='1'?'⚖ 긴장 모드: 켬':'⚖ 긴장 모드: 끔 — 예전 그대로')}catch(x){}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['⚖ 긴장 모드(v20.85)','강할수록 대가가 따르고, 강해질수록 적도 강해진다. <b>회복</b> — 자동 간호는 치료마다 의약품 1개, 중상 치료 12초(그동안 응급 대원도 노출). 의약품이 없으면 압박만 — 중상은 골든타임만 30초씩(두 번) 늘고, 부상은 60까지만 낫는다. <b>골든타임 60초</b>(체력 역할 80초) 안에 의약품으로 처치하거나 후송하지 못하면 친위대 대원은 전사한다. <b>친위대</b>는 적을 해치우기보다 누른다 — 명중이 낮아진 대신 팀원이 쏜 적은 2.5초 동안 덜 쏘고 덜 맞힌다. 적도 팀원을 더 자주 노린다. <b>위협 지수</b> — 살아 있는 팀원 수 · 평균 레벨 · 오늘 쓴 화력 지원 · 계급을 더한 전력이 높을수록(0~4단계) 교전마다 적이 늘고(단계마다 +15%), 명사수 · 조장이 섞인다. 권역의 파도 단계마다 +12%. <b>작전 점수</b> — 하루 10점(교전에서 이기면 +1): 💣 폭탄 드론 2 · 🧪 가스 2 · 🚀 포격 유도 4 · 💥 자폭 드론 1 · 🎖 특수임무대 3 · 🛰 정찰 0. <b>적이 배운다</b> — 하루에 화력 드론을 3번 넘게 쓰면 교전 40%에 전파 방해(45초), 포격을 2번 넘게 쓰면 적이 흩어져 오고, 특수임무대를 2번 넘게 부르면 명사수가 섞인다. 끄기: 설정 ⚖ 긴장 모드.'])}catch(e){}
+
+/* ===================== 307 · v20.85 🔫 건물 안 = 무장 상태로 시작 ===================== */
+/* 사용자 요청(2026-12-10 22:49): "열외없이 모든건물 진입 시 위 사진과 같이 무장모드로 디폴트 설정해 주세여."
+   (사진: 아지트 브리핑실 — 1인칭으로 총을 든 채 '사격 금지 구역 — 사격은 훈련소 사격장에서만')
+   ■ 건물에 들어가면 바로 총을 든다(1인칭 총 · 조준점 · 탄창) — 마지막에 쥔 총, 근접 무기면 가진 총 가운데 첫 번째
+   ■ 총을 쓰던 건물(아지트 B1 · 작전 건물 · 아파트 세대 — 창밖 경계 · 아파트 전투)은 예전 규칙 그대로 쏠 수 있다 — 이제 '넣기'를 했어도 다시 들어가면 든다
+   ■ 총을 쓰지 않던 건물(안전가옥 B2 · 본관 · 지하통로 · 아지트 B2 · 새벽별반도체 · 상가)은 총을 들되 '사격 금지 구역' — 사격 버튼을 눌러도 쏘지 않는다
+   ■ 들고 들어갈 수 없는 곳만 예외: 영창(무기를 맡긴 상태) · 복싱장(맨손 경기)
+   ■ '넣기'를 누르면 그 건물 안에서는 넣은 채로 — 다음 건물에 들어가면 다시 든다 · 설정 '🔫 건물 안 무장'에서 끌 수 있다 · 자동 점검은 __armTest */
+const ARM={err:0,on:false,onT:-1e9,idle:null,scr:null,el:null,lt:0,hol:null,n:{mount:0,nat:0,idle:0,block:0,off:0,none:0}};
+const ARM_SCR={dsb:{n:'새벽별 아지트',nat:1},ebq:{n:'작전 건물',nat:1},asn:{n:'작전 건물',nat:1},apt:{n:'아파트 세대'},shz:{n:'안전가옥 경호 구역'},rkb:{n:'본관'},tun:{n:'지하통로'},gw:{n:'아지트 B2'},fab:{n:'새벽별반도체 공장'},shop:{n:'상가'}};
+function armErr(e){if(ARM.err<6){ARM.err++;try{console.error('[307]',e)}catch(x){}}}
+function armOn(){const t=performance.now();if(t-ARM.onT<1000)return ARM.on;ARM.onT=t;let v=false;try{v=!(navigator.webdriver&&!window.__armTest)&&store.get('sg.armin',true)!==false}catch(e){v=false}return ARM.on=v}
+function armNat(k){if(k==='apt')return !!((typeof APTW!=='undefined'&&APTW.on)||(typeof GUN!=='undefined'&&GUN.ow));return !!(ARM_SCR[k]&&ARM_SCR[k].nat)}
+function armPick(){try{const own=gunArms().filter(a=>a&&ARMS[a.id]&&gunHas(a.id)&&ARMS[a.id].cat!=='mel');if(!own.length)return null;const cur=(typeof GUN!=='undefined'&&GUN.eq)||G.eq;if(cur&&own.some(a=>a.id===cur))return cur;return own[0].id}catch(e){return null}}
+function armNfTxt(k){const s=ARM_SCR[k];return `사격 금지 구역 — ${s?s.n:'건물 안'} · 사격은 훈련소 사격장에서만`}
+function armNf(){const k=ARM.idle;if(!k)return;const nf=document.getElementById('gunNoFire');const t=armNfTxt(k);if(nf){if(nf.textContent!==t)nf.textContent=t;nf.hidden=false;nf.classList.remove('host')}const xh=document.getElementById('gunXh');if(xh){xh.classList.remove('tgt');xh.classList.add('no')}}
+/* 총을 쓰지 않던 건물: 총을 들되 쏘지 않는다(gunStep 없이 손에 든 총만 그린다) */
+function armIdleOn(k,id){const W=ARMS[id];if(!W||!SV3.el)return false;try{if(GUN.on)gunHolster(true)}catch(e){}
+  const rec=gunArms().find(a=>a.id===id);GUN.eq=id;G.eq=id;GUN.mag=rec?rec.mag||0:0;GUN.zoomLo=false;GUN.ads=false;GUN.adsK=0;GUN.fire=false;GUN.reload=0;GUN.bloom=0;GUN.kick=0;GUN.kickP=0;GUN.sheathed=false;GUN.on=true;GUN.fp=true;
+  try{gunVmBuild(W)}catch(e){armErr(e);GUN.on=false;return false}try{SV3.el.classList.add('gun-on','gun-fp','arm-nf')}catch(e){}ARM.idle=k;ARM.lt=performance.now();try{gunUI()}catch(e){armErr(e)}armNf();ARM.n.idle++;return true}
+/* 화면이 바뀌면: 시내(outside)는 스스로 총을 다시 들고, 권역(anx) · 건물(ARM_SCR)은 이어서 다룬다 — 그 밖(영창 · 복싱장 · 대피소 화면)으로 가면 총을 넣는다 */
+function armIdleOff(to){if(!ARM.idle)return;ARM.idle=null;ARM.n.off++;const keep=to==='outside'||to==='anx'||!!ARM_SCR[to];try{if(!keep&&GUN.on)gunHolster(true)}catch(e){}try{if(!keep)GUN.sheathed=false}catch(e){}try{if(SV3.el)SV3.el.classList.remove('arm-nf')}catch(e){}}
+function armMount(k){ARM.n.mount++;ARM.hol=null;if(!armOn()||!ARM_SCR[k])return;try{if(typeof BR!=='undefined'&&BR.on)return}catch(e){}const id=armPick();if(!id){ARM.n.none++;return}
+  if(armNat(k)){GUN.eq=id;G.eq=id;GUN.sheathed=false;try{if(!GUN.on&&gunFpOk())gunEquip(id,true)}catch(e){armErr(e)}ARM.n.nat++;return}
+  if(armIdleOn(k,id)){try{toast(`🔫 무장 — ${ARM_SCR[k].n}: 총을 들고 들어왔다 · 사격 금지 구역`,2200)}catch(e){}}}
+/* 매 프레임(화면을 그리기 직전): 화면이 바뀌면 무장 · 들고만 있는 총은 흔들림까지 */
+function armTick(){const k=typeof UI!=='undefined'?UI.screen:null;const el=SV3.el;
+  if(k!==ARM.scr||el!==ARM.el){if(ARM.idle&&ARM.idle!==k)armIdleOff(k);ARM.scr=k;ARM.el=el;if(el&&k&&ARM_SCR[k])try{armMount(k)}catch(e){armErr(e)}return}
+  if(!ARM.idle)return;if(ARM.idle!==k||!el){armIdleOff(k);return}
+  /* 아파트에서 창밖 경계 · 아파트 전투가 시작되면 원래 규칙(쏠 수 있다)으로 넘긴다 */if(armNat(k)){ARM.idle=null;try{el.classList.remove('arm-nf')}catch(e){}const nf=document.getElementById('gunNoFire');if(nf)nf.hidden=true;return}
+  if(!GUN.on||!GUN.fp||!GUN.vm){if(GUN.on===false&&GUN.sheathed)ARM.hol=k;return}
+  const now=performance.now();const dt=Math.min(.05,Math.max(0,(now-ARM.lt)/1000));ARM.lt=now;GUN.t+=dt;GUN.rf=1;GUN.fire=false;GUN.adsK+=((GUN.ads&&GUN.reload<=0?1:0)-GUN.adsK)*Math.min(1,dt*8);
+  if(GUN.reload>0){GUN.reload=0}try{gunVmStep(dt)}catch(e){armErr(e)}armNf()}
+(function(){const b=window.perfHud;if(typeof b!=='function')return;window.perfHud=function(){const r=b.apply(this,arguments);try{armTick()}catch(e){armErr(e)}return r}})();
+/* 사격 금지 구역: 쏘지 않는다(자동 사격 · 다른 경로도) */
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){if(ARM.idle&&typeof UI!=='undefined'&&UI.screen===ARM.idle&&!armNat(ARM.idle)){ARM.n.block++;const t=performance.now();if(!ARM.bt||t-ARM.bt>1600){ARM.bt=t;try{toast('🚫 '+armNfTxt(ARM.idle),1400)}catch(e){}try{SFX.mech('empty')}catch(e){}}return false}return b.apply(this,arguments)}})();
+/* 손에 든 총을 넣었다가 다시 들면(🎒 · H) — 사격 금지 구역 표시를 다시 붙인다 */
+(function(){const b=window.gunEquip;if(typeof b!=='function')return;window.gunEquip=function(id,quiet){const k=typeof UI!=='undefined'?UI.screen:null;if(armOn()&&k&&ARM_SCR[k]&&!armNat(k)&&SV3.el&&!(typeof OUT!=='undefined'&&(OUT.drv||OUT.ride))){const W=ARMS[id];if(W&&gunHas(id)&&W.cat!=='mel'){if(armIdleOn(k,id))return true}}return b.apply(this,arguments)}})();
+(function(){const b=window.gunUI;if(typeof b!=='function')return;window.gunUI=function(){const r=b.apply(this,arguments);try{if(ARM.idle){armNf();const h=document.getElementById('gunHelp');if(h)h.hidden=true}}catch(e){armErr(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="armin"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('armin','🔫 건물 안 무장(v20.85)','건물에 들어가면 바로 총을 든다 — 총을 쓰지 않던 건물은 사격 금지 구역(들기만) · 영창 · 복싱장은 예외',[[1,'켬'],[0,'끔']],store.get('sg.armin',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){armErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='armin')return;try{store.set('sg.armin',b.dataset.v==='1');ARM.onT=-1e9;toast(b.dataset.v==='1'?'🔫 건물 안 무장: 켬':'🔫 건물 안 무장: 끔')}catch(x){}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔫 건물 안 무장(v20.85)','건물에 들어가면 바로 총을 든다(마지막에 쥔 총 — 근접 무기면 가진 총 가운데 첫 번째). 총을 쓰던 건물(아지트 B1 · 작전 건물 · 아파트 세대)은 예전처럼 쏠 수 있고, 총을 쓰지 않던 건물(안전가옥 B2 · 본관 · 지하통로 · 아지트 B2 · 새벽별반도체 · 상가)은 총을 든 채 다니되 사격 금지 구역이다 — 사격 버튼을 눌러도 쏘지 않는다. 영창(무기를 맡긴 상태)과 복싱장(맨손 경기)은 예외. 넣기를 누르면 그 건물 안에서는 넣은 채로, 다음 건물에 들어가면 다시 든다. 끄기: 설정 🔫 건물 안 무장.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
