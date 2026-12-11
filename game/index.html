@@ -2783,6 +2783,12 @@ canvas.im-shk{animation:im-shk .18s linear}
 #venOvl .ven-who b{font-size:15px}#venOvl .ven-who small{font-size:11px;opacity:.8}
 .ven-act{position:absolute;left:50%;transform:translateX(-50%);top:118px;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid #c9a227;background:rgba(26,22,14,.9);color:#fff0c8;font:700 13px/1.2 var(--sans);box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
 .ven-act span{font-size:16px}.ven-act.bd{top:160px;border-color:#ffd27a}
+/* v20.88 🌟 금성 파일 2편 */
+#venOvl .ven2-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+#venOvl .ven2-c{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:10px;border-radius:12px;border:1px solid #c9a227;background:rgba(201,162,39,.1);color:#fff4dc;font:inherit;cursor:pointer;min-height:96px}
+#venOvl .ven2-c i{font-style:normal;font-size:22px}#venOvl .ven2-c b{font-size:14.5px;color:#ffd27a}#venOvl .ven2-c small{font-size:11.5px;line-height:1.35;opacity:.85}
+#venOvl .ven2-c:active{background:rgba(201,162,39,.25)}
+#venOvl .ven2-st{margin:-2px 0 6px;font-size:12px;font-weight:800;color:#ffb3a7}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -14901,7 +14907,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.87';
+const APP_VER='20.88';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -49116,7 +49122,8 @@ function tnsErr(e){if(TNS.err<6){TNS.err++;try{console.error('[306]',e)}catch(x)
 function tnsOn(){const t=performance.now();if(t-TNS.onT<1000)return TNS.on;TNS.onT=t;let v=false;try{v=!(navigator.webdriver&&!window.__tnsTest)&&store.get('sg.tns',true)!==false}catch(e){v=false}return TNS.on=v}
 function tnsK(k){return tnsOn()&&TNS_K[k]!=null?TNS_K[k]:1}
 function tnsDay(){try{return Math.floor((G.turn|0)/4)}catch(e){return 0}}
-function tnsS(){if(!G)return null;let S=G.tns;if(!S||typeof S!=='object'||S.v!==1)S=G.tns={v:1,day:-1,ops:TNS_OPS,use:{dr:0,rk:0,smu:0},civ:0,civLog:[],jamU:0};const d=tnsDay();if(S.day!==d){S.day=d;S.ops=TNS_OPS;S.use={dr:0,rk:0,smu:0}}return S}
+function tnsMax(){let b=0;try{if(typeof venOpsBonus==='function')b=venOpsBonus()|0}catch(e){}return Math.max(4,TNS_OPS+b)}
+function tnsS(){if(!G)return null;let S=G.tns;if(!S||typeof S!=='object'||S.v!==1)S=G.tns={v:1,day:-1,ops:TNS_OPS,use:{dr:0,rk:0,smu:0},civ:0,civLog:[],jamU:0};const d=tnsDay();if(S.day!==d){S.day=d;S.ops=tnsMax();S.use={dr:0,rk:0,smu:0}}return S}
 /* ---------- 친위대 제압 ---------- */
 function tnsSup(a){try{if(!tnsOn()||!a||a.dead)return;a.supU=(typeof IS!=='undefined'?IS.t:0)+2.5;TNS.n.sup++}catch(e){}}
 function tnsSupSkip(a){try{if(!tnsOn()||!a||!((a.supU||0)>IS.t))return false;if(Math.random()<.45){TNS.n.supSkip++;return true}}catch(e){}return false}
@@ -49153,7 +49160,7 @@ function tnsCost(kind){return TNS_COST[kind]||0}
 function tnsJam(){const S=tnsS();return !!(S&&S.jamU>Date.now())}
 function tnsGate(kind,quiet){if(!tnsOn())return true;const c=tnsCost(kind);if(c>0&&tnsJam()&&kind!=='smu'){TNS.n.jamDeny++;if(!quiet){try{toast('📡 전파 방해 — 지금은 드론을 띄울 수 없다')}catch(e){}try{outNote('<b>📡 전파 방해</b><div>황혼회가 새벽별의 드론 전술을 배웠다 — 전파 방해 장비 때문에 잠시 드론을 못 띄운다.</div>',3600)}catch(e){}}return false}
   if(c>tnsOpsLeft()){TNS.n.deny++;if(!quiet){try{toast(`⚡ 작전 점수 부족 — ${c}점 필요 · 남은 ${tnsOpsLeft()}점`)}catch(e){}try{outNote(`<b>⚡ 작전 점수 부족</b><div>${({bomb:'💣 폭탄 드론',gas:'🧪 가스 드론',guide:'🚀 포격 유도',fpv:'💥 자폭 드론',smu:'🎖 특수임무대'})[kind]||'화력 지원'} ${c}점 · 남은 ${tnsOpsLeft()}점. 날이 바뀌면 10점 · 교전에서 이기면 +1.</div>`,3600)}catch(e){}}return false}return true}
-function tnsSpend(kind){if(!tnsOn())return;const c=tnsCost(kind);if(c<=0)return;const S=tnsS();if(!S)return;S.ops=Math.max(0,S.ops-c);TNS.n.spend+=c;if(kind==='guide')S.use.rk++;else if(kind==='smu')S.use.smu++;else S.use.dr++;try{toast(`⚡ 작전 점수 −${c} — 남은 ${S.ops}/${TNS_OPS}`)}catch(e){}}
+function tnsSpend(kind){if(!tnsOn())return;const c=tnsCost(kind);if(c<=0)return;const S=tnsS();if(!S)return;S.ops=Math.max(0,S.ops-c);TNS.n.spend+=c;if(kind==='guide')S.use.rk++;else if(kind==='smu')S.use.smu++;else S.use.dr++;try{toast(`⚡ 작전 점수 −${c} — 남은 ${S.ops}/${tnsMax()}`)}catch(e){}}
 function tnsKind(type){return type==='bomb'?'bomb':type==='gas'?'gas':type==='guide'?'guide':type==='fpv'?'fpv':null}
 (function(){const b=window.dfrStart;if(typeof b!=='function')return;window.dfrStart=function(type){const k=type==='fpv'?null:tnsKind(type);if(k&&!tnsGate(k))return false;const r=b.apply(this,arguments);try{if(k&&r!==false&&typeof DFR!=='undefined'&&DFR.B)tnsSpend(k)}catch(e){tnsErr(e)}return r}})();
 (function(){const b=window.dfkStart;if(typeof b!=='function')return;window.dfkStart=function(){if(!tnsGate('fpv'))return false;const r=b.apply(this,arguments);try{if(r!==false&&typeof DFR!=='undefined'&&DFR.B)tnsSpend('fpv')}catch(e){tnsErr(e)}return r}})();
@@ -49162,9 +49169,9 @@ function tnsKind(type){return type==='bomb'?'bomb':type==='gas'?'gas':type==='gu
 (function(){const b=window.smuWhy;if(typeof b!=='function')return;window.smuWhy=function(t){let w=b.apply(this,arguments);try{if(tnsOn()&&t&&t.cv){if(/오늘 \d+번 다 씀/.test(w||'')&&typeof smuS==='function'){const S=smuS();const n=S.dayN;S.dayN=0;try{w=b.apply(this,arguments)}finally{S.dayN=n}}if(!w&&tnsOpsLeft()<TNS_COST.smu)w=`작전 점수 부족(3점 · 남은 ${tnsOpsLeft()})`}}catch(e){tnsErr(e)}return w}})();
 (function(){const b=window.smuCall;if(typeof b!=='function')return;window.smuCall=function(id){const r=b.apply(this,arguments);try{if(r&&tnsOn())tnsSpend('smu')}catch(e){tnsErr(e)}return r}})();
 /* 이기면 +1 */
-(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const on=typeof IS!=='undefined'&&IS.on;const r=b.apply(this,arguments);try{if(on&&tnsOn()&&(why==='win'||why==='fled')){const S=tnsS();if(S&&S.ops<TNS_OPS){S.ops++;TNS.n.win++;try{toast(`⚡ 작전 점수 +1 — ${S.ops}/${TNS_OPS}`)}catch(e){}}}}catch(e){tnsErr(e)}return r}})();
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const on=typeof IS!=='undefined'&&IS.on;const r=b.apply(this,arguments);try{if(on&&tnsOn()&&(why==='win'||why==='fled')){const S=tnsS();if(S&&S.ops<tnsMax()){S.ops++;TNS.n.win++;try{toast(`⚡ 작전 점수 +1 — ${S.ops}/${tnsMax()}`)}catch(e){}}}}catch(e){tnsErr(e)}return r}})();
 /* 고르기 창에 남은 점수 */
-function tnsOpsHtml(){return `<div class="tns-ops">⚡ 작전 점수 <b>${tnsOpsLeft()}/${TNS_OPS}</b> · 💣2 · 🧪2 · 🚀4 · 💥1 · 🎖3 · 🛰0${tnsJam()?' · <span class="tns-jam">📡 전파 방해 중</span>':''}</div>`}
+function tnsOpsHtml(){return `<div class="tns-ops">⚡ 작전 점수 <b>${tnsOpsLeft()}/${tnsMax()}</b> · 💣2 · 🧪2 · 🚀4 · 💥1 · 🎖3 · 🛰0${tnsJam()?' · <span class="tns-jam">📡 전파 방해 중</span>':''}</div>`}
 for(const fn of ['dfrPick','adrPick','smuPick']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){const r=b.apply(this,arguments);try{if(tnsOn()){const el=document.getElementById(fn==='smuPick'?'smuPick':fn==='adrPick'?'adrPick':'dfrPick');if(el&&!el.querySelector('.tns-ops')){const d=document.createElement('div');d.innerHTML=tnsOpsHtml();const n=d.firstChild;const at=el.querySelector('.smu-grid')||el.children[1]||null;el.insertBefore(n,at)}if(el&&fn==='smuPick'){/* 하루 3번 대신 작전 점수 */const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){if(/오늘 \d+\/\d+번/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/오늘 \d+\/\d+번/,'한 번에 작전 점수 3점')}}}}catch(e){tnsErr(e)}return r}})()}
 /* ---------- 설정 · 도움말 ---------- */
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="tns"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('tns','⚖ 긴장 모드(v20.85)','회복에 의약품 · 친위대 전사 가능 · 친위대는 적을 누른다 · 내 전력만큼 적이 강해진다 · 화력 지원은 하루 작전 점수 10점 — 끄면 예전 그대로',[[1,'켬'],[0,'끔']],store.get('sg.tns',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){tnsErr(e)}return h}})();
@@ -49486,6 +49493,76 @@ function venTick(){if(!venOn()||typeof UI==='undefined'||!SV3.el){venActUI(null)
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="ven"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('ven','🌟 금성 파일(v20.87)','새벽별 아지트에서 시작되는 이야기 — 직접 찾아보세요',[[1,'켬'],[0,'끔']],store.get('sg.ven',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){venErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='ven')return;try{store.set('sg.ven',b.dataset.v==='1');VEN.onT=-1e9;toast(b.dataset.v==='1'?'🌟 금성 파일: 켬':'🌟 금성 파일: 끔')}catch(x){}});
 try{if(typeof HELP84!=='undefined')HELP84.push(['🌟 금성 파일(v20.87)','새벽별에 합류하고 대장실에서 대장을 만난 뒤, 며칠이 지나 아지트에 들어가면 이야기가 시작된다. 무엇이 기다리는지는 적지 않는다 — 직접 찾아보세요. 🔎 표식이 보이면 다가가 살펴본다. 모은 것은 아지트 B2 작전관실 벽 화면 앞에서 다시 볼 수 있다. 끄기: 설정 🌟 금성 파일.'])}catch(e){}
+
+/* ===================== 310 · v20.88 🌟 금성 파일 2편 ===================== */
+/* 사용자 요청: 금성 파일은 "직접플레이로 알아갈 수 있게 숨겨주세요^^ 대신 실망시키면 안돼용" — 1편(309)에 이어 만남과 마지막 선택
+   → 도움말 · 커밋 · 화면 밖 안내에 줄거리를 적지 않는다(해답은 프로젝트 문서의 스포일러 머리말 아래)
+   ■ 1편을 푼 뒤(G.ven.solved) 다음 화면에서 무전 한 통 → 정한 곳에 두 사람이 기다린다 → 다가가면 이야기 넷 → 셋 가운데 하나를 고른다(되돌릴 수 없다) → 맺음
+   ■ 고른 것에 따라 그 뒤 판이 조금 달라진다(하루 작전 점수 · 보급 · 신뢰 · 사기 · 군 신임) — 게임은 계속된다
+   지킨 선: 인물 · 조직 · 표식 모두 가상 · 평의회는 어느 쪽이든 남는다(255 원칙) · 그들의 말은 그들의 주장으로만 · 가족은 나오지 않는다 · 총 · 폭력 장면 없음 · 교육용 모드 꺼짐 · 설정은 1편과 같다(sg.ven) */
+const VEN2={err:0,npc:[],scr:null,el:null,lt:0,step:0,n:{inv:0,spawn:0,meet:0,end:0,pay:0}};
+const VEN2_SPOT={x:0,z:-4.1};
+function ven2Err(e){if(VEN2.err<6){VEN2.err++;try{console.error('[310]',e)}catch(x){}}}
+function ven2On(){try{return typeof venOn==='function'&&venOn()}catch(e){return false}}
+function ven2S(){const S=typeof venS==='function'?venS():null;if(!S)return null;if(S.inv==null)S.inv=-1;if(S.met==null)S.met=0;if(S.end==null)S.end='';if(S.payT==null)S.payT=-1;return S}
+function ven2Who(){try{return venWho()}catch(e){return {n:'석양',t:''}}}
+function ven2J(n,a,b){/* 받침 있으면 a, 없으면 b */const c=String(n||'').charCodeAt(String(n||'').length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;return a}
+/* 이야기 2편의 선택이 하루 작전 점수에 주는 몫(306 tnsMax) */
+function venOpsBonus(){try{const S=ven2S();if(!S||!ven2On())return 0;return S.end==='seat'?3:S.end==='leak'?-2:0}catch(e){return 0}}
+/* ---------- 무전(1편을 푼 뒤 첫 화면) ---------- */
+function ven2Invite(){const S=ven2S();if(!S||S.solved!==1||S.inv>=0||S.end)return;S.inv=G.turn|0;S.st=3;VEN2.n.inv++;try{save()}catch(e){}
+  setTimeout(()=>{try{outNote("<b>📻 짧은 무전</b><div>여자 목소리 — \"지하통로 삼거리. 혼자 오세요. 그분이 기다립니다. — 마중\"</div>",6200)}catch(e){}try{SND.tone(880,.06,'square',.03);SND.tone(660,.08,'square',.03,.09)}catch(e){}},900)}
+/* ---------- 삼거리의 두 사람 ---------- */
+function ven2Mk(){const S=ven2S();const sc=SV3.scene;if(!sc)return;ven2Drop();const W=ven2Who();const k=S.who;let h=null;
+  try{if(k==='yeo')h=makeHumanRBX('business_m_1',{pose:'idle',seed:7});else if(typeof rkwOfficer==='function'){if(typeof RKW_RANK!=='undefined'){RKW_RANK['서북 방어사령관(중장)']=RKW_RANK['서북 방어사령관(중장)']||{v:'drsA',r:'gen',n:3};RKW_RANK['참모(대령)']=RKW_RANK['참모(대령)']||{v:'drsE',r:'fld',n:3}}h=rkwOfficer(k==='mo'?'서북 방어사령관(중장)':'참모(대령)',k==='mo'?445:446,'idle')}if(!h)h=makeHumanRBX('business_m_1',{pose:'idle',seed:k==='mo'?445:446})}catch(e){ven2Err(e)}
+  let lady=null;try{const key=typeof orgLadyKey==='function'?orgLadyKey():'f_13';lady=makeHumanRBX(key,{pose:'idle',seed:17})}catch(e){ven2Err(e)}
+  const p=FP3.pos;const put=(hh,x,z,tag)=>{if(!hh)return;hh.kind='civ';hh.lookKeep=true;hh.root.position.set(x,0,z);hh.root.rotation.y=Math.atan2(p.x-x,p.z-z);sc.add(hh.root);try{hh.update(0,true)}catch(e){}VEN2.npc.push({h:hh,tag})};
+  put(h,VEN2_SPOT.x,VEN2_SPOT.z,'dusk');put(lady,VEN2_SPOT.x+1.5,VEN2_SPOT.z+.55,'maj');VEN2.n.spawn++}
+function ven2Drop(){for(const n of VEN2.npc){try{n.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(n.h)}catch(e){}}VEN2.npc=[]}
+function ven2Face(dt){const p=FP3.pos;for(const n of VEN2.npc){const q=n.h.root.position;const want=Math.atan2(p.x-q.x,p.z-q.z);let d=want-n.h.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));n.h.root.rotation.y+=d*Math.min(1,dt*3);if(Math.hypot(p.x-q.x,p.z-q.z)<24)try{n.h.update(dt)}catch(e){}}}
+/* ---------- 그림 ---------- */
+function ven2Art(k){const A={
+  meet:'<rect x="0" y="0" width="320" height="180" fill="#0d1014"/><rect x="40" y="128" width="240" height="6" fill="#2a2f35"/><rect x="128" y="62" width="26" height="66" rx="9" fill="#1c2026"/><circle cx="141" cy="52" r="11" fill="#1c2026"/><rect x="172" y="70" width="22" height="58" rx="8" fill="#2a2228"/><circle cx="183" cy="61" r="10" fill="#2a2228"/><circle cx="160" cy="22" r="4" fill="#ffd27a"/>',
+  star:'<rect width="320" height="180" fill="#0b0e18"/><circle cx="90" cy="96" r="34" fill="#f0b04a" opacity=".22"/><circle cx="230" cy="96" r="34" fill="#4a6ad0" opacity=".22"/><circle cx="90" cy="96" r="6" fill="#ffe7a8"/><circle cx="230" cy="96" r="6" fill="#ffe7a8"/><path d="M96 96 Q160 30 224 96" fill="none" stroke="#ffe7a8" stroke-dasharray="4 5"/><text x="90" y="150" text-anchor="middle" font-size="12" fill="#f0c070">새벽</text><text x="230" y="150" text-anchor="middle" font-size="12" fill="#8aa2f0">저녁</text>',
+  seat:'<rect width="320" height="180" fill="#100d0b"/>'+Array.from({length:12},(_,i)=>{const a=Math.PI*(i+.5)/12;return `<rect x="${(160-Math.cos(a)*112-9).toFixed(1)}" y="${(150-Math.sin(a)*104-9).toFixed(1)}" width="18" height="18" rx="3" fill="#2c2620" stroke="#6a5a3a"/>`}).join('')+'<rect x="146" y="136" width="28" height="28" rx="4" fill="#3a1a14" stroke="#ff6b57" stroke-width="2"/><text x="160" y="156" text-anchor="middle" font-size="13" font-weight="900" fill="#ffb3a7">13</text>',
+  leak:'<rect width="320" height="180" fill="#0c1310"/><rect x="146" y="70" width="28" height="70" fill="#2a3a32"/><circle cx="160" cy="62" r="8" fill="#8fe0b0"/>'+[26,46,66].map(r=>`<path d="M${160-r} ${62-r*.2} A${r} ${r} 0 0 1 ${160+r} ${62-r*.2}" fill="none" stroke="#8fe0b0" stroke-width="2" opacity="${(1-r/90).toFixed(2)}"/>`).join(''),
+  burn:'<rect width="320" height="180" fill="#120c08"/><rect x="118" y="112" width="84" height="12" rx="3" fill="#3a2a1a"/><path d="M160 112 C138 92 150 70 160 52 C170 70 184 90 160 112Z" fill="#ff8a3a"/><path d="M160 112 C150 98 156 86 160 76 C165 86 170 98 160 112Z" fill="#ffd27a"/>'};
+  return `<div class="ven-art"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet">${A[k]||''}</svg></div>`}
+/* ---------- 이야기 넷 → 선택 ---------- */
+const VEN2_LINE={yeo:['"금고를 열어 둔 건 나다. 끝까지 읽을 사람인지 보고 싶었지."','"새벽의 대장이 저녁의 회주라 — 이상한가? 별은 하나다. 뜨는 시각만 다르지."'],
+  mo:['"지휘계통 밖의 총을 나만큼 미워한 사람은 없었다. 그래서 양쪽 다 내가 쥐었다."','"첫 방어 날 너를 본 건 우연이 아니다. 나는 숫자를 보는 사람이다."'],
+  woon:['"실용이란 이런 거다. 적이 필요하면 적을 만든다. 아군이 필요하면 아군이 되고."','"조용히 옆에 있는 사람을 아무도 의심하지 않지."']};
+function ven2Card(step,pick){const S=ven2S();const W=ven2Who();const L=VEN2_LINE[S.who]||VEN2_LINE.yeo;VEN2.step=step;const nm=venEsc(W.n);const head=`<div class="ven-k">🌟 금성 파일 2편 · ${Math.min(step,4)}/4</div>`;
+  if(step===1)return venOvl(`${head}<h2>석양 — ${nm}</h2>${ven2Art('meet')}<div class="ven-txt"><p>삼거리 불빛 아래 ${nm}${ven2J(W.n,'이','가')} 돌아선다.</p><p><i>${L[0]}</i></p><p>곁에 선 사람 — 합류하던 날 명함을 내밀던 그 얼굴. 그런데 이 얼굴은 황혼회 파일 속 <b>'중매인'</b>과도 같다.</p><p>마중: <i>"양쪽 사람을 다 제가 데려왔어요. 파일을 흩은 것도 저고요."</i></p></div><div class="ven-btns"><button class="btn ven-gold" data-ven2="c2">듣는다</button></div>`,'page');
+  if(step===2)return venOvl(`${head}<h2>같은 별</h2>${ven2Art('star')}<div class="ven-txt"><p><i>${L[1]}</i></p><p>새벽별과 황혼회는 같은 별의 두 이름이다 — <b>열두 자리의 평의회</b>가 쥔 두 손. 한 손은 가지를 치고, 한 손은 울타리를 고친다. 둘은 서로를 적으로 알아야 한다.</p><p>${nm}: <i>"전쟁은 숫자를 맞추는 가장 오래된 방법이다. 목표는 승리가 아니라 존속이다."</i></p><p class="ven-dim">— 그들의 주장이다. 믿을지는 네가 정한다.</p></div><div class="ven-btns"><button class="btn ven-gold" data-ven2="c3">계속 듣는다</button></div>`,'page');
+  if(step===3)return venOvl(`${head}<h2>자리 13</h2>${ven2Art('seat')}<div class="ven-txt"><p>${nm}: <i>"변수는 둘 가운데 하나가 된다 — 지워지거나, 자리가 되거나."</i></p><p><i>"열둘뿐이라던 자리에 하나가 더 있다. 첫 방어 날부터 비워 둔 자리 — 네 자리다."</i></p><p>마중: <i>"누군가는 끝까지 읽어야 했어요. 이제 당신이 고를 차례예요."</i></p></div><div class="ven-btns"><button class="btn ven-gold" data-ven2="c4">고른다</button></div>`,'page');
+  if(step===4)return venOvl(`${head}<h2>무엇을 할 것인가</h2><p class="ven-dim">한 번 고르면 되돌릴 수 없다. 어느 쪽을 골라도 평의회는 남는다 — 바뀌는 것은 나와 탕정이다.</p><div class="ven2-ch">
+    <button class="ven2-c" data-ven2="pick" data-k="leak"><i>📢</i><b>진실을 폭로한다</b><small>마중의 채널로 금성 파일을 국군과 시민에게 뿌린다</small></button>
+    <button class="ven2-c" data-ven2="pick" data-k="seat"><i>🪑</i><b>자리 13에 앉는다</b><small>밤과 새벽을 정하는 쪽에 선다</small></button>
+    <button class="ven2-c" data-ven2="pick" data-k="burn"><i>🔥</i><b>파일을 태운다</b><small>모른 척 — 팀 곁으로 돌아간다</small></button></div>`,'board');
+  if(step===5){const C={leak:'진실을 폭로한다',seat:'자리 13에 앉는다',burn:'파일을 태운다'}[pick];return venOvl(`<div class="ven-k">🌟 금성 파일 2편 — 확인</div><h2>${C}</h2><p>정말 이것으로 정할까? 되돌릴 수 없다.</p><div class="ven-btns"><button class="btn" data-ven2="c4">다시 생각한다</button><button class="btn ven-red" data-ven2="go" data-k="${pick}">정한다</button></div>`,'board')}}
+function ven2Decide(k){const S=ven2S();if(!S||S.end||!['leak','seat','burn'].includes(k))return false;S.end=k;S.met=1;S.st=4;S.payT=G.turn|0;VEN2.n.end++;const W=ven2Who();const nm=venEsc(W.n);let fx=[];
+  FX=[];try{if(k==='leak'){trust(8);mor(4);if(typeof rvlAdd==='function')rvlAdd(6,'금성 파일 폭로 — 국군이 진실을 안다');if(typeof wstAdd==='function')wstAdd('tw',-10,'금성 파일 폭로 — 황혼회 자금줄 노출');fx=['이웃 신뢰 +8','사기 +4','군 신임 +6','하루 작전 점수 −2(새벽별 후원 일부가 끊긴다)']}
+    else if(k==='seat'){mor(-6);trust(-4);if(typeof ajtPartsAdd==='function')ajtPartsAdd(4);fx=['하루 작전 점수 +3','턴마다 부품 +2','사기 −6','이웃 신뢰 −4']}
+    else{mor(6);fx=['사기 +6','판은 그대로 — 아무것도 바뀌지 않는다']}}catch(e){ven2Err(e)}try{OUT.fx.push(...FX);outStat()}catch(e){}
+  try{if(typeof rkGain==='function')rkGain(30,'금성 파일 — 마지막 선택')}catch(e){}try{save()}catch(e){}ven2Drop();
+  const E={leak:{a:'leak',h:'📢 진실을 폭로했다',t:[`마중의 채널로 금성 파일 일곱 장이 국군 상황실과 시내 대피소 게시판에 동시에 떴다.`,`${nm}${ven2J(W.n,'은','는')} 그날 밤 사라졌다. 마중의 마지막 무전 — <i>"고마워요."</i>`,'세상은 조용하다. 그래도 몇 사람은 이제 묻기 시작했다 — 돈은 어디서 오는가.']},
+    seat:{a:'seat',h:'🪑 자리 13에 앉았다',t:[`${nm}${ven2J(W.n,'이','가')} 의자를 빼 준다. 등받이의 번호 — 13.`,'화면 열둘에 불이 들어오고, 열세 번째 화면에 네 계급이 뜬다.','<i>"이제 밤은 네가 정한다."</i> — 보급은 넉넉해졌다. 팀원들은 요즘 너를 조금 낯설게 본다.']},
+    burn:{a:'burn',h:'🔥 파일을 태웠다',t:['삼거리 배수로 위에서 일곱 장이 차례로 탄다. 반쯤 뜬 해가 마지막으로 오그라든다.',`${nm}: <i>"아쉽군. 하지만 존중하지."</i> 마중은 아무 말 없이 돌아선다.`,'아는 것은 그대로 남는다. 그래도 새벽은 온다 — 오늘은 팀 곁으로 돌아간다.']}}[k];
+  venOvl(`<div class="ven-k">🌟 금성 파일 2편 — 맺음</div><h2>${E.h}</h2>${ven2Art(E.a)}<div class="ven-txt">${E.t.map(t=>`<p>${t}</p>`).join('')}<p class="ven-dim">${fx.join(' · ')}</p></div><div class="ven-btns"><button class="btn ven-gold" data-ven="close">파일을 닫는다</button></div>`,'page');return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ven2]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.ven2;try{
+  if(k==='meet'){VEN2.n.meet++;ven2Card(1)}else if(k==='c2')ven2Card(2);else if(k==='c3')ven2Card(3);else if(k==='c4')ven2Card(4);else if(k==='pick')ven2Card(5,b.dataset.k);else if(k==='go')ven2Decide(b.dataset.k)}catch(x){ven2Err(x)}});
+/* 자리 13: 턴마다 부품 +2(한 번에 3턴까지) */
+function ven2Pay(){try{const S=ven2S();if(!S||S.end!=='seat'||!ven2On())return;const due=Math.min(3,(G.turn|0)-(S.payT|0));if(due<=0)return;S.payT=G.turn|0;VEN2.n.pay+=due;if(typeof ajtPartsAdd==='function')ajtPartsAdd(2*due);try{outNote(`<b>🪑 자리 13</b><div>문 앞에 상자가 놓여 있다 — 부품 +${2*due}. 보낸 이는 적혀 있지 않다.</div>`,3200)}catch(e){}}catch(e){ven2Err(e)}}
+/* ---------- 매 프레임 ---------- */
+function ven2Act(show){let a=document.getElementById('ven2Act');if(!show){if(a)a.remove();return}if(!a||a.parentNode!==SV3.el){if(a)a.remove();a=document.createElement('button');a.id='ven2Act';a.className='ven-act';a.dataset.ven2='meet';a.innerHTML='<span>👤</span><b>삼거리의 두 사람에게 다가간다</b>';SV3.el.appendChild(a)}}
+function ven2Tick(){if(!ven2On()||typeof UI==='undefined'||!SV3.el){ven2Act(false);return}const S=ven2S();if(!S){ven2Act(false);return}const k=UI.screen;const el=SV3.el;
+  if(k!==VEN2.scr||el!==VEN2.el){VEN2.scr=k;VEN2.el=el;ven2Drop();try{if(S.solved===1&&S.inv<0&&!S.end)ven2Invite();if(S.inv>=0&&!S.end&&k==='tun')ven2Mk();ven2Pay()}catch(e){ven2Err(e)}}
+  if(!VEN2.npc.length){ven2Act(false);return}const now=performance.now();const dt=Math.min(.05,Math.max(0,(now-(VEN2.lt||now))/1000));VEN2.lt=now;ven2Face(dt);
+  const q=VEN2.npc[0].h.root.position;const near=Math.hypot(FP3.pos.x-q.x,FP3.pos.z-q.z)<3.4&&!(typeof VEN!=='undefined'&&VEN.ovl);ven2Act(near)}
+(function(){const b=window.perfHud;if(typeof b!=='function')return;window.perfHud=function(){const r=b.apply(this,arguments);try{ven2Tick()}catch(e){ven2Err(e)}return r}})();
+/* 보드: 2편 상태 한 줄 */
+(function(){const b=window.venBoard;if(typeof b!=='function')return;window.venBoard=function(){const r=b.apply(this,arguments);try{const S=ven2S();const o=document.getElementById('venOvl');if(o&&S&&S.solved===1){const h=o.querySelector('h2');const t=S.end?({leak:'📢 폭로했다',seat:'🪑 자리 13',burn:'🔥 태웠다'})[S.end]:S.inv>=0?'📻 마중 — 지하통로 삼거리로':'';if(h&&t&&!o.querySelector('.ven2-st')){const d=document.createElement('div');d.className='ven2-st';d.textContent='2편 — '+t;h.after(d)}}}catch(e){ven2Err(e)}return r}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
