@@ -15007,7 +15007,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.96';
+const APP_VER='20.97';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -50852,7 +50852,7 @@ function pcParaStep(dt){const P=PCX.para;if(!P)return;if(typeof IS==='undefined'
 /* 주민(투항자 제외)을 쏘아 쓰러뜨리면 3.5초 뒤(그 사이 더 쏘면 합산) 계엄 치안대 · 경찰(가상)에게 생포 → 308 구금실 · 군사재판 → 사형(312 집행 장면) 또는 국군교도소(가상) 수감 · 무죄 없음
    308 설정 '⚖ 안전가옥 군사재판'(sg.sht)을 따른다 · 교육용 모드 꺼짐 · 자동 점검 __shtTest */
 (function(){const b=window.gunCivShot;if(typeof b!=='function')return;window.gunCivShot=function(t,d,head){const surr=!!(t&&t.a&&t.a.surr);let P=null;try{P=t.h.root.position.clone()}catch(e){}const r=b.apply(this,arguments);
-  try{if(!surr&&typeof SHT!=='undefined'&&!(navigator.webdriver&&!window.__shtTest)&&store.get('sg.sht',true)!==false&&!SHT.busy&&!(typeof eduOn==='function'&&eduOn())){const E=SHT.ev&&SHT.ev.kind==='civ'?SHT.ev:null;if(E){E.n++;E.late=1}else{let en=0;try{en=shtEnemies(P?P.x:FP3.pos.x,P?P.z:FP3.pos.z,40)}catch(e){}
+  try{if(!surr&&typeof SHT!=='undefined'&&!(navigator.webdriver&&!window.__shtTest)&&store.get('sg.sht',true)!==false&&!SHT.busy&&!(typeof eduOn==='function'&&eduOn())){const E=SHT.ev&&SHT.ev.kind==='civ'?SHT.ev:null;if(E){E.n++;E.late=1}else if(SHT.ev){/* 이미 다른 사건(안전가옥 포격 등)으로 붙잡히는 중 — 그 사건을 덮어쓰지 않는다(v20.97) */}else{let en=0;try{en=shtEnemies(P?P.x:FP3.pos.x,P?P.z:FP3.pos.z,40)}catch(e){}
       SHT.ev={kind:'civ',t0:performance.now(),n:1,en,late:0,hits:1,before:Math.max(0,(G.flags.gunCrime|0)-1),prior:{shots:0,n:0}};PCX.n.civArr=(PCX.n.civArr|0)+1;
       try{outNote('<b>🚨 주민이 쓰러졌다 — 신고가 들어갔다</b><div>계엄 치안대와 경찰(가상)이 달려온다.</div>',3000)}catch(e){}setTimeout(()=>{try{if(SHT.ev&&SHT.ev.kind==='civ'&&!SHT.busy&&typeof OUT!=='undefined'&&OUT.on)shtArrest()}catch(e){pcErr(e)}},3500)}}}catch(e){pcErr(e)}return r}})();
 
@@ -50987,6 +50987,73 @@ for(const nm of ['outReturn']){const b=window[nm];if(typeof b!=='function')conti
 try{const st=document.createElement('style');st.textContent=`.sct-chip{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:21;padding:6px 13px;border-radius:999px;background:rgba(14,22,18,.86);border:1px solid rgba(120,200,140,.5);color:#eef4ee;font:700 12px/1.2 var(--sans);white-space:nowrap;cursor:pointer}.sct-chip b{color:#9fe0ae}
 .sct-ab{position:absolute;left:50%;top:108px;transform:translateX(-50%);z-index:22;display:flex;gap:8px}.sct-ab button{padding:8px 13px;border-radius:10px;border:1px solid rgba(255,120,90,.7);background:rgba(40,16,12,.88);color:#ffe9e2;font:800 12.5px/1 var(--sans)}.sct-ab button.off{opacity:.45;border-color:rgba(160,160,160,.5)}
 .sct-row{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}.sct-row b{color:#9fe0ae;text-align:right}.sct-sec{margin:10px 0 3px;font:800 12px/1 var(--sans);color:#8fa39a;letter-spacing:.04em}.sct-chs{display:flex;flex-wrap:wrap;gap:6px}.sct-chs .btn{font-size:12px;padding:6px 9px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 320 · v20.97 🧭 지금 할 일 한 줄 · ☰ 간단 화면 · ✨ 성장 연출 · 📋 외출 성과 ===================== */
+/* 평론(2026-12-12): "② 시스템이 너무 많아 뭘 해야 할지 모른다 · 상단 단추 10개 넘음 ④ 성장 보상이 눈에 덜 띈다" → 사용자: "전부 개선"
+   ■ 🧭 지금 할 일(#gdNow): 상황 · 임무 · 제안 · 작전 명령 표시가 아무것도 없는 '빈 시간'에만 한 줄 — 다친 몸 · 남은 시간 · 버려진 배낭 · 곧 올 무전 · 다음 계급/일지/신뢰까지 · 가까운 표식(방향 · 거리)
+   ■ ☰ 간단 화면(sg.hudSlim 기본 켬): 윗줄 단추 가운데 🛸 드론 · 🚨 상황 · 🎯 미션 · 가족 칩을 ☰ 안으로 — 👥 팀 · 🎒 가방 · ↩ 대피소로만 늘 보인다. 상황이 진행 중이면 ☰에 붉은 점
+   ■ ✨ 성장 연출(#gdBan): 특수임무대 신뢰 단계 · 팀원 레벨 · 군 신임 단계(20/40/60/80)가 오르면 가운데 큰 띠 1.9초(교전 · 카드 중에는 미뤘다가) — 진급은 173의 띠 그대로
+   ■ 📋 외출 성과(#gdSum): 대피소로 돌아오면 이번 외출에서 오른 것(상황 해결 · 공적 · 군 신임 · 첩보 · 공훈 · 신뢰)을 한 장으로 — 6초 뒤 사라짐 · 누르면 닫힘
+   시작 흐름(첫 10분)은 건드리지 않는다 — 화면 안내만. 자동 점검에서는 꺼짐(__gdTest) · 설정 '🧭 지금 할 일' · '☰ 간단 화면' */
+const GD={err:0,t:0,rot:0,rotT:0,open:false,q:[],banT:0,prev:null,out:null,n:{now:0,ban:0,sum:0,more:0}};
+function gdErr(e){if(GD.err<6){GD.err++;try{console.error('[320]',e)}catch(x){}}}
+function gdAuto(){return !!(navigator.webdriver&&!window.__gdTest)}
+function gdOn(){if(gdAuto())return false;try{return store.get('sg.guide',true)!==false}catch(e){return true}}
+function gdSlim(){if(gdAuto())return false;try{return store.get('sg.hudSlim',true)!==false}catch(e){return true}}
+function gdDir(pt){try{return orgDir(pt)}catch(e){const p=FP3.pos;return Math.round(Math.hypot(pt.x-p.x,pt.z-p.z))+'m'}}
+function gdBusy(){try{if(typeof IS!=='undefined'&&IS.on)return true;if(typeof OWC!=='undefined'&&OWC.on)return true;if(OUT.enc||OUT.busy||OUT.mapOpen||OUT.drv||OUT.ride)return true;if(document.querySelector('.overlay'))return true;/* 창(계급표 · 팀 · 상황판…)이 그 자리를 덮고 있으면 비킨다 */const t=document.elementFromPoint(innerWidth/2,97);if(t&&t.tagName!=='CANVAS'&&t.id!=='sv3'&&t.id!=='sv3Wrap'&&t.id!=='sv3Hint')return true}catch(e){}return false}
+function gdOther(){/* 다른 '할 일' 표시가 이미 떠 있나 */try{if(typeof EVD!=='undefined'&&EVD.cur)return true;if(typeof MX!=='undefined'&&MX.cur)return true;if(typeof MIS!=='undefined'&&MIS.cur)return true;if(document.getElementById('orgChip'))return true;const s=document.getElementById('sctChip');if(s&&typeof SCT!=='undefined'&&SCT.ord)return true;if(document.getElementById('misHud')||document.getElementById('mxHud'))return true}catch(e){}return false}
+/* ---------- 🧭 한 줄 고르기 ---------- */
+function gdGrow(){const L=[];try{if(typeof rkOn==='function'&&rkOn()){const S=rkS();const nx=RK_R[S.r+1];if(nx){const need=rkXpAt(nx.lv)-S.xp;L.push(need>0?`🎖 <b>${nx.n}</b>까지 공적 ${need} — 🚨 상황을 풀거나 🎯 미션을 끝내면 오른다`:`🎖 <b>${nx.n}</b> 진급 심사 대기 — 기강 60 이상이면 오른다`)}}}catch(e){}
+  try{if(typeof sctRok==='function'&&sctRok()){const S=sctS();const C=SCT_CH[S.ch];if(C)L.push(`🗺 다음 작전 일지까지 공훈 <b>${Math.max(0,C.m-(S.merit|0))}</b> — 🪖 작전 명령을 해내면 모인다`)}}catch(e){}
+  try{if(typeof smuOn==='function'&&smuOn()&&typeof smu3S==='function'){const S=smu3S();let best=null;for(const k in S.tr){const v=S.tr[k]|0;const nx=SMU3_LV.find(x=>x[0]>v);if(nx&&(!best||nx[0]-v<best.d))best={d:nx[0]-v,n:nx[1]}}if(best)L.push(`🤝 특수임무대 신뢰 <b>${best.n}</b>까지 ${best.d} — 기지에서 팀장과 이야기하거나 함께 출동한다`)}}catch(e){}
+  return L}
+function gdPick(){const p=FP3.pos;try{const me=M('me');if(me&&me.hp<35)return {k:'hp',h:'🩹 <b>많이 다쳤다</b> — 🎒 가방에서 치료하거나 ↩ 대피소로 돌아간다'}}catch(e){}
+  try{if(OUT.timed&&OUT.h<=1)return {k:'time',h:`⏱ <b>남은 시간 ${Math.max(0,OUT.h).toFixed(1)}h</b> — ↩ 대피소로 돌아갈 때다`}}catch(e){}
+  try{if(typeof PCX!=='undefined'&&PCX.cache)return {k:'cache',h:`🎒 <b>버려진 배낭</b>이 보인다 → ${gdDir(PCX.cache)}`}}catch(e){}
+  try{if(typeof EVD!=='undefined'&&EVD.nextT>0&&EVD.nextT<22&&!(typeof evBlock==='function'&&evBlock()))return {k:'soon',h:'📻 <b>무전이 지직거린다</b> — 곧 무슨 일이 생긴다. 탄과 몸을 챙긴다'}}catch(e){}
+  /* 번갈아: 가까운 표식 ↔ 성장 */const G0=gdGrow();const turn=GD.rot%(G0.length+1);if(turn>0)return {k:'grow',h:G0[turn-1]};
+  try{let best=null,bd=1e9;for(const c of outCands()||[]){if(!c||c.nomap||c.x==null)continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<6||d>260)continue;if(d<bd){bd=d;best=c}}if(best)return {k:'near',h:`🔎 가까운 곳 — ${best.g||''} <b>${String(best.n||'').slice(0,18)}</b> → ${gdDir(best)}`}}catch(e){}
+  if(G0.length)return {k:'grow',h:G0[0]};return {k:'walk',h:'🔎 <b>주황 표식</b>(가게 · 집)에 가면 할 수 있는 일이 나온다'}}
+function gdNow(){let e=document.getElementById('gdNow');const el=typeof SV3!=='undefined'?SV3.el:null;const on=gdOn()&&el&&typeof OUT!=='undefined'&&OUT.on&&UI.screen==='outside'&&!document.getElementById('gdBan')&&!document.getElementById('rkBan')&&!gdBusy()&&!gdOther();if(!on){if(e)e.remove();if(el)el.classList.remove('gd-now-on');return}
+  if(!e||e.parentNode!==el){if(e)e.remove();e=document.createElement('div');e.id='gdNow';e.className='gd-now';el.appendChild(e)}el.classList.add('gd-now-on');const P=gdPick();GD.cur=P.k;if(e._h!==P.h){e._h=P.h;e.innerHTML='<i>지금 할 일</i>'+P.h;GD.n.now++}}
+/* ---------- ☰ 간단 화면 ---------- */
+function gdBar(){const b=document.getElementById('oBar');if(!b)return;const slim=gdSlim();b.classList.toggle('gd-slim',slim);b.classList.toggle('gd-open',slim&&GD.open);let m=b.querySelector('.gd-more');if(!slim){if(m)m.remove();return}
+  if(!m){m=document.createElement('button');m.className='mis-btn gd-more';m.dataset.gd='more';const ref=b.querySelector('.tm-btn');if(ref)b.insertBefore(m,ref);else b.appendChild(m)}let dot=false;try{dot=!GD.open&&typeof EVD!=='undefined'&&!!EVD.cur}catch(e){}const h=(GD.open?'✕ 접기':'☰ 더보기')+(dot?'<i class="gd-dot"></i>':'');if(m._h!==h){m._h=h;m.innerHTML=h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gd]');if(!b)return;const k=b.dataset.gd;try{if(k==='more'){e.preventDefault();e.stopPropagation();GD.open=!GD.open;GD.n.more++;gdBar()}else if(k==='sum'){const s=document.getElementById('gdSum');if(s)s.remove()}}catch(x){gdErr(x)}},true);
+/* ---------- ✨ 성장 연출 ---------- */
+function gdSnap(){const r={smu:{},tlv:{},rvl:-1};try{if(typeof smuOn==='function'&&smuOn()&&typeof smu3S==='function'){const S=smu3S();for(const k in S.tr)r.smu[k]=SMU3_LV.filter(x=>(S.tr[k]|0)>=x[0]).length}}catch(e){}
+  try{if(typeof tlvOn==='function'&&tlvOn())for(const d of tmData())if(d&&d.st!=='kia')r.tlv[d.id]=tlvLv(d)}catch(e){}try{if(typeof rvlOn==='function'&&rvlOn())r.rvl=Math.floor(rvlS().tr/20)}catch(e){}return r}
+function gdDiff(){const a=GD.prev,b=gdSnap();GD.prev=b;if(!a)return;try{for(const k in b.smu)if(a.smu[k]!=null&&b.smu[k]>a.smu[k]){let nm=k;try{const t=(typeof SMU_T!=='undefined'?SMU_T:[]).find(x=>x.id===k);if(t)nm=t.cs||t.n||k}catch(e){}gdBan('🤝','신뢰 단계 상승',`${nm} — ${SMU3_LV[b.smu[k]-1][1]}`,'함께할 수 있는 일이 늘었다 — 기지에서 팀장에게 물어본다')}
+    for(const id in b.tlv)if(a.tlv[id]!=null&&b.tlv[id]>a.tlv[id]){const d=tmData().find(x=>x.id===id);gdBan('⭐','팀원 성장',`${d?d.nm:''} Lv ${b.tlv[id]}`,'더 잘 쏘고, 더 오래 버틴다')}
+    if(a.rvl>=0&&b.rvl>a.rvl&&b.rvl>=1)gdBan('🪖','군 신임 상승',['','조금 믿는다','믿는다','크게 믿는다','전폭 신뢰','전폭 신뢰'][Math.min(5,b.rvl)],'국군이 나를 대하는 태도가 달라진다')}catch(e){gdErr(e)}}
+function gdBan(ico,h,n,sub){GD.q.push({ico,h,n,sub});if(GD.q.length>4)GD.q.shift()}
+function gdBanShow(){if(!GD.q.length||GD.banT>0||document.getElementById('rkBan'))return;try{if(typeof OUT!=='undefined'&&OUT.on&&gdBusy())return}catch(e){}const B=GD.q.shift();let b=document.getElementById('gdBan');if(b)b.remove();b=document.createElement('div');b.id='gdBan';b.className='gd-ban';
+  b.innerHTML=`<div class="gd-rays"></div><div class="gd-ban-i">${B.ico}</div><div class="gd-ban-h">${B.h}</div><div class="gd-ban-n">${B.n}</div><div class="gd-ban-p">${B.sub}</div>`;document.body.appendChild(b);GD.banT=2.3;GD.n.ban++;try{SND.ok&&SND.ok();vib([30,40,30,40,60])}catch(e){}setTimeout(()=>{try{b.classList.add('out');setTimeout(()=>b.remove(),450)}catch(e){}},1900)}
+/* ---------- 📋 외출 성과 ---------- */
+function gdMeter(){const r={ev:0,xp:0,rvl:0,intel:0,merit:0,smu:0,kills:0};try{r.ev=evRec().win|0}catch(e){}try{if(G.rk)r.xp=G.rk.xp|0}catch(e){}try{if(G.rvl)r.rvl=+G.rvl.tr||0}catch(e){}try{if(G.sct){r.intel=G.sct.intel|0;r.merit=G.sct.merit|0}}catch(e){}try{if(G.smu&&G.smu.tr)for(const k in G.smu.tr)r.smu+=G.smu.tr[k]|0}catch(e){}return r}
+function gdSum(){const a=GD.out;GD.out=null;if(!a||!gdOn())return;const b=gdMeter();const L=[];const add=(ico,t,v,u)=>{if(v>0)L.push(`<span>${ico} ${t} <b>+${Math.round(v*10)/10}${u||''}</b></span>`)};add('🚨','상황 해결',b.ev-a.ev,'건');add('🎖','공적',b.xp-a.xp);add('🪖','군 신임',b.rvl-a.rvl);add('🛰','첩보',b.intel-a.intel);add('🗺','공훈',b.merit-a.merit);add('🤝','특수임무대 신뢰',b.smu-a.smu);
+  if(!L.length)return;let s=document.getElementById('gdSum');if(s)s.remove();s=document.createElement('div');s.id='gdSum';s.className='gd-sum';s.dataset.gd='sum';s.innerHTML=`<b>📋 이번 외출에서 얻은 것</b><div>${L.join('')}</div>`;document.body.appendChild(s);GD.n.sum++;setTimeout(()=>{try{s.classList.add('out');setTimeout(()=>s.remove(),450)}catch(e){}},6000)}
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){const r=b.apply(this,arguments);try{if(!GD.out)GD.out=gdMeter();GD.prev=gdSnap();GD.open=false}catch(e){gdErr(e)}return r}})();
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){const was=typeof OUT!=='undefined'&&OUT.on;const r=b.apply(this,arguments);try{const e=document.getElementById('gdNow');if(e)e.remove();if(was)setTimeout(()=>{try{if(UI.screen!=='outside')gdSum()}catch(x){gdErr(x)}},900)}catch(e){gdErr(e)}return r}})();
+/* ---------- 걸음마다 ---------- */
+function gdStep(dt){GD.t-=dt;GD.banT=Math.max(0,GD.banT-dt);GD.rotT+=dt;if(GD.rotT>9){GD.rotT=0;GD.rot++}if(GD.t>0)return;GD.t=.6;gdNow();gdBar();if(gdOn()){gdDiff();gdBanShow()}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{gdStep(dt||0)}catch(e){gdErr(e)}return r}})();
+/* 대피소에서도 띠는 뜬다(밀린 것) */(function(){const b=window.perfHud;if(typeof b!=='function')return;let t=0;window.perfHud=function(){const r=b.apply(this,arguments);try{const n=performance.now();if(n-t>700){t=n;if(gdOn()&&typeof OUT!=='undefined'&&!OUT.on)gdBanShow()}}catch(e){gdErr(e)}return r}})();
+/* ---------- 설정 · 도움말 · 모양 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="guide"')<0){
+  const add=s4Seg('guide','🧭 지금 할 일','밖에서 할 일이 없을 때 한 줄 안내 · 성장 띠 · 외출 성과(v20.97)',[[1,'켬'],[0,'끔']],gdOn()?1:0)+s4Seg('hudSlim','☰ 간단 화면','윗줄 단추를 줄인다 — 드론 · 상황 · 미션 · 가족 칩은 ☰ 더보기 안으로(v20.97)',[[1,'켬'],[0,'끔']],gdSlim()?1:0);
+  const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){gdErr(e)}return h}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧭 지금 할 일 · ☰ 간단 화면(v20.97)','밖에서 아무 일도 없을 때 화면 위에 한 줄이 뜬다 — 가까운 곳, 버려진 배낭, 다음 계급까지 남은 공적 같은 것. 상황이나 미션이 생기면 그 표시가 대신 뜬다. 윗줄 단추는 👥 팀 · 🎒 가방 · ↩ 대피소로만 남기고 나머지는 ☰ 더보기 안에 넣었다(설정에서 예전처럼 다 펼칠 수 있다). 신뢰 단계 · 팀원 레벨 · 군 신임이 오르면 가운데에 큰 띠가 뜨고, 대피소로 돌아오면 이번 외출에서 얻은 것을 한 장으로 보여 준다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent=`.gd-now{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:20;max-width:min(470px,58vw);padding:6px 13px 6px 11px;border-radius:11px;background:rgba(12,16,22,.84);border:1px solid rgba(255,190,90,.5);color:#f2f4f6;font:600 12.5px/1.3 var(--sans);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd-now i{font-style:normal;font-weight:800;font-size:10.5px;color:#ffc35a;margin-right:8px;letter-spacing:.03em}.gd-now b{color:#ffe08a}
+.gd-now-on #sv3Hint{top:118px}
+#oBar.gd-slim:not(.gd-open)>button.mis-btn:not(.bag-btn):not(.tm-btn):not(.gd-more),#oBar.gd-slim:not(.gd-open)>.fam-chip{display:none}.gd-more{position:relative}.gd-dot{position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#ff5a46;box-shadow:0 0 6px #ff5a46}
+.gd-ban{position:fixed;left:50%;top:18%;transform:translate(-50%,0);z-index:419;min-width:250px;text-align:center;padding:12px 24px 12px;border-radius:16px;background:rgba(12,16,24,.93);border:2px solid #6fd3a0;color:#f1f6f2;box-shadow:0 8px 40px rgba(0,0,0,.6);animation:gdIn .5s cubic-bezier(.2,1.4,.4,1);pointer-events:none;overflow:hidden}.gd-ban.out{opacity:0;transition:opacity .45s}
+.gd-rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(111,211,160,.13) 0 10deg,transparent 10deg 20deg);animation:gdSpin 6s linear infinite;z-index:-1}
+.gd-ban-i{font-size:30px;line-height:1}.gd-ban-h{font:800 12.5px var(--sans);opacity:.85;margin-top:2px}.gd-ban-n{font:900 24px var(--sans);color:#a8f0c8}.gd-ban-p{font:600 12px/1.4 var(--sans);opacity:.85;max-width:320px;margin:4px auto 0}
+@keyframes gdIn{from{opacity:0;transform:translate(-50%,-14px) scale(.8)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes gdSpin{to{transform:rotate(360deg)}}
+.gd-sum{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300;max-width:min(560px,92vw);padding:9px 14px;border-radius:13px;background:rgba(14,18,26,.94);border:1px solid rgba(255,200,100,.55);color:#f2f4f6;font:600 12.5px/1.5 var(--sans);box-shadow:0 6px 28px rgba(0,0,0,.5);animation:gdIn .45s ease}.gd-sum.out{opacity:0;transition:opacity .45s}.gd-sum>b{color:#ffc35a;font-weight:800}.gd-sum div{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}.gd-sum span b{color:#a8f0c8}`;document.head.appendChild(st)}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||(b.dataset.k!=='guide'&&b.dataset.k!=='hudSlim'))return;try{const on=String(b.dataset.v)==='1';store.set('sg.'+b.dataset.k,on);if(b.dataset.k==='hudSlim'){GD.open=false;gdBar()}try{toast(b.dataset.k==='guide'?(on?'🧭 지금 할 일 — 켬':'🧭 지금 할 일 — 끔'):(on?'☰ 간단 화면 — 켬':'☰ 간단 화면 — 끔'))}catch(x){}try{if(typeof s4Render==='function')s4Render()}catch(x){}}catch(x){gdErr(x)}});
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
