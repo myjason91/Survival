@@ -15007,7 +15007,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.95';
+const APP_VER='20.96';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -50855,6 +50855,138 @@ function pcParaStep(dt){const P=PCX.para;if(!P)return;if(typeof IS==='undefined'
   try{if(!surr&&typeof SHT!=='undefined'&&!(navigator.webdriver&&!window.__shtTest)&&store.get('sg.sht',true)!==false&&!SHT.busy&&!(typeof eduOn==='function'&&eduOn())){const E=SHT.ev&&SHT.ev.kind==='civ'?SHT.ev:null;if(E){E.n++;E.late=1}else{let en=0;try{en=shtEnemies(P?P.x:FP3.pos.x,P?P.z:FP3.pos.z,40)}catch(e){}
       SHT.ev={kind:'civ',t0:performance.now(),n:1,en,late:0,hits:1,before:Math.max(0,(G.flags.gunCrime|0)-1),prior:{shots:0,n:0}};PCX.n.civArr=(PCX.n.civArr|0)+1;
       try{outNote('<b>🚨 주민이 쓰러졌다 — 신고가 들어갔다</b><div>계엄 치안대와 경찰(가상)이 달려온다.</div>',3000)}catch(e){}setTimeout(()=>{try{if(SHT.ev&&SHT.ev.kind==='civ'&&!SHT.busy&&typeof OUT!=='undefined'&&OUT.on)shtArrest()}catch(e){pcErr(e)}},3500)}}}catch(e){pcErr(e)}return r}})();
+
+/* ===================== 319 · v20.96 🤝 스카우트 갈림길 — ① 새벽별부대 ② 국군 탕정 방위사령부 정보장교 특채 ===================== */
+/* 사용자 요청(2026-12-12 16:40): "주인공이 여러 경우의 수를 선택하게(스카우트 제안) 1. 새벽별부대 2. 국군 탕정 방위사령부 정보장교 특채 — 그 경우의 수로 게임플레이 전개 · 외형도.
+     친위대는 국군의 경우는 없습니다. 대신 아래 부하 군인들이 있습니다. 친위대도 새벽별부대에서 활동하기 전까지는 일반 민간인 사복 · 스카웃 이후 서약서를 통해서만 (2차 대전 장교 형태) 제복"
+   ■ 갈림길: 259 합류기의 제안 카드 마지막 장에 '국군의 제안도 듣는다' → 방위사령부 인사 장교(가상)의 특채 제안 3장 → '정보장교로 임관한다' / '새벽별 제안으로 돌아간다'
+   ■ 국군 길(G.org.path='rok' · st 8 · in은 0 그대로 — 새벽별의 것(아지트 · 대장실 · 안전가옥 통로 · 점조직 · 금성/북극성 파일…)은 계속 잠긴다)
+     · 내 모습: 국군 전투복(같은 얼굴의 군복 몸 · 검게 물들이지 않는다) · 계급: 진짜 계급 중위부터(173 계급 틀을 그대로 — 잠금만 푼다)
+     · 친위대 없음 — 민간인 팀원은 대피소로 돌려보내고 부하 군인 셋(병장 · 상병 · 일병 — 국군 병사 모습 · 제식 소총)이 따른다 · 민간인 초대 불가 · 전사하면 다음 턴 보충
+     · 전개: 군 신임 +25 · '적 기지 첩보' 상황이 2.5배 자주(정보장교의 일) · 가족은 군 가족 숙소(말로만 — 가족은 이 일에 휘말리지 않는다)
+   ■ 새벽별 길: 팀원(친위대)은 서약(S.in) 전에는 사복 — 236 예복은 서약 뒤에만 · 파견 대원(317) · 부하 군인은 예복을 입지 않는다
+   지킨 선: 예복은 236의 우리 디자인 그대로(실제 역사 조직의 문양 · 휘장 없음 — 넣지 않는다) · 인물 · 부대 가상 · 실제 정치인 · 기관 없음 · 자동 점검 __orgTest(259와 같은 문) */
+const SCT={err:0,pass:0,card:null,n:{hear:0,rok:0,back:0,sub:0,refill:0,noInv:0,undress:0}};
+const SCT_SUB=[{nm:'김 병장',role:'사격',li:8101},{nm:'이 상병',role:'응급',li:8117},{nm:'박 일병',role:'정찰',li:8133},{nm:'최 일병',role:'체력',li:8149},{nm:'정 상병',role:'사격',li:8165}];
+function sctErr(e){if(SCT.err<6){SCT.err++;try{console.error('[319]',e)}catch(x){}}}
+function sctRok(){try{if(typeof orgOn!=='function'||!orgOn())return false;const S=orgS();return !!S&&S.path==='rok'}catch(e){return false}}
+/* 서약을 마친 새벽별 길인가(예복 조건) — 합류 과정이 꺼져 있으면 예전 그대로 */
+function sctDawnIn(){try{if(typeof orgOn!=='function'||!orgOn())return true;const S=orgS();return !!S&&S.in===1&&S.path!=='rok'}catch(e){return true}}
+/* ---------- 계급: 국군 길은 잠금만 푼다 ---------- */
+(function(){const b=window.orgIn;if(typeof b!=='function')return;window.orgIn=function(){if(SCT.pass)return true;return b.apply(this,arguments)}})();
+(function(){const b=window.rkOn;if(typeof b!=='function')return;window.rkOn=function(){if(sctRok()){SCT.pass++;try{return b.apply(this,arguments)}finally{SCT.pass--}}return b.apply(this,arguments)}})();
+/* ---------- 내 모습: 국군 전투복(같은 얼굴 · 우리가 그린 녹색 얼룩무늬 · 가슴에 계급장) ---------- */
+function sctCamo(){if(SCT.camo)return SCT.camo;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#4a5a34';x.fillRect(0,0,256,256);const cols=['#2f3d24','#5d6b3c','#3a3226','#6f7a4a'];let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  for(let i=0;i<1100;i++){x.fillStyle=cols[i%4];const w=4+Math.floor(R()*4)*3,hh=4+Math.floor(R()*3)*3;x.fillRect(Math.floor(R()*64)*4,Math.floor(R()*64)*4,w,hh)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);t.anisotropy=4;SCT.camo=t;return t}
+function sctWear(h){if(!h||!h.mesh||h.sctW)return;h.sctW=1;try{const hm=typeof agwHeadMap==='function'?agwHeadMap():null;const mats=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];h.mesh.material=mats.map(m=>{const nm=m.name||'';if(/opacity|hair/i.test(nm))return m;const c=m.clone();c.name=nm+'_sct';if(/head/i.test(nm)){if(hm)c.map=hm;return c}/* 몸: 우리가 그린 녹색 디지털 얼룩무늬 — 원래 무늬 · 표식은 지운다 */c.map=sctCamo();c.color=new T.Color('#d8dccf');c.roughness=.9;return c});
+    if(h.b&&h.b.chest&&typeof agwFrame==='function'){const C=agwFrame(h,h.b.chest);const pt=C(.02,.075,.15);const rkM=new T.MeshStandardMaterial({map:agwRankTex(agwRankNow()),roughness:.8});MM(GG.pl(.075,.05),rkM,0,0,0,{p:pt,cast:false});h.agwRk=rkM;
+      }}catch(e){sctErr(e)}}
+(function(){const b=window.civHuman;if(typeof b!=='function')return;window.civHuman=function(i,pose,kind){if(kind==='me'&&sctRok()&&typeof RBX!=='undefined'&&RBX.ok&&typeof RBX_DATA!=='undefined'&&RBX_DATA.avatars&&RBX_DATA.avatars['military_m_2']){try{if(typeof agwHeadMap==='function')agwHeadMap()}catch(e){}const k0=RBX_LOOK.me;RBX_LOOK.me='military_m_2';let h=null;try{h=b.apply(this,arguments)}finally{RBX_LOOK.me=k0}if(h)sctWear(h);return h}return b.apply(this,arguments)}})();
+/* ---------- 예복: 서약 뒤 새벽별 팀원만 ---------- */
+(function(){const b=window.lk2DressSync;if(typeof b!=='function')return;window.lk2DressSync=function(){try{if(!sctDawnIn()){if(typeof LK2!=='undefined'&&LK2.dressed&&LK2.dressed.size){for(const h of Array.from(LK2.dressed)){try{lk2Dress(h,false);SCT.n.undress++}catch(e){}}}return}
+    const r=b.apply(this,arguments);/* 파견 대원 · 부하 군인은 제 차림 그대로 */try{for(const m of (typeof TEAM!=='undefined'&&TEAM.list)||[]){if(m&&m.d&&(m.d.smu||m.d.rokSub)&&m.h&&m.h.lk2D)lk2Dress(m.h,false)}}catch(e){}return r}catch(e){sctErr(e)}}})();
+/* ---------- 제안 카드 ---------- */
+const SCT_T=[['방위사령부 인사 장교','군복 차림의 소령이 서류철을 들고 다가온다. 명함의 여자가 한 걸음 물러선다.','"사령관님 지시로 왔습니다. 적이 어디로 들어오고 어디에 숨는지 — 방금 방어선에서 선생님은 그걸 먼저 읽으셨습니다. 그 눈이 우리 정보과에 필요합니다."'],
+  ['방위사령부 인사 장교',' ','"국군 탕정 방위사령부 정보장교 특채입니다. 전시 특별 임관 — 중위. 군번도, 계급도, 부하도 진짜입니다. 숨을 일도, 서약서도 없습니다."'],
+  ['방위사령부 인사 장교','조건은 분명하다.','"가족분들은 군 가족 숙소로 모십니다. 대신 명령 계통을 따르셔야 합니다. 민간인을 데리고 다닐 수는 없습니다 — 병사 셋을 붙여 드리죠."']];
+function sctCard(k){let o=document.getElementById('orgOv');if(!k){SCT.card=null;return}SCT.card=SCT.card&&SCT.card.k===k?SCT.card:{k,i:0};if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}
+  const btn=(a,t,pri)=>`<button class="btn${pri?' pri':''}" data-sct="${a}">${t}</button>`;let h='';
+  if(k==='rok'){const t=SCT_T[SCT.card.i];const last=SCT.card.i===SCT_T.length-1;h=`<div class="org-h"><i>🪖</i><div><small>${SCT.card.i+1}/${SCT_T.length} · 또 하나의 제안</small><b>${t[0]}</b></div></div><p class="org-nar">${t[1]}</p><p class="org-say">${t[2]}</p><div class="org-row">${last?btn('back','새벽별 제안으로 돌아간다')+btn('join','정보장교로 임관한다',1):btn('next','듣는다 ▶',1)}</div>`}
+  else if(k==='done')h=`<div class="org-h"><i>🪖</i><div><small>임관</small><b>국군 탕정 방위사령부 정보과 — 중위</b></div></div><p class="org-nar">연병장 한쪽, 야전 탁자 위에서 임관 사령장에 도장이 찍힌다. 소령이 계급장을 달아 주고 경례한다. 뒤에 병사 셋이 차렷 자세로 서 있다.</p><p class="org-say">"김 병장 외 2명, 오늘부로 중위님 지휘를 받습니다. 충성!"</p><p class="org-nar">민간인 팀원들은 대피소로 돌아갔다. 새벽별의 명함은 주머니에서 사라져 있다.</p><div class="org-row">${btn('x','지휘를 시작한다',1)}</div>`;
+  o.firstElementChild.innerHTML=h;try{FP3.mv.x=FP3.mv.y=0}catch(e){}}
+/* 259 제안 마지막 장에 단추 하나 */
+(function(){const b=window.orgCard;if(typeof b!=='function')return;window.orgCard=function(k){const r=b.apply(this,arguments);try{if(k==='offer'&&ORG.card&&ORG.card.k==='offer'){const row=document.querySelector('#orgOv .org-row');if(row&&row.querySelector('[data-org=accept]')&&!row.querySelector('[data-sct]')){row.insertAdjacentHTML('beforeend','<button class="btn" data-sct="hear">🪖 국군의 제안도 듣는다</button>');const a=row.querySelector('[data-org=accept]');if(a)a.textContent='🌟 새벽별에 합류한다'}}if(!k)SCT.card=null}catch(e){sctErr(e)}return r}})();
+/* ---------- 국군 길 ---------- */
+function sctSubMk(i){const T0=SCT_SUB[i%SCT_SUB.length];const d={id:'rokS'+i+'_'+(G.turn|0),nm:T0.nm,g:'m',li:T0.li,lk:'rok',job:'방위사령부 정보과 · 부하',role:T0.role,age:20,hp:100,st:'ok',since:G.turn|0,kills:0,aid:-1,rokSub:1,bag:{k:{k2c1:1,'ammo:556':90}}};return d}
+function sctSpawn(d){try{if(!(OUT.on&&OUT.scene&&UI.screen==='outside'))return null;const h=civHuman(d.li,'idle','rok');if(!h)return null;const p=FP3.pos;const k=TEAM.list.length;const q={x:p.x+[1.6,-1.6,0][k%3],z:p.z+[1.4,1.4,2.2][k%3]};h.root.position.set(q.x,0,q.z);OUT.scene.add(h.root);const a={h,nm:d.nm};tmWrap(a,d,tmFreeSlot());TEAM.list.push(a);OUT.npcs.push(a);tmTag(a);try{if(typeof taSync==='function')taSync(a)}catch(e){}return a}catch(e){sctErr(e);return null}}
+function sctRokJoin(){const S=orgS();if(!S||S.in||S.path==='rok')return false;S.path='rok';S.st=8;SCT.n.rok++;ORG.onT=-1e9;
+  try{if(ORG.ag){const n=ORG.ag;n.leave=1;const P=n.h.root.position;const q=orgFreeAt(P.x,P.z,16,26)||{x:P.x+18,z:P.z};n.sp=1.6;n.to={x:q.x,z:q.z,r:.6,fn:m=>{orgDrop([m]);if(ORG.ag===m)ORG.ag=null}}}}catch(e){sctErr(e)}try{orgChip('')}catch(e){}
+  /* 민간인 팀원은 대피소로 · 부하 셋 */try{for(const m of TEAM.list.slice()){if(m.d&&!m.d.smu){try{m.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(m.h)}catch(e){}TEAM.list=TEAM.list.filter(x=>x!==m);OUT.npcs=OUT.npcs.filter(x=>x!==m)}}const L=tmData();for(let i=L.length-1;i>=0;i--)if(!L[i].smu&&L[i].st!=='kia')L.splice(i,1);for(let i=0;i<3;i++){const d=sctSubMk(i);L.push(d);SCT.n.sub++;sctSpawn(d)}try{tmUI()}catch(e){}}catch(e){sctErr(e)}
+  /* 계급 중위 · 군 신임 */try{SCT.pass++;const R=typeof rkS==='function'?rkS():null;if(R){if((R.r|0)<1)R.r=1;if((R.lv|0)<4)R.lv=4;try{R.xp=Math.max(R.xp|0,rkXpAt(4))}catch(e){}R.brief=1}}catch(e){sctErr(e)}finally{SCT.pass--}try{if(typeof rvlAdd==='function')rvlAdd(25,'방위사령부 정보장교 임관')}catch(e){}
+  /* 내 모습을 바로 바꾼다(다음 장면부터 확실히) */try{if(OUT.me&&OUT.scene){const P=OUT.me.root.position.clone(),ry=OUT.me.root.rotation.y;const h=civHuman(0,'idle','me');if(h){OUT.me.root.removeFromParent();h.root.position.copy(P);h.root.rotation.y=ry;OUT.scene.add(h.root);h.kind='me';OUT.me=h}}}catch(e){sctErr(e)}
+  try{sctS()}catch(e){}try{save()}catch(e){}try{SND.ok&&SND.ok()}catch(e){}sctCard('done');return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sct]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.sct;try{
+  if(k==='hear'){SCT.n.hear++;ORG.card=null;sctCard('rok')}else if(k==='next'){if(SCT.card){SCT.card.i++;sctCard(SCT.card.k)}}else if(k==='back'){SCT.n.back++;SCT.card=null;ORG.card={k:'offer',i:3};orgCard('offer')}
+  else if(k==='join')sctRokJoin();else if(k==='x'){SCT.card=null;const o=document.getElementById('orgOv');if(o)o.remove();try{outNote('<b>🪖 국군 탕정 방위사령부 정보장교(중위)</b><div>부하 셋이 따른다. 🛰 적 기지 첩보가 더 자주 들어온다 — 군 신임 +25.</div>',5200)}catch(x){}}}catch(x){sctErr(x)}},true);
+/* 민간인 초대 불가 · 부하 보충 */
+(function(){const b=window.tmInvite;if(typeof b!=='function')return;window.tmInvite=function(a){if(sctRok()){SCT.n.noInv++;try{outNote('<b>🪖 민간인은 부대에 넣을 수 없다</b><div>부하는 방위사령부가 보충한다(전사하면 다음 턴).</div>',3200)}catch(e){}return}return b.apply(this,arguments)}})();
+(function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{if(sctRok()){const L=tmData();const live=L.filter(d=>d.st!=='kia'&&d.rokSub).length;const all=L.filter(d=>d.st!=='kia').length;const mx=typeof TEAM!=='undefined'?TEAM.max:5;if(live<sctSubMax()&&all<mx){const d=sctSubMk(L.length+(G.turn|0));L.push(d);SCT.n.refill++;try{toast(`🪖 ${d.nm} 전입 — 부하 보충`)}catch(e){}}}}catch(e){sctErr(e)}return r}})();
+/* 정보장교의 일: 적 기지 첩보가 더 자주 */
+try{if(typeof EVK!=='undefined'&&EVK.intel){const w0=EVK.intel.w;EVK.intel.w=function(){const v=typeof w0==='function'?w0():(w0||0);return sctRok()?v*2.5:v}}}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🤝 스카우트 갈림길 — 새벽별 · 국군 정보장교(v20.96)','첫 방어전 뒤 제안이 둘 온다. 🌟 새벽별에 합류하면 지금까지처럼 아지트 · 친위대 · 숨은 이야기가 열린다 — 친위대는 서약 전에는 사복이고, 서약 뒤에만 제복을 입는다. 🪖 국군 탕정 방위사령부 정보장교(중위)로 임관하면 국군 전투복을 입고, 친위대 대신 부하 군인 셋이 따른다(민간인 초대 없음 · 전사하면 보충). 군 신임이 오르고 적 기지 첩보가 더 자주 들어오지만, 새벽별의 것(아지트 · 숨은 이야기)은 열리지 않는다. 국군 길에서는 🪖 작전 명령(관측 · 감청기 · 연락병 추적)을 완수해 🛰 첩보와 🎖 공훈을 모으고, 교전 중 📡 포격 · 🚁 증원을 부른다. 공훈이 쌓이면 벙커 3의 작전 일지가 한 장씩 열린다. 화면 위 🪖 상황판을 누르면 다 보인다. 한 번 고르면 그 판에서는 바꿀 수 없다.'])}catch(e){}
+/* ===================== 국군 길의 놀이: 첩보를 모아 화력을 부르는 지휘관 ===================== */
+/* 새벽별 = 숨어서 캐는 이야기 / 국군 = 드러내 놓고 지휘한다 — 🪖 작전 명령(관측 · 감청기 · 연락병 추적)으로 첩보 · 공훈을 모으고, 교전에서 첩보를 써서 📡 포격 · 🚁 증원을 부른다.
+   공훈이 쌓이면 벙커 3의 「작전 일지」가 한 장씩 열린다(국군만의 이야기 — 인물 · 부대 모두 가상). 부하는 진급하면 3 → 4 → 5명. 포격은 적만 쓰러뜨린다(아군 · 민간인 · 가족 피해 없음). */
+const SCT_CH=[
+ {m:6,t:'벙커 3 — 첫 보고',h:'방위사령부 지하 상황실',b:['계단을 세 층 내려가면 형광등 아래 커다란 탕정 지도가 벽 하나를 덮고 있다. 붉은 핀, 푸른 핀, 그리고 아직 아무 색도 없는 핀.','정보과장 도 중령이 핀 하나를 건넨다. "적은 총보다 눈을 먼저 보낸다. 그 눈을 먼저 찾는 게 정보과의 일이다. 중위가 본 것을 여기 꽂아라."'],r:'📡 포격 요청이 열렸다 — 교전 중 첩보 6을 쓰면 사령부 포대가 적 무리를 때린다.'},
+ {m:18,t:'무전의 버릇',h:'감청실',b:['감청병이 헤드폰을 한쪽만 걸친 채 종이를 내민다. 짧은 무전이 세 번, 꼭 같은 간격으로. 그리고 얼마 뒤에는 늘 하늘에서 낙하산이 내려왔다.','"호출 부호는 「까마귀」입니다, 중위님. 하늘에서 오는 놈들한테 땅에서 자리를 알려 주는 놈들 같습니다."'],r:'🚁 증원 요청이 열렸다 — 교전 중 첩보 4를 쓰면 증원조 2명이 온다(교전마다 한 번).'},
+ {m:34,t:'지도 위의 핀',h:'벙커 3',b:['중위가 꽂은 핀들을 실로 이으니 도시를 둘러싼 고리가 된다. 고리가 끊긴 곳이 꼭 한 군데 — 까마귀가 아직 보지 못한 곳이 아니라, 지금 숨어 있는 곳이다.','사령관 한 준장이 지도를 한참 보다가 말한다. "찾았으면 뽑아야지. 정보과가 직접 간다. 포대는 자네 무전만 기다리겠네."'],r:'공훈을 조금 더 쌓으면 사령부 합동 작전이 내려온다.'},
+ {m:54,t:'역습 — 까마귀 사냥',h:'합동 작전 명령',op:1,b:['작전 명령서 한 장. 「정보과 중위 지휘 — 적 관측조 까마귀 소탕. 방위사령부 1개 조 배속, 포대 대기.」','부하들이 탄창을 채우며 이쪽을 본다. "명령만 내리십시오."'],r:'까마귀의 무전기와 지도를 빼앗았다 — 이제 낙하 지점을 미리 안다. 공수부대 교전에서는 포격 요청에 첩보가 들지 않는다.'},
+ {m:78,t:'탕정의 방패',h:'연병장',b:['한 준장이 직접 표창장을 읽는다. 뒤에 선 병사들 어깨가 조금 올라가 있다.','식이 끝나자 김 병장이 다가와 작게 말한다. "저희는… 다른 장교님 밑으로는 안 갑니다."'],r:'한 계급 진급 · 부하 한 명 증원. 벙커 3의 지도에는 이제 푸른 핀이 더 많다.'}];
+const SCT_ORD={obs:{n:'관측 임무',ico:'🔭',s:'표시된 곳에서 잠시 버티며 적의 움직임을 적는다'},tap:{n:'감청기 설치',ico:'📡',s:'표시된 곳에 감청기를 심는다'},hunt:{n:'연락병 추적',ico:'🎯',s:'적 연락병을 잡아 문서를 빼앗는다'}};
+function sctS(){if(!G)return null;let S=G.sct;if(!S||typeof S!=='object'||S.v!==1)S=G.sct={v:1,intel:0,merit:0,ch:0,ordN:0,medal:0,opTry:-1};return S}
+function sctSubMax(){try{const R=rkS();const r=R?R.r|0:1;const S=sctS();return Math.min(5,(r>=3?5:r>=2?4:3)+(S&&S.ch>=5&&r<3?1:0))}catch(e){return 3}}
+function sctAdd(i,m,why){const S=sctS();if(!S)return;S.intel=Math.max(0,Math.min(99,(S.intel|0)+(i|0)));S.merit=Math.max(0,(S.merit|0)+(m|0));SCT.chipT=0;try{if(why)toast(`🛰 첩보 ${i>=0?'+':''}${i|0}${m?` · 🎖 공훈 +${m|0}`:''} — ${why}`)}catch(e){}}
+function sctQuiet(){try{return OUT.on&&UI.screen==='outside'&&!OUT.enc&&!OUT.busy&&!OUT.mapOpen&&!(typeof IS!=='undefined'&&IS.on)&&!document.getElementById('orgOv')&&!document.querySelector('.overlay')}catch(e){return false}}
+/* ---------- 작전 명령 ---------- */
+function sctOrdOff(){const O=SCT.ord;if(O&&O.g){try{if(O.g.parent)O.g.parent.remove(O.g)}catch(e){}}SCT.ord=null}
+function sctOrdMk(kind){const p=FP3.pos,sc=OUT.scene;if(!sc)return false;const ks=['obs','tap','hunt'];const k=kind||ks[((sctS().ordN|0)+(SCT.made|0))%3];for(let t=0;t<30;t++){const a=Math.random()*6.283,d=110+Math.random()*130;const x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;let ok=false;try{ok=evFree(x,z,.8)}catch(e){}if(!ok)continue;let g=null;try{g=misPillar(sc,x,z,'#54a8ff',9);g.userData.keepGlow=1}catch(e){sctErr(e);return false}
+    SCT.ord={k,x,z,g,t:0,hold:0};SCT.made=(SCT.made|0)+1;SCT.chipT=0;const D=SCT_ORD[k];try{outNote(`<b>🪖 사령부 작전 명령 — ${D.ico} ${D.n}</b><div>${D.s}. <b>${orgDir({x,z})}</b> — 푸른 빛기둥.</div>`,5200)}catch(e){}return true}return false}
+function sctOrdDone(){const O=SCT.ord;if(!O)return;const D=SCT_ORD[O.k];sctOrdOff();const S=sctS();S.ordN=(S.ordN|0)+1;SCT.n.ord=(SCT.n.ord|0)+1;const gi=O.k==='hunt'?12:O.k==='tap'?10:8;sctAdd(gi,6,'');try{SCT.pass++;rkGain(20,'작전 명령 완수')}catch(e){}finally{SCT.pass--}try{if(typeof rvlAdd==='function')rvlAdd(2,'작전 명령 완수')}catch(e){}try{SND.ok&&SND.ok();vib([30,40,30])}catch(e){}
+  try{outNote(`<b>${D.ico} ${D.n} 완수</b><div>🛰 첩보 +${gi} · 🎖 공훈 +6 — 벙커 3의 지도에 핀이 하나 더 꽂힌다.</div>`,4600)}catch(e){}SCT.ordT=40;try{save()}catch(e){}}
+function sctHunt(){const O=SCT.ord;if(!O||O.go)return;O.go=1;const ok=isStart({k:'scthunt',nm:'적 연락병',ico:'🎯',waves:[['gun','gun']],grace:2.5,say:'<b>🎯 적 연락병이다</b><div>둘 — 문서 가방을 메고 있다. 부하들과 잡는다.</div>',onEnd:r=>{if(r.win){setTimeout(()=>{try{sctOrdDone()}catch(e){sctErr(e)}},600);return ''}SCT.ord&&(SCT.ord.go=0);sctOrdOff();SCT.ordT=30;return '<b>🎯 연락병을 놓쳤다</b><div>다음 명령을 기다린다.</div>'}});if(!ok){O.go=0;/* 교전을 못 열면 관측으로 바꾼다 */O.k='obs'}}
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{const O=SCT.ord;if(O&&O.k==='tap'&&sctRok()&&Array.isArray(L)&&!OUT.drv&&!OUT.ride&&Math.hypot(FP3.pos.x-O.x,FP3.pos.z-O.z)<3.4)L.unshift({id:'sctTap',k:'sctTap',x:O.x,z:O.z,r:3.4,g:'📡',n:'감청기를 설치한다',s:'사령부 작전 명령',h:0,nomap:1})}catch(e){sctErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='sctTap'){try{sctOrdDone()}catch(e){sctErr(e)}return}return b.apply(this,arguments)}})();
+/* ---------- 상황판 칩 · 교전 단추 ---------- */
+function sctChip(){let e=document.getElementById('sctChip');const on=sctRok()&&OUT.on&&UI.screen==='outside'&&typeof SV3!=='undefined'&&SV3.el;if(!on){if(e)e.remove();return}if(!e||e.parentNode!==SV3.el){if(e)e.remove();e=document.createElement('div');e.id='sctChip';e.className='sct-chip';e.dataset.sct='board';SV3.el.appendChild(e)}
+  const S=sctS();const O=SCT.ord;let h=`🪖 상황판 · 🛰 <b>${S.intel|0}</b>`;if(O){const D=SCT_ORD[O.k];h+=` · ${D.ico} ${O.hold>0&&O.k==='obs'?`관측 ${Math.min(100,Math.round(O.hold/12*100))}%`:orgDir(O)}`}if(e._h!==h){e._h=h;e.innerHTML=h}}
+function sctAbUI(){let e=document.getElementById('sctAb');const S=sctS();const on=sctRok()&&typeof IS!=='undefined'&&IS.on&&S&&S.ch>=1&&typeof SV3!=='undefined'&&SV3.el&&UI.screen==='outside';if(!on){if(e)e.remove();return}if(!e||e.parentNode!==SV3.el){if(e)e.remove();e=document.createElement('div');e.id='sctAb';e.className='sct-ab';SV3.el.appendChild(e)}
+  const ca=sctArtyCost();const cd=Math.max(0,Math.ceil((SCT.artyT||0)));const h=`<button data-sct="arty"${cd>0||(S.intel|0)<ca?' class="off"':''}>📡 포격${cd>0?` ${cd}s`:ca?` · 🛰${ca}`:' · 무료'}</button>`+(S.ch>=2?`<button data-sct="reinf"${SCT.reinf||(S.intel|0)<4?' class="off"':''}>🚁 증원${SCT.reinf?' ✓':' · 🛰4'}</button>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
+function sctArtyCost(){try{const S=sctS();if(S.ch>=4&&IS.on&&/para/.test(String(IS.k||(IS.o&&IS.o.k)||'')))return 0}catch(e){}return 6}
+function sctArty(){const S=sctS();if(!IS.on||(SCT.artyT||0)>0||SCT.artyAt)return false;const c=sctArtyCost();if((S.intel|0)<c){try{toast('🛰 첩보가 모자란다 — 작전 명령을 완수하면 모인다')}catch(e){}return false}
+  const L=isLive();const p=FP3.pos;let best=null,bn=0;for(const a of L){const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)<12)continue;let n=0;for(const b of L){const r=b.h.root.position;if(Math.hypot(r.x-q.x,r.z-q.z)<9)n++}if(n>bn){bn=n;best=a}}
+  if(!best){try{toast('📡 적이 너무 가깝다 — 포격을 부를 수 없다')}catch(e){}return false}const q=best.h.root.position;S.intel-=c;SCT.artyAt={x:q.x,z:q.z,t:3.2};SCT.n.arty=(SCT.n.arty|0)+1;SCT.chipT=0;
+  try{SCT.artyG=misPillar(OUT.scene,q.x,q.z,'#ff5a46',14)}catch(e){}try{outNote('<b>📡 "벙커 3, 여기는 정보과 — 화력 요청."</b><div>붉은 빛기둥에 곧 떨어진다 — 3초. 가까이 가지 않는다.</div>',3000);SND.tone&&SND.tone(880,.08,'square',.05)}catch(e){}return true}
+function sctArtyHit(){const A=SCT.artyAt;SCT.artyAt=null;SCT.artyT=25;try{if(SCT.artyG&&SCT.artyG.parent)SCT.artyG.parent.remove(SCT.artyG)}catch(e){}SCT.artyG=null;if(!A)return;
+  try{FX3.explode(new T.Vector3(A.x,.4,A.z),{r:7,kind:'ground',ground:1});setTimeout(()=>{try{FX3.explode(new T.Vector3(A.x+2.5,.4,A.z-2),{r:5,kind:'ground',ground:1})}catch(e){}},260)}catch(e){}try{sv3Shake(.6);SND.boom(false,.9);vib([70,30,110])}catch(e){}
+  let n=0;if(IS.on)for(const a of isLive()){const q=a.h.root.position;if(Math.hypot(q.x-A.x,q.z-A.z)<=9){try{humanDie(a.h,null)}catch(e){}a.dead=1;a.lying=1;a.tk=1;n++}}try{GUN.hits=[]}catch(e){}SCT.n.artyK=(SCT.n.artyK|0)+n;try{outNote(`<b>📡 탄착!</b><div>${n?`적 ${n}명이 쓰러졌다.`:'적이 흩어진 뒤였다.'}</div>`,2600)}catch(e){}}
+function sctReinf(){const S=sctS();if(!IS.on||SCT.reinf||S.ch<2)return false;if((S.intel|0)<4){try{toast('🛰 첩보가 모자란다')}catch(e){}return false}let n=0;for(let i=0;i<2;i++){try{if(isAlMk({rok:1,n:'증원조',r:i?'상병':'하사',id:'sctR'+i+'_'+Math.floor(IS.t),acc:.45},i))n++}catch(e){sctErr(e)}}if(!n)return false;S.intel-=4;SCT.reinf=1;SCT.n.reinf=(SCT.n.reinf|0)+1;try{outNote('<b>🚁 "증원조 도착!"</b><div>방위사령부 병사 둘이 옆에서 사격을 시작한다.</div>',2800)}catch(e){}return true}
+/* 교전이 끝나면: 쓰러뜨린 만큼 문서 · 무전기(첩보) */
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const was=typeof IS!=='undefined'&&IS.on;const k=was?String(IS.k||''):'';const r=b.apply(this,arguments);try{if(was&&sctRok()){SCT.reinf=0;SCT.artyT=0;if(SCT.artyAt)sctArtyHit();const st=IS.st||{};const n=(st.kills|0)+(st.tk|0);if((why==='win'||why==='fled')&&n>0&&k!=='scthunt')sctAdd(Math.min(6,n),2,'적의 문서 · 무전기를 거뒀다')}}catch(e){sctErr(e)}return r}})();
+(function(){const b=window.evEnd;if(typeof b!=='function')return;window.evEnd=function(o){let k='';try{k=EVD.cur?EVD.cur.k:''}catch(e){}const r=b.apply(this,arguments);try{if(sctRok()&&o&&o.ok&&k)sctAdd(k==='intel'?8:3,k==='intel'?5:2,k==='intel'?'적 기지 첩보를 사령부에 올렸다':'상황 보고를 올렸다')}catch(e){sctErr(e)}return r}})();
+/* ---------- 작전 일지(벙커 3) ---------- */
+function sctChDue(){const S=sctS();if(!S||S.ch>=SCT_CH.length)return -1;const C=SCT_CH[S.ch];if((S.merit|0)<C.m)return -1;if(C.op&&S.opTry===(G.turn|0))return -1;return S.ch}
+function sctChCard(i,re){const C=SCT_CH[i];if(!C)return;let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}SCT.card={k:'ch',i};
+  const S=sctS();const done=re||S.ch>i;o.firstElementChild.innerHTML=`<div class="org-h"><i>🗺</i><div><small>작전 일지 ${i+1}/${SCT_CH.length} · ${C.h}</small><b>${C.t}</b></div></div>${C.b.map(x=>`<p class="org-nar">${x}</p>`).join('')}${done||!C.op?`<p class="org-say">${C.r}</p>`:''}<div class="org-row">${C.op&&!done?'<button class="btn" data-sct="chlater">조금 뒤에</button><button class="btn pri" data-sct="chop">🪖 출동한다</button>':`<button class="btn pri" data-sct="${re?'board':'chok'}">${re?'◀ 상황판':'확인'}</button>`}</div>`;try{FP3.mv.x=FP3.mv.y=0}catch(e){}}
+function sctChOk(i){const S=sctS();if(S.ch!==i)return;S.ch=i+1;SCT.n.ch=(SCT.n.ch|0)+1;if(i===4){try{SCT.pass++;const R=rkS();if(R&&R.r<RK_R.length-1){R.r++;const need=RK_R[R.r].lv;if(R.lv<need){R.lv=need;R.xp=Math.max(R.xp,rkXpAt(need))}}}catch(e){sctErr(e)}finally{SCT.pass--}S.medal=1;try{mor(6)}catch(e){}}try{save()}catch(e){}}
+function sctOp(){const S=sctS();S.opTry=G.turn|0;const al=[0,1,2,3].map(i=>({rok:1,n:'배속조',r:['중사','하사','병장','상병'][i],id:'sctO'+i,acc:.42}));
+  const ok=isStart({k:'sctop',nm:'적 관측조 「까마귀」',ico:'🪖',waves:[['gun','gun','mark'],['gun','rush','gun','lead']],allies:al,grace:3,dmin:30,dmax:48,say:'<b>🪖 까마귀 사냥</b><div>옥상과 골목에 관측조가 흩어져 있다. 배속조 넷이 함께 움직인다 — 📡 포격을 아끼지 않는다.</div>',onEnd:r=>{if(r.win){setTimeout(()=>{try{sctChOk(3);sctAdd(6,10,'');sctChCard(3,false)}catch(e){sctErr(e)}},900);return '<b>🪖 까마귀 소탕</b><div>쓰러진 조장 곁에 무전기와 지도 뭉치가 있다.</div>'}return '<b>🪖 물러났다</b><div>까마귀는 아직 저기 있다. 다음 턴에 다시 명령이 내려온다.</div>'}});if(!ok){S.opTry=-1;try{toast('지금은 출동할 수 없다 — 잠시 뒤 다시')}catch(e){}}return ok}
+/* ---------- 상황판 ---------- */
+function sctBoard(){if(!sctRok())return;let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}SCT.card={k:'board',i:0};const S=sctS();let rn='중위';try{SCT.pass++;rn=rkName()}catch(e){}finally{SCT.pass--}
+  const nx=SCT_CH[S.ch];const O=SCT.ord;const subs=tmData().filter(d=>d.rokSub&&d.st!=='kia');
+  const row=(a,b)=>`<div class="sct-row"><span>${a}</span><b>${b}</b></div>`;
+  o.firstElementChild.innerHTML=`<div class="org-h"><i>🪖</i><div><small>국군 탕정 방위사령부 · 정보과</small><b>상황판 — ${rn}${S.medal?' 🎖':''}</b></div></div>
+   ${row('🛰 첩보(포격 · 증원에 쓴다)',S.intel|0)}${row('🎖 공훈',`${S.merit|0}${nx?` / 다음 일지 ${nx.m}`:''}`)}${row('🪖 작전 명령',O?`${SCT_ORD[O.k].ico} ${SCT_ORD[O.k].n} — ${orgDir(O)}`:'대기 중 — 밖에 있으면 곧 내려온다')}${row('완수한 명령',`${S.ordN|0}건`)}
+   <div class="sct-sec">부하 ${subs.length}/${sctSubMax()}</div>${subs.map(d=>row(`${d.nm} · ${d.role}`,`체력 ${Math.round(d.hp)}`)).join('')||'<p class="org-nar">전입을 기다린다(다음 턴).</p>'}
+   <div class="sct-sec">부를 수 있는 것(교전 중 화면 위 단추)</div>${row('📡 포격 요청',S.ch>=1?(S.ch>=4?'첩보 6 · 공수부대 교전은 무료':'첩보 6 · 25초마다'):'일지 1장에서 열린다')}${row('🚁 증원 요청',S.ch>=2?'첩보 4 · 교전마다 한 번':'일지 2장에서 열린다')}
+   <div class="sct-sec">작전 일지</div><div class="sct-chs">${SCT_CH.map((C,i)=>i<S.ch?`<button class="btn" data-sct="re" data-i="${i}">${i+1}. ${C.t}</button>`:`<button class="btn" disabled>${i+1}. ???</button>`).join('')}</div>
+   <div class="org-row"><button class="btn pri" data-sct="x2">닫기</button></div>`;try{FP3.mv.x=FP3.mv.y=0}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sct]');if(!b)return;const k=b.dataset.sct;const close=()=>{SCT.card=null;const o=document.getElementById('orgOv');if(o)o.remove()};try{
+  if(k==='board'){if(b.id==='sctChip'&&!sctQuiet())return;sctBoard()}else if(k==='x2')close();else if(k==='re')sctChCard(+b.dataset.i,true);else if(k==='chok'){const i=SCT.card?SCT.card.i:-1;close();if(i>=0&&!SCT_CH[i].op)sctChOk(i)}
+  else if(k==='chlater'){sctS().opTry=G.turn|0;close()}else if(k==='chop'){close();sctOp()}else if(k==='arty')sctArty();else if(k==='reinf')sctReinf()}catch(x){sctErr(x)}},true);
+/* ---------- 걸음마다 ---------- */
+function sctStep(dt){if(!sctRok()){if(SCT.ord)sctOrdOff();sctChip();sctAbUI();return}if(typeof OUT==='undefined'||!OUT.on||UI.screen!=='outside'){sctChip();sctAbUI();return}
+  if(SCT.sc!==OUT.scene){SCT.sc=OUT.scene;SCT.ord=null;SCT.artyAt=null;SCT.artyG=null;SCT.made=0;SCT.ordT=18;SCT.chT=6}
+  if(SCT.artyT>0)SCT.artyT=Math.max(0,SCT.artyT-dt);if(SCT.artyAt){SCT.artyAt.t-=dt;if(SCT.artyAt.t<=0)sctArtyHit()}
+  const q=sctQuiet();const O=SCT.ord;if(O){O.t+=dt;const d=Math.hypot(FP3.pos.x-O.x,FP3.pos.z-O.z);if(O.k==='obs'){if(d<10&&q){O.hold+=dt;if(O.hold>=12)sctOrdDone()}}else if(O.k==='hunt'){if(d<46&&q&&!O.go)sctHunt()}if(SCT.ord&&(d>520||O.t>600)){sctOrdOff();SCT.ordT=20}}
+  else if(q&&(SCT.made|0)<4){SCT.ordT=(SCT.ordT==null?18:SCT.ordT)-dt;if(SCT.ordT<=0){if(!sctOrdMk())SCT.ordT=12}}
+  if(q){SCT.chT=(SCT.chT==null?6:SCT.chT)-dt;if(SCT.chT<=0){SCT.chT=4;const i=sctChDue();if(i>=0)sctChCard(i,false)}}
+  SCT.chipT=(SCT.chipT||0)-dt;if(SCT.chipT<=0){SCT.chipT=.4;sctChip();sctAbUI()}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{sctStep(dt||0)}catch(e){sctErr(e)}return r}})();
+for(const nm of ['outReturn']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(){try{SCT.ord=null;SCT.sc=null;SCT.artyAt=null;const e=document.getElementById('sctChip');if(e)e.remove();const a=document.getElementById('sctAb');if(a)a.remove()}catch(e){}return b.apply(this,arguments)}}
+try{const st=document.createElement('style');st.textContent=`.sct-chip{position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:21;padding:6px 13px;border-radius:999px;background:rgba(14,22,18,.86);border:1px solid rgba(120,200,140,.5);color:#eef4ee;font:700 12px/1.2 var(--sans);white-space:nowrap;cursor:pointer}.sct-chip b{color:#9fe0ae}
+.sct-ab{position:absolute;left:50%;top:108px;transform:translateX(-50%);z-index:22;display:flex;gap:8px}.sct-ab button{padding:8px 13px;border-radius:10px;border:1px solid rgba(255,120,90,.7);background:rgba(40,16,12,.88);color:#ffe9e2;font:800 12.5px/1 var(--sans)}.sct-ab button.off{opacity:.45;border-color:rgba(160,160,160,.5)}
+.sct-row{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}.sct-row b{color:#9fe0ae;text-align:right}.sct-sec{margin:10px 0 3px;font:800 12px/1 var(--sans);color:#8fa39a;letter-spacing:.04em}.sct-chs{display:flex;flex-wrap:wrap;gap:6px}.sct-chs .btn{font-size:12px;padding:6px 9px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
