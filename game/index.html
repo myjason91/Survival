@@ -2883,6 +2883,9 @@ canvas.im-shk{animation:im-shk .18s linear}
 .smu3-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.smu3-row button{padding:7px 6px;border-radius:9px;border:1px solid #c9a24a;background:rgba(201,162,74,.18);color:#fff3d0;font:800 12.5px var(--sans,system-ui)}
 .smu3-row button:disabled{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#8e8b84}.smu3-row small{grid-column:1/3;font-size:10.5px;line-height:1.3;color:#b9c0aa}
 .smu3-ask{z-index:41;border-color:#c9a24a}.smu3-ask .smu-q{color:#fff3d0}
+/* ===== v20.95 🎬 지루함 덜기(318) — 대피소 '⇱ 지상으로' ===== */
+.pc-up{position:absolute;right:12px;top:104px;z-index:28;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:14px;border:1px solid #f2c94c;background:rgba(20,22,16,.88);color:#fff3d0;font:800 14px var(--sans,system-ui);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.pc-up span{font-size:17px;color:#f2c94c}.pc-up small{font-size:10.5px;font-weight:600;color:#c9c2ad;margin-left:4px}.pc-up.off{border-color:rgba(255,255,255,.2);color:#9a968c}.pc-up.off span{color:#9a968c}
 </style>
 <div id="app" data-app="saengjon-72h"></div>
 <div id="fx-vignette" hidden></div>
@@ -15004,7 +15007,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='20.94';
+const APP_VER='20.95';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -49379,16 +49382,16 @@ function shtRocket(bar){if(SHT.busy||!shtOn())return;SHT.n.rk++;const cur={shots
 /* 매 프레임: 증거를 모으는 몇 초 뒤 체포 */
 for(const fn of ['outStep','anxStep']){(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(dt){const r=b.apply(this,arguments);try{if(SHT.ev&&!SHT.busy){SHT.armT-=Math.min(.1,dt||0);if(SHT.armT<=0)shtArrest()}}catch(e){shtErr(e)}return r}})()}
 /* ---------- 체포 ---------- */
-function shtWhat(E){return E.kind==='rocket'?`포격 유도로 다연장 로켓이 안전가옥 입구에 떨어졌다${E.guards?` — 경호원 ${E.guards}명 부상`:''}`:E.kind==='boom'?`경호 구역 안에서 폭발물이 터졌다${E.guards?` — 경호원 ${E.guards}명 부상`:''}`:`안전가옥 경호원에게 총을 쐈다 — 경호원 ${E.guards||1}명 부상`}
+function shtWhat(E){if(E.kind==='civ')return `거리에서 무장하지 않은 주민 ${E.n|0}명을 쏘아 쓰러뜨렸다`;return E.kind==='rocket'?`포격 유도로 다연장 로켓이 안전가옥 입구에 떨어졌다${E.guards?` — 경호원 ${E.guards}명 부상`:''}`:E.kind==='boom'?`경호 구역 안에서 폭발물이 터졌다${E.guards?` — 경호원 ${E.guards}명 부상`:''}`:`안전가옥 경호원에게 총을 쐈다 — 경호원 ${E.guards||1}명 부상`}
 function shtArrest(){const E=SHT.ev;const S=shtS();if(!E||!S||SHT.busy)return;SHT.busy=1;SHT.n.arrest++;
   try{if(typeof IS!=='undefined'&&IS.on){if(typeof isAbort==='function')isAbort();else isEnd('quit',true)}}catch(e){shtErr(e)}try{if(typeof DFR!=='undefined'&&DFR.B)dfrEnd(true)}catch(e){shtErr(e)}try{if(typeof ADR!=='undefined'&&ADR.B)adrEnd(true)}catch(e){}
   try{gunHolster()}catch(e){}let names=[];try{names=gunArms().map(a=>ARMS[a.id]?ARMS[a.id].n:a.id)}catch(e){}
   let conf={arms:[],ammo:{},eq:null,names};try{conf={arms:JSON.parse(JSON.stringify(G.arms||[])),ammo:Object.assign({},G.ammo||{}),eq:G.eq||null,names}}catch(e){shtErr(e)}G.arms=[];G.ammo={};G.eq=null;try{gunHolster()}catch(e){}
   let org=1;try{org=typeof orgIn==='function'&&!orgIn()?0:1}catch(e){}
   S.jail={t0:G.turn|0,ev:E,conf,org};S.n++;try{save()}catch(e){}try{sv3Shake(.35)}catch(e){}try{vib([140,60,180])}catch(e){}
-  shtOvl(`<div class="sht-rec">● REC · CAM 02 · 안전가옥 지하주차장 입구</div><h2>경호대가 총을 겨눴다</h2><p>${shtWhat(E)}.</p>
-    <p class="sht-q">"그 자리에 엎드려! 무기 내려!" — 전시 경호 특별법(가상) 위반, <b>국가 원수 경호 구역 공격</b> 혐의로 현장에서 체포됐다.</p>
-    <p class="sht-dim">가진 무기(${shtEsc(names.join(', ')||'없음')})는 압수됐다. 안전가옥 B2 구금실로 옮겨져 군사재판을 받는다.</p>
+  const civ=E.kind==='civ';shtOvl(`<div class="sht-rec">● REC · ${civ?'거리 CCTV · 목격자 신고':'CAM 02 · 안전가옥 지하주차장 입구'}</div><h2>${civ?'계엄 치안대와 경찰이 둘러쌌다':'경호대가 총을 겨눴다'}</h2><p>${shtWhat(E)}.</p>
+    <p class="sht-q">"그 자리에 엎드려! 무기 내려!" — ${civ?'전시 치안 특별법(가상) 위반, <b>주민 살상</b> 혐의로 현장에서 생포됐다.':'전시 경호 특별법(가상) 위반, <b>국가 원수 경호 구역 공격</b> 혐의로 현장에서 체포됐다.'}</p>
+    <p class="sht-dim">가진 무기(${shtEsc(names.join(', ')||'없음')})는 압수됐다. ${civ?'군사법원 구금실':'안전가옥 B2 구금실'}로 옮겨져 군사재판을 받는다.</p>
     <div class="sht-btns"><button class="btn sht-red" data-sht="go">구금실로 끌려간다</button></div>`,'cctv')}
 function shtGo(){shtOvlOff();SHT.ev=null;const go=()=>{try{if(typeof OUT!=='undefined'&&OUT.on)outReturn('jail')}catch(e){shtErr(e)}try{if(typeof TDO!=='undefined')TDO.settleH=null}catch(e){}UI.screen='shzj';render()};if(typeof ajtFade==='function')ajtFade(go);else go()}
 /* ---------- 겹쳐 보이는 판(CCTV · 법정) ---------- */
@@ -49430,6 +49433,7 @@ function shtActs(){const a=$('#oActs');if(!a)return;const S=shtS();const J=S&&S.
   const h=L.map(c=>`<button class="fr-act" data-sht="${c.k}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('');if(a._h!==h){a._h=h;a.innerHTML=h}}
 /* ---------- 증거 · 변론 · 판결 ---------- */
 function shtEvList(E){const L=[];const p=E.prior||{shots:0,n:0};
+  if(E.kind==='civ'){L.push(['🎯','공격',`총격 — 무장하지 않은 주민 ${E.n|0}명이 쓰러졌다`]);L.push(['👁','주변의 적',E.en>0?`그때 40m 안에 무장한 적 ${E.en}명이 있었다(목격자 · 무전 기록)`:'그때 주변에 적은 없었다(목격자 · CCTV)']);L.push(['🔁','되풀이',(E.n|0)>1?`주민 ${E.n}명 — 한 번이 아니다`:'주민 한 명 — 그 뒤 사격을 멈췄다']);L.push(['🗂','지난 기록',(E.before|0)>0?`이전에도 주민 사살 ${E.before}건`:'이전 주민 피해 기록 없음']);return L}
   L.push(['🎯','공격',E.kind==='rocket'?`포격 유도 — 다연장 로켓 ${E.N||48}발이 안전가옥 입구 쪽에 떨어졌다${E.guards?` · 경호원 ${E.guards}명 부상`:''}`:E.kind==='boom'?`폭발물 — 경호 구역 안에서 터졌다${E.guards?` · 경호원 ${E.guards}명 부상`:''}`:`총격 — 경호원에게 ${E.hits}발 명중 · 경호원 ${E.guards||1}명 부상`]);
   L.push(['👁','주변의 적',E.en>0?`그때 ${E.kind==='rocket'?'포격 원':'40m'} 안에 무장한 적 ${E.en}명이 있었다(CCTV · 무전 기록)`:`그때 주변에 적은 없었다(CCTV)`]);
   if(E.kind==='rocket')L.push(['⚠','경고',`'쏘면 체포 · 군사재판' 경고를 받은 뒤 확정을 한 번 더 눌렀다`]);
@@ -49437,14 +49441,17 @@ function shtEvList(E){const L=[];const p=E.prior||{shots:0,n:0};
   else L.push(['🔁','첫 명중 뒤',E.late>0?`첫 명중 뒤에도 ${E.late}발을 더 맞혔다`:'첫 명중 직후 사격을 멈췄다']);
   L.push(['🗂','지난 기록',p.shots>0?`주민 경고를 무시한 포격 ${p.shots}회 · 주민 ${p.n}명 피해${E.civNow?` (이번 포격에도 주민 ${E.civNow}명)`:''}`:E.civNow?`이번 포격에 주민 ${E.civNow}명이 휘말렸다`:'주민 피해 기록 없음']);
   L.push(['🩺','경호원','다친 경호원은 후송됐다 — 목숨에는 지장 없다']);return L}
-const SHT_DEF=[{k:'a',t:'적을 노렸다',s:'경호 구역 가까이에 적이 있었다 — 그 적을 노리다 생긴 일이다'},{k:'b',t:'실수였다',s:'한 번 잘못 쏘았고(터뜨렸고) 곧바로 멈췄다'},{k:'c',t:'경호원이 먼저 위협했다',s:'경호원이 먼저 총을 겨눴다'}];
+const SHT_DEF=[{k:'a',t:'적을 노렸다',s:'경호 구역 가까이에 적이 있었다 — 그 적을 노리다 생긴 일이다'},{k:'b',t:'잘못을 인정한다',s:'변명하지 않는다 — 선처를 구한다'},{k:'c',t:'상대가 먼저 위협했다',s:'저쪽이 먼저 총(흉기)을 겨눴다'}];
 /* 변론이 증거와 맞으면 '고의 없음' */
-function shtJudge(E,k){const p=E.prior||{shots:0};if(k==='a'){if(!(E.en>0))return {ok:false,why:'그때 주변에 적이 없었다 — CCTV와 무전 기록이 말해 준다'};if(E.late>0)return {ok:false,why:E.kind==='boom'?'폭발이 되풀이됐다 — 적을 노렸다면 한 번으로 멈췄어야 했다':'첫 명중 뒤에도 경호원을 계속 쐈다'};if(E.kind==='rocket'&&p.shots>=3)return {ok:false,why:`주민 경고를 무시한 포격이 이미 ${p.shots}번 — 경고를 가볍게 여긴 버릇으로 본다`};return {ok:true,why:E.kind==='rocket'?'포격 원 안에 무장한 적이 있었다 — 적을 노린 포격으로 본다':'경호 구역 가까이에 무장한 적이 있었다 — 적을 노린 오인 사격으로 본다'}}
-  if(k==='b'){if(E.kind==='rocket')return {ok:false,why:"포격은 '쏘면 체포' 경고 뒤 확정을 두 번 눌러야 나간다 — 실수로 볼 수 없다"};if(E.en>0)return {ok:false,why:'주변에 적이 있었다는 기록과 맞지 않는 변론이다'};if(E.late>0)return {ok:false,why:E.kind==='boom'?'폭발이 되풀이됐다 — 한 번의 실수가 아니다':'첫 명중 뒤에도 계속 쐈다 — 한 번의 실수가 아니다'};if(E.kind==='gun'&&E.hits>4)return {ok:false,why:`한 번에 ${E.hits}발 — 실수로 보기엔 많다`};return {ok:true,why:'한 번 잘못 쏘고 곧바로 멈춘 것이 CCTV에 그대로 남았다 — 고의를 인정하기 어렵다'}}
+function shtJudge(E,k){const p=E.prior||{shots:0};
+  /* v20.95 주민 살상: 무죄는 없다 — 사형 또는 국군교도소(가상) */if(E.kind==='civ'){const n=E.n|0;if(k==='a'){if(E.en>0&&n<=1)return {ok:false,prison:1,why:'교전 중이었고 주변에 무장한 적이 있었다 — 그래도 주민이 쓰러졌다. 과실을 물어 수감한다'};return {ok:false,why:E.en>0?`적이 있었다 해도 주민 ${n}명 — 적을 노렸다고 볼 수 없다`:'그때 주변에 적은 없었다 — 주민을 겨눈 사격이다'}}
+    if(k==='b'){if(n<=1)return {ok:false,prison:1,why:'잘못을 인정했다 — 사형은 면하되 책임은 묻는다'};return {ok:false,why:`주민 ${n}명 — 인정만으로 선처할 수 없다`}}return {ok:false,why:'목격자와 CCTV 어디에도 주민이 먼저 위협한 장면이 없다 — 거짓 변론으로 본다'}}if(k==='a'){if(!(E.en>0))return {ok:false,why:'그때 주변에 적이 없었다 — CCTV와 무전 기록이 말해 준다'};if(E.late>0)return {ok:false,why:E.kind==='boom'?'폭발이 되풀이됐다 — 적을 노렸다면 한 번으로 멈췄어야 했다':'첫 명중 뒤에도 경호원을 계속 쐈다'};if(E.kind==='rocket'&&p.shots>=3)return {ok:false,why:`주민 경고를 무시한 포격이 이미 ${p.shots}번 — 경고를 가볍게 여긴 버릇으로 본다`};return {ok:true,why:E.kind==='rocket'?'포격 원 안에 무장한 적이 있었다 — 적을 노린 포격으로 본다':'경호 구역 가까이에 무장한 적이 있었다 — 적을 노린 오인 사격으로 본다'}}
+  /* v20.95: '실수였다' 변론은 없앴다(악용 소지 — 사용자 2026-12-12) → '잘못을 인정한다': 한 번에 그쳤으면 국군교도소(가상) 수감, 아니면 사형 */
+  if(k==='b'){if(E.kind==='rocket')return {ok:false,why:"포격은 '쏘면 체포' 경고 뒤 확정을 두 번 눌러 나갔다 — 선처할 수 없다"};if(E.late>0)return {ok:false,why:E.kind==='boom'?'폭발이 되풀이됐다 — 선처할 수 없다':'첫 명중 뒤에도 계속 쐈다 — 선처할 수 없다'};if(E.kind==='gun'&&E.hits>4)return {ok:false,why:`한 번에 ${E.hits}발 — 선처할 수 없다`};return {ok:false,prison:1,why:'잘못을 인정했고 한 번에 그쳤다 — 사형은 면하되 책임은 묻는다'}}
   return {ok:false,why:'CCTV에는 경호원이 먼저 총을 겨눈 장면이 없다 — 거짓 변론으로 본다'}}
 function shtCourt(step,pick){const S=shtS();const J=S&&S.jail;if(!J)return;const E=J.ev||{};SHT.tr=SHT.tr||{step:0};SHT.tr.step=step;let rk='지휘관';try{if(typeof rkName==='function')rk=rkName()}catch(e){}
-  const head=`<div class="sht-k">전시 군사법정(가상) · 전시 경호 특별법(가상) 제7조 사건</div>`;
-  if(step===1){SHT.n.trial++;shtOvl(`${head}<h2>공소 사실</h2><table class="sht-tbl"><tr><th>피고인</th><td>새벽별 ${shtEsc(rk)} — 나</td></tr><tr><th>죄명</th><td>국가 원수 경호 구역 공격(전시 경호 특별법 제7조 · 가상)</td></tr><tr><th>경위</th><td>${shtWhat(E)}</td></tr><tr><th>쟁점</th><td><b>고의였는가</b> — 고의가 아니었음을 보이면 무죄</td></tr></table>
+  const civ=E.kind==='civ';const head=`<div class="sht-k">전시 군사법정(가상) · ${civ?'전시 치안 특별법(가상) 제3조 사건':'전시 경호 특별법(가상) 제7조 사건'}</div>`;
+  if(step===1){SHT.n.trial++;shtOvl(`${head}<h2>공소 사실</h2><table class="sht-tbl"><tr><th>피고인</th><td>새벽별 ${shtEsc(rk)} — 나</td></tr><tr><th>죄명</th><td>${civ?'주민 살상(전시 치안 특별법 제3조 · 가상)':'국가 원수 경호 구역 공격(전시 경호 특별법 제7조 · 가상)'}</td></tr><tr><th>경위</th><td>${shtWhat(E)}</td></tr><tr><th>쟁점</th><td>${civ?'<b>형량</b> — 사형 또는 국군교도소(가상) 수감 · 무죄는 없다':'<b>고의였는가</b> — 적을 노린 오인 사격임을 보이면 무죄'}</td></tr></table>
       <div class="sht-btns"><button class="btn" data-sht="c2">증거 보기</button></div>`,'court');return}
   if(step===2){shtOvl(`${head}<h2>증거</h2><ul class="sht-ev">${shtEvList(E).map(r=>`<li><i>${r[0]}</i><b>${r[1]}</b><span>${shtEsc(r[2])}</span></li>`).join('')}</ul><p class="sht-dim">증거를 잘 읽고 그에 맞는 변론을 고른다 — 증거와 맞지 않는 변론은 고의로 본다.</p>
       <div class="sht-btns"><button class="btn" data-sht="c3">변론 고르기</button></div>`,'court');return}
@@ -49454,6 +49461,9 @@ function shtCourt(step,pick){const S=shtS();const J=S&&S.jail;if(!J)return;const
       shtOvl(`${head}<h2>판결 — 무죄</h2><table class="sht-tbl"><tr><th>변론</th><td>${D.k.toUpperCase()} · ${D.t}</td></tr><tr><th>판단</th><td>${shtEsc(R.why)}</td></tr><tr><th>주문</th><td><b>피고인은 무죄.</b> 국가 원수를 해치려는 고의를 인정할 증거가 없다.</td></tr></table>
         <p class="sht-win">새벽별 부대의 특혜와 예우 — ${who}가 법정 문 앞에서 기다렸다. "우리 대원이다. 데려간다." 압수했던 무기를 돌려받고 원대 복귀한다.</p><p class="sht-dim">군 신임 −5(사고의 책임) · 이 재판은 기록에 남는다.</p>
         <div class="sht-btns"><button class="btn sht-gold" data-sht="free">복귀한다</button></div>`,'court win')}
+    else if(R.prison){SHT.n.prison=(SHT.n.prison|0)+1;J.verdict.prison=1;shtOvl(`${head}<h2>판결 — 국군교도소 수감</h2><table class="sht-tbl"><tr><th>변론</th><td>${D.k.toUpperCase()} · ${D.t}</td></tr><tr><th>판단</th><td>${shtEsc(R.why)}</td></tr><tr><th>주문</th><td><b>피고인을 국군교도소(가상)에 수감한다.</b> 압수한 무기는 몰수한다.</td></tr></table>
+        <p class="sht-dim">형기를 마친 뒤 새벽별의 보증으로 풀려난다 — 무기 전부 몰수 · 군 신임 −15 · 이웃 신뢰 −8 · 사기 −8 · 랭크 강등. 이 재판은 기록에 남는다.</p>
+        <div class="sht-btns"><button class="btn sht-red" data-sht="prison">수감된다</button></div>`,'court')}
     else{SHT.n.guilty++;shtOvl(`${head}<h2>판결 — 사형</h2><table class="sht-tbl"><tr><th>변론</th><td>${D.k.toUpperCase()} · ${D.t}</td></tr><tr><th>판단</th><td>${shtEsc(R.why)}</td></tr><tr><th>주문</th><td><b>피고인을 사형에 처한다.</b></td></tr></table>
         <p class="sht-mark">판결문 귀퉁이에 작게 찍힌 <b>반쯤 뜬 해</b> — 누가 이 재판을 이렇게 서둘렀을까.</p><p class="sht-dim">새벽별의 예우도 이 판결을 뒤집지 못했다. 이 기록은 여기서 끝난다.</p>
         <div class="sht-btns"><button class="btn sht-red" data-sht="over">기록 종료</button></div>`,'court')}}}
@@ -49462,6 +49472,9 @@ function shtEvShow(){const S=shtS();const J=S&&S.jail;if(!J)return;shtOvl(`<div 
 function shtFree(){const S=shtS();const J=S&&S.jail;if(!J)return false;const C=J.conf||{};try{if(Array.isArray(C.arms))G.arms=(G.arms||[]).concat(C.arms.filter(a=>!(G.arms||[]).some(b=>b.id===a.id)));if(C.ammo){G.ammo=G.ammo||{};for(const k in C.ammo)G.ammo[k]=(+G.ammo[k]||0)+(+C.ammo[k]||0)}if(C.eq&&!G.eq)G.eq=C.eq}catch(e){shtErr(e)}
   S.acq=(S.acq|0)+1;S.jail=null;SHT.tr=null;SHT.busy=0;SHT.ev=null;try{if(typeof rvlAdd==='function')rvlAdd(-5,'안전가옥 경호 구역 사고 — 군사재판 무죄')}catch(e){}try{save()}catch(e){}shtOvlOff();SHT.leaving=1;
   const go=()=>{UI.screen='shelter';render();SHT.leaving=0;setTimeout(()=>{try{freeNote('<b>⚖ 무죄 — 새벽별의 예우로 복귀</b><div>압수했던 무기를 돌려받았다. 군 신임 −5.</div>',5200)}catch(e){try{toast('⚖ 무죄 — 새벽별의 예우로 복귀')}catch(x){}}},500)};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
+/* v20.95 국군교도소(가상) 수감: 무기 몰수 · 신임/신뢰/사기/랭크 벌점 뒤 대피소로 */
+function shtPrison(){const S=shtS();const J=S&&S.jail;if(!J)return false;S.pris=(S.pris|0)+1;S.jail=null;SHT.tr=null;SHT.busy=0;SHT.ev=null;FX=[];try{if(typeof rvlAdd==='function')rvlAdd(-15,'군사재판 — 국군교도소 수감')}catch(e){}try{trust(-8);mor(-8)}catch(e){}try{if(typeof rkGain==='function')rkGain(-60,'군사재판 — 수감')}catch(e){}try{save()}catch(e){}shtOvlOff();SHT.leaving=1;
+  const go=()=>{UI.screen='shelter';render();SHT.leaving=0;setTimeout(()=>{try{freeNote('<b>⚖ 국군교도소(가상)에서 풀려났다</b><div>무기는 모두 몰수됐다. 군 신임 −15 · 이웃 신뢰 −8 · 사기 −8.</div>',5600)}catch(e){try{toast('⚖ 국군교도소에서 풀려났다 — 무기 몰수')}catch(x){}}},500)};if(typeof ajtFade==='function')ajtFade(go);else go();return true}
 /* 유죄: 판결과 엔딩 화면까지만(영구 게임 오버) */
 function shtGameOver(){const S=shtS();const J=(S&&S.jail)||{ev:{}};const E=J.ev||{};shtOvlOff();SHT.n.over++;
   try{G.over=true;G.end={sht:1,grade:'F',title:'전시 군사재판 — 사형 판결',sub:`${shtWhat(E)}. 변론은 증거와 맞지 않았다 — ${(J.verdict&&J.verdict.why)||'고의로 본다'}.`,know:0,right:0,total:0,health:0,score:0,crit:false,ev:E};G.phase='end';try{recordRun(G.end)}catch(e){shtErr(e)}clearSave()}catch(e){shtErr(e)}
@@ -49475,7 +49488,7 @@ function shtEndHtml(){const E=(G.end&&G.end.ev)||{};let sky='';try{sky=skyline('
   <p class="foot">모든 인물 · 부대 · 법 · 재판은 가상이다 — 실존 인물 · 기관 · 사건과 무관하다.</p>`}
 (function(){const b=window.vEnd;if(typeof b!=='function')return;window.vEnd=function(){try{if(G&&G.end&&G.end.sht)return shtEndHtml()}catch(e){shtErr(e)}return b.apply(this,arguments)}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sht]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.sht;try{
-  if(k==='go')shtGo();else if(k==='ev')shtEvShow();else if(k==='close'){shtOvlOff();shtActs()}else if(k==='trial'||k==='c1')shtCourt(1);else if(k==='c2')shtCourt(2);else if(k==='c3')shtCourt(3);else if(k==='def')shtCourt(4,b.dataset.k);else if(k==='free')shtFree();else if(k==='over')shtGameOver()}catch(x){shtErr(x)}});
+  if(k==='go')shtGo();else if(k==='ev')shtEvShow();else if(k==='close'){shtOvlOff();shtActs()}else if(k==='trial'||k==='c1')shtCourt(1);else if(k==='c2')shtCourt(2);else if(k==='c3')shtCourt(3);else if(k==='def')shtCourt(4,b.dataset.k);else if(k==='prison')shtPrison();else if(k==='free')shtFree();else if(k==='over')shtGameOver()}catch(x){shtErr(x)}});
 /* 갇힌 채 저장했다가 다시 열면 구금실로(3D가 없으면 바로 재판) · 대피소 턴 넘김 · '돌아왔다' 알림은 막는다 */
 (function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){try{if(typeof UI!=='undefined'&&UI.screen==='shelter'&&!SHT.leaving&&G&&G.sht&&G.sht.v===1&&G.sht.jail&&!G.over){if(typeof SV3!=='undefined'&&SV3.handles&&SV3.handles('shzj'))UI.screen='shzj'}}catch(e){shtErr(e)}return b.apply(this,arguments)}})();
 (function(){const b=window.freeEndTurn;if(typeof b!=='function')return;window.freeEndTurn=function(){try{if(G&&G.sht&&G.sht.jail)return}catch(e){}return b.apply(this,arguments)}})();
@@ -50753,6 +50766,95 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(k==='rec'){if(!smu3RecWhy(id))smu3Ask(id,'rec')}else if(k==='go')smu3OpSet(id);else if(k==='recgo')smu3Rec(id);else if(k==='ax')smu3AskClose()}catch(x){smu3Err(x)}});
 /* 팀장 창이 닫히면 확인 창도 */(function(){const b=window.smuPanClose;if(typeof b!=='function')return;window.smuPanClose=function(){const r=b.apply(this,arguments);try{smu3AskClose()}catch(e){}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🤝 특수임무대 신뢰 · 합동 작전 · 데려오기(v20.94)','기지 막사의 팀장과 이야기하고(하루 한 번 +3), 🎖로 불러 함께 싸우고(+4), 훈련을 구경하면(+2) 그 팀의 🤝 신뢰가 오른다. 신뢰 20(안면)이면 팀장 창에서 🤝 합동 작전 — 기지 밖 시내로 나서면 그 팀 대원들과 함께 싸운다(성공 +12 · 물러나면 −4 · 팀마다 하루 한 번). 신뢰 70(전우)이면 🪖 대원 한 명을 내 친위대로 데려올 수 있다(팀마다 한 명 · 팀 차림 · 제식 총). 끄기: 설정 🎖 특수임무대.'])}catch(e){}
+
+/* ===================== 318 · v20.95 🎬 지루함 덜기 — ⇱ 지상으로 바로 · 🔔 조용한 사이렌 · 알림 다이어트 · 가까운 상황 · 🎒 길에서 발견 ===================== */
+/* 사용자 요청(2026-12-12 15:33): "대피소에서 바로 지상으로 이동하는 버튼" · "전체적으로 게임이 지루하고 사이렌소리도 시끄러워 불편" · 평론가처럼 1시간 넘게 해 보고 지루한 점을 뽑아 고칠 것
+   ■ 잰 것(폰 화면 · 게임 시계 60분 · 기본 설정 · t3/zz-crit-b.js): 상황에 곧장 달려가도 한 시간 중 달리기 44% · 할 일 없음 40% · 실제 상황 16% / 8건 중 4건 "제때 가지 못했다"(멀어서)
+     소리: 사이렌 한 시간 9번 × 12초(톱니파) · 처음 탈출 55초 내내 · 폭음 215번 · 진동 258번 / 알림: '눈앞이 흐리다' 18초마다(163번) · 가게에서 팀원이 주울 때마다 가운데 알림(1분 18번)
+   ■ 고친 것
+     ① 대피소 화면 '⇱ 지상으로' 단추(출구까지 걷지 않는다 · 자유 행동/카드 둘 다)
+     ② 사이렌: 부드러운 소리(삼각파 + 저역 필터) · 기본 '작게' · 6초 뒤 배경으로 잦아듦 · 밖 경보 12초 → 7초 · 설정 '🔔 사이렌 소리' 작게/보통/끔(경보 화면 · 진동은 그대로)
+        폭음: 8초 안에 겹치면 작게 · 싸움이 아닐 땐 0.6배 / 상황 알림음: 네모파 넷 → 부드러운 둘 / 진동: 2.5초 안 겹침 생략
+     ③ 알림: 같은 알림 25초 안 반복 생략(출혈 재촉 50초) · 가게 '◯◯ 씨: 챙김'은 아래 작은 줄로
+     ④ 빠른 진행(설정 '🎬 빠른 진행' · 기본 켬): 돌발 상황 자리 110~480m → 70~300m · 제한 시간 1.35배 · 다음 상황까지 0.55배 · 처음부터 250m 넘게 멀었던 상황을 놓치면 벌점 없음
+     ⑤ 🎒 길에서 발견: 45초 넘게 조용하면 앞쪽 25~55m에 버려진 배낭(금빛 기둥) — 물 · 식량 · 약 조금 + 가끔 쪽지 한 줄(한 번 외출 10개까지)
+   지킨 선: 경보의 뜻(화면 경고 · 대피 판정)은 그대로 · 소리만 줄임 · 쪽지는 가상 · 실제 상호 · 인물 없음 · 가족과 무관 */
+const PCX={err:0,lastNote:new Map(),lastBoom:-1e9,lastVib:-1e9,idle:0,cache:null,n:{up:0,siren:0,drop:0,boomQ:0,vibQ:0,cache:0,got:0,far:0,toast:0},outId:null,made:0,evQuiet:0};
+const PC_MEMO=['“물은 끓여서. 3동 지하에 버너 있음.”','“아이 찾으면 체육관 안내 데스크로 — 엄마가.”','“검문소는 오후에 줄이 짧다.”','“편의점 사장님, 남은 건 나눠 주신대요. 줄 서세요.”','“밤에는 불빛 내지 말 것. 드론이 본다.”','“다친 사람은 상가 지하로. 간호사 한 분 계심.”','“역 쪽은 가지 마세요. 사람이 너무 몰려요.”','“이 배낭 주운 분, 필요한 만큼만 가져가세요.”'];
+function pcErr(e){if(PCX.err<6){PCX.err++;try{console.error('[318]',e)}catch(x){}}}
+function pcAuto(){return !!(navigator.webdriver&&!window.__pcTest)/* 자동 점검: 예전 그대로(따로 문을 열 때만) */}
+function pcFast(){if(pcAuto())return false;try{return store.get('sg.pace',true)!==false}catch(e){return true}}
+/* ⑥ ⚔ 교전 균형(사용자 15:45 "주인공이 너무 강력해서 밸런스가 안 맞는 것 같다"): 잰 것 — 적 체력 2(소총 두 발) · 나는 100에 한 발 11쯤(아홉 발) · 동시에 나를 겨누는 적 둘까지
+   균형(기본) = 적 체력 +1 · 내가 맞는 피해 1.3배 / 매움 = 적 체력 +1 · 피해 1.6배 / 쉬움 = 예전 그대로 · 훈련 난이도의 자체 보정(0.72배)은 그대로 */
+function pcBal(){if(pcAuto())return 'easy';try{const v=store.get('sg.bal','mid');return v==='easy'||v==='hard'?v:'mid'}catch(e){return 'mid'}}
+(function(){const b=window.isMk;if(typeof b!=='function')return;window.isMk=function(){const a=b.apply(this,arguments);try{if(a&&pcBal()!=='easy'&&typeof a.hp==='number'){a.hp+=1;PCX.n.bal=(PCX.n.bal|0)+1}}catch(e){pcErr(e)}return a}})();
+(function(){const b=window.isHurt;if(typeof b!=='function')return;window.isHurt=function(n,from){try{const m=pcBal();if(m!=='easy')n=n*(m==='hard'?1.6:1.3)}catch(e){}return b.call(this,n,from)}})();
+function pcSirenV(){try{const v=store.get('sg.sirenV','low');return v==='norm'||v==='off'?v:'low'}catch(e){return 'low'}}
+/* ---------- ② 소리 ---------- */
+SND.siren=function(sec){if(!this.on)return;const md=pcSirenV();this.stopSiren();PCX.n.siren++;if(md==='off')return;const c=this.ac();if(!c)return;sec=sec||10;if(typeof OUT!=='undefined'&&OUT.on&&sec>7&&sec<=14)sec=7;
+  const V=md==='norm'?.04:.02;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='triangle';f.type='lowpass';f.frequency.value=1100;f.Q.value=.4;o.connect(f);f.connect(g);g.connect(c.destination);
+  let t=c.currentTime;const t0=t,end=t+sec;o.frequency.setValueAtTime(380,t);while(t<end){o.frequency.linearRampToValueAtTime(880,t+5);o.frequency.linearRampToValueAtTime(380,t+8);t+=8}
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(V,t0+.6);if(sec>8){g.gain.setValueAtTime(V,t0+6);g.gain.linearRampToValueAtTime(V*.3,t0+9)}g.gain.setValueAtTime(sec>8?V*.3:V,Math.max(t0+.7,end-.5));g.gain.linearRampToValueAtTime(0,end);o.start();o.stop(end+.05);this.sirenOsc=o};
+(function(){const b=SND.boom;SND.boom=function(big,v){try{const now=performance.now()/1000;let k=1;if(!big){if(now-PCX.lastBoom<8){k*=.4;PCX.n.boomQ++}if(!(typeof IS!=='undefined'&&IS.on)&&!(typeof OWC!=='undefined'&&OWC.on))k*=.6}PCX.lastBoom=now;v=(v||1)*k}catch(e){}return b.call(this,big,v)}})();
+(function(){const b=window.vib;window.vib=function(p){try{const now=performance.now();if(now-PCX.lastVib<2500){PCX.n.vibQ++;return}PCX.lastVib=now;if(PCX.evQuiet&&Array.isArray(p))p=[60,40,60]}catch(e){}return b.apply(this,arguments.length?[p]:arguments)}})();
+(function(){const b=window.evAlert;if(typeof b!=='function')return;window.evAlert=function(D,E){const on=SND.on;PCX.evQuiet=1;SND.on=false;try{return b.apply(this,arguments)}finally{SND.on=on;PCX.evQuiet=0;try{if(on){SND.tone(D&&D.info?1180:784,.16,'sine',.045);SND.tone(D&&D.info?1480:587,.22,'sine',.04,.18)}}catch(e){}}}})();
+/* ---------- ③ 알림 ---------- */
+(function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h,ms){try{const s=String(h||'');const m=/<b>([^<]{1,40}) 씨: ([^<]{1,30}) 챙김<\/b>/.exec(s);if(m){PCX.n.toast++;try{toast(`🎒 ${m[1]} 씨 — ${m[2]}`,1400)}catch(e){}return}
+    const key=s.replace(/<[^>]+>/g,'').replace(/[0-9.]+/g,'#').slice(0,140)/* 글 전체로 견준다 — 앞머리만 같고 내용이 다른 알림(헬기 보충 → 주기 지원)을 지우지 않게 */;const now=performance.now()/1000;const win=/눈앞이 흐리다|지혈할 것이 없다/.test(s)?50:25;const last=PCX.lastNote.get(key);if(last!=null&&now-last<win){PCX.n.drop++;return}PCX.lastNote.set(key,now);if(PCX.lastNote.size>80)PCX.lastNote.clear()}catch(e){pcErr(e)}return b.apply(this,arguments)}})();
+/* ---------- ④ 빠른 진행 ---------- */
+(function(){const b=window.evPickSite;if(typeof b!=='function')return;window.evPickSite=function(f,dmin,dmax){if(pcFast()&&dmin==null&&dmax==null)return b.call(this,f,70,300);return b.apply(this,arguments)}})();
+(function(){const b=window.evFire;if(typeof b!=='function')return;window.evFire=function(){const c0=EVD.cur;const r=b.apply(this,arguments);try{const E=EVD.cur;if(pcFast()&&E&&E!==c0&&E.lim&&!E.pc){E.pc=1;E.lim=Math.round(E.lim*1.35)}}catch(e){pcErr(e)}return r}})();
+(function(){const b=window.evEnd;if(typeof b!=='function')return;window.evEnd=function(){const r=b.apply(this,arguments);try{if(pcFast()&&EVD.nextT<1e7)EVD.nextT*=.55;PCX.idle=0}catch(e){pcErr(e)}return r}})();
+(function(){const b=window.evMiss;if(typeof b!=='function')return;window.evMiss=function(why){try{const E=EVD.cur;if(pcFast()&&E&&why!=='skip'&&(E.d0||0)>250){const D=EVK[E.k];PCX.n.far++;evEnd({ok:false,miss:true,short:'멀었다',txt:`<b>${D.ico} 멀어서 닿지 못했다 — ${D.n}</b><div>다른 사람들이 대응했다는 무전이 왔다. 멀리서 터진 상황은 놓쳐도 벌점이 없다.</div>`,ms:4200});return}}catch(e){pcErr(e)}return b.apply(this,arguments)}})();
+/* ---------- ⑤ 🎒 길에서 발견 ---------- */
+function pcCacheOff(){const C=PCX.cache;if(C){try{if(C.g&&C.g.parent)C.g.parent.remove(C.g)}catch(e){}}PCX.cache=null}
+function pcCacheMk(){const p=FP3.pos;const sc=OUT.scene;if(!sc)return false;for(let k=0;k<14;k++){const a=FP3.yaw+(Math.random()-.5)*1.6;const d=25+Math.random()*30;const x=p.x-Math.sin(a)*d,z=p.z-Math.cos(a)*d;let ok=false;try{ok=typeof evFree==='function'?evFree(x,z,.8):pedFree(x,z)}catch(e){}if(!ok)continue;
+    let g=null;try{g=misPillar(sc,x,z,'#f2c94c',5);g.userData.keepGlow=1;const bag=MM(GG.box(.5,.42,.32),mat('#6b5a3a',{r:.85}),0,.21,0,{p:g,cast:false});bag.rotation.y=Math.random()*3;MM(GG.box(.3,.14,.34),mat('#8a7448',{r:.85}),0,.47,0,{p:g,cast:false})}catch(e){pcErr(e);return false}
+    PCX.cache={x,z,g,t:0};PCX.n.cache++;PCX.made++;return true}return false}
+function pcCacheTake(){const C=PCX.cache;if(!C)return;pcCacheOff();PCX.n.got++;PCX.idle=0;FX=[];const r=Math.random();let got='';try{if(r<.34){res('water',1);got='물 1L'}else if(r<.64){res('food',1);got='식량 1'}else if(r<.82){res('meds',1);got='의약품 1'}else{res('water',.5);res('food',1);got='물 · 식량'}}catch(e){pcErr(e)}
+  try{OUT.fx.push(...FX);outStat()}catch(e){}try{SND.pick()}catch(e){}const memo=Math.random()<.4?PC_MEMO[Math.floor(Math.random()*PC_MEMO.length)]:'';try{outNote(`<b>🎒 버려진 배낭 — ${got}</b>${memo?`<div>안쪽 주머니에 쪽지: ${memo}</div>`:''}`,memo?4200:2200)}catch(e){}}
+function pcStep(dt){if(typeof OUT==='undefined'||!OUT.on||UI.screen!=='outside')return;if(PCX.outId!==OUT.saved){PCX.outId=OUT.saved;PCX.made=0;PCX.idle=20;pcCacheOff()}
+  const busy=!!EVD.cur||(typeof IS!=='undefined'&&IS.on)||(typeof OWC!=='undefined'&&OWC.on)||!!OUT.enc||!!OUT.siren||OUT.drv||OUT.ride;const C=PCX.cache;
+  if(C){C.t+=dt;const d=Math.hypot(FP3.pos.x-C.x,FP3.pos.z-C.z);if(d>130||C.t>240)pcCacheOff();return}if(!pcFast()||busy){if(busy)PCX.idle=Math.min(PCX.idle,15);return}
+  PCX.idle+=dt;if(PCX.idle>=45&&PCX.made<10){if(pcCacheMk())PCX.idle=0;else PCX.idle=38}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{pcStep(dt||0)}catch(e){pcErr(e)}return r}})();
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{const C=PCX.cache;if(C&&Array.isArray(L)&&!OUT.drv&&!OUT.ride&&Math.hypot(FP3.pos.x-C.x,FP3.pos.z-C.z)<3.2)L.unshift({id:'pcCache',k:'pcCache',x:C.x,z:C.z,r:3.2,g:'🎒',n:'버려진 배낭을 살핀다',s:'누가 두고 간 것',h:0,nomap:1})}catch(e){pcErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='pcCache'){try{pcCacheTake()}catch(e){pcErr(e)}return}return b.apply(this,arguments)}})();
+/* ---------- ① 대피소 '⇱ 지상으로' ---------- */
+function pcUpWhy(){try{if(typeof UI==='undefined'||UI.screen!=='shelter'||!G||G.phase!=='shelter')return 'x';if(typeof LIFE==='undefined'||!LIFE.on||!LIFE.exit)return 'x';if(typeof outAvail!=='function'||!outAvail())return 'x';if(LIFE.cho||(typeof FREE!=='undefined'&&(FREE.busy||FREE.ending)))return 'x';
+    if(M('me').c.includes('fracture'))return '골절로 움직일 수 없다';if(typeof freeActive==='function'&&freeActive())return freeHours()>0?'':'오늘 행동 시간을 다 썼다';return G.step==='action'?'':'x'}catch(e){return 'x'}}
+function pcUpUI(){let b=document.getElementById('pcUp');const w=pcUpWhy();const show=w!=='x'&&!!SV3.el&&!document.querySelector('#ov,.sheet.modal');if(!show){if(b)b.remove();return}if(!b||b.parentNode!==SV3.el){if(b)b.remove();b=document.createElement('button');b.id='pcUp';b.className='pc-up';b.dataset.pc='up';SV3.el.appendChild(b)}
+  const h=`<span>⇱</span><b>지상으로</b>${w?`<small>${w}</small>`:''}`;if(b._h!==h){b._h=h;b.innerHTML=h;b.classList.toggle('off',!!w)}}
+function pcUp(){const w=pcUpWhy();if(w){if(w!=='x')try{toast(w)}catch(e){}return false}PCX.n.up++;try{SND.tone(520,.06,'sine',.04)}catch(e){}try{if(typeof freeActive==='function'&&freeActive()){FP3.pos.set(LIFE.exit[0]+.5,0,LIFE.exit[1]+.5);startOutside({mode:'free',h:freeHours()})}else startOutside({mode:'card',h:6})}catch(e){pcErr(e);return false}return true}
+(function(){const b=window.perfHud;if(typeof b!=='function')return;let t=0;window.perfHud=function(){const r=b.apply(this,arguments);try{const n=performance.now();if(n-t>300){t=n;pcUpUI()}}catch(e){pcErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pc]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.pc==='up')pcUp()});
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="sirenV"')<0){
+  const add=s4Seg('sirenV','🔔 사이렌 소리','공습경보 소리 크기 — 화면 경고와 대피 판정은 그대로(v20.95)',[['low','작게'],['norm','보통'],['off','끔']],pcSirenV())+s4Seg('bal','⚔ 교전 균형','거리 교전 — 균형: 적 체력 +1 · 내가 맞는 피해 1.3배 / 매움: 1.6배 / 쉬움: 예전 그대로(v20.95)',[['easy','쉬움'],['mid','균형'],['hard','매움']],pcBal())+s4Seg('pace','🎬 빠른 진행','돌발 상황이 더 가까이 · 더 자주 · 멀면 벌점 없음 · 🎒 길에서 발견(v20.95)',[[1,'켬'],[0,'끔']],pcFast()?1:0);
+  const i=h.indexOf('data-k="raidf"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){pcErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||(b.dataset.k!=='sirenV'&&b.dataset.k!=='pace'&&b.dataset.k!=='bal'))return;try{if(b.dataset.k==='bal'){store.set('sg.bal',b.dataset.v);try{toast(b.dataset.v==='easy'?'⚔ 교전 균형 — 쉬움':b.dataset.v==='hard'?'⚔ 교전 균형 — 매움':'⚔ 교전 균형 — 균형')}catch(x){}return}if(b.dataset.k==='sirenV'){store.set('sg.sirenV',b.dataset.v);try{SND.stopSiren();if(b.dataset.v!=='off')SND.siren(3)}catch(x){}}else{store.set('sg.pace',b.dataset.v==='1');if(b.dataset.v!=='1')pcCacheOff()}
+  }catch(x){pcErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎬 덜 지루하게 · 🔔 조용한 사이렌(v20.95)','대피소 화면의 ⇱ 지상으로 단추를 누르면 출구까지 걷지 않고 바로 밖으로 나간다. 사이렌은 부드럽고 작게 나며 금방 잦아든다(설정 🔔 사이렌 소리: 작게 · 보통 · 끔). 같은 알림은 되풀이하지 않는다. 돌발 상황은 더 가까운 곳에서 더 자주 터지고, 처음부터 멀었던 상황은 놓쳐도 벌점이 없다. 조용한 길에서는 금빛 기둥이 선 🎒 버려진 배낭을 찾을 수 있다(설정 🎬 빠른 진행으로 끔). 거리 교전은 조금 매워졌다 — 적이 한 발 더 버티고, 맞으면 더 아프다(설정 ⚔ 교전 균형: 쉬움 · 균형 · 매움). 공수부대가 내리면 근처 국군 · 벼락 · 안전가옥 경호대 · 자경단이 함께 쏜다. 무장하지 않은 주민을 쏘면 계엄 치안대와 경찰(가상)에게 생포되어 군사재판을 받는다 — 사형 또는 국군교도소(가상) 수감뿐이고, 실수였다는 변론은 없다.'])}catch(e){}
+/* ---------- ⑦ 🪂 공수부대 강하: 근처 병력이 함께 쏜다 · 민간인 피해(사용자 15:47) ---------- */
+/* 강하 교전(k에 para)이 시작되면 — 국군 순찰조 3 · 벼락 2(🎖 켜짐) · 안전가옥 경호대 2 · 자경단 2가 차례로 가담(가상 · 이름 없음) · 적도 한 무리 더(혼자 다 이기지 못하게)
+   민간인: 276 사상자 연출이 켜져 있으면 적 사격에 성인 행인이 두 번 더 쓰러진다(아이 · 가족 · 팀 제외 규칙은 276 그대로) · 교육용 모드 · 쉬움에서는 없음 */
+function pcParaDark(h){try{h.root.traverse(o=>{if(!o.isMesh||!o.material||o.userData.pcDk)return;o.userData.pcDk=1;const f=m=>{const c=m.clone();if(c.color)c.color.multiplyScalar(.38);return c};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}catch(e){pcErr(e)}}
+(function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){let para=false;try{para=!!o&&/para/i.test(String(o.k||''))&&pcBal()!=='easy'&&!(typeof eduOn==='function'&&eduOn())&&!o.pcPara;
+    if(para){o.pcPara=1;const tn=(G.turn|0)+'_'+Math.floor(Math.random()*1e4);const al=(o.allies=Array.isArray(o.allies)?o.allies.slice():[]);let d=3;const add=A=>{A.delay=d;d+=1.1;al.push(A)};
+      for(let k=0;k<3;k++)add({n:['국군 병장','국군 상병','국군 일병'][k],r:'국군 순찰조',rok:1,id:'pcR'+k+tn,acc:.5});
+      try{if(typeof smuOn==='function'&&smuOn()&&typeof smuDress==='function')for(let k=0;k<2;k++)add({n:`벼락 ${k+3}`,r:'특수작전',rok:1,id:'pcB'+k+tn,acc:.62,smu:'byr',hp:6,dress:h=>smuDress(h,'byr')})}catch(e){}
+      for(let k=0;k<2;k++)add({n:'경호대',r:'안전가옥 경호대',id:'pcG'+k+tn,acc:.55,dress:pcParaDark});for(let k=0;k<2;k++)add({n:'자경단',r:'자경단',id:'pcV'+k+tn,acc:.3});
+      if(Array.isArray(o.waves))o.waves=o.waves.concat([['gun','gun','rush']]);PCX.n.para=(PCX.n.para|0)+1}}catch(e){pcErr(e)}
+    const r=b.apply(this,arguments);try{if(para&&r){PCX.para={t:0,civ:0};setTimeout(()=>{try{outNote('<b>🪖 근처 병력이 가담한다</b><div>국군 순찰조 · 벼락 · 안전가옥 경호대 · 자경단이 총소리를 듣고 달려온다 — 혼자 싸우지 않는다.</div>',4200)}catch(e){}},2600)}}catch(e){}return r}})();
+function pcParaStep(dt){const P=PCX.para;if(!P)return;if(typeof IS==='undefined'||!IS.on){PCX.para=null;return}P.t+=dt;if(P.civ<2&&P.t>(P.civ?27:13)){P.civ++;try{if(typeof cs2On==='function'&&cs2On()&&typeof CS2!=='undefined'&&CS2.f){CS2.f.civ=0;cs2Civ();PCX.n.pciv=(PCX.n.pciv|0)+1}}catch(e){pcErr(e)}}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{pcParaStep(dt||0)}catch(e){pcErr(e)}return r}})();
+/* ---------- ⑧ ⚖ 주민 살상 → 생포 → 군사재판(사용자 2026-12-12: "일반 민간인 공격 시 치안대 및 경찰들이 나를 생포하고 군사법원에서 재판받고 사형되는 모션 … 실수로 쏜 것은 없애고 사형 또는 국군교도소 수감") ---------- */
+/* 주민(투항자 제외)을 쏘아 쓰러뜨리면 3.5초 뒤(그 사이 더 쏘면 합산) 계엄 치안대 · 경찰(가상)에게 생포 → 308 구금실 · 군사재판 → 사형(312 집행 장면) 또는 국군교도소(가상) 수감 · 무죄 없음
+   308 설정 '⚖ 안전가옥 군사재판'(sg.sht)을 따른다 · 교육용 모드 꺼짐 · 자동 점검 __shtTest */
+(function(){const b=window.gunCivShot;if(typeof b!=='function')return;window.gunCivShot=function(t,d,head){const surr=!!(t&&t.a&&t.a.surr);let P=null;try{P=t.h.root.position.clone()}catch(e){}const r=b.apply(this,arguments);
+  try{if(!surr&&typeof SHT!=='undefined'&&!(navigator.webdriver&&!window.__shtTest)&&store.get('sg.sht',true)!==false&&!SHT.busy&&!(typeof eduOn==='function'&&eduOn())){const E=SHT.ev&&SHT.ev.kind==='civ'?SHT.ev:null;if(E){E.n++;E.late=1}else{let en=0;try{en=shtEnemies(P?P.x:FP3.pos.x,P?P.z:FP3.pos.z,40)}catch(e){}
+      SHT.ev={kind:'civ',t0:performance.now(),n:1,en,late:0,hits:1,before:Math.max(0,(G.flags.gunCrime|0)-1),prior:{shots:0,n:0}};PCX.n.civArr=(PCX.n.civArr|0)+1;
+      try{outNote('<b>🚨 주민이 쓰러졌다 — 신고가 들어갔다</b><div>계엄 치안대와 경찰(가상)이 달려온다.</div>',3000)}catch(e){}setTimeout(()=>{try{if(SHT.ev&&SHT.ev.kind==='civ'&&!SHT.busy&&typeof OUT!=='undefined'&&OUT.on)shtArrest()}catch(e){pcErr(e)}},3500)}}}catch(e){pcErr(e)}return r}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
