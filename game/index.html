@@ -15061,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.12';
+const APP_VER='21.13';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -52073,9 +52073,9 @@ function przfUI(f){const el=document.getElementById('ffUI');if(!el)return;const 
 function przfPunch(hand){if(!przfIn()||!FF.on||BR.end)return false;try{ffAttack(hand)}catch(e){przfErr(e)}return true}
 /* ---------- 주먹 고르기(78 ffStrike 덧씌움) ---------- */
 (function(){const b=window.ffStrike;if(typeof b!=='function')return;window.ffStrike=function(kind,e){try{if(przfIn()&&(kind==='L'||kind==='R'||kind==='heavy')){const A=FF.me;const P=PRZF;const S=pzwS();const wp=S&&S.wpn?PWAR_W[S.wpn]:null;let a;
-        if(kind==='heavy'){const hand=P.hv||'R';a={hand,dur:.5,ext:.42,hold:.14,dmg:22*(hand==='R'&&wp?wp.m:1),wind:.22,hook:1,over:1,n:(hand==='L'?'레프트':'라이트')+' 오버핸드'};P.n.heavy++;P.seq.L=P.seq.R=0;P.lastHand=hand;P.lastT=FF.t;A.act=a;A.at=0;A.done=0;A.e=e;A.kind='heavy';try{SND.tone(160,.12,'sawtooth',.03)}catch(x){}return}
+        if(kind==='heavy'){const hand=P.hv||'R';a={hand,dur:.5,ext:.42,hold:.14,dmg:22*(wp&&(hand==='R'||wp.both)?wp.m:1),wind:.22,hook:1,over:1,n:(hand==='L'?'레프트':'라이트')+' 오버핸드'};P.n.heavy++;P.seq.L=P.seq.R=0;P.lastHand=hand;P.lastT=FF.t;A.act=a;A.at=0;A.done=0;A.e=e;A.kind='heavy';try{SND.tone(160,.12,'sawtooth',.03)}catch(x){}return}
         if(FF.t-P.lastT>1.5){P.seq.L=P.seq.R=0;P.alt=0}const key=PRZF_SEQ[kind][P.seq[kind]%3];P.seq[kind]++;a=Object.assign({},PRZF_ACT[key]);P.n[kind]++;
-        const alt=P.lastHand&&P.lastHand!==kind&&FF.t-P.lastT<.95;if(alt){a.dmg*=1.25;a.dur*=.86;a.alt=1;P.alt++;P.n.alt++}else P.alt=0;if(kind==='R'&&wp){a.dmg*=wp.m;a.n=wp.t+' '+a.n}if(a.up)P.n.up++;a.dur*=Math.max(.65,1-FF.combo*.035);/* 이어 칠수록 조금씩 세진다(78의 15 상한은 쓰지 않는다 — 둔기 · 원투가 묻히지 않게) */a.dmg=Math.round(a.dmg+Math.min(5,Math.floor(FF.combo*.5)));P.lastHand=kind;P.lastT=FF.t;A.act=a;A.at=0;A.done=0;A.e=e;A.kind='pz';return}}catch(x){przfErr(x)}return b.apply(this,arguments)}})();
+        const alt=P.lastHand&&P.lastHand!==kind&&FF.t-P.lastT<.95;if(alt){a.dmg*=1.25;a.dur*=.86;a.alt=1;P.alt++;P.n.alt++}else P.alt=0;if(wp&&(kind==='R'||wp.both)){a.dmg*=wp.m;if(!wp.both)a.n=wp.t+' '+a.n}if(a.up)P.n.up++;a.dur*=Math.max(.65,1-FF.combo*.035);/* 이어 칠수록 조금씩 세진다(78의 15 상한은 쓰지 않는다 — 둔기 · 원투가 묻히지 않게) */a.dmg=Math.round(a.dmg+Math.min(5,Math.floor(FF.combo*.5)));P.lastHand=kind;P.lastT=FF.t;A.act=a;A.at=0;A.done=0;A.e=e;A.kind='pz';return}}catch(x){przfErr(x)}return b.apply(this,arguments)}})();
 /* 맞았을 때: 이름과 피해 · 어퍼컷은 가끔 넘어뜨린다 */
 (function(){const b=window.ffLand;if(typeof b!=='function')return;window.ffLand=function(A){const prz=przfIn();const e=A&&A.e;const hp0=e?e.hp:0;const r=b.apply(this,arguments);try{if(prz&&A&&A.act&&A.act.n&&e){const d=hp0-e.hp;if(d>0){const a=A.act;PRZF.names.push(a.n);if(PRZF.names.length>12)PRZF.names.shift();ffSay(`${a.alt?(PRZF.alt>=3?'콤비네이션! ':'원투! '):''}${a.n} −${d}`);if(a.up&&e.st==='hit'&&e.hp>0&&Math.random()<.45){e.st='down';e.t=1.2;e.act=null;ffPose(e.h,'curl');PRZF.n.ko++;try{sv3Shake(.3)}catch(x){}}}}}catch(x){przfErr(x)}return r}})();
 /* 팔 동작: 훅은 옆으로 돌아 들어가고(몸통이 돈다) · 어퍼컷은 아래에서 위로 · 오버핸드는 위에서 내리꽂는다 */
@@ -52115,6 +52115,71 @@ function przfBrawl(n){const P=pzwS();const S=przS();if(!P||!S||!n)return false;c
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='przFF')return;try{const on=String(b.dataset.v)==='1';store.set('sg.przFF',on);try{toast(on?'🤛🤜 교도소 일대다 격투 — 켬':'🤛🤜 교도소 일대다 격투 — 끔(1:1 권투)')}catch(x){}}catch(x){przfErr(x)}});
 try{const st=document.createElement('style');st.textContent=`.ff-btns.pzf-btns{width:250px;height:214px}.pzf-btns .ff-ctr{right:132px;bottom:118px;width:66px;height:66px}.pzf-btns .ff-roll{right:44px;bottom:142px;width:62px;height:62px}.ff-btns.pzf-btns .pzf-h{width:104px;height:104px;bottom:0}.pzf-h b{font-size:30px}.pzf-h small{font-size:9px;opacity:.85;font-weight:600}.ff-btns.pzf-btns .pzf-l{right:116px;background:radial-gradient(circle at 40% 35%,#5aa8ff,#1f5fb8 70%);border-color:rgba(255,255,255,.5)}.ff-btns.pzf-btns .pzf-r{right:0;background:radial-gradient(circle at 40% 35%,#ff8a4a,#c0392b 70%);border-color:rgba(255,255,255,.5)}.pzf-h.on{transform:scale(.93);filter:brightness(1.25)}.prz-on.ff-on .fr-acts,.prz-on.ff-on #przGo,.prz-on.ff-on #przBar{display:none!important}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🤛🤜 교도소 일대다 격투(v21.12)','교도소의 싸움이 걸어 다니며 여러 명과 붙는 격투로 바뀌었다. 🤛 왼손은 잽 → 잽 → 레프트 훅, 🤜 오른손은 스트레이트 → 라이트 훅 → 어퍼컷. 왼손과 오른손을 번갈아 치면 "원투" — 더 세고 더 빠르다. 길게 누르면 그 손의 오버핸드(넘어뜨린다). 어퍼컷은 가끔 상대를 넘어뜨린다. 상대 머리 위에 ⚡가 뜨면 반격, 구르기로 피한다. 한 번에 둘까지만 덤비고 나머지는 둘레를 돈다. 둔기를 지녔으면 오른손이 그만큼 세다. 구역 다툼은 2명, 습격 막기와 전쟁은 3명, 쿠데타는 두목과 둘(대원과 정이 깊으면 대원들이 함께 싸운다). 아무 수용자에게 "한판 붙는다"로 몸을 풀 수도 있다. 설정에서 끄면 1:1 권투로 돌아간다.'])}catch(e){}
+
+/* ===== 334 🔧 교도소 — 작업장에서 슬쩍한 조각으로 둔기를 만든다 (v21.13) =====
+   사용자 요청(2026-12-13 18:29): "작업장에서 몰래 훔친 조각들을 개조해서 무기로 제작하는 것도 구현"
+   ■ 조각 다섯: 🧵 천(세탁 작업장) · 🩹 테이프(도서실) · 🪵 나무 토막 / 🔩 쇠 조각(하역장) · 🥫 양철(취사장)
+     그 자리 2 m 안에서 '슬쩍 챙긴다' — 자리마다 시간대에 한 번 · 치안대가 가까울수록 들킬 위험(들키면 그 조각을 빼앗기고 모범 −1 · 경계 +1)
+   ■ 우리 방에서 '조각을 맞춘다': 🥊 감은 주먹(양손 · 검방에 안 걸림) · 🧦 무게 주머니 · 🏏 덧댄 몽둥이 · 🛡 양철 팔 보호대(맞는 값 −30% · 둔기와 함께 씀)
+     개조: 지닌 둔기 + 쇠 1 · 테이프 1 → 한 단계에 ×0.15(두 단계까지) · 침상 밑에 하나를 숨겨 둘 수 있다
+   ■ 지킨 선: 총 · 칼 없음(둔기 · 보호구만) · 만드는 과정은 "조각을 맞춘다" 한 줄 — 방법 묘사 없음 · 모두 가상
+   ■ 332(PWAR_W)에 얹는다 — 싸움 · 표시 · 검방은 그대로 · 설정으로 끔 · 자동 점검에서는 꺼짐(__przpTest) */
+const PZCR={err:0,n:{steal:0,caught:0,make:0,up:0,stash:0,arm:0,found:0}};
+function pzcErr(e){PZCR.err++;try{if(PZCR.err<4)console.warn('pzc',e)}catch(x){}}
+function pzcOn(){try{return pzwOn()&&store.get('sg.przCraft',true)!==false}catch(e){return false}}
+const PZCR_P={cloth:{t:'천 조각',g:'🧵'},tape:{t:'테이프',g:'🩹'},wood:{t:'나무 토막',g:'🪵'},metal:{t:'쇠 조각',g:'🔩'},tin:{t:'양철 조각',g:'🥫'}};
+const PZCR_SRC={laundry:{t:'세탁 작업장',p:[12.5,9.3],give:['cloth']},lib:{t:'도서실',p:[23.4,2.6],give:['tape']},dock:{t:'하역장',p:[19.6,26.6],give:['wood','metal']},kitchen:{t:'취사장',p:[2.6,7.5],give:['tin']}};
+const PZCR_R={wrap:{t:'감은 주먹',g:'🥊',m:1.35,need:{cloth:2,tape:1},d:'양손이 다 세진다 · 검방에 안 걸린다'},
+  sap:{t:'무게 주머니',g:'🧦',m:1.6,need:{cloth:1,metal:2},d:'오른손 ×1.6'},
+  club:{t:'덧댄 몽둥이',g:'🏏',m:1.9,need:{wood:2,metal:1,tape:1},d:'오른손 ×1.9 — 가장 세다'},
+  arm:{t:'양철 팔 보호대',g:'🛡',need:{tin:2,cloth:1},d:'맞는 값 −30% · 둔기와 함께 쓴다 · 검방에 안 걸린다',arm:1}};
+/* 만든 것도 332의 둔기 표에 올린다(줍는 자리는 없다) */
+try{PWAR_W.wrap={t:'감은 주먹',g:'🥊',m:1.35,at:'cell',p:[-99,-99],len:.1,col:'#d8d4c4',both:1,soft:1,nostick:1,made:1};PWAR_W.sap={t:'무게 주머니',g:'🧦',m:1.6,at:'cell',p:[-99,-99],len:.34,col:'#b9b3a0',made:1};PWAR_W.club={t:'덧댄 몽둥이',g:'🏏',m:1.9,at:'cell',p:[-99,-99],len:.82,col:'#6b4a2a',made:1};for(const k in PWAR_W)PWAR_W[k].m0=PWAR_W[k].m}catch(e){pzcErr(e)}
+function pzcS(){const P=pzwS();if(!P)return null;let C=P.cr;if(!C||C.v!==1)C=P.cr={v:1,parts:{},st:{},lv:{},stash:null,arm:0,turn:0};pzcSync(C);return C}
+function pzcSync(C){try{for(const k in PWAR_W){const W=PWAR_W[k];W.m=Math.round((W.m0+(C.lv[k]|0)*.15)*100)/100}}catch(e){pzcErr(e)}}
+function pzcHave(C,k){return C.parts[k]|0}
+function pzcTotal(C){let n=0;for(const k in PZCR_P)n+=pzcHave(C,k);return n}
+function pzcCan(C,need){for(const k in need)if(pzcHave(C,k)<need[k])return false;return true}
+function pzcPay(C,need){for(const k in need)C.parts[k]=pzcHave(C,k)-need[k]}
+function pzcNeedTxt(C,need){return Object.keys(need).map(k=>`${PZCR_P[k].g}${pzcHave(C,k)}/${need[k]}`).join(' ')}
+function pzcRoll(){try{if(typeof window.__pzcRoll==='number')return window.__pzcRoll}catch(e){}return Math.random()}
+/* 가까운 치안대까지의 거리 → 들킬 위험 */
+function pzcRisk(){let d=99;try{const p=FP3.pos;for(const n of PRZW.npc){if(!n.h||!n.h.przG||!n.h.root||!n.h.root.visible)continue;const q=n.h.root.position;d=Math.min(d,Math.hypot(q.x-p.x,q.z-p.z))}}catch(e){}const P=pzwS();const heat=P?P.heat:0;const r=(d<4?.7:d<8?.3:.08)+heat*.04;return {d,r:Math.min(.9,r),w:d<4?'치안대가 코앞 — 아주 위험':d<8?'치안대가 가깝다 — 위험':'보는 눈이 없다'}}
+function pzcSrcNear(){try{const p=FP3.pos;for(const k in PZCR_SRC){const s=PZCR_SRC[k];if(Math.hypot(p.x-s.p[0],p.z-s.p[1])<2.0)return k}}catch(e){}return null}
+function pzcAtCell(){try{const c=PRZW_PL.cell.p;return Math.hypot(FP3.pos.x-c[0],FP3.pos.z-c[1])<2.6}catch(e){return false}}
+function pzcKey(k){const S=przS();return S.day+'_'+S.slot+'_'+k}
+function pzcSteal(k){const C=pzcS();const S=przS();const P=pzwS();const src=PZCR_SRC[k];if(!C||!src||!pzcOn())return false;const key=pzcKey(k);if(C.st[key]){pzwNote(`<b>🤏 ${src.t}</b><div>방금 챙겼다 — 다음 시간대에 다시 온다.</div>`);return false}if(pzcTotal(C)>=8){pzwNote('<b>🤏 더는 못 숨긴다</b><div>옷 속이 가득하다(8개) — 우리 방에서 먼저 맞춘다.</div>');return false}
+  /* 시간대가 지난 표시는 지운다 */for(const q in C.st)if(q.indexOf(S.day+'_'+S.slot+'_')!==0)delete C.st[q];C.st[key]=1;const g=src.give.length>1?src.give.slice().sort((a,b)=>pzcHave(C,a)-pzcHave(C,b))[0]:src.give[0];const R=pzcRisk();PZCR.n.steal++;
+  if(pzcRoll()<R.r){PZCR.n.caught++;const lost=pzcHave(C,g);C.parts[g]=0;P.heat=Math.min(5,P.heat+1);S.cond=Math.max(-5,S.cond-1);pzwNote(`<b>🚨 들켰다</b><div>치안대가 손목을 잡았다${lost?` — ${PZCR_P[g].g} ${PZCR_P[g].t} ${lost}개를 빼앗겼다`:''} · 모범 −1 · 경계 +1.</div>`,4200);try{if(typeof pzsSfx==='function')pzsSfx('guard')}catch(e){}}
+  else{C.parts[g]=pzcHave(C,g)+1;pzwNote(`<b>${PZCR_P[g].g} ${PZCR_P[g].t}을(를) 슬쩍했다</b><div>옷 속에 넣는다 — 지금 ${pzcHave(C,g)}개. 우리 방에서 맞춘다.</div>`,3600);try{if(typeof pzsSfx==='function')pzsSfx('ding')}catch(e){}}
+  try{przBar();przActs();save()}catch(e){}return true}
+function pzcMake(k){const C=pzcS();const P=pzwS();const R=PZCR_R[k];if(!C||!R||!pzcOn())return false;if(!pzcCan(C,R.need))return false;if(R.arm){if(C.arm)return false;pzcPay(C,R.need);C.arm=1;PZCR.n.arm++}else{pzcPay(C,R.need);/* 지니던 것은 침상 밑으로(자리가 비었으면) */if(P.wpn&&P.wpn!==k&&!C.stash)C.stash=P.wpn;P.wpn=k;PZCR.n.make++}
+  try{if(typeof pzsSfx==='function')pzsSfx('ding');przBar();save()}catch(e){}pzcCard(`${R.g} ${R.t}을(를) 맞췄다.`);return true}
+function pzcUp(){const C=pzcS();const P=pzwS();if(!C||!P||!P.wpn||!pzcOn())return false;const k=P.wpn;const need={metal:1,tape:1};if((C.lv[k]|0)>=2||!pzcCan(C,need))return false;pzcPay(C,need);C.lv[k]=(C.lv[k]|0)+1;pzcSync(C);PZCR.n.up++;try{if(typeof pzsSfx==='function')pzsSfx('ding');przBar();save()}catch(e){}pzcCard(`${PWAR_W[k].g} ${PWAR_W[k].t} — ${C.lv[k]}단계로 손봤다(×${PWAR_W[k].m}).`);return true}
+function pzcSwap(){const C=pzcS();const P=pzwS();if(!C||!P||!pzcOn())return false;if(!P.wpn&&!C.stash)return false;const a=P.wpn;P.wpn=C.stash;C.stash=a;PZCR.n.stash++;try{przBar();save()}catch(e){}pzcCard(C.stash?`${PWAR_W[C.stash].g} ${PWAR_W[C.stash].t}을(를) 침상 밑에 넣었다.`:'침상 밑에서 꺼냈다.');return true}
+function pzcCard(msg){const C=pzcS();const P=pzwS();if(!C||!P)return;const o=przOv();PRZ.card={k:'pc'};const W=P.wpn?PWAR_W[P.wpn]:null;const parts=Object.keys(PZCR_P).map(k=>`<div class="sct-row"><span>${PZCR_P[k].g} ${PZCR_P[k].t}</span><b>${pzcHave(C,k)}</b></div>`).join('');
+  const rec=Object.keys(PZCR_R).map(k=>{const R=PZCR_R[k];const has=R.arm?C.arm:(P.wpn===k||C.stash===k);const can=!has&&pzcCan(C,R.need);return `<div class="sct-row"><span>${R.g} ${R.t} <small>${R.d}</small></span><b>${has?'있음':can?`<button class="btn sm pri" data-prz="wqm${k}">맞춘다</button>`:pzcNeedTxt(C,R.need)}</b></div>`}).join('');
+  const lv=W?(C.lv[P.wpn]|0):0;const upNeed={metal:1,tape:1};let act='';if(W&&lv<2&&pzcCan(C,upNeed))act+=`<button class="btn pri" data-prz="wqu">🔧 ${W.t}을(를) 손본다(×${Math.round((W.m+.15)*100)/100})</button>`;if(P.wpn||C.stash)act+=`<button class="btn" data-prz="wqh">🛏 ${P.wpn&&C.stash?'침상 밑 것과 바꾼다':P.wpn?'침상 밑에 숨긴다':'침상 밑에서 꺼낸다'}</button>`;
+  o.querySelector('.org-sheet').innerHTML=`<div class="org-card"><div class="org-k">🔧 조각을 맞춘다</div><h3>${msg||'침상에 등을 돌리고 앉는다'}</h3><p class="org-nar">작업장에서 슬쩍한 조각을 여기서 맞춘다. 총 · 칼은 없다 — 주먹을 세게 하는 것과 몸을 가리는 것뿐.</p><div class="sct-sec">가진 조각 ${pzcTotal(C)}/8</div>${parts}<div class="sct-sec">만들 수 있는 것</div>${rec}<div class="sct-sec">지금</div><div class="sct-row"><span>🪵 지닌 것</span><b>${W?W.g+' '+W.t+' ×'+W.m+(lv?' · 손봄 '+lv:''):'맨손'}${C.arm?' · 🛡':''}</b></div><div class="sct-row"><span>🛏 침상 밑</span><b>${C.stash?PWAR_W[C.stash].g+' '+PWAR_W[C.stash].t:'비었다'}</b></div><div class="sct-row"><span>🔧 손보기 <small>지닌 것 + 🔩1 🩹1 · 두 단계까지</small></span><b>${W?(lv>=2?'끝까지 손봤다':pzcNeedTxt(C,upNeed)):'지닌 것이 없다'}</b></div><div class="org-row" style="flex-wrap:wrap">${act}<button class="btn pri" data-prz="ok2">닫는다</button></div></div>`}
+/* ---------- 단추 ---------- */
+(function(){const b=window.przwActs;if(typeof b!=='function')return;window.przwActs=function(a){const r=b.apply(this,arguments);try{if(pzcOn()&&!PWAR.f&&!PRZ.vg&&!document.getElementById('orgOv')){const C=pzcS();let h='';const k=pzcSrcNear();if(C&&k){const src=PZCR_SRC[k];const done=!!C.st[pzcKey(k)];const R=pzcRisk();h+=`<button class="fr-act${done?'':' prz-do'}" data-prz="wqs${k}"><span class="g">🤏</span><span class="t"><b>슬쩍 챙긴다 — ${src.give.map(g=>PZCR_P[g].g).join('')}</b><small>${done?'방금 챙겼다 · 다음 시간대에':R.w}</small></span></button>`}if(C&&pzcAtCell())h+=`<button class="fr-act" data-prz="wqc"><span class="g">🔧</span><span class="t"><b>조각을 맞춘다</b><small>조각 ${pzcTotal(C)}개 · 둔기 · 보호대 · 손보기</small></span></button>`;if(h&&a){a.insertAdjacentHTML('afterbegin',h);a._h=null}}}catch(e){pzcErr(e)}return r}})();
+(function(){const b=window.przwBtn;if(typeof b!=='function')return;window.przwBtn=function(k){try{if(/^wq/.test(k)){const c=k[2],x=k.slice(3);if(c==='s')pzcSteal(x);else if(c==='c')pzcCard();else if(c==='m')pzcMake(x);else if(c==='u')pzcUp();else if(c==='h')pzcSwap();return}}catch(e){pzcErr(e)}return b.apply(this,arguments)}})();
+/* 자리가 바뀌면 단추를 다시 그린다(치안대 거리 글도 함께) */
+(function(){const b=window.przwNear;if(typeof b!=='function')return;let last='';window.przwNear=function(){const r=b.apply(this,arguments);try{if(pzcOn()){const s=pzcSrcNear();const k=String(s)+'|'+(pzcAtCell()?1:0)+'|'+(s?pzcRisk().w:'');if(k!==last){last=k;przActs()}}}catch(e){pzcErr(e)}return r}})();
+/* ---------- 검방: 감은 주먹은 안 걸린다 · 침상 밑 것은 대원과 정 2 미만이면 35%로 나온다 ---------- */
+(function(){const b=window.przPickEv;if(typeof b!=='function')return;window.przPickEv=function(i){let k='';try{k=PRZ.card&&PRZ.card.k==='ev'&&PRZ.card.E?PRZ.card.E.k:''}catch(e){}let keep=null;const P0=(()=>{try{return przS()&&przS().pw}catch(e){return null}})();try{if(k==='search'&&P0&&P0.wpn&&PWAR_W[P0.wpn]&&PWAR_W[P0.wpn].soft&&pzcOn()){keep=P0.wpn;P0.wpn=null}}catch(e){pzcErr(e)}const r=b.apply(this,arguments);try{if(keep&&P0)P0.wpn=keep;if(k==='search'&&pzcOn()){const C=pzcS();const S=przS();if(C&&C.stash&&!PWAR_W[C.stash].soft&&(S.bond|0)<2&&pzcRoll()<.35){const W=PWAR_W[C.stash];C.stash=null;PZCR.n.found++;P0.heat=Math.min(5,P0.heat+1);setTimeout(()=>pzwNote(`<b>${W.g} 침상 밑이 털렸다</b><div>${W.t}이(가) 나왔다 — 경계 +1.</div>`,3800),1500)}try{przBar()}catch(e){}}}catch(e){pzcErr(e)}return r}})();
+/* ---------- 감은 주먹은 손에 막대를 달지 않는다 ---------- */
+(function(){const b=window.pzwStick;if(typeof b!=='function')return;window.pzwStick=function(h,W){if(W&&W.nostick)return null;return b.apply(this,arguments)}})();
+/* ---------- 🛡 팔 보호대: 맞는 값 −30% ---------- */
+function pzcArm(){try{if(!pzcOn()||!BR.prz)return false;const P=przS()&&przS().pw;return !!(P&&P.cr&&P.cr.arm)}catch(e){return false}}
+(function(){const b=window.ffEnemyHit;if(typeof b!=='function')return;window.ffEnemyHit=function(e,d){const hp0=BR.me?BR.me.hp:0;const r=b.apply(this,arguments);try{if(pzcArm()&&BR.me.hp<hp0&&BR.me.hp>0){const back=Math.floor((hp0-BR.me.hp)*.3);BR.me.hp=Math.min(hp0,BR.me.hp+back)}}catch(x){pzcErr(x)}return r}})();
+(function(){const b=window.brHit;if(typeof b!=='function')return;window.brHit=function(F,T0,A){try{if(A&&F&&F.side!=='me'&&pzcArm())A=Object.assign({},A,{dmg:A.dmg*.7})}catch(e){pzcErr(e)}return b.call(this,F,T0,A)}})();
+/* ---------- 석방 · 수감이 끝나면 표를 처음 값으로 ---------- */
+(function(){const b=window.przRelease;if(typeof b!=='function')return;window.przRelease=function(){const r=b.apply(this,arguments);try{for(const k in PWAR_W)PWAR_W[k].m=PWAR_W[k].m0}catch(e){}return r}})();
+/* ---------- 설정 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="przCraft"')<0){const add=s4Seg('przCraft','🔧 교도소 조각 맞추기','작업장에서 슬쩍한 조각으로 둔기 · 보호대를 만든다(v21.13) · 총 · 칼 없음',[[1,'켬'],[0,'끔']],store.get('sg.przCraft',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){pzcErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='przCraft')return;try{const on=String(b.dataset.v)==='1';store.set('sg.przCraft',on);try{toast(on?'🔧 교도소 조각 맞추기 — 켬':'🔧 교도소 조각 맞추기 — 끔')}catch(x){}}catch(x){pzcErr(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔧 교도소 조각 맞추기(v21.13)','작업장에서 조각을 슬쩍 챙겨 우리 방에서 맞춘다. 세탁 작업장 = 천, 도서실 = 테이프, 하역장 = 나무 토막 · 쇠 조각, 취사장 = 양철. 그 자리에 가면 "슬쩍 챙긴다"가 뜬다(자리마다 시간대에 한 번). 치안대가 가까우면 들키기 쉽다 — 멀어질 때를 기다린다. 우리 방 침상 곁에서 "조각을 맞춘다": 감은 주먹(양손 · 검방에 안 걸린다), 무게 주머니, 덧댄 몽둥이(가장 세다), 양철 팔 보호대(덜 아프다). 쇠 조각과 테이프가 남으면 지닌 것을 두 번까지 손볼 수 있다. 하나는 침상 밑에 숨겨 둔다. 총 · 칼은 만들 수 없다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
