@@ -15061,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.14';
+const APP_VER='21.15';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -52282,6 +52282,49 @@ try{const st=document.createElement('style');st.textContent=`#pzbUI{position:fix
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="przBreak"')<0){const add=s4Seg('przBreak','🕳 교도소 탈옥 계획','도면 · 도구 · 벽 뒤 통로 · 밤의 결행(v21.14) · 숨어서 나간다',[[1,'켬'],[0,'끔']],store.get('sg.przBreak',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){pzbErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='przBreak')return;try{const on=String(b.dataset.v)==='1';store.set('sg.przBreak',on);try{toast(on?'🕳 교도소 탈옥 계획 — 켬':'🕳 교도소 탈옥 계획 — 끔')}catch(x){}}catch(x){pzbErr(x)}});
 try{if(typeof HELP84!=='undefined')HELP84.push(['🕳 교도소 탈옥 계획(v21.14)','형기를 다 채우지 않고 나가는 길. "담장 밖으로" 단추에서 준비를 본다. ① 도면 세 조각을 외운다(도서실 · 의무실 · 취사장 — 치안대가 멀 때). ② 쇠 조각과 테이프로 나사 돌리개를 맞춘다. ③ 우리 방 침상 곁에서 벽판 뒤를 판다 — 단추를 누르고 있으면 파이고, 발소리(👣)가 커지면 손을 뗀다. 문 앞을 지날 때 파고 있으면 들킨다. 한 시간대에 25%까지. ④ 창살 앞에서 순찰 시간을 재면 발소리를 더 일찍 알아챈다. ⑤ 천 · 쇠 · 나무로 갈고리 줄을 맞춘다. 대원과 정이 깊으면 망을 봐 주고, 무리와 가까우면 정문 쪽에서 소란을 피워 준다. 준비가 끝나면 밤에 우리 방에서 "오늘 밤 나간다": 통로를 기고 → 환기창 나사를 풀고 → 운동장을 걸어서 가로지르고(헌병의 등 뒤로 · 불빛 밖으로 · 뛰지 않는다) → 서쪽 담을 오른다. 눈 막대가 다 차면 독방이다.'])}catch(e){}
+
+/* ===== 336 🧹 전 구역 품질 손질 — 화면 조각 겹침 풀기 · 긴 카드의 단추 줄 고정 · 잠금 가드 (v21.15) =====
+   사용자 요청(2026-12-13 19:55): "대피소 · 새벽별부대 · 국군부대 · 시내 · 탕정역 · 아산역 · 북부마을 · 감옥 등 전체적으로 품질향상 … 버그 전부 고쳐"
+   ■ 찾은 방법(t3): 자동 점검 61종 전부에 '잡힌 예외 기록(CDP) + 점검 단계마다 화면 조각 겹침 재기'를 붙여 다시 돌림(AUDIT=1) · 구역 순회 · 실사용자처럼 누르는 원숭이 점검
+   ■ 나온 것: 게임 코드의 숨은 예외 0 · 사람 끼임 0 · 화면 조각 겹침 다수(아래) · 감옥 카드가 폰 화면보다 길어 '닫는다'가 접힘
+   ■ 고친 것
+     ① 겹침 풀기(hf2Fit · 0.4초마다): 잠깐 뜨는 조각(알림 · 토스트 · 진급 띠 · 무전 · 연속 처치 띠 · 관계 칩 · 정찰 칩 · 3인칭 단추)이 다른 조각과 겹치면 위/아래로 비켜 준다
+        — 새벽별 지하: 3인칭 × 무장 단추(완전히 겹침) · 알림 × '지상으로' 단추 · 알림 × 탄약 표시 / 시내: 안내 글 × 관계 칩 · 정찰 칩 · 진급 띠 / 여러 곳: 토스트 × 알림 · 임무 표시 · 무전 × 출혈 표시
+     ② 탕정역 화면: 위 단추 띠가 계급 칩을 덮지 않게 너비를 줄인다
+     ③ 긴 카드(감옥 · 조직): 맨 아래 단추 줄을 화면 아래에 붙여 둔다(스크롤하지 않아도 닫을 수 있다)
+     ④ 감옥: 탈옥 '그만둔다' 단추가 왼쪽 위 소리 · 메뉴 단추를 덮던 것 · 벽을 파는 동안 싸움이 열릴 수 있던 틈
+     ⑤⑥ 구역을 넘은 뒤 남은 피란 행렬 · 넘는 순간의 패싸움 걸음이 내던 숨은 오류(화면에는 안 보이지만 매 프레임 헛돌았다)
+   ■ 손대지 않은 것: 말풍선 · 이름표처럼 3D 자리에 뜨는 글끼리의 겹침 · 고르는 창(무기 · 드론)이 단추를 덮는 것(뜻한 동작) */
+const HF2={err:0,n:{fit:0,move:0,bar:0},t:0,moved:new Map()};
+function hf2Err(e){HF2.err++;try{if(HF2.err<4)console.warn('hfx',e)}catch(x){}}
+function hf2On(){try{return store.get('sg.hudFix',true)!==false}catch(e){return true}}
+/* 비켜 줄 조각(앞의 것이 먼저 자리를 잡는다) */
+const HF2_MOVE=['#oNote','#toast','#rkBan','#rdRadio','#imB','#motChip','#sctChip','#btpTg'];
+/* 비켜 가야 할 조각 */
+const HF2_OBS='.hud,.fr-bar>*,.fr-stat,.tj-mini,.anx-mini,#sv3Hint,#misHud,#wndHud,#zbHud,#hzWarn,.fr-acts>*,#oActs>*,.owc-ammo,#acArm,.sv3-punch,.sv3-jump,.owc-b,.owc-fb,.aw-top,.asn-ab,.aw-b,#sctAb>*,#njBar,#przBar,#gdNow';
+function hf2Vis(e){try{if(!e||e.hidden)return null;const r=e.getBoundingClientRect();if(r.width<6||r.height<6)return null;for(let q=e;q&&q!==document.documentElement;q=q.parentElement){const c=getComputedStyle(q);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.15)return null}return r}catch(e){return null}}
+function hf2Hit(a,b){const ix=Math.min(a.right,b.right)-Math.max(a.left,b.left),iy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return ix>4&&iy>4}
+function hf2Fit(){/* (아래 hf2Cards는 카드 쪽) */if(!hf2On()){hf2Reset();return}const el=typeof SV3!=='undefined'&&SV3.el;if(!el||document.hidden)return;HF2.n.fit++;const W=innerWidth,H=innerHeight;
+  /* ② 위 단추 띠 × 계급 칩 */try{const rk=document.getElementById('rkChip');const rr=hf2Vis(rk);for(const bar of el.querySelectorAll('.fr-bar')){if(!rr){if(bar.dataset.hfx){bar.style.maxWidth='';delete bar.dataset.hfx}continue}const br=bar.getBoundingClientRect();if(br.width<4)continue;const lim=Math.round(br.right-rr.right-6);/* 띠 안의 조각이 실제로 칩을 덮을 때만 */let cov=false;for(const k of bar.children){const kr=k.getBoundingClientRect();if(kr.width>2&&hf2Hit(kr,rr)){cov=true;break}}if(cov&&lim>200){bar.style.maxWidth=lim+'px';bar.dataset.hfx='1';HF2.n.bar++}}}catch(e){hf2Err(e)}
+  /* ① 비켜 주기 */const obs=[];try{for(const o of document.querySelectorAll(HF2_OBS)){const r=hf2Vis(o);if(r)obs.push([o,r])}}catch(e){hf2Err(e)}
+  for(const sel of HF2_MOVE){let m=null;try{m=document.querySelector(sel)}catch(e){}if(!m)continue;try{/* 먼저 제자리로 */const had=HF2.moved.get(m)||0;if(had)m.style.translate='';let r=hf2Vis(m);if(!r){HF2.moved.delete(m);continue}/* 화면 위쪽에 뜬 알림 창(도킹 안 된 것)은 그대로 둔다 */if(sel==='#oNote'&&!m.classList.contains('docked')){HF2.moved.delete(m);continue}
+      const up=(r.top+r.bottom)/2>H*.5;let dy=0;for(let it=0;it<4;it++){let hit=null;const cur={left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy};for(const [o,q] of obs){if(o===m||o.contains(m)||m.contains(o))continue;/* 알림 · 토스트는 안내 글을 덮어도 된다 */if((sel==='#oNote'||sel==='#toast')&&o.id==='sv3Hint')continue;if(hf2Hit(cur,q)){hit=q;break}}if(!hit)break;dy=up?(hit.top-6-r.bottom):(hit.bottom+6-r.top)}
+      /* 화면 밖으로는 내보내지 않는다 */if(r.top+dy<4)dy=4-r.top;if(r.bottom+dy>H-4)dy=H-4-r.bottom;if(Math.abs(dy)>=2){m.style.translate='0 '+Math.round(dy)+'px';HF2.moved.set(m,dy);if(Math.abs(dy-had)>2)HF2.n.move++;r={left:r.left,right:r.right,top:r.top+dy,bottom:r.bottom+dy,width:r.width,height:r.height}}else HF2.moved.delete(m);obs.push([m,r])}catch(e){hf2Err(e)}}}
+function hf2Reset(){try{for(const [m] of HF2.moved)m.style.translate='';HF2.moved.clear();for(const bar of document.querySelectorAll('.fr-bar[data-hfx]')){bar.style.maxWidth='';delete bar.dataset.hfx}}catch(e){}}
+try{setInterval(()=>{try{hf2Fit();if(hf2On())hf2Cards()}catch(e){hf2Err(e)}},400)}catch(e){}
+/* ③ 긴 카드: 맨 아래 단추 줄을 붙여 둔다 · ④ 탈옥 '그만둔다' 자리 */
+try{const st=document.createElement('style');st.textContent=`.org-row.hfx-stick{position:sticky;bottom:0;z-index:2;margin-top:6px;padding:10px 0 4px;background:linear-gradient(180deg,rgba(18,22,28,0),var(--panel,#14181d) 32%)}#pzbUI .pzb-x{top:calc(max(10px,env(safe-area-inset-top,0px)) + 46px)}`;document.head.appendChild(st)}catch(e){}
+/* 화면보다 긴 카드에서만, 그리고 단추 줄이 낮을 때만 붙인다(고르는 단추가 여럿 쌓인 줄은 그대로 둔다) */
+function hf2Cards(){try{const o=document.getElementById('orgOv');if(!o)return;const sh=o.querySelector('.org-sheet')||o.firstElementChild;if(!sh)return;const rows=sh.querySelectorAll('.org-row');const row=rows.length?rows[rows.length-1]:null;if(!row)return;const last=!row.nextElementSibling&&(row.parentElement===sh||!row.parentElement.nextElementSibling);const long=sh.scrollHeight>sh.clientHeight+8;const want=last&&long&&row.offsetHeight<=72;if(want!==row.classList.contains('hfx-stick'))row.classList.toggle('hfx-stick',want)}catch(e){hf2Err(e)}}
+/* ④ 벽을 파는 동안 · 결행 중에는 싸움을 걸 수 없다 */
+(function(){const b=window.pzwCan;if(typeof b!=='function')return;window.pzwCan=function(){try{if(typeof pzbBusy==='function'&&pzbBusy())return ''}catch(e){}return b.apply(this,arguments)}})();
+/* ⑤ 구역을 넘으면 보도 지도(PED.segs)는 비워지는데 피란 행렬(135)은 남아 매 프레임 오류를 내던 것(원숭이 점검에서 잡힘 — 229가 불량배 무리에 한 것과 같은 처방) */
+(function(){const b=window.cityColStep;if(typeof b!=='function')return;window.cityColStep=function(dt){try{if(typeof PED!=='undefined'&&!PED.segs&&typeof CITY!=='undefined'&&CITY.cols&&CITY.cols.length){for(const C of CITY.cols.slice()){try{cityColDrop(C)}catch(e){}}CITY.cols=[];HF2.n.col=(HF2.n.col|0)+1;return}}catch(e){hf2Err(e)}return b.apply(this,arguments)}})();
+/* ⑥ 구역을 넘는 한 프레임 동안 점유 격자(TJ.occ)가 비어 패싸움 걸음(103)이 오류를 내던 것(원숭이 점검에서 잡힘) */
+(function(){const b=window.mlStep;if(typeof b!=='function')return;window.mlStep=function(dt){try{if(typeof TJ!=='undefined'&&!TJ.occ){HF2.n.ml=(HF2.n.ml|0)+1;return}}catch(e){}return b.apply(this,arguments)}})();
+/* 설정 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="hudFix"')<0){const add=s4Seg('hudFix','🧹 화면 겹침 풀기','알림 · 토스트 · 단추가 서로 겹치면 비켜 준다(v21.15)',[[1,'켬'],[0,'끔']],store.get('sg.hudFix',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){hf2Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='hudFix')return;try{const on=String(b.dataset.v)==='1';store.set('sg.hudFix',on);if(!on)hf2Reset();try{toast(on?'🧹 화면 겹침 풀기 — 켬':'🧹 화면 겹침 풀기 — 끔')}catch(x){}}catch(x){hf2Err(x)}});
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
