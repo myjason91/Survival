@@ -13619,7 +13619,7 @@ const OUT_RATE=1/45;
 /* v9.4: 집(화생방 욕실·밀폐)에서도 밖으로 — 우리 동 1층 현관에서 시작한다 */const outAvail=()=>typeof SV3!=='undefined'&&SV3.on()&&RBX.ok&&!!G&&['park','subway','bldg','gym','home','high'].includes(G.loc);
 function outTod(){const h=parseInt(clockAt(G.turn),10);return h>=22||h<4?'night':h<8?'dawn':h<16?'day':'dusk'}
 /* 낮·새벽·노을·밤 + 정전 */
-function outLight(sc){const tod=outTod(),bo=!!G.flags.blackout;const P={day:{bg:'#a9b9c6',fog:'#b0b9c1',n:70,f:430,sky:'#e2eaf2',gnd:'#6a6656',hi:1.55,sun:'#fff3e0',si:2.6,sp:[90,170,70],em:.16,lamp:0},
+function outLight(sc){const tod=outTod(),bo=!!G.flags.blackout;const P={day:{bg:'#a9b9c6',fog:'#b0b9c1',n:70,f:430,sky:'#dfe9f5',gnd:'#5e5a4c',hi:1.22,sun:'#fff0d6',si:3.05,sp:[90,170,70],em:.16,lamp:0},
     dusk:{bg:'#9a7a6a',fog:'#9a8272',n:70,f:400,sky:'#f6d4b4',gnd:'#6a5a4a',hi:1.45,sun:'#ffc890',si:2.3,sp:[-140,60,-40],em:.4,lamp:.5},
     dawn:{bg:'#6a7892',fog:'#76809a',n:70,f:400,sky:'#c0cce6',gnd:'#4a4a4a',hi:1.25,sun:'#d8e0ff',si:1.5,sp:[120,60,40],em:.5,lamp:.6},
     night:{bg:null,em:bo?.14:1,lamp:bo?0:1}}[tod];
@@ -13845,6 +13845,8 @@ function tjCoreTex(){if(TJ.tex.gc)return TJ.tex.gc;const Q=tjGroundQ();if(!Q.cor
 function tjGroundPaint(S,R0){const D=TJ_DATA,R=D.R;const k=S/(2*R0);const c=cvs(S,S),x=c.getContext('2d');
   x.imageSmoothingEnabled=true;const L=tjLandC();const sc=L.width/(2*R);x.drawImage(L,(R-R0)*sc,(R-R0)*sc,2*R0*sc,2*R0*sc,0,0,S,S);
   const X=v=>(v+R0)*k;const path=p=>{x.beginPath();for(let i=0;i<p.length;i+=2){i?x.lineTo(X(p[i]),X(p[i+1])):x.moveTo(X(p[i]),X(p[i+1]))}};
+  /* v21.02 건물 둘레 포장: 맨 흙 위에 선 건물이 없게 — 건물 자리 둘레 7m(상가 · 빌라 · 업무)/4m(그 밖)를 보도 색으로 깔고 가장자리를 한 번 더 밝게 */x.lineJoin='round';x.lineCap='round';try{for(const b of D.B){const t=b[0],pp=b[4];if(!pp||pp.length<6||t===6)continue;let far=true;for(let i=0;i<pp.length;i+=2)if(Math.abs(pp[i])<R0+20&&Math.abs(pp[i+1])<R0+20){far=false;break}if(far)continue;const w=(t===1||t===4||t===5)?7:4;path(pp);x.closePath();x.strokeStyle='#aeaba3';x.lineWidth=2*w*k;x.stroke();x.fillStyle='#aeaba3';x.fill()}
+    for(const b of D.B){const t=b[0],pp=b[4];if(!pp||pp.length<6||t===6||!(t===1||t===4||t===5))continue;let far=true;for(let i=0;i<pp.length;i+=2)if(Math.abs(pp[i])<R0+20&&Math.abs(pp[i+1])<R0+20){far=false;break}if(far)continue;path(pp);x.closePath();x.strokeStyle='#c4c1b8';x.lineWidth=2*2.2*k;x.stroke()}}catch(e){}
   tjSitePaint(x,X);x.lineJoin='round';x.lineCap='round';const RD=D.roads;
   for(const [t,w,p] of RD){if(t===3)continue;path(p);x.strokeStyle='#a2a09a';x.lineWidth=(w+2*(t===2?4.2:2.6))*k;x.stroke()}
   for(const [t,w,p] of RD){if(t===3)continue;path(p);x.strokeStyle='#c2bfb7';x.lineWidth=(w+.8)*k;x.stroke()}
@@ -13901,6 +13903,7 @@ function tjFacX(key,r){const mk=(w,h,bg)=>{const c=cvs(w,h),x=c.getContext('2d')
   /* v21.00 창가의 사람 그림자(코드로 그림): 유리 안쪽에 머리 + 어깨 — 불 켜진 창에서는 빛을 가린다 */const man=(cx,X,Y,H,al)=>{cx.fillStyle=al||'rgba(18,22,28,.62)';const hd=H*.13;cx.beginPath();cx.arc(X,Y-H+hd,hd,0,7);cx.fill();cx.beginPath();cx.moveTo(X-H*.2,Y);cx.lineTo(X-H*.2,Y-H*.6);cx.quadraticCurveTo(X-H*.2,Y-H*.74,X,Y-H*.74);cx.quadraticCurveTo(X+H*.2,Y-H*.74,X+H*.2,Y-H*.6);cx.lineTo(X+H*.2,Y);cx.closePath();cx.fill()};
   const ppl=(x,y,X,Y,w,h,p)=>{if(r()>(p||.14))return;const px=X+w*(.3+r()*.4),H=h*(.62+r()*.2);man(x,px,Y+h,H);man(y,px,Y+h,H,'rgba(0,0,0,.8)')};
   const brick=(x,w,h,c0,c1,m)=>{x.fillStyle=m;x.fillRect(0,0,w,h);for(let j=0;j*8<h;j++)for(let i=-1;i*18<w;i++){x.fillStyle=r()<.5?c0:c1;x.fillRect(i*18+(j%2)*9+1,j*8+1,16,6)}};
+  if(key==='vsign'){/* v21.02 세로 돌출 간판 8개(64×256씩) — 글자를 위에서 아래로 */const T0=mk(512,256,'#222'),x=T0.x,y=T0.y;for(let i=0;i<8;i++){const S=TJ_SHOPS[(i*3+1)%TJ_SHOPS.length];const X0=i*64;const nm=S[0].replace(/\s/g,'').slice(0,5);for(const cx of [x,y]){cx.fillStyle=S[1];cx.fillRect(X0,0,64,256);cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(X0,0,64,4);cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(X0,0,3,256);cx.fillRect(X0+61,0,3,256);cx.fillRect(X0,252,64,4);cx.fillStyle=S[2];cx.font='900 '+(nm.length>4?40:46)+'px system-ui,"Noto Sans KR","Malgun Gothic",sans-serif';cx.textAlign='center';cx.textBaseline='middle';const st=236/nm.length;for(let k=0;k<nm.length;k++)cx.fillText(nm[k],X0+32,10+st*(k+.5))}}return T0}
   if(key==='shop'){const T0=mk(1024,256,'#cfc8ba'),x=T0.x,y=T0.y;/* 벽의 u가 밖에서 볼 때 오른쪽→왼쪽이라 글자가 뒤집힌다 — 미리 좌우를 뒤집어 그린다 */x.translate(1024,0);x.scale(-1,1);y.translate(1024,0);y.scale(-1,1);for(let s=0;s<8;s++){const X0=s*128;const S=TJ_SHOPS[(s*5+3)%TJ_SHOPS.length];
       /* 기단 · 기둥 */x.fillStyle='#8d877c';x.fillRect(X0,236,128,20);x.fillStyle='#b8b1a3';x.fillRect(X0,0,5,236);x.fillRect(X0+123,0,5,236);
       /* 간판 */x.fillStyle=S[1];x.fillRect(X0+6,10,116,56);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(X0+6,10,116,5);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X0+6,62,116,4);x.fillStyle=S[2];x.font='900 '+(S[0].length>4?26:32)+'px system-ui,"Noto Sans KR","Malgun Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(S[0],X0+64,39);
@@ -13928,7 +13931,7 @@ function tjFacX(key,r){const mk=(w,h,bg)=>{const c=cvs(w,h),x=c.getContext('2d')
       const q=r();if(q>.55){y.fillStyle=q<.86?'#ffd59a':'#d6e6ff';y.beginPath();y.moveTo(X0+40,Y0+43);y.arc(X0+64,Y0+43,24,Math.PI,0);y.lineTo(X0+88,Y0+95);y.lineTo(X0+40,Y0+95);y.closePath();y.fill()}}x.restore();y.restore();return T0}
   return null}
 /* 때: 창턱 아래 빗물 자국 · 아래로 갈수록 살짝 어둡게 — 모든 외벽에 얇게 */
-function tjFacGrime(c,r,key){if(key==='plain'||key==='crown'||key==='shop')return;try{const x=c.getContext('2d'),w=c.width,h=c.height;x.save();for(let k=0;k<Math.round(w/14);k++){const X=Math.floor(r()*w),Y=Math.floor(r()*h),L=14+r()*46;const g=x.createLinearGradient(0,Y,0,Y+L);g.addColorStop(0,'rgba(40,36,30,.13)');g.addColorStop(1,'rgba(40,36,30,0)');x.fillStyle=g;x.fillRect(X,Y,2+r()*3,L)}x.restore()}catch(e){}}
+function tjFacGrime(c,r,key){if(key==='plain'||key==='crown'||key==='shop'||key==='vsign')return;try{const x=c.getContext('2d'),w=c.width,h=c.height;x.save();for(let k=0;k<Math.round(w/14);k++){const X=Math.floor(r()*w),Y=Math.floor(r()*h),L=14+r()*46;const g=x.createLinearGradient(0,Y,0,Y+L);g.addColorStop(0,'rgba(40,36,30,.13)');g.addColorStop(1,'rgba(40,36,30,0)');x.fillStyle=g;x.fillRect(X,Y,2+r()*3,L)}x.restore()}catch(e){}}
 function tjFacTex(key){const kk='tjf_'+key;if(TEX[kk])return TEX[kk];const r=rng3(key.length*131+key.charCodeAt(0));let c,x,e,y;const mk=(w,h,bg)=>{c=cvs(w,h);x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);e=cvs(w,h);y=e.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,w,h)};
   const lit=p=>{const q=r();return q<(p||.62)?null:q<.86?'#ffd59a':q<.95?'#d6e6ff':'#a8d4ff'};
   const win=(X0,Y0,w,h,glass,fr)=>{x.fillStyle=fr||'#9a958a';x.fillRect(X0-2,Y0-2,w+4,h+4);x.fillStyle=glass||'#2b333d';x.fillRect(X0,Y0,w,h);x.fillStyle='rgba(170,195,220,.28)';x.fillRect(X0,Y0,w,Math.max(2,h*.12));const L=lit();if(L){y.fillStyle=L;y.fillRect(X0+1,Y0+1,w-2,h-2)}};
@@ -13987,6 +13990,10 @@ function tjBuildings(root){const D=TJ_DATA;const A={};const FB=Math.max(560,D.R+
       B.p.push(ax,y,az,bx,y,bz,cx,y,cz);for(let k=0;k<3;k++){B.n.push(0,1,0);B.c.push(col[0],col[1],col[2])}B.u.push(ax/9,az/9,bx/9,bz/9,cx/9,cz/9)};
     if(ix)for(let i=0;i<ix.count;i+=3)tri(ix.getX(i),ix.getX(i+1),ix.getX(i+2));else for(let i=0;i<p.count;i+=3)tri(i,i+1,i+2);g.dispose()};
   const boxAt=(key,cx,cz,w,d,ang,y0,y1,col)=>{const c=Math.cos(ang),s=Math.sin(ang);const P=[];for(const [u,v] of [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]])P.push(cx+u*c-v*s,cz+u*s+v*c);const B=acc(key,cx,cz);wall(B,P,y0,y1,TJ_FAC.plain,col,0,0);roof(acc('roof',cx,cz),P,y1,col)};
+  /* v21.02 세로 돌출 간판: 가장 긴 벽의 22% · 68% 자리에서 벽 밖으로 1.05m — 앞뒤 두 면(뒤는 좌우를 뒤집어 양쪽에서 읽힌다) */const vsign=(cx,cz,pts,n,top,bi)=>{let bi2=-1,bl=0;for(let i=0;i<n;i++){const ax=pts[2*i],az=pts[2*i+1],bx=pts[(2*i+2)%(2*n)],bz=pts[(2*i+3)%(2*n)];const L=Math.hypot(bx-ax,bz-az);if(L>bl){bl=L;bi2=i}}if(bi2<0||bl<7)return;const ax=pts[2*bi2],az=pts[2*bi2+1],bx=pts[(2*bi2+2)%(2*n)],bz=pts[(2*bi2+3)%(2*n)];const tx=(bx-ax)/bl,tz=(bz-az)/bl,nx=tz,nz=-tx;const B=acc('vsign',cx,cz);const W1=[1,1,1];const y0=4.3,y1=Math.max(y0+2.2,top);
+    for(const [f,si] of (bl>16?[[.22,bi%8],[.68,(bi+3)%8]]:[[.3,bi%8]])){const px=ax+tx*bl*f+nx*.12,pz=az+tz*bl*f+nz*.12,qx=px+nx*1.05,qz=pz+nz*1.05;const u0=si/8,u1=(si+1)/8;
+      /* 앞(벽을 따라 +t 쪽을 보는 면) */B.p.push(px,y0,pz,qx,y1,qz,qx,y0,qz,px,y0,pz,px,y1,pz,qx,y1,qz);for(let k=0;k<6;k++){B.n.push(tx,0,tz);B.c.push(W1[0],W1[1],W1[2])}B.u.push(u1,0,u0,1,u0,0,u1,0,u1,1,u0,1);
+      /* 뒤 */B.p.push(qx,y0,qz,px,y1,pz,px,y0,pz,qx,y0,qz,qx,y1,qz,px,y1,pz);for(let k=0;k<6;k++){B.n.push(-tx,0,-tz);B.c.push(W1[0],W1[1],W1[2])}B.u.push(u1,0,u0,1,u0,0,u1,0,u1,1,u0,1)}};
   TJ.lobbies=[];TJ.tops=[];
   /* OSM 아파트 동을 단지(110m 이내)로 묶어 단지마다 외관 양식 5종 중 하나 — 우리 단지(흰 프레임·청회색 유리)와는 겹치지 않게 */const aptStyle={};{const L=[];D.B.forEach((b,bi)=>{if(b[0]!==0)return;const p=b[4],nn=p.length/2;let x=0,z=0;for(let i=0;i<nn;i++){x+=p[2*i];z+=p[2*i+1]}L.push([bi,x/nn,z/nn])});const par=L.map((_,i)=>i);const fr=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
     for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++)if(Math.hypot(L[a][1]-L[c][1],L[a][2]-L[c][2])<110)par[fr(a)]=fr(c);const roots=[...new Set(L.map((_,i)=>fr(i)))].sort((a,b)=>(L[a][1]+L[a][2]*.37)-(L[b][1]+L[b][2]*.37));L.forEach((q,i)=>{aptStyle[q[0]]=roots.indexOf(fr(i))%5})}
@@ -14004,10 +14011,11 @@ function tjBuildings(root){const D=TJ_DATA;const A={};const FB=Math.max(560,D.R+
       if(Math.abs(cx)<FB&&Math.abs(cz)<FB){const ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9;for(let i=0;i<n;i++){const u=(pts[2*i]-cx)*ca+(pts[2*i+1]-cz)*sa;u0=Math.min(u0,u);u1=Math.max(u1,u)}const ex=cx+ca*(u1-1.2),ez=cz+sa*(u1-1.2);
         if(K==='A')boxAt('crown',ex,ez,1.0,6,ang,h,h+6,GRY[0]);else if(K==='C')boxAt('plain',ex,ez,2.4,8,ang,h,h+7,hx('#5a5f64'));else if(K==='D')boxAt('plain',ex,ez,1.2,7,ang,h,h+6.5,hx('#c46a3c'));else if(K==='E')boxAt('aptE',cx,cz,10,7,ang,h,h+3.2,W0);
         boxAt('plain',cx,cz,7,5,ang,h,h+4.2,GRY[1])}TJ.tops.push([cx,cz,h])}
-    else if(t===1){const a=ACC[st%ACC.length];const sc=[.55+.45*a[0],.55+.45*a[1],.55+.45*a[2]];wall(acc('shop',cx,cz),pts,0,3.9,{bay:5,cols:8,fh:3.9,rows:1},hx('#ffffff'),Math.floor(r()*8)/8,0);const top=h-.9;if(top>4)wall(acc('vup',cx,cz),pts,3.9,top,TJ_FAC.vup,VIL[bi%3],uo,0);wall(acc('plain',cx,cz),pts,top,h,TJ_FAC.plain,a,0,0);roof(acc('roof',cx,cz),pts,h,GRY[0])}
+    else if(t===1){if(h>=7.5&&bi%2===0&&Math.abs(cx)<FB&&Math.abs(cz)<FB)vsign(cx,cz,pts,n,Math.min(h-1.2,8.2),bi);const a=ACC[st%ACC.length];const sc=[.55+.45*a[0],.55+.45*a[1],.55+.45*a[2]];wall(acc('shop',cx,cz),pts,0,3.9,{bay:5,cols:8,fh:3.9,rows:1},hx('#ffffff'),Math.floor(r()*8)/8,0);const top=h-.9;if(top>4)wall(acc('vup',cx,cz),pts,3.9,top,TJ_FAC.vup,VIL[bi%3],uo,0);wall(acc('plain',cx,cz),pts,top,h,TJ_FAC.plain,a,0,0);roof(acc('roof',cx,cz),pts,h,GRY[0])}
     else{const key=t===2?'sch':t===8?'gym':t===3?'fac':t===4?['com','comB','comC'][bi%3]:t===5?['low','lowB','lowC'][bi%3]:'low';const W1=hx('#ffffff');
       /* v20.99: 업무 · 근린 건물은 1층 상가(간판) + 위층 양식 3종 + 옥상 난간 · 설비 */const shop=(t===4||t===5)&&h>=6.4;const y0=shop?3.6:0;const par=(t===4||t===5)?Math.min(.7,h*.08):0;
       if(shop)wall(acc('shop',cx,cz),pts,0,3.6,TJ_FAC.shop,W1,Math.floor(r()*8)/8,0);wall(acc(key,cx,cz),pts,y0,h-par,TJ_FAC[key],t===3?GRY[r()*3|0]:W1,uo,shop?0:vo);if(par)wall(acc('plain',cx,cz),pts,h-par,h,TJ_FAC.plain,hx(key==='comC'?'#d8cfc2':key==='com'?'#aeb6bd':'#bfb8aa'),0,0);roof(acc('roof',cx,cz),pts,h,GRY[1+(bi%2)]);
+      if(shop&&Math.abs(cx)<FB&&Math.abs(cz)<FB)vsign(cx,cz,pts,n,Math.min(h-1,8.6),bi);
       if(par&&Math.abs(cx)<FB&&Math.abs(cz)<FB){let ar2=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar2+=pts[2*i]*pts[2*j+1]-pts[2*j]*pts[2*i+1]}ar2=Math.abs(ar2)/2;if(ar2>90){boxAt('plain',cx+Math.cos(ang)*1.5,cz+Math.sin(ang)*1.5,3.2,2.6,ang,h,h+2.3,hx('#b4b0a6'));if(ar2>220)boxAt('plain',cx-Math.cos(ang)*3.4,cz-Math.sin(ang)*3.4,1.9,1.9,ang+.3,h,h+1.5,hx('#8f979c'))}}}});curB=-1;
   const meshes=[];for(const k in A){const B=A[k];if(!B.p.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(B.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(B.u,2));g.setAttribute('color',new T.Float32BufferAttribute(B.c,3));g.computeBoundingSphere();
     const m=new T.Mesh(g,tjMat(B.key));m.castShadow=!B.far;m.receiveShadow=true;m.userData.keep=1;m.userData.rg=B.rg;m.userData.bk=B.key;root.add(m);meshes.push(m)}TJ.bMesh=meshes;return meshes}
@@ -15051,7 +15059,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.01';
+const APP_VER='21.02';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
