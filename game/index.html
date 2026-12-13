@@ -14033,13 +14033,15 @@ function tjTreeCell(root,L){const n=L.length/4;const sea=(typeof G!=='undefined'
     const strip=g=>{for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&k!=='color')g.deleteAttribute(k);return g};
     /* v13.2: 잎 색을 높이로 물들인다 — 아래·안쪽은 어둡게(그늘), 위는 밝게 + 잎 뭉치 얼룩. 계절 색(인스턴스 색)에 곱해진다 */const shade=(g,y0,y1,lo,hi,seed)=>{const p=g.attributes.position,a=new Float32Array(p.count*3),rr=rng3(seed);for(let i=0;i<p.count;i++){const t=clamp((p.getY(i)-y0)/(y1-y0),0,1);const v=(lo+(hi-lo)*t)*(.93+rr()*.14);a[3*i]=v;a[3*i+1]=v;a[3*i+2]=v*(.94+.06*t)}g.setAttribute('color',new T.BufferAttribute(a,3));return g};
     const dec=T.mergeGeometries([strip(col(t1,[.42,.32,.24])),strip(shade(crN,2.9,6.4,.6,1.12,7))]),pine=T.mergeGeometries([strip(col(t2,[.42,.32,.24])),strip(shade(coN,1.9,6.7,.68,1.14,9))]);
-    TJ.treeK={dec,pine,mD:new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1}),mP:new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1,flatShading:true})}}const K=TJ.treeK;
-  const dm=new T.InstancedMesh(K.dec,K.mD,n),pm=new T.InstancedMesh(K.pine,K.mP,n);const M4=new T.Matrix4(),Q=new T.Quaternion(),Vs=new T.Vector3(),Vp=new T.Vector3(),E=new T.Euler(),C=new T.Color();let nd=0,np=0;const r=rng3(41+n);
-  const hue=()=>sea==='autumn'?(r()<.5?[.11+r()*.03,.75,.42]:[.04+r()*.04,.6,.36]):sea==='winter'?[.07,.12,.24+r()*.05]:sea==='summer'?[.27+r()*.05,.45,.2+r()*.06]:[.25+r()*.06,.42,.26+r()*.07];
+    /* v21.06 겨울 가로수: 잿빛 덩어리 대신 앙상한 가지(줄기 + 굵은 가지 7 + 잔가지 10) */const bparts=[strip(col(tr(),[.36,.29,.23]))];{const rb=rng3(77);const br=(y,len,r0,yaw,tilt)=>{const g=new T.CylinderGeometry(r0*.35,r0*1.25,len,3,1,true);g.translate(0,len/2,0);g.rotateZ(tilt);g.rotateY(yaw);g.translate(0,y,0);const n=g.toNonIndexed();n.computeVertexNormals();return strip(col(n,[.33,.27,.22]))};for(let i=0;i<7;i++){const yaw=i*.9+rb()*.5,tilt=.55+rb()*.45,y=2.3+rb()*1.1,len=1.9+rb()*.9;bparts.push(br(y,len,.07,yaw,tilt));/* 잔가지 */const ex=Math.sin(tilt)*len*.62,ey=Math.cos(tilt)*len*.62;const tw=br(0,1.0+rb()*.5,.03,yaw+(rb()-.5)*1.2,tilt*.5+rb()*.5);tw.translate(-ex*Math.cos(yaw),y+ey,ex*Math.sin(yaw));bparts.push(tw)}for(let i=0;i<3;i++)bparts.push(br(3.2+i*.25,1.6+rb()*.6,.05,rb()*6.28,.15+rb()*.2))}const bare=T.mergeGeometries(bparts);
+    TJ.treeK={dec,pine,bare,mB:new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1}),mD:new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1}),mP:new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1,flatShading:true})}}const K=TJ.treeK;
+  const dm=new T.InstancedMesh(K.dec,K.mD,n),pm=new T.InstancedMesh(K.pine,K.mP,n),bm=new T.InstancedMesh(K.bare,K.mB,n);let nb=0;const M4=new T.Matrix4(),Q=new T.Quaternion(),Vs=new T.Vector3(),Vp=new T.Vector3(),E=new T.Euler(),C=new T.Color();let nd=0,np=0;const r=rng3(41+n);
+  const hue=()=>sea==='autumn'?(r()<.5?[.11+r()*.03,.75,.42]:[.04+r()*.04,.6,.36]):sea==='winter'?[.085+r()*.03,.42,.27+r()*.07]:sea==='summer'?[.27+r()*.05,.45,.2+r()*.06]:[.25+r()*.06,.42,.26+r()*.07];
   for(let i=0;i<n;i++){const x=L[4*i],z=L[4*i+1],s=L[4*i+2],k=L[4*i+3];Q.setFromEuler(E.set(0,r()*6.28,0));Vp.set(x,0,z);
     if(k===1){Vs.set(s,s,s);M4.compose(Vp,Q,Vs);pm.setMatrixAt(np,M4);C.setHSL(.3+r()*.05,.3,.14+r()*.06);pm.setColorAt(np,C);np++}
-    else{const w=sea==='winter'?.7:1;const j=.9+r()*.25;Vs.set(s*w*j,s*(.92+r()*.16),s*w*j);M4.compose(Vp,Q,Vs);dm.setMatrixAt(nd,M4);const hh=hue();C.setHSL(hh[0],hh[1],hh[2]);dm.setColorAt(nd,C);nd++}}
-  dm.count=nd;pm.count=np;[dm,pm].forEach(m=>{if(!m.count)return;m.castShadow=true;m.receiveShadow=false;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.frustumCulled=true;m.userData.keep=1;root.add(m)})}
+    else if(sea==='winter'&&r()<.68){const j=.9+r()*.3;Vs.set(s*j,s*(.95+r()*.2),s*j);M4.compose(Vp,Q,Vs);bm.setMatrixAt(nb,M4);C.setHSL(.07,.1,.5+r()*.2);bm.setColorAt(nb,C);nb++}
+    else{const w=sea==='winter'?.74:1;const j=.9+r()*.25;Vs.set(s*w*j,s*(.92+r()*.16),s*w*j);M4.compose(Vp,Q,Vs);dm.setMatrixAt(nd,M4);const hh=hue();C.setHSL(hh[0],hh[1],hh[2]);dm.setColorAt(nd,C);nd++}}
+  dm.count=nd;pm.count=np;bm.count=nb;[dm,pm,bm].forEach(m=>{if(!m.count)return;m.castShadow=true;m.receiveShadow=false;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.frustumCulled=true;m.userData.keep=1;root.add(m)})}
 /* ---------- 가로등(인스턴스) + 불빛 풀(가까운 8개만 실제 조명) ---------- */
 function tjLamps(root){const L=TJ_DATA.LM;const n=L.length/4;const poleG=new T.CylinderGeometry(.08,.13,1,6);poleG.translate(0,.5,0);const armG=new T.BoxGeometry(.09,.09,1.7);armG.translate(0,0,.85);const headG=new T.BoxGeometry(.32,.13,.7);
   const pm=new T.InstancedMesh(poleG,mat('#585c60',{r:.6,m:.4}),n),am=new T.InstancedMesh(armG,mat('#585c60',{r:.6,m:.4}),n),hm=new T.InstancedMesh(headG,new T.MeshStandardMaterial({color:'#fff6e0',emissive:'#ffd98a',emissiveIntensity:2}),n);
@@ -15059,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.05';
+const APP_VER='21.06';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -51664,6 +51666,54 @@ function pzsEndHtml(){const P=pzsPath();return `<div class="sec-h pzs-end"><h3>�
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='przSnd')return;try{const on=String(b.dataset.v)==='1';store.set('sg.przSnd',on);if(!on)pzsAmbStop();try{toast(on?'🔊 교도소의 소리 — 켬':'🔊 교도소의 소리 — 끔')}catch(x){}}catch(x){pzsErr(x)}});
 try{const st=document.createElement('style');st.textContent=`.pzs-path{margin:6px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(201,165,74,.08);border:1px solid rgba(201,165,74,.35)}.pzs-t{font:800 19px/1.3 var(--sans);color:#e9d79a;margin-bottom:6px}.pzs-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);font:500 14px/1.4 var(--sans)}.pzs-r span{opacity:.75}.pzs-r b{font-weight:700}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🔊 교도소의 소리 · 🧭 내가 걸어온 길(v21.05)','교도소 안은 자리마다 소리가 다르다 — 복도와 방은 낮게 웅웅거리고, 식당은 웅성거리고, 세탁 작업장은 기계가 돌고, 운동장은 바람이 분다. 일과 칸이 바뀌면 종이 울리고 밤에는 소등 소리가 난다. 우리 방 문턱을 넘으면 창살 소리, 장면마다 그 장면의 소리가 난다. 설정에서 끌 수 있다. 72시간을 마치면 결말 화면에 "내가 걸어온 길"이 붙는다 — 어느 쪽에 섰는지, 갇혔었는지, 수첩을 몇 쪽 들고 나왔는지에 따라 칭호가 달라진다.'])}catch(e){}
+
+/* ============================================================
+   v21.06 — 🏙 거리 2부(실제로 없던 것만): 전봇대와 전선 · 현수막 · 교통 표지 · 겨울 가로수(앙상한 가지 — 25에서)
+   (2026-12-13 12:59 "네 진행해 주세요" — 착수 전에 확인: 가로수(tjTrees) · 가로등(tjLamps) · 횡단보도/차선(tjMarks) · 신호등 · 정류장 · 길 이름 표지(tjProps) · 주차/버려진 차(127 · 135)는
+    이미 있다. 사진으로 보니 약한 곳은 ① 겨울 가로수가 잿빛 덩어리 ② 작은 길에 세로로 선 것이 없어 휑함 — 이 둘만 한다)
+   - 전봇대: 작은 찻길(도로 종류 1) 왼쪽 보도에 36 m마다 · 다섯에 하나는 변압기 · 건물/물/다른 길 위는 건너뜀 · 400 m 칸으로 묶어 나무와 같이 멀면 숨김
+   - 전선: 이웃한 전봇대끼리 세 가닥(가운데가 살짝 처짐) · 칸마다 선분 한 묶음
+   - 현수막: 전봇대 사이 보도에 두 기둥 + 천(지어낸 생활 안내 글 6가지 · 실제 기관/상호 없음)
+   - 교통 표지: 전봇대 셋에 하나, 2.7 m 높이 원판(직접 그린 30 · 50 · 주차 금지 · 서행)
+   지킨 선: 그림 파일 없음(모두 코드로 그림) · 실제 상호/기관/정당 없음 · 충돌 없음(전봇대는 지나칠 수 있다 — 길 찾기를 막지 않게) · 설정으로 끔
+   ============================================================ */
+const ST2={err:0,n:{pole:0,wire:0,ban:0,sign:0,cell:0,skip:0},built:false};
+function st2Err(e){ST2.err++;if(ST2.err<4)try{console.warn('st2',e)}catch(x){}}
+function st2On(){try{return store.get('sg.st2',true)!==false}catch(e){return true}}
+const ST2_BAN=[['임시 대피소 → 상가 지하','#0f5a34','#eafff2'],['급수 지원 · 매일 오전 10시','#1a4a8a','#ffffff'],['야간 통행 자제 · 자율 방범','#8a1f1f','#fff4e0'],['구호 물품 접수 · 체육관','#e8e2cf','#23303a'],['분실물은 게시판에 적어 주세요','#f1c232','#2a2a2a'],['무료 급식 · 점심 12시','#ffffff','#b03a2e']];
+function st2BanTex(i){ST2.bt=ST2.bt||[];if(ST2.bt[i])return ST2.bt[i];const B=ST2_BAN[i];const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle=B[1];x.fillRect(0,0,512,64);x.strokeStyle=B[2];x.globalAlpha=.5;x.lineWidth=3;x.strokeRect(4,4,504,56);x.globalAlpha=1;x.fillStyle=B[2];x.font='900 34px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(B[0],256,34,490);/* 구겨진 그늘 */for(let k=0;k<7;k++){x.fillStyle=`rgba(0,0,0,${.03+((k*37)%5)*.012})`;x.fillRect(40+k*66,0,14+((k*13)%9),64)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return ST2.bt[i]=t}
+function st2SignTex(i){ST2.sg=ST2.sg||[];if(ST2.sg[i])return ST2.sg[i];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.clearRect(0,0,128,128);const ring=(col,txt,fg)=>{x.fillStyle='#f4f2ea';x.beginPath();x.arc(64,64,60,0,6.3);x.fill();x.strokeStyle=col;x.lineWidth=14;x.beginPath();x.arc(64,64,51,0,6.3);x.stroke();x.fillStyle=fg||'#1d1f22';x.font='900 '+(txt.length>2?30:56)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,68)};
+  if(i===0)ring('#c8302a','30');else if(i===1)ring('#c8302a','50');else if(i===2){x.fillStyle='#2456a8';x.beginPath();x.arc(64,64,60,0,6.3);x.fill();x.strokeStyle='#c8302a';x.lineWidth=12;x.beginPath();x.arc(64,64,52,0,6.3);x.stroke();x.beginPath();x.moveTo(28,28);x.lineTo(100,100);x.stroke()}else{x.fillStyle='#f1c232';x.beginPath();x.moveTo(64,4);x.lineTo(124,64);x.lineTo(64,124);x.lineTo(4,64);x.closePath();x.fill();x.strokeStyle='#1d1f22';x.lineWidth=6;x.stroke();x.fillStyle='#1d1f22';x.font='900 34px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('서행',64,66)}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return ST2.sg[i]=t}
+/* 전봇대 꼴(한 덩어리): 기둥 8.6 m · 가로대 1.9 m · 애자 셋 (+ 변압기) */
+function st2PoleGeo(trans){const parts=[];const add=(g,x,y,z)=>{g.translate(x,y,z);const n=g.index?g.toNonIndexed():g;n.computeVertexNormals();for(const k of Object.keys(n.attributes))if(k!=='position'&&k!=='normal')n.deleteAttribute(k);parts.push(n)};
+  add(new T.CylinderGeometry(.1,.15,8.6,7),0,4.3,0);add(new T.BoxGeometry(1.9,.1,.1),0,7.9,0);add(new T.BoxGeometry(1.2,.08,.08),0,7.1,0);for(const x of [-.85,0,.85])add(new T.CylinderGeometry(.045,.06,.2,5),x,8.05,0);for(let i=0;i<5;i++)add(new T.BoxGeometry(.1,.03,.26),0,1.2+i*.5,.12);
+  if(trans){add(new T.CylinderGeometry(.3,.3,.8,10),.42,6.3,0);add(new T.BoxGeometry(.5,.06,.2),.2,6.75,0)}return T.mergeGeometries(parts)}
+function st2Build(root){if(!root||root.userData.st2||!st2On())return;root.userData.st2=1;ST2.built=true;const D=TJ_DATA,R=D.R;try{if(!TJ.occ&&typeof tjOccBuild==='function')tjOccBuild()}catch(e){st2Err(e)}
+  /* 다른 길 위인지 빨리 보는 격자(12 m 칸에 길 점을 넣어 둔다) */const H=new Map();const hk=(x,z)=>Math.floor(x/12)+'_'+Math.floor(z/12);D.roads.forEach((r,ri)=>{const [t,w,p]=r;if(t===3)return;for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/6));for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;const key=hk(x,z);let a=H.get(key);if(!a)H.set(key,a=[]);a.push(x,z,w/2,ri)}}});
+  const onRoad=(x,z,self)=>{const cx=Math.floor(x/12),cz=Math.floor(z/12);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const a=H.get((cx+dx)+'_'+(cz+dz));if(!a)continue;for(let i=0;i<a.length;i+=4){if(a[i+3]===self)continue;if(Math.hypot(a[i]-x,a[i+1]-z)<a[i+2]+2.2)return true}}return false};
+  const free=(x,z)=>{try{return typeof owcFree!=='function'||!TJ.occ||owcFree(x,z,.6)}catch(e){return true}};
+  const cells=new Map();const cellOf=(x,z)=>{const a=Math.floor((x+3000)/400),b=Math.floor((z+3000)/400);const k=a+'_'+b;let c=cells.get(k);if(!c)cells.set(k,c={x:a*400-3000+200,z:b*400-3000+200,p:[],pt:[],w:[],ban:ST2_BAN.map(()=>[]),post:[],sg:[[],[],[],[]]});return c};
+  const r=rng3(2106);let total=0;
+  D.roads.forEach((rd,ri)=>{const [t,w,p]=rd;if(t!==1||total>1400)return;let acc=18+r()*10;let prev=null;let idx=0;for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3];const L=Math.hypot(bx-ax,bz-az);if(L<.5)continue;const tx=(bx-ax)/L,tz=(bz-az)/L;const nx=-tz,nz=tx;let s=acc;while(s<L){const x=ax+tx*s+nx*(w/2+1.3),z=az+tz*s+nz*(w/2+1.3);s+=36;
+        if(Math.abs(x)>R-12||Math.abs(z)>R-12||!free(x,z)||onRoad(x,z,ri)){prev=null;ST2.n.skip++;continue}idx++;total++;const yaw=Math.atan2(tx,tz);const c=cellOf(x,z);const tr=idx%5===3;(tr?c.pt:c.p).push(x,z,yaw);ST2.n.pole++;
+        /* 전선: 앞 전봇대와 잇는다(36 m 안팎일 때만) */if(prev&&Math.hypot(prev.x-x,prev.z-z)<46){for(const o of [-.85,0,.85]){const x0=prev.x+Math.cos(prev.yaw)*o,z0=prev.z-Math.sin(prev.yaw)*o,x1=x+Math.cos(yaw)*o,z1=z-Math.sin(yaw)*o;const mx=(x0+x1)/2,mz=(z0+z1)/2;c.w.push(x0,8.15,z0,mx,7.55,mz,mx,7.55,mz,x1,8.15,z1)}ST2.n.wire++;
+          /* 현수막: 전봇대 일곱 구간에 하나, 두 전봇대의 한가운데 보도 */if(idx%7===2){const mx=(prev.x+x)/2,mz=(prev.z+z)/2;if(free(mx,mz)){c.ban[(idx*5+ri)%ST2_BAN.length].push(mx,mz,yaw+Math.PI/2);for(const sx of [-2.85,2.85])c.post.push(mx+Math.sin(yaw)*sx,mz+Math.cos(yaw)*sx,0);ST2.n.ban++;(ST2.demo=ST2.demo||[]).push([mx,mz,yaw,w])}}}
+        /* 교통 표지: 셋에 하나 */if(idx%3===1){c.sg[(idx+ri)%4].push(x-nx*.24,z-nz*.24,yaw);ST2.n.sign++}prev={x,z,yaw}}acc=s-L}});
+  /* 그리기: 칸마다 인스턴스 · 선분 한 묶음 */
+  const mPole=new T.MeshStandardMaterial({color:'#8d8a84',roughness:.92});const gA=st2PoleGeo(false),gB=st2PoleGeo(true);const mWire=new T.LineBasicMaterial({color:'#15171a',transparent:true,opacity:.85});const mPost=new T.MeshStandardMaterial({color:'#6f747a',roughness:.6,metalness:.3});const gPost=new T.CylinderGeometry(.035,.035,3.4,6);gPost.translate(0,1.7,0);const gCloth=new T.PlaneGeometry(5.6,.72);const gSign=new T.CircleGeometry(.3,16);const banM=ST2_BAN.map((B,k)=>new T.MeshStandardMaterial({map:st2BanTex(k),roughness:.9,side:T.DoubleSide}));const sgM=[0,1,2,3].map(i=>new T.MeshStandardMaterial({map:st2SignTex(i),transparent:true,alphaTest:.5,roughness:.6,side:T.DoubleSide}));
+  const M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V1=new T.Vector3(1,1,1),P=new T.Vector3();const tc=TJ.treeCells=TJ.treeCells||[];
+  cells.forEach(c=>{const list=[];const inst=(geo,mat,arr,y,stride,cast)=>{const n=arr.length/stride;if(!n)return;const m=new T.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++){Q.setFromEuler(E.set(0,arr[i*stride+2],0));P.set(arr[i*stride],y,arr[i*stride+1]);M4.compose(P,Q,V1);m.setMatrixAt(i,M4)}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.castShadow=!!cast;m.receiveShadow=false;m.userData.keep=1;root.add(m);list.push(m)};
+    inst(gA,mPole,c.p,0,3,true);inst(gB,mPole,c.pt,0,3,true);for(let k=0;k<4;k++)inst(gSign,sgM[k],c.sg[k],2.7,3,false);
+    if(c.w.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(c.w),3));g.computeBoundingSphere();const ln=new T.LineSegments(g,mWire);ln.userData.keep=1;root.add(ln);list.push(ln)}
+    ST2_BAN.forEach((B,k)=>inst(gCloth,banM[k],c.ban[k],2.75,3,false));inst(gPost,mPost,c.post,0,3,false);
+    if(list.length){tc.push({x:c.x,z:c.z,m:list});ST2.n.cell++}});
+  ST2.total=total}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const r=b.apply(this,arguments);try{if(r&&!r.userData.st2)st2Build(r)}catch(e){st2Err(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="st2"')<0){const add=s4Seg('st2','🏙 전봇대 · 현수막 · 표지','작은 길의 전봇대와 전선, 현수막, 교통 표지(v21.06) · 바꾸면 다음에 앱을 열 때부터 적용',[[1,'켬'],[0,'끔']],store.get('sg.st2',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){st2Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='st2')return;try{const on=String(b.dataset.v)==='1';store.set('sg.st2',on);try{toast(on?'🏙 전봇대 · 현수막 — 켬(다음에 열 때부터)':'🏙 전봇대 · 현수막 — 끔(다음에 열 때부터)')}catch(x){}}catch(x){st2Err(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏙 거리 2부(v21.06)','작은 찻길을 따라 전봇대와 전선이 서고, 군데군데 생활 안내 현수막과 교통 표지가 붙었다. 겨울에는 가로수가 잎을 떨군 앙상한 가지로 보인다(일부는 마른 잎이 남아 있다). 전봇대는 지나칠 수 있어 길을 막지 않는다. 설정에서 끌 수 있고, 바꾸면 다음에 앱을 열 때부터 적용된다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
