@@ -15061,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.22';
+const APP_VER='21.23';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -28431,9 +28431,10 @@ function znEdge(dt){if(ZN.busy||!OUT.on||!TJ.ok||!TJ.world)return;ZN.cool=Math.m
 /* 새 외출은 늘 집 구역에서 */
 (function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){try{ZN.start=null;if(ZN.k!=='home'){znData('home');znReset();znDone('home');ZN.k='home'}}catch(e){znErr(e)}return b.apply(this,arguments)}})();
 /* 불러온 판이 동쪽에서 저장됐으면 '한 번 한 일'을 집 것으로 되돌린다 */
-function znLoadFix(){try{if(typeof G==='undefined'||!G||!G.znIn||G.znIn==='home')return;if(G.znIn==='east')G.outDoneE=G.outDone;else if(G.znIn==='north')G.outDoneN=G.outDone;G.outDone=G.outDoneH||{};delete G.outDoneH;G.znIn='home'}catch(e){}}
+function znLoadFix(o){try{const g=o||(typeof G!=='undefined'?G:null);if(!g||!g.znIn||g.znIn==='home')return;if(g.znIn==='east')g.outDoneE=g.outDone;else if(g.znIn==='north')g.outDoneN=g.outDone;g.outDone=g.outDoneH||{};delete g.outDoneH;g.znIn='home'}catch(e){}}
 znLoadFix();
-(function(){const b=window.loadGame;if(typeof b!=='function')return;window.loadGame=function(){const r=b.apply(this,arguments);znLoadFix();return r}})();
+/* v21.23 전수검사: 이어하기는 loadGame이 아니라 loadSave(03)로 불러온다 — 예전 감싸기는 대상이 없어 한 번도 돌지 않았다 */
+(function(){const b=window.loadSave;if(typeof b!=='function')return;window.loadSave=function(){const r=b.apply(this,arguments);if(r)znLoadFix(r);return r}})();
 /* 동쪽 구역에서 맞지 않는 집 구역 전용 연출은 건너뛴다(단지 담장·경비실·단지 바닥 칠하기) */
 (function(){const b=window.tjSitePaint;if(typeof b!=='function')return;window.tjSitePaint=function(){if(ZN.k!=='home')return;return b.apply(this,arguments)}})();
 (function(){const b=window.tjProps;if(typeof b!=='function')return;window.tjProps=function(){if(ZN.k!=='home')return;return b.apply(this,arguments)}})();
@@ -51883,7 +51884,7 @@ function njkStep(dt){if(!njkLive()){if(NJK.act){NJK.act=0;njkClear();NJK.nestTri
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="njk"')<0){const add=s4Seg('njk','🐝 드론 암살 · 🪟 원거리 저격','내전에서 계엄사령관을 초소형 드론이나 옥상 저격으로 끝낼 수 있다(v21.09)',[[1,'켬'],[0,'끔']],store.get('sg.njk',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){njkErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='njk')return;try{const on=String(b.dataset.v)==='1';store.set('sg.njk',on);if(!on)njkClear();try{toast(on?'🐝 드론 암살 · 🪟 저격 — 켬':'🐝 드론 암살 · 🪟 저격 — 끔')}catch(x){}}catch(x){njkErr(x)}});
 try{const st=document.createElement('style');st.textContent=`.njk-bar{position:absolute;left:136px;top:calc(150px + env(safe-area-inset-top));z-index:26;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.njk-bar button,.njk-bar span{padding:7px 12px;border-radius:12px;border:1px solid rgba(255,210,120,.65);background:rgba(18,16,10,.86);color:#ffe6a8;font:800 13px/1.25 var(--sans);white-space:nowrap}.njk-bar span{border-color:rgba(255,255,255,.25);color:#dfe5ea;font-weight:600;pointer-events:none}.njk-bar small{font-weight:500;opacity:.8;margin-left:6px}
-.njk-on>*:not(canvas):not(#njkFpv):not(#njkScope):not(#sv3Joy):not(.sv3-joy):not(#sv3Flash):not(#sv3Vig):not(#oNote){display:none!important}
+.njk-on>*:not(canvas):not(#sv3Wrap):not(.b3dwrap):not(#njkFpv):not(#njkScope):not(#sv3Joy):not(.sv3-joy):not(#sv3Flash):not(#sv3Vig):not(#oNote){display:none!important}
 .njk-fpv,.njk-scope{position:absolute;inset:0;z-index:30;pointer-events:none}.njk-fpv{box-shadow:inset 0 0 90px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(120,255,160,.15);background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}.njk-fpv::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 80px 20px rgba(220,30,20,calc(var(--sus,0)*.7))}
 .njk-top{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:10px;padding:5px 12px;border-radius:999px;background:rgba(6,10,8,.72);color:#bfffd0;font:700 12px/1.3 ui-monospace,monospace;white-space:nowrap}.njk-top .hot{color:#ff6a5a}.njk-top .ok{color:#8fe3ff}.njk-x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid rgba(160,255,190,.7);border-radius:50%}
 .njk-btns{position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;pointer-events:auto}.njk-btns button{min-width:58px;height:54px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(12,16,20,.8);color:#eef;font:800 15px/1 var(--sans)}.njk-btns .s{font-size:12px;height:40px;opacity:.85}.njk-btns .f{background:rgba(150,30,22,.9);border-color:#ff8a7a;min-width:86px;height:64px}
@@ -52517,7 +52518,7 @@ function ashBlobTex(){if(ASH.blobTex)return ASH.blobTex;const c=document.createE
 (function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const r=b.apply(this,arguments);try{if(r&&!r.userData.ash)ashClutter(r)}catch(e){ashErr(e)}/* 노면 물기 지도는 장면에 붙은 뒤(ashTick)에 건다 */ASH.roughSc=null;return r}})();
 /* ---------- ④ 🎥 어깨 시점 ---------- */
 function ashTpsWant(){try{return store.get('sg.gunTps',false)===true}catch(e){return false}}
-function ashTpsOk(){try{if(navigator.webdriver&&!window.__ashTest)return false;return ashTpsWant()&&GUN.on&&GUN.fp&&OUT.on&&UI.screen==='outside'&&!(typeof OWC!=='undefined'&&OWC.on)&&!OUT.drv&&!OUT.ride&&RBX.ok}catch(e){return false}}
+function ashTpsOk(){try{if(navigator.webdriver&&!window.__ashTest)return false;return ashTpsWant()&&GUN.on&&GUN.fp&&OUT.on&&UI.screen==='outside'&&!(typeof OWC!=='undefined'&&OWC.on)&&!OUT.drv&&!OUT.ride&&RBX.ok&&/* v21.23 전수검사: 초소형 드론 · 원거리 저격 화면에서는 어깨 시점이 카메라를 뒤로 밀어 드론 눈 · 조준이 어긋났다 */!(typeof NJK!=='undefined'&&(NJK.d||NJK.s))}catch(e){return false}}
 /* 내 얼굴 · 몸으로 총 든 사람을 만든다(국군 자세표 12g를 쓴다) */
 (function(){const b=window.soldAvatar;if(typeof b!=='function')return;window.soldAvatar=function(sp){if(sp&&sp.rbxKey)return {k:sp.rbxKey,v:sp.rbxVar||null};return b.apply(this,arguments)}})();
 /* 숯빛 옷 · 검은 장비는 등 뒤에서 보면 까만 덩어리로만 보인다(바탕색 반사율이 1%쯤) — 내 모습에만 재질을 따로 복사해 어두운 색을 실제 천 · 장비 밝기(4%쯤)로 올리고 그늘에서도 윤곽이 남게 옅은 제빛을 준다.
@@ -53291,6 +53292,152 @@ function hgSummary(){const F=HGP.f.map(x=>x[1]);const n=F.length;const sum=F.red
 (function(){const b=window.plogText;if(typeof b!=='function')return;window.plogText=function(){let t=b.apply(this,arguments);try{const L=hgSummary().split('\n');t+='\n\n── 최근 끊김(v21.22) ──\n'+L.slice(2).join('\n')}catch(e){hgErr(e)}return t}})();
 try{const st=document.createElement('style');st.textContent=`.hg-hide{visibility:hidden!important;pointer-events:none!important}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🧱 화면 겹침 자동 방지 · 끊김 기록(v21.22)','밖에서는 안내판이 단추나 다른 판과 겹치면 스스로 조금 비켜 선다(비킬 자리가 없으면 깔끔 모드에서 잠시 숨는다). 게임이 끊기는 느낌이 들면 설정 › 📈 플레이 기록 › "기록 복사"를 눌러 대화창에 붙여 넣어 보내 주면 된다(끝에 최근 끊김 목록이 붙는다) — 최근 1분의 fps와 끊긴 순간의 장면만 담기고 이름 같은 개인 정보는 들어가지 않는다.'])}catch(e){}
+
+/* ===== 345 📚 새벽별반도체 공부 확장 — 문제 100개 · 단계(쉬움 · 보통 · 어려움) · 📕 오답 노트 · 아지트에서도 공부 (v21.23) =====
+   사용자 요청(2026-12-14 12:39 "있으면 해 주세용" — 제안 ③): 50문제 고정이라 몇 번 하면 답이 외워진다
+   ■ 문제: 340의 50개 뒤에 50개를 더 붙인다(번호가 그대로라 이미 본 문제 기록이 안 흐트러짐) — 여섯 장마다 8~9개 · 회사 이름 없이 개념만 · 답마다 해설
+   ■ 단계: 모든 문제에 쉬움(1) · 보통(2) · 어려움(3) — 공부할 때는 내 단계와 한 단계 아래에서 고른다 · 다섯 문제를 다 맞히면 한 단계 오르고 둘 이하면 내린다(처음은 쉬움)
+     출소 시험 열 문제는 쉬움 3 · 보통 4 · 어려움 3으로 섞는다(통과 기준 일곱 그대로)
+   ■ 📕 오답 노트: 틀린 문제는 노트에 모이고(60개까지) · 노트에서 두 번 맞히면 빠진다 · 교도소 도서실과 아지트에서 다시 풀기(칸 · 시간을 쓰지 않음 · 이수로 치지 않음)
+   ■ 아지트: 매트 옆 빈자리에 📚 교재 표식 — 다섯 문제(시간을 쓰지 않음 · 보상 없음 — 순수 공부) · 오답이 있으면 📕 노트도
+   ■ 공부 기록은 저장(G.study: 단계 · 오답 · 푼 수 · 맞힌 수)에 남는다 */
+const LRN={err:0,n:{free:0,wrong:0,lvUp:0,lvDn:0,rec:0,cut:0}};
+const LRN_LVN=['','쉬움','보통','어려움'];
+/* 340의 50문제 단계 */
+const LRN_LV0=[1,1,1,1,2,1,2,1, 1,2,1,2,1,1,1,1, 1,1,1,1,2,2,1,1,2,3,2, 1,1,1,1,1,2,2,1, 1,2,1,2,1,2,2,1, 2,2,1,3,2,3,2];
+/* 새로 붙이는 50문제: [장, 문제, [정답, 오답, 오답, 오답], 해설, 단계] */
+const LRN_Q=[
+ [0,'트랜지스터 게이트 아래의 얇은 절연막을 키우는 대표적인 방법은?',['열산화(산화 공정)','다이싱','몰딩','리플로우'],'실리콘을 높은 온도의 산소 · 수증기에 두어 이산화규소 막을 키운다. 아주 미세한 공정은 ALD로 고유전율(high-k) 막을 쌓기도 한다.',2],
+ [0,'포토 공정에서 아래층 무늬와 위층 무늬가 어긋난 정도를 부르는 말은?',['오버레이(정렬 오차)','선택비','종횡비','수율'],'층과 층이 조금만 어긋나도 위아래 회로가 이어지지 않는다. 노광 장비는 정렬 표식을 읽어 오버레이를 맞춘다.',2],
+ [0,'건식(플라스마) 식각이 습식 식각보다 미세 무늬에 유리한 까닭은?',['한 방향(수직)으로 깎아 옆으로 덜 파고들어서','약품이 전혀 필요 없어서','온도가 낮아서','장비 값이 싸서'],'습식은 사방으로 녹여(등방성) 무늬 밑을 파고든다. 플라스마 식각은 이온을 위에서 때려 수직으로 깎을 수 있다(이방성).',3],
+ [0,'배선 금속을 알루미늄에서 구리로 바꾸면 좋은 점은?',['저항이 낮아 신호 지연과 열이 준다','값이 싸다','식각이 쉽다','녹이 슬지 않는다'],'구리는 전기가 더 잘 통한다. 다만 식각이 어려워 홈을 판 뒤 채우고 깎는 방식(다마신)을 쓴다.',2],
+ [0,'홈을 먼저 파고 구리를 채운 뒤 위를 갈아 내어 배선을 만드는 방식은?',['다마신(Damascene)','리플로우','와이어 본딩','다이 어태치'],'절연막에 배선 모양 홈을 파고 → 구리를 채우고 → CMP로 넘친 부분을 깎으면 홈 속에만 구리가 남는다.',3],
+ [0,'지금 대량 생산에서 가장 널리 쓰는 웨이퍼 지름은?',['300mm(12인치)','100mm(4인치)','450mm(18인치)','50mm(2인치)'],'웨이퍼가 클수록 한 장에서 칩을 더 많이 얻는다. 450mm는 연구됐지만 널리 쓰이지 않는다.',1],
+ [0,'원자층을 한 겹씩 쌓아 아주 얇고 고른 막을 만드는 증착 방법은?',['ALD(원자층 증착)','스퍼터링','CMP','이온 주입'],'기체를 번갈아 넣어 한 번에 원자 한 층씩 반응시킨다. 깊은 홈 안쪽까지 두께가 고르다.',2],
+ [0,'"3나노" 같은 공정 세대 이름에 대한 설명으로 맞는 것은?',['실제 어느 한 치수와 딱 맞지 않는 세대 이름에 가깝다','트랜지스터 하나의 무게다','웨이퍼 두께다','배선 개수다'],'예전에는 게이트 길이와 비슷했지만 지금은 세대를 부르는 이름에 가깝다. 실제 밀도는 회사 · 공정마다 다르다.',3],
+ [1,'0과 1을 전기로 켜고 끄는 반도체의 가장 기본 스위치는?',['트랜지스터(MOSFET)','저항','콘덴서','퓨즈'],'게이트 전압으로 채널에 전류가 흐르고 막히는 것을 조절한다. 칩 하나에 수십억 개가 들어간다.',1],
+ [1,'GAA 트랜지스터가 FinFET보다 나은 점은?',['게이트가 채널을 사방에서 감싸 전류를 더 잘 조절한다','배선이 필요 없다','열을 내지 않는다','웨이퍼가 필요 없다'],'FinFET은 채널의 세 면을, GAA는 얇은 판(나노시트) 둘레 네 면을 감싸 새는 전류를 더 줄인다.',2],
+ [1,'스마트폰 카메라에서 빛을 전기 신호로 바꾸는 칩은?',['이미지 센서(CMOS 이미지 센서)','DRAM','전력 관리 칩','NAND 플래시'],'화소마다 빛을 받아 전하로 바꾸고, 그 양을 읽어 사진을 만든다.',1],
+ [1,'배터리 전력을 관리하고 부품마다 알맞은 전압을 나눠 주는 칩은?',['PMIC(전력 관리 칩)','이미지 센서','HBM','프로브 카드'],'충전 · 전압 변환 · 전원 순서를 맡는다. 거의 모든 전자 기기에 들어간다.',2],
+ [1,'NAND 셀 하나에 비트를 더 많이 담을수록(SLC → MLC → TLC → QLC) 흔히 생기는 일은?',['용량은 늘지만 쓰기 속도와 수명이 줄기 쉽다','용량이 준다','전원을 끄면 지워진다','셀이 커진다'],'한 셀에 전압 단계를 더 잘게 나눠 담으므로 구분이 어려워지고, 쓰고 지우는 횟수 한계가 줄기 쉽다.',2],
+ [1,'3D NAND가 저장 용량을 늘리는 방법은?',['셀을 위로 여러 층(수백 층) 쌓는다','웨이퍼를 크게 만든다','DRAM과 합친다','전압을 높인다'],'평면으로 줄이는 데 한계가 오자 셀을 수직으로 쌓기 시작했다. 층수가 곧 용량 경쟁이 됐다.',2],
+ [1,'칩 여러 개를 따로 만든 뒤 한 패키지에서 이어 붙이는 "칩렛"의 장점은?',['큰 칩 하나보다 수율이 좋고 부분마다 알맞은 공정을 고를 수 있다','패키지가 필요 없다','테스트가 필요 없다','전력을 쓰지 않는다'],'다이가 클수록 결함 하나에 통째로 버리기 쉽다. 작게 나누면 좋은 것끼리 모아 붙일 수 있다.',3],
+ [1,'반도체 칩을 설계할 때 쓰는 소프트웨어 도구를 부르는 말은?',['EDA','ERP','MES','PCN'],'Electronic Design Automation — 회로를 그리고, 흉내 내 보고(시뮬레이션), 배치 · 배선까지 한다.',2],
+ [2,'몰딩한 패키지 위에 제품명 · 로트 번호를 새기는 공정은?',['마킹(레이저 마킹)','다이싱','언더필','플럭스 세정'],'레이저로 표면을 얕게 태워 글자를 새긴다. 나중에 추적(트레이서빌리티)하는 데 쓴다.',1],
+ [2,'솔더(땜납)를 녹여 부품을 기판에 붙이는 가열 공정은?',['리플로우','CMP','번인','백그라인딩'],'정해진 온도 곡선(프로파일)으로 데웠다 식혀 솔더볼 · 페이스트를 녹여 붙인다.',1],
+ [2,'리드프레임 패키지에서 줄줄이 붙은 패키지를 떼고 다리(리드)를 구부리는 공정은?',['트림 · 폼(Trim & Form)','플립칩 본딩','팬아웃','프로빙'],'남는 틀을 잘라 내고(트림) 리드를 정해진 모양으로 굽힌다(폼).',2],
+ [2,'2.5D 패키지에서 로직 칩과 HBM 사이를 잇는 얇은 중간 기판은?',['인터포저','리드프레임','캐리어 테이프','프로브 카드'],'실리콘 인터포저의 아주 가는 배선으로 수천 개의 신호선을 짧게 잇는다.',3],
+ [2,'와이어 본딩 선으로 금 대신 구리를 많이 쓰게 된 주된 까닭은?',['값이 싸고 전기 · 열이 잘 통해서','더 물러서 잘 끊어져서','녹이 슬지 않아서','장비가 필요 없어서'],'구리는 싸고 전기가 잘 통한다. 대신 산화되기 쉽고 단단해서 보호 가스 · 본딩 조건 관리가 까다롭다.',2],
+ [2,'날 대신 레이저로 웨이퍼 속에 금을 낸 뒤 늘려서 칩을 떼는 다이싱은?',['스텔스 다이싱','와이어 본딩','리플로우','언더필'],'겉면을 거의 건드리지 않아 얇은 웨이퍼에서도 깨짐 · 찌꺼기가 적다.',2],
+ [2,'범프 없이 칩의 구리 면끼리 바로 붙여 연결을 아주 촘촘하게 만드는 접합은?',['하이브리드 본딩','와이어 본딩','리드프레임','솔더 페이스트 인쇄'],'절연막과 구리 패드를 함께 붙여 간격을 크게 줄인다. 연결 수를 많이 늘릴 수 있다.',3],
+ [2,'완성된 칩을 출하할 때 쓰는 포장이 아닌 것은?',['프로브 카드','트레이','테이프 앤 릴','튜브'],'프로브 카드는 웨이퍼를 검사하는 부품이다. 칩은 트레이 · 릴 · 튜브에 담아 보낸다.',1],
+ [2,'패키지 기판에 유리를 쓰려는 "유리 기판"에서 기대하는 점은?',['더 평평하고 열에 덜 휘어 미세 배선 · 큰 패키지에 유리하다','아주 싸다','전기가 잘 통한다','잘 구부러진다'],'큰 패키지일수록 기판이 휘는 것이 문제다. 유리는 평탄도와 열 변형이 좋아 차세대 후보로 꼽힌다.',3],
+ [3,'칩 하나를 검사하는 시간을 줄이려고 애쓰는 가장 큰 까닭은?',['검사 시간이 곧 장비 사용 원가라서','칩이 녹아서','법으로 정해져서','전기가 끊겨서'],'테스터는 비싼 장비다. 같은 시간에 더 많이 검사할수록 칩 하나의 검사 원가가 내려간다.',2],
+ [3,'테스터 한 대로 칩 여러 개를 한꺼번에 검사하는 것을 부르는 말은?',['병렬 검사(멀티 사이트)','번인','리테스트','샘플링'],'동시에 검사하는 수(파라)가 늘면 시간당 처리량이 오른다. 대신 소켓 · 보드가 복잡해진다.',2],
+ [3,'파이널 테스트에서 칩을 꽂아 테스터와 전기로 잇는 부품은?',['테스트 소켓','프로브 카드','리드프레임','인터포저'],'소켓 핀이 칩 단자에 닿는다. 핀이 닳거나 더러워지면 접촉 불량이 늘어난다.',1],
+ [3,'칩 안에 스스로를 검사하는 회로를 넣어 두는 방법은?',['BIST(내장 자체 시험)','EMC','MSL','8D'],'메모리 · 로직 일부를 칩이 스스로 시험한다. 테스터가 넣어야 할 신호가 줄어 검사가 쉬워진다.',3],
+ [3,'상온 · 고온 · 저온으로 온도를 바꿔 가며 검사하는 까닭은?',['쓰는 온도 범위 전체에서 규격을 지키는지 보려고','칩을 말리려고','소켓을 청소하려고','전기를 아끼려고'],'반도체 특성은 온도에 따라 변한다. 차 · 산업용처럼 범위가 넓을수록 여러 온도에서 본다.',2],
+ [3,'테스트가 좋은 칩까지 불량으로 걸러 내는 "과검출"이 많아지면?',['좋은 칩을 버려 수율이 깎인다','불량 칩이 고객에게 간다','검사가 빨라진다','장비가 멈춘다'],'오버킬이라고도 한다. 기준 · 접촉 · 프로그램 문제로 생기며 그대로 원가 손실이다.',2],
+ [3,'불량 칩이 테스트를 통과해 고객에게 가 버리는 것을 부르는 말은?',['유출(언더킬 · 이스케이프)','과검출(오버킬)','리테스트','번인'],'고객 불량으로 이어져 가장 비싸다. 그래서 기준을 느슨하게 하는 데는 늘 신중하다.',3],
+ [3,'패키징하기 전에 웨이퍼 상태에서 먼저 검사하는 가장 큰 까닭은?',['불량 다이에 패키징 비용을 쓰지 않으려고','웨이퍼를 식히려고','다이싱을 빠르게 하려고','마킹을 하려고'],'불량 다이를 미리 골라 두면 그 다이에는 붙이고 잇고 몰딩하는 비용이 들지 않는다.',1],
+ [3,'한 테스터에서만 특정 불량 빈(Bin)이 갑자기 늘면 먼저 살펴볼 곳은?',['소켓 · 핀 오염 같은 그 장비 쪽 이상','날씨','칩 색깔','포장 상자'],'같은 로트를 다른 장비에서 다시 돌려 보면 칩 탓인지 장비 탓인지 빨리 가를 수 있다.',3],
+ [4,'세 공정의 수율이 각각 90%면 세 공정을 거친 누적 수율은 약?',['73%','90%','81%','270%'],'0.9 × 0.9 × 0.9 = 0.729. 공정이 늘수록 누적 수율은 곱으로 줄어든다.',2],
+ [4,'하루 24시간 가운데 설비가 실제로 돈 시간이 18시간이면 시간 가동률은?',['75%','18%','133%','25%'],'18 ÷ 24 = 0.75. 멈춘 6시간(고장 · 셋업 · 대기)을 줄이는 것이 가동률 개선이다.',1],
+ [4,'UPH 1,000개 장비를 하루 20시간 돌리고 양품률이 98%면 하루 양품 능력은 약?',['19,600개','20,000개','1,000개','24,000개'],'1,000 × 20 × 0.98 = 19,600. 캐파를 셀 때 시간 · 속도 · 양품률을 함께 본다.',3],
+ [4,'재공(WIP)의 뜻은?',['투입됐지만 아직 끝나지 않고 공정 안에 있는 물량','이미 출하한 물량','불량으로 버린 물량','창고의 원자재'],'재공이 쌓이면 리드타임이 길어진다. 병목 앞에 재공이 몰린다.',1],
+ [4,'리틀의 법칙으로 맞는 것은?',['재공 = 처리량 × 리드타임','수율 = 양품 ÷ 투입 × 재공','OEE = 가동률 + 성능 효율','캐파 = 수율 × 재공'],'하루 1,000개를 처리하는 라인에 재공이 3,000개면 평균 리드타임은 3일이다.',3],
+ [4,'MTTR이 짧아졌다는 것은?',['고장 난 설비를 고치는 평균 시간이 줄었다','고장이 더 자주 난다','생산량이 줄었다','불량이 늘었다'],'MTTR은 수리에 걸리는 평균 시간, MTBF는 고장과 고장 사이의 평균 시간이다.',2],
+ [4,'로트의 공정 진행 · 설비 · 작업 이력을 실시간으로 관리하는 공장 시스템은?',['MES(생산 실행 시스템)','EDA','BIST','PMIC'],'어느 로트가 어느 설비에서 어떤 조건으로 지나갔는지 남겨 추적과 통제를 한다.',2],
+ [4,'OEE에서 "성능 효율"이 떨어지는 대표적인 경우는?',['돌아가긴 하지만 기준 속도보다 느리게 돌 때','설비가 멈췄을 때','불량이 났을 때','휴일일 때'],'멈춤은 가동률, 느린 속도 · 잦은 짧은 멈춤은 성능 효율, 불량은 양품률을 깎는다.',3],
+ [5,'관리도(SPC)에서 점이 관리 한계를 벗어나면 뜻하는 것은?',['평소와 다른 원인(이상 원인)이 생겼을 수 있다','정상이다','제품이 좋아졌다','측정할 필요가 없다'],'관리 한계는 평소의 흔들림 범위다. 벗어나면 설비 · 재료 · 방법에 무언가 바뀌었는지 찾는다.',2],
+ [5,'고장률이 처음엔 높다가 낮아지고 오래 쓰면 다시 높아지는 곡선은?',['욕조 곡선','S 곡선','종 모양 분포','학습 곡선'],'초기 고장 → 우발 고장(낮고 평평) → 마모 고장 순서라 욕조 모양이 된다.',1],
+ [5,'번인 검사가 줄이려는 것은 욕조 곡선의 어느 구간인가?',['초기 고장','우발 고장','마모 고장','고장 없음'],'약한 칩을 출하 전에 미리 고장 나게 해서 걸러 낸다.',2],
+ [5,'불량률을 백만 개 기준으로 나타내는 단위는?',['ppm(DPPM)','%','rpm','dB'],'Parts Per Million — 백만 개 가운데 몇 개가 불량인지. 1ppm은 0.0001%다.',1],
+ [5,'고객이 쓰다 돌려보낸 고장 칩의 원인을 밝히는 일은?',['고장 분석(FA)','번인','마킹','리플로우'],'겉모습 · 전기 측정 · 단면 · 엑스선 같은 방법으로 어디가 왜 망가졌는지 찾는다.',2],
+ [5,'4M(사람 · 설비 · 재료 · 방법)을 바꿀 때 고객에게 미리 알리는 절차는?',['변경 통보(PCN)','8D','MSL','UPH'],'Product/Process Change Notification — 고객이 영향을 검토 · 승인할 시간을 준다.',3],
+ [5,'높은 온도에서 전압을 걸고 오래 돌리며 수명을 보는 신뢰성 시험은?',['HTOL(고온 동작 수명 시험)','HAST','온도 사이클','ESD 시험'],'High Temperature Operating Life — 오래 쓰면 생길 고장을 빨리 보이게 한다.',3],
+ [5,'불량이 다시 생기지 않게 원인 자체를 없애는 조치를 부르는 말은?',['영구 시정 조치(재발 방지)','임시 조치(봉쇄)','리테스트','샘플링'],'먼저 불량품이 더 나가지 않게 막고(봉쇄), 원인을 찾아 영구 조치한 뒤 효과를 확인한다.',2],
+];
+(function(){try{if(typeof PZX_Q!=='undefined'&&PZX_Q.length===50)for(const q of LRN_Q)PZX_Q.push([q[0],q[1],q[2],q[3]])}catch(e){LRN.err++}})();
+const LRN_LV=LRN_LV0.concat(LRN_Q.map(q=>q[4]));
+function lrnErr(e){LRN.err++;try{if(LRN.err<4)console.warn('pzs',e)}catch(x){}}
+function lrnS(){try{if(typeof G==='undefined'||!G)return null;if(!G.study||typeof G.study!=='object')G.study={lv:1,wrong:[],right:{},n:0,ok:0,ses:0};const S=G.study;if(!Array.isArray(S.wrong))S.wrong=[];if(!S.right||typeof S.right!=='object')S.right={};if(!(S.lv>=1&&S.lv<=3))S.lv=1;return S}catch(e){return null}}
+function lrnLv(qi){return LRN_LV[qi]||2}
+function lrnItem(qi,R){const Q=PZX_Q[qi];const ord=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(R()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}return {qi,ch:Q[0],q:Q[1],o:ord.map(k=>Q[2][k]),a:ord.indexOf(0),x:Q[3],lv:lrnLv(qi)}}
+function lrnShuf(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* 고르기: 공부 = 이 장에서 내 단계와 한 단계 아래(안 본 것 먼저) · 시험 = 쉬움 3 · 보통 4 · 어려움 3 · 노트 = 틀린 문제에서 */
+function lrnPick(kind,seed,ch){const R=pzxRnd(seed);const S=lrnS()||{lv:1,wrong:[]};const X=typeof pzxS==='function'?pzxS():null;const seen=(X&&X.seen)||[];const all=PZX_Q.map((q,i)=>i);
+  if(kind==='wrong'){return lrnShuf(S.wrong.filter(i=>i<PZX_Q.length),R).slice(0,5).map(i=>lrnItem(i,R))}
+  if(kind==='exam'){const out=[];for(const [lv,n] of [[1,3],[2,4],[3,3]])out.push(...lrnShuf(all.filter(i=>lrnLv(i)===lv),R).slice(0,n));const rest=lrnShuf(all.filter(i=>!out.includes(i)),R);while(out.length<PZX_EXAM&&rest.length)out.push(rest.shift());return lrnShuf(out,R).slice(0,PZX_EXAM).map(i=>lrnItem(i,R))}
+  const inCh=ch==null?all:all.filter(i=>PZX_Q[i][0]===ch);const win=inCh.filter(i=>lrnLv(i)<=S.lv&&lrnLv(i)>=S.lv-1);let pool=win.filter(i=>!seen.includes(i));if(pool.length<PZX_STUDY)pool=pool.concat(lrnShuf(win.filter(i=>!pool.includes(i)),R));if(pool.length<PZX_STUDY)pool=pool.concat(lrnShuf(inCh.filter(i=>!pool.includes(i)),R));
+  return lrnShuf(pool.slice(0,Math.max(PZX_STUDY,Math.min(pool.length,PZX_STUDY*2))),R).slice(0,PZX_STUDY).map(i=>lrnItem(i,R))}
+(function(){const b=window.pzxPick;if(typeof b!=='function')return;window.pzxPick=function(kind,X,seed){try{if(kind==='study')return lrnPick('study',seed,X.st%PZX_CH.length);if(kind==='exam')return lrnPick('exam',seed)}catch(e){lrnErr(e)}return b.apply(this,arguments)}})();
+/* 맞고 틀린 것을 노트에 */
+function lrnRec(it,right){const S=lrnS();if(!S||!it)return;S.n++;if(right)S.ok++;const qi=it.qi;const w=S.wrong.indexOf(qi);if(!right){if(w<0){S.wrong.push(qi);if(S.wrong.length>60)S.wrong.shift()}S.right[qi]=0}else if(w>=0){S.right[qi]=(S.right[qi]|0)+1;if(S.right[qi]>=2){S.wrong.splice(w,1);delete S.right[qi];LRN.n.cut++}}LRN.n.rec++}
+(function(){const b=window.pzxAnswer;if(typeof b!=='function')return;window.pzxAnswer=function(k){try{const Q=PZX.q;if(Q&&Q.ans<0){const it=Q.L[Q.i];lrnRec(it,k===it.a)}}catch(e){lrnErr(e)}return b.apply(this,arguments)}})();
+/* 공부를 마치면 단계가 오르내린다(교도소 도서실 · 아지트 모두) */
+function lrnAfter(ok,n){const S=lrnS();if(!S)return '';S.ses++;const lv0=S.lv;if(ok>=n&&n>=5)S.lv=Math.min(3,S.lv+1);else if(ok<=2)S.lv=Math.max(1,S.lv-1);if(S.lv>lv0)LRN.n.lvUp++;if(S.lv<lv0)LRN.n.lvDn++;try{save()}catch(e){}return S.lv>lv0?`단계가 올랐다 — ${LRN_LVN[S.lv]}`:S.lv<lv0?`단계를 낮춘다 — ${LRN_LVN[S.lv]}`:''}
+(function(){const b=window.pzxQuiz;if(typeof b!=='function')return;window.pzxQuiz=function(kind,done){if(kind!=='study')return b.apply(this,arguments);const d2=(ok,n)=>{const t=lrnAfter(ok,n);if(t)setTimeout(()=>{try{toast('📚 '+t,2600)}catch(e){}},400);return done(ok,n)};return b.call(this,kind,d2)}})();
+/* 머리말에 단계 · 아지트 · 노트 표시 */
+(function(){const b=window.pzxQRender;if(typeof b!=='function')return;window.pzxQRender=function(){const r=b.apply(this,arguments);try{const Q=PZX.q;if(!Q)return r;const it=Q.L[Q.i];const o=document.getElementById('orgOv');const sm=o&&o.querySelector('.org-h small');const bb=o&&o.querySelector('.org-h b');if(!sm)return r;
+    if(Q.kind==='free'||Q.kind==='wrong'){sm.textContent=`${Q.kind==='wrong'?'📕 오답 노트':'아지트 공부'} · ${Q.i+1}/${Q.L.length} · 맞힌 것 ${Q.ok}`;if(bb)bb.textContent=`새벽별반도체 교재 ${it.ch+1}장 — ${PZX_CH[it.ch]}`;const ic=o.querySelector('.org-h i');if(ic)ic.textContent=Q.kind==='wrong'?'📕':'📚'}
+    sm.insertAdjacentHTML('beforeend',` · <em class="lrn-lv l${it.lv}">${LRN_LVN[it.lv]}</em>`)}catch(e){lrnErr(e)}return r}})();
+/* 칸 · 시간을 쓰지 않는 공부(아지트 · 노트) */
+function lrnRun(kind){if(typeof PZX==='undefined'||PZX.q)return false;const S=lrnS();if(!S)return false;const L=kind==='wrong'?lrnPick('wrong',7000+S.ses*13):lrnPick('study',9000+S.ses*31+(G.turn|0)*7,S.ses%PZX_CH.length);if(!L.length){try{toast('📕 오답 노트가 비어 있다',2200)}catch(e){}return false}
+  if(kind==='wrong')LRN.n.wrong++;else LRN.n.free++;try{FP3.mv.x=FP3.mv.y=0}catch(e){}
+  PZX.q={kind,L,i:0,ok:0,ans:-1,done:(ok,n)=>{const t=kind==='wrong'?'':lrnAfter(ok,n);const S2=lrnS();const o=przOv();PRZ.card={k:'lrnr'};o.firstElementChild.innerHTML=`<div class="org-h"><i>${kind==='wrong'?'📕':'📚'}</i><div><small>${kind==='wrong'?'오답 노트':'아지트 공부'} · 단계 ${LRN_LVN[S2.lv]}</small><b>${n}문제 가운데 ${ok}개</b></div></div><p class="org-nar">${ok>=n?'막힘이 없다. 해설 한 줄 한 줄이 머리에 남는다.':ok>=3?'헷갈린 것은 노트에 적어 둔다.':'오늘은 잘 안 들어온다. 해설을 한 번 더 읽는다.'}</p>${t?`<div class="sct-row"><span>📚 단계</span><b>${t}</b></div>`:''}<div class="sct-row"><span>📕 오답 노트</span><b>${S2.wrong.length}문제</b></div><div class="sct-row"><span>지금까지 푼 문제</span><b>${S2.n}개 · 맞힌 것 ${S2.ok}개</b></div><div class="org-row"><button class="btn pri" data-lrn="close">덮는다</button></div>`;try{save()}catch(e){}}};
+  try{pzxQRender()}catch(e){lrnErr(e);PZX.q=null;return false}return true}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-lrn]');if(!t)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.lrn;if(k==='close'){try{przClose()}catch(x){}try{if(typeof FREE!=='undefined')FREE.sig=''}catch(x){}}else if(k==='wrong'){if(typeof pzxFree!=='function'||pzxFree())lrnRun('wrong')}}catch(x){lrnErr(x)}},true);
+/* 교도소 도서실: 📕 노트 단추 */
+(function(){const b=window.przwActs;if(typeof b!=='function')return;window.przwActs=function(a){const r=b.apply(this,arguments);try{if(!a||typeof pzxOn!=='function'||!pzxOn()||!pzxFree()||!pzxAtLib())return r;const S=lrnS();if(!S||!S.wrong.length)return r;const h=`<button class="fr-act" data-lrn="wrong"><span class="g">📕</span><span class="t"><b>오답 노트를 편다</b><small>틀린 문제 ${S.wrong.length}개 · 칸을 쓰지 않는다</small></span></button>`;const st=a.querySelector('[data-pzx=study]');if(st)st.insertAdjacentHTML('afterend',h);else a.insertAdjacentHTML('beforeend',h);a._h=null}catch(e){lrnErr(e)}return r}})();
+/* 아지트: 매트 옆 빈자리에 📚 교재 · 📕 노트 */
+function lrnSpot(){try{const c=LIFE.camp;for(const [dx,dz] of [[2.2,-.9],[-2.2,-.9],[2.2,.9],[-2.2,.9],[0,-2.4],[0,2.4]]){const x=c[0]+dx,z=c[2]+dz;if(!FP3.blocked(x,z,.35))return [x,z]}return [c[0],c[2]]}catch(e){return null}}
+(function(){const b=window.freeCands;if(typeof b!=='function')return;window.freeCands=function(){const L=b.apply(this,arguments);try{if(!lrnOn()||!LIFE.on)return L;const q=lrnSpot();if(!q)return L;const S=lrnS();if(!S)return L;L.push({k:'lrnstudy',id:'lrn',x:q[0],z:q[1],r:1.9,g:'📚',n:'새벽별반도체 교재',s:`${PZX_STUDY}문제 · ${LRN_LVN[S.lv]} · 시간 안 씀`,h:0});if(S.wrong.length)L.push({k:'lrnwrong',id:'lrn',x:q[0],z:q[1],r:1.9,g:'📕',n:'오답 노트',s:`틀린 문제 ${S.wrong.length}개 · 시간 안 씀`,h:0})}catch(e){lrnErr(e)}return L}})();
+(function(){const b=window.freeDo;if(typeof b!=='function')return;window.freeDo=function(c){try{if(c&&(c.k==='lrnstudy'||c.k==='lrnwrong')){lrnRun(c.k==='lrnwrong'?'wrong':'free');return}}catch(e){lrnErr(e);return}return b.apply(this,arguments)}})();
+function lrnOn(){try{if(navigator.webdriver&&!window.__lrnTest)return false;return store.get('sg.study',true)!==false}catch(e){return false}}
+/* ---------- 모양 · 설정 · 도움말 ---------- */
+try{const st=document.createElement('style');st.textContent=`.lrn-lv{font-style:normal;font-weight:800;padding:0 6px;border-radius:7px;margin-left:2px}.lrn-lv.l1{background:rgba(90,200,120,.25);color:#b9f5c8}.lrn-lv.l2{background:rgba(255,200,80,.22);color:#ffe2a4}.lrn-lv.l3{background:rgba(255,110,90,.25);color:#ffc4b8}`;document.head.appendChild(st)}catch(e){}
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="study"')<0){const S=lrnS();const add=s4Seg('study','📚 아지트 공부','아지트 매트 옆 교재 · 오답 노트(시간을 쓰지 않음)'+(S?` · 지금 ${LRN_LVN[S.lv]} · 노트 ${S.wrong.length}문제`:'')+'(v21.23)',[[1,'켬'],[0,'끔']],store.get('sg.study',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){lrnErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='study')return;try{const on=String(b.dataset.v)==='1';store.set('sg.study',on);try{toast(on?'📚 아지트 공부 — 켬':'📚 아지트 공부 — 끔')}catch(x){}}catch(x){lrnErr(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['📚 새벽별반도체 공부 — 100문제 · 단계 · 오답 노트(v21.23)','교재는 여섯 장 100문제다. 문제마다 쉬움 · 보통 · 어려움이 있고, 다섯 문제를 다 맞히면 한 단계 오르고 둘 이하면 내려간다. 틀린 문제는 📕 오답 노트에 모이고, 노트에서 두 번 맞히면 빠진다. 교도소 도서실에서는 교재(한 칸) 옆에 노트(칸을 쓰지 않음)가 있고, 아지트에서는 매트 옆 📚 표식에서 시간을 쓰지 않고 공부할 수 있다. 출소 시험 열 문제는 쉬움 3 · 보통 4 · 어려움 3이다.'])}catch(e){}
+
+/* ===== 346 🏃 모션 보강 — 출발 · 멈춤에 몸이 기울고 · 방향을 틀 때 상체 · 머리가 먼저 돈다 (v21.23) =====
+   사용자 요청(2026-12-14 12:39 "있으면 해 주세용" — 제안 ⑤): 지금 인물 모델은 전용 동작이 적어 걷기 · 뛰기가 '미끄러지듯' 보인다
+   ■ 사람마다(불러온 인물 · 카메라 32m 안 · 보임 · 서 있거나 걷거나 뛸 때만) 몸통 기준의 앞뒤 가속 · 돌기 빠르기를 프레임마다 재어
+     · 출발하면 앞으로 · 멈추면 뒤로 살짝 기운다(허리 · 가슴 — 최대 앞 0.2 · 뒤 0.16 rad) · 빨리 뛰는 동안은 조금 앞으로
+     · 방향을 틀면 가슴이 먼저 돌고(최대 0.3 rad) 머리가 더 돈다 · 뛰면서 돌면 안쪽으로 살짝 눕는다(최대 0.14 rad)
+   ■ 341처럼 그릴 때만 얹고 그린 뒤 되돌린다 — 애니메이션 값은 그대로(쓰러짐 · 무릎 · 앉기 · 맞는 반응 중에는 쉼)
+   ■ 설정 '🏃 몸 기울기'(sg.mtn) · 자동 점검에서는 꺼짐(__mtnTest) */
+const MTN={err:0,n:{apply:0,ppl:0},saved:[],st:new WeakMap(),last:0,frame:0,fid:-1,cam:null};
+/* 서 있거나 걷거나 뛰는 자세에서만 — 앉기 · 눕기 · 무릎 · 쓰러짐 · 손 든 자세는 건드리지 않는다 */
+const MTN_OK={idle:1,walk:1,run:1,walkFast:1,aim:1,limp:1,angry:1,look:1,low:1,nervous:1,talk:1,listen:1,check:1};
+function mtnErr(e){MTN.err++;try{if(MTN.err<4)console.warn('mtn',e)}catch(x){}}
+function mtnOn(){try{if(navigator.webdriver&&!window.__mtnTest)return false;return store.get('sg.mtn',true)!==false}catch(e){return false}}
+const _mtn=[new T.Vector3(),new T.Vector3(),new T.Vector3(0,1,0),new T.Quaternion(),new T.Quaternion(),new T.Quaternion(),new T.Vector3()];
+function mtnRot(bone,axis,ang){if(!bone||!bone.parent||Math.abs(ang)<1e-4)return;const Pq=bone.parent.getWorldQuaternion(_mtn[3]);const R=_mtn[4].setFromAxisAngle(axis,ang);const inv=_mtn[5].copy(Pq).invert();bone.quaternion.premultiply(Pq).premultiply(R).premultiply(inv)}
+/* 한 프레임에 한 번: 사람마다 속도 · 가속 · 돌기를 재어 부드럽게 */
+function mtnMeasure(now){const dt=Math.min(.1,Math.max(.001,(now-MTN.last)/1000));MTN.last=now;if(typeof RBX==='undefined'||!RBX.live)return;const cam=typeof SV3!=='undefined'&&SV3.cam;const cp=cam?cam.getWorldPosition(_mtn[6]):null;let n=0;
+  for(const h of RBX.live){try{if(!h||!h.root||!h.b)continue;let S=MTN.st.get(h);const P=h.root.position;const ry=h.root.rotation.y;if(!S){S={x:P.x,z:P.z,ry,vf:0,af:0,w:0,lean:0,twist:0,bank:0,on:0};MTN.st.set(h,S);continue}
+    const vx=(P.x-S.x)/dt,vz=(P.z-S.z)/dt;S.x=P.x;S.z=P.z;let dr=ry-S.ry;dr=Math.atan2(Math.sin(dr),Math.cos(dr));S.ry=ry;
+    /* 순간 이동(장면 바꿈 · 자리 옮기기)은 버린다 */if(Math.hypot(vx,vz)>14||Math.abs(dr)>1.2){S.vf=0;S.af=0;S.w=0;continue}
+    const fx=Math.sin(ry),fz=Math.cos(ry);const vf=vx*fx+vz*fz;const af=(vf-S.vf)/dt;S.vf+=(vf-S.vf)*Math.min(1,dt*10);S.af+=(af-S.af)*Math.min(1,dt*6);S.w+=(dr/dt-S.w)*Math.min(1,dt*8);
+    const skip=h.dead||!MTN_OK[h.pose]||!h.root.visible||!h.root.parent||(cp&&Math.hypot(P.x-cp.x,P.z-cp.z)>32);S.on=skip?0:1;
+    const sp=Math.abs(S.vf);const tl=skip?0:Math.max(-.16,Math.min(.2,S.af*.03+(sp>3?.05:0)));const tt=skip?0:Math.max(-.3,Math.min(.3,S.w*.09));const tb=skip?0:Math.max(-.14,Math.min(.14,-S.w*sp*.018));
+    const k=Math.min(1,dt*7);S.lean+=(tl-S.lean)*k;S.twist+=(tt-S.twist)*k;S.bank+=(tb-S.bank)*k;if(S.on)n++}catch(e){mtnErr(e)}}MTN.n.ppl=n}
+function mtnApply(){const now=MTN.clock?MTN.clock():performance.now();if(now-MTN.last>6)mtnMeasure(now);MTN.saved.length=0;if(typeof RBX==='undefined'||!RBX.live)return;const up=_mtn[2];
+  for(const h of RBX.live){try{const S=MTN.st.get(h);if(!S||!S.on)continue;if(Math.abs(S.lean)<.006&&Math.abs(S.twist)<.006&&Math.abs(S.bank)<.006)continue;const B=h.b;const sp=B.spine||B.chest;if(!sp)continue;
+    const bones=[B.spine,B.chest,B.head].filter(Boolean);for(const b of bones)MTN.saved.push([b,b.quaternion.clone()]);h.root.updateMatrixWorld(true);
+    const ry=h.root.rotation.y;const fwd=_mtn[0].set(Math.sin(ry),0,Math.cos(ry));const side=_mtn[1].crossVectors(up,fwd).normalize();
+    /* 앞뒤 기울기: 허리 60% · 가슴 40% */mtnRot(sp,side,S.lean*.6);if(B.chest&&B.chest!==sp){B.chest.updateMatrixWorld(true);mtnRot(B.chest,side,S.lean*.4)}
+    /* 돌기: 가슴이 먼저 · 머리는 더 */const ch=B.chest||sp;ch.updateMatrixWorld(true);mtnRot(ch,up,S.twist*.7);if(B.head){B.head.updateMatrixWorld(true);mtnRot(B.head,up,S.twist*.5)}
+    /* 안쪽으로 눕기 */sp.updateMatrixWorld(true);mtnRot(sp,fwd,S.bank);MTN.n.apply++}catch(e){mtnErr(e)}}}
+function mtnRestore(){for(let i=MTN.saved.length-1;i>=0;i--){const [b,q]=MTN.saved[i];b.quaternion.copy(q)}MTN.saved.length=0}
+function mtnHook(){const r=typeof R3!=='undefined'&&R3.r;if(!r||r.__mtnRender)return;r.__mtnRender=1;const b=r.render;r.render=function(){let on=false;try{if(mtnOn()){mtnApply();on=MTN.saved.length>0}}catch(e){mtnErr(e)}try{return b.apply(this,arguments)}finally{if(on)try{mtnRestore()}catch(e){mtnErr(e)}}}}
+setInterval(()=>{try{if(mtnOn())mtnHook()}catch(e){mtnErr(e)}},1000);
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="mtn"')<0){const add=s4Seg('mtn','🏃 몸 기울기','출발 · 멈춤에 몸이 기울고 방향을 틀 때 상체가 먼저 돈다(v21.23)',[[1,'켬'],[0,'끔']],store.get('sg.mtn',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){mtnErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='mtn')return;try{const on=String(b.dataset.v)==='1';store.set('sg.mtn',on);try{toast(on?'🏃 몸 기울기 — 켬':'🏃 몸 기울기 — 끔')}catch(x){}}catch(x){mtnErr(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏃 몸 기울기(v21.23)','사람들이 뛰기 시작하면 앞으로, 멈추면 뒤로 살짝 기울고, 방향을 틀 때는 가슴과 머리가 먼저 돈다. 뛰면서 돌면 안쪽으로 조금 눕는다. 설정 "🏃 몸 기울기"로 끈다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
