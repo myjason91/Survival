@@ -14103,8 +14103,8 @@ function tjPins(){try{const L=store.get('sg.pins',[]);return Array.isArray(L)?L.
 function tjLabelDraw(x,toS,scale,clip){const D=TJ_DATA;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
   const PO=D.POI;const L=D.LBL.concat([['상가 지하 대피소',PO.shelterB.door[0],PO.shelterB.door[1]-7,1,'poi'],['체육관 대피소',PO.gym[0],PO.gym[1]-7,1,'poi'],['지하보도(탕정역 방면)',PO.subway.p[0],PO.subway.p[1]-8,1,'poi'],['검문소',PO.check.p[0],PO.check.p[1]-6,1,'poi']],tjPins().map(p=>[p.n,p.x,p.z,2,'pin']));
   /* v21.26(C30-17): 이름표가 부딪히면 덜 중요한 쪽을 그리지 않는다(내 표식 > 집 > 대피소 · 시설 > 역 · 지명 > 물 > 길) */const PRI={pin:0,home:1,poi:2,water:4,road:5};L.sort((a,b)=>(PRI[a[4]]==null?3:PRI[a[4]])-(PRI[b[4]]==null?3:PRI[b[4]]));const placed=(TJ._lblSeed||[]).slice();const hit=(r)=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
-  for(const [nm,lx,lz,sz,k] of L){const [sx,sy]=toS(lx,lz);if(clip&&(sx<-60||sy<-20||sx>clip+60||sy>clip+20))continue;const fs=Math.round((sz===2?13:11)*scale);x.font=`${k==='pin'||k==='home'?800:700} ${fs}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
-    {const tw=x.measureText(nm).width;const cy=k==='pin'?sy-11*scale:sy;const R=[sx-tw/2-2,cy-fs*.62,sx+tw/2+2,cy+fs*.62];if(k!=='pin'&&hit(R))continue;placed.push(R)}
+  for(const [nm,lx,lz,sz,k] of L){let [sx,sy]=toS(lx,lz);if(clip&&(sx<-60||sy<-20||sx>clip+60||sy>clip+20))continue;const fs=Math.round((sz===2?13:11)*scale);x.font=`${k==='pin'||k==='home'?800:700} ${fs}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+    {const tw=x.measureText(nm).width;const cy=k==='pin'?sy-11*scale:sy;let R=[sx-tw/2-2,cy-fs*.62,sx+tw/2+2,cy+fs*.62];if(k!=='pin'&&hit(R)){/* v21.27(C40-12): 게임 장소(대피소 · 검문소 · 집)는 위아래로 비켜 다시 놓아 본다 */let ok=false;if(k==='poi'||k==='home'){for(const d of [-1.25,1.25,-2.4,2.4]){const dy=d*fs;const R2=[R[0],R[1]+dy,R[2],R[3]+dy];if(!hit(R2)){R=R2;sy+=dy;ok=true;break}}}if(!ok)continue}placed.push(R)}
     if(k==='pin'){x.fillStyle='#ff5a8a';x.beginPath();x.arc(sx,sy,4*scale,0,7);x.fill();x.strokeStyle='rgba(10,12,16,.9)';x.lineWidth=3*scale;x.strokeText(nm,sx,sy-11*scale);x.fillStyle='#ffd0de';x.fillText(nm,sx,sy-11*scale);continue}
     x.strokeStyle='rgba(10,12,16,.85)';x.lineWidth=3.2*scale;x.strokeText(nm,sx,sy);x.fillStyle=k==='road'?'#e8d6a8':k==='home'?'#9cc4ff':k==='water'?'#8fc8ee':k==='poi'?'#a8f0c8':'#eef1f4';x.fillText(nm,sx,sy)}}
 function tjMarkers(x,toS,scale){const p=FP3.pos;const BK=TJ.goal||(OUT.on?OUT.back:null);if(BK){const [bx,by]=toS(BK.bx,BK.bz);x.fillStyle='#2ccf7c';x.strokeStyle='#0a0c10';x.lineWidth=2*scale;x.beginPath();x.arc(bx,by,5.5*scale,0,7);x.fill();x.stroke()}
@@ -15063,7 +15063,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.26';
+const APP_VER='21.27';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -25813,7 +25813,9 @@ function wxSet(k,instant){if(!WX_K[k])return;if(instant){WX.k=k;WX.next=null;WX.
 /* ---------- 비·눈 ---------- */
 function wxRainMk(n){const g=new T.BufferGeometry();const pos=new Float32Array(n*6);g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.LineBasicMaterial({color:'#e4eaf1',transparent:true,opacity:.7,depthWrite:false,fog:true});const L=new T.LineSegments(g,m);L.frustumCulled=false;L.userData.wx=1;
   const P=new Float32Array(n*3);for(let i=0;i<n;i++){P[i*3]=(Math.random()-.5)*32;P[i*3+1]=Math.random()*15;P[i*3+2]=(Math.random()-.5)*32}return{L,g,pos,P,n}}
-function wxSnowMk(n){const g=new T.BufferGeometry();const pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*30;pos[i*3+1]=Math.random()*14;pos[i*3+2]=(Math.random()-.5)*30}g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:'#f4f7fa',size:.21,transparent:true,opacity:.9,depthWrite:false,fog:true});const S=new T.Points(g,m);S.frustumCulled=false;S.userData.wx=1;S.userData.keepPts=1;return{S,g,pos,n,ph:new Float32Array(n).map(()=>Math.random()*6.28)}}
+/* v21.27(C40-14): 눈송이가 네모로 보이던 것 — 둥근 점 그림 */
+function wxDot(){if(wxDot.t)return wxDot.t;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(16,16,15,0,7);x.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;wxDot.t=t;return t}
+function wxSnowMk(n){const g=new T.BufferGeometry();const pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*30;pos[i*3+1]=Math.random()*14;pos[i*3+2]=(Math.random()-.5)*30}g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:'#f4f7fa',size:.21,transparent:true,opacity:.9,depthWrite:false,fog:true,map:wxDot(),alphaTest:.02});const S=new T.Points(g,m);S.frustumCulled=false;S.userData.wx=1;S.userData.keepPts=1;return{S,g,pos,n,ph:new Float32Array(n).map(()=>Math.random()*6.28)}}
 function wxPrecip(dt){const sc=OUT.scene;if(!sc)return;const q=SV3.qt||'high';const nR=q==='low'?400:q==='mid'?800:1400;const rk=WX.k==='rain'||WX.k==='storm'?WX.i*(WX.next&&!(WX.next==='rain'||WX.next==='storm')?1-WX.tT:1):(WX.next==='rain'||WX.next==='storm')?WX.tT:0;const sk=WX.k==='snow'?WX.i*(WX.next?1-WX.tT:1):WX.next==='snow'?WX.tT:0;
   const c=SV3.cam.position;const inn=(typeof APT!=='undefined'&&APT.on)||(typeof SHOP!=='undefined'&&SHOP.on);
   if(rk>.02&&!inn){if(!WX.rain||WX.rain.L.parent!==sc){WX.rain=wxRainMk(nR);sc.add(WX.rain.L)}const R=WX.rain;R.L.visible=true;const storm=WX.k==='storm'||WX.next==='storm';const v=storm?22:17,wx=storm?4.5:1.6,wz=storm?1.5:.6,len=storm?1:.8;const act=Math.floor(R.n*Math.min(1,rk*(storm?1:.75)));R.L.material.opacity=.7*Math.min(1,rk*1.3);
@@ -53602,7 +53604,7 @@ function pflFpCam(dt){const cam=SV3.cam;if(!cam)return;const me=OUT.me;const P=F
 (function(){const b=window.ffCam;if(typeof b!=='function')return;window.ffCam=function(dt){try{if(pflFpOk()){pflFpCam(dt);return}}catch(e){pflErr(e)}const r=b.apply(this,arguments);try{if(pflOn()&&pflFight())pflCamClear()}catch(e){pflErr(e)}return r}})();
 /* v21.26(C30-26): 달려온 지원 인력이 카메라를 통과해 화면 절반을 파란 덩어리로 덮던 것 — 카메라 0.8m 안의 사람(상대 · 구경꾼)은 그동안만 숨긴다 */
 function pflCamClear(){const c=SV3.cam&&SV3.cam.position;if(!c)return;const H=PFL.camHid||(PFL.camHid=new Set());const L=[];for(const e of FF.en)if(e&&e.h)L.push(e.h);try{for(const n of PRZW.npc)if(n&&n.h)L.push(n.h)}catch(e){}
-  for(const h of L){if(!h.root)continue;const q=h.root.position;const d=Math.hypot(q.x-c.x,q.z-c.z);if(d<.8&&c.y<2.4){if(h.root.visible){h.root.visible=false;H.add(h);PFL.n.camHide=(PFL.n.camHide|0)+1}}else if(H.has(h)){h.root.visible=true;H.delete(h)}}}
+  const EN=new Set();for(const e of FF.en)if(e&&e.h)EN.add(e.h);for(const h of L){if(!h.root)continue;const q=h.root.position;const d=Math.hypot(q.x-c.x,q.z-c.z);/* v21.27(C30-25 재검): 상대는 0.8m · 구경꾼은 1.4m 안이면 숨김 */if(d<(EN.has(h)?.8:1.4)&&c.y<2.4){if(h.root.visible){h.root.visible=false;H.add(h);PFL.n.camHide=(PFL.n.camHide|0)+1}}else if(H.has(h)){h.root.visible=true;H.delete(h)}}}
 function pflCamClearOff(){try{for(const h of PFL.camHid||[])if(h&&h.root)h.root.visible=true;if(PFL.camHid)PFL.camHid.clear()}catch(e){}}
 (function(){const b=window.ffLand;if(typeof b!=='function')return;window.ffLand=function(){const h0=typeof FF!=='undefined'?FF.hits:0;const r=b.apply(this,arguments);try{if(pflFpOk()&&FF.hits>h0)PFL.shT=.14}catch(e){}return r}})();
 function pflRHook(){try{const R=R3&&R3.r;if(!R||R.__pfl)return;const o=R.render;R.render=function(s,c){let h=null,k=null;try{if(pflFpOk()){h=OUT.me.b.head;k=h.scale.x;h.scale.setScalar(.001)}}catch(e){}try{return o.apply(this,arguments)}finally{if(h)h.scale.setScalar(k||1)}};R.__pfl=1}catch(e){pflErr(e)}}
@@ -53778,22 +53780,24 @@ function c30PplOff(){try{for(const o of C30.pHid||[])o.visible=true;if(C30.pHid)
     let r;try{r=b.apply(this,arguments)}finally{C30.bigDef=0;if(x){x.fillText=of;x.strokeText=os}}
     try{const A=C30.bigArgs;C30.bigArgs=null;if(A){const S=tjBigSize();const pr=Math.min(2,window.devicePixelRatio||1);A[0].save();A[0].setTransform(pr,0,0,pr,0,0);const seed=R.slice();
         if(S){const cv=S.cv,crc=cv.getBoundingClientRect();const box=(el)=>{if(!el)return;const q=el.getBoundingClientRect();if(q.width>0)seed.push([q.left-crc.left-4,q.top-crc.top-4,q.right-crc.left+4,q.bottom-crc.top+4])};if(!SV3.rot){box(document.querySelector('#tjBig .tjb-tools'));box(document.querySelector('#tjBig .tjb-leg'))}
-          const [mx,my]=A[1](FP3.pos.x,FP3.pos.z);seed.push([mx-16,my-16,mx+16,my+16])}
-        TJ._lblSeed=seed;try{bl.apply(null,A)}finally{TJ._lblSeed=null;A[0].restore()}C30.n.big=(C30.n.big|0)+1}}catch(e){c30Err(e)}return r}})();
+          const [mx,my]=A[1](FP3.pos.x,FP3.pos.z);seed.push([mx-11,my-11,mx+11,my+11])}
+        TJ._lblSeed=seed;C30.bigSeed=seed;try{bl.apply(null,A)}finally{TJ._lblSeed=null;A[0].restore()}C30.n.big=(C30.n.big|0)+1}}catch(e){c30Err(e)}return r}})();
 /* 범례: 처음엔 '범례' 한 칩으로 접혀 있고, 누르면 펼친다 */
-(function(){const b=window.tjBigOpen;if(typeof b!=='function')return;window.tjBigOpen=function(){const r=b.apply(this,arguments);try{if(c30On()){const lg=document.querySelector('#tjBig .tjb-leg');if(lg&&!lg.__c30){lg.__c30=1;if(!C30.legOpen)lg.classList.add('c30-min');lg.setAttribute('role','button');lg.addEventListener('click',ev=>{ev.stopPropagation();lg.classList.toggle('c30-min');C30.legOpen=!lg.classList.contains('c30-min');try{tjBigDraw()}catch(e){}})}}}catch(e){c30Err(e)}return r}})();
+(function(){const b=window.tjBigOpen;if(typeof b!=='function')return;window.tjBigOpen=function(){const r=b.apply(this,arguments);try{if(c30On()){const lg=document.querySelector('#tjBig .tjb-leg');if(lg&&!lg.__c30){lg.__c30=1;if(!C30.legOpen){lg.classList.add('c30-min');try{tjBigDraw()}catch(e){}}lg.setAttribute('role','button');lg.addEventListener('click',ev=>{ev.stopPropagation();lg.classList.toggle('c30-min');C30.legOpen=!lg.classList.contains('c30-min');try{tjBigDraw()}catch(e){}})}}}catch(e){c30Err(e)}return r}})();
 /* ---------- 밤 손전등: 1인칭이면 내 몸(OUT.me)이 숨어 있어 그 아래 단 손전등도 꺼져 있었다 → 카메라에 단다 (C30-31) ---------- */
-function c30Torch(){try{if(typeof OUT==='undefined'||!OUT.on||!OUT.torch||!SV3.cam||!OUT.scene)return;const tl=OUT.torch;const cam=SV3.cam;const meVis=!!(OUT.me&&OUT.me.root&&OUT.me.root.visible);if(meVis||tl.parent===cam)return;if(!cam.parent)OUT.scene.add(cam);
-  cam.add(tl);tl.position.set(.18,-.28,.05);tl.intensity*=.42;tl.angle=Math.min(tl.angle,.62);tl.penumbra=.85;if(tl.target){cam.add(tl.target);tl.target.position.set(0,-1.0,-9)}const fl=(OUT.me&&OUT.me.root)?OUT.me.root.children.find(o=>o.isPointLight):null;if(fl){cam.add(fl);fl.position.set(0,.4,.6)}C30.n.torch=(C30.n.torch|0)+1}catch(e){c30Err(e)}}
+function c30Torch(){try{if(typeof OUT==='undefined'||!OUT.on||!OUT.torch||!SV3.cam||!OUT.scene)return;const tl=OUT.torch;const cam=SV3.cam;const meVis=!!(OUT.me&&OUT.me.root&&OUT.me.root.visible);
+  /* v21.27(C40-07): 1인칭에선 카메라에 · 3인칭으로 돌아가면 몸으로 되돌림 · 하얗게 타지 않게 세기 3~4 · 감쇠 1 · 24m · 가장자리 0.6 */const ud=tl.userData;if(!ud.c30o){ud.c30o={par:tl.parent,pos:tl.position.clone(),int:tl.intensity,ang:tl.angle,pen:tl.penumbra,dist:tl.distance,dec:tl.decay,tpar:tl.target&&tl.target.parent,tpos:tl.target&&tl.target.position.clone(),fl:(OUT.me&&OUT.me.root)?OUT.me.root.children.find(o=>o.isPointLight):null}}const o=ud.c30o;if(o.fl&&!o.flPos)o.flPos=o.fl.position.clone();
+  if(!meVis&&tl.parent!==cam){if(!cam.parent)OUT.scene.add(cam);cam.add(tl);tl.position.set(.18,-.3,.05);tl.intensity=Math.min(4,o.int*.065);tl.decay=1;tl.angle=Math.min(o.ang,.6);tl.penumbra=.6;tl.distance=24;if(tl.target){cam.add(tl.target);tl.target.position.set(0,-.8,-10)}if(o.fl){cam.add(o.fl);o.fl.position.set(0,.4,.6)}C30.n.torch=(C30.n.torch|0)+1}
+  else if(meVis&&tl.parent===cam&&o.par){o.par.add(tl);tl.position.copy(o.pos);tl.intensity=o.int;tl.decay=o.dec;tl.angle=o.ang;tl.penumbra=o.pen;tl.distance=o.dist;if(tl.target&&o.tpar){o.tpar.add(tl.target);tl.target.position.copy(o.tpos)}if(o.fl&&o.par){o.par.add(o.fl);o.fl.position.copy(o.flPos)}}}catch(e){c30Err(e)}}
 /* ---------- 지난 싸움 기록 쪽지: 운전 · 탈것 · 다른 장면에서는 안 띄움 ---------- */
 (function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h){try{if(c30On()&&typeof h==='string'&&/격투 기록|최고 콤보/.test(h)){const busy=(typeof OUT!=='undefined'&&(OUT.drv||OUT.ride))||UI.screen!=='outside'||(typeof IS!=='undefined'&&IS.on);if(busy){C30.n.note++;return}}}catch(e){}return b.apply(this,arguments)}})();
 /* ---------- 내전 · 교전 · 추격 판: 오른쪽 위 한 열 ---------- */
 function c30Stack(){const ids=['njBar','isHud','olHud'];let y=84;let any=0;const isOn=(()=>{try{return typeof IS!=='undefined'&&IS.on}catch(e){return false}})();for(const id of ids){const el=document.getElementById(id);if(!el)continue;const cs=getComputedStyle(el);if(el.hidden||cs.display==='none'||cs.visibility==='hidden'){continue}
     if(id==='njBar')el.classList.toggle('c30-slim',isOn);el.style.setProperty('top',y+'px','important');el.style.setProperty('right','10px','important');el.style.setProperty('left','auto','important');el.style.setProperty('bottom','auto','important');const h=el.getBoundingClientRect().height||32;y+=Math.round(h)+4;any++}if(any>1)C30.n.stack++}
 /* ---------- 권역 세계관 카드 · 대가 카드가 떠 있는 동안: 움직이지 않음 ---------- */
-function c30Lock(){const card=document.getElementById('hzLore');const want=!!card&&UI.screen==='outside';if(want&&!C30.lockBy){if(!FP3.lock){FP3.lock=true;C30.lockBy=true;FP3.mv.x=FP3.mv.y=0;C30.n.lock++}}else if(!want&&C30.lockBy){C30.lockBy=false;FP3.lock=false}}
+function c30Lock(){const card=document.getElementById('hzLore');const want=!!card&&(UI.screen==='outside'||UI.screen==='anx');if(want&&!C30.lockBy){if(!FP3.lock){FP3.lock=true;C30.lockBy=true;FP3.mv.x=FP3.mv.y=0;C30.n.lock++}}else if(!want&&C30.lockBy){C30.lockBy=false;FP3.lock=false}}
 /* ---------- 저격 중: 설명 쪽지를 조준경 가림 위 · 오른쪽 위로(86 dock이 아래 가운데로 붙이므로 그 뒤에 덮어쓴다) ---------- */
-function c30Snipe(){const n=document.getElementById('oNote');if(!n)return;const on=typeof NJK!=='undefined'&&!!NJK.s;if(on){const st=n.style;st.setProperty('top','52px','important');st.setProperty('bottom','auto','important');st.setProperty('left','auto','important');st.setProperty('right','10px','important');st.setProperty('max-width','min(300px,38vw)','important');st.setProperty('transform','none','important');st.setProperty('translate','none','important');st.setProperty('z-index','31','important');n.classList.add('c30-sn')}else if(n.classList.contains('c30-sn')){n.classList.remove('c30-sn');for(const k of ['top','bottom','left','right','max-width','transform','translate','z-index'])n.style.removeProperty(k)}}
+function c30Snipe(){const n=document.getElementById('oNote');if(!n)return;const on=typeof NJK!=='undefined'&&!!NJK.s;if(on){const st=n.style;st.setProperty('top','52px','important');st.setProperty('bottom','auto','important');st.setProperty('left','auto','important');st.setProperty('right','10px','important');st.setProperty('max-width','min(232px,30vw)','important');st.setProperty('transform','none','important');st.setProperty('translate','none','important');st.setProperty('z-index','31','important');n.classList.add('c30-sn')}else if(n.classList.contains('c30-sn')){n.classList.remove('c30-sn');for(const k of ['top','bottom','left','right','max-width','transform','translate','z-index'])n.style.removeProperty(k)}}
 (function(){const b=window.dockStep;if(typeof b!=='function')return;window.dockStep=function(){const r=b.apply(this,arguments);try{if(c30On()){if(UI.screen==='outside'){c30Stack();c30Snipe()}}}catch(e){c30Err(e)}return r}})();
 /* ---------- 0.2초마다 ---------- */
 function c30Tick(){if(!c30On())return;const s=UI.screen;const el=SV3&&SV3.el;
@@ -53813,10 +53817,15 @@ const C30_FAV=['fs','bright','sirenV','aud','pace','hudSlim'];
   const keyOf=sg=>{const x=sg.querySelector('[data-k]');return x?x.dataset.k:''};let cur=null,curBox=null,firstSec=null;const groups=[];
   for(const el of kids){if(el.classList&&el.classList.contains('s4-sec')){const name=el.textContent.trim();const det=document.createElement('details');det.className='c30-grp';det.dataset.g=name;if(C30.open&&C30.open[name]||C30.q)det.open=true;det.innerHTML=`<summary>${el.innerHTML}<span class="c30-n"></span></summary>`;curBox=document.createElement('div');curBox.className='c30-grpbox';det.appendChild(curBox);root.insertBefore(det,el);el.remove();cur=det;groups.push(det);if(!firstSec)firstSec=det;continue}
     if(!cur)continue;if(el.classList&&el.classList.contains('seg')&&C30_FAV.includes(keyOf(el))){fav.appendChild(el);continue}curBox.appendChild(el)}
+  /* v21.27(C40-10): 한 묶음에 30개가 넘으면 주제별로 나눈다(시점 · 소리 · 교전 · 운전 · 드론 · 교도소 · 밖 · 기타) */
+  const CAT=[['🔒 교도소',/교도소|수감|간수|폭동|탈옥|감방/],['🛰 드론',/드론/],['🚗 운전 · 탈것',/운전|자동차|택시|오토바이|자전거|킥보드|탈것|버스|열차|주행/],['⚔ 교전 · 싸움',/교전|총|저격|싸움|격투|주먹|조준|사격|반격|전투|근접|무기/],['🔊 소리',/소리|사이렌|음성|라디오|방송|진동|음악/],['🎥 화면 · 시점',/시점|카메라|화면|1인칭|3인칭|어깨|글자|단추|표시|안내|밝기/],['🗺 밖 · 지도 · 이야기',/지도|권역|내전|밖|길|이야기|도시|마을|장면|세력|무리/]];
+  for(const g of groups.slice()){const segs=[...g.querySelectorAll('.c30-grpbox>.seg')];if(segs.length<=30)continue;const base=g.dataset.g;const buckets=new Map();for(const sg of segs){const t=sg.textContent||'';let k='🧩 기타';for(const [nm,re] of CAT)if(re.test(t)){k=nm;break}if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(sg)}
+    const order=CAT.map(c=>c[0]).concat(['🧩 기타']);let ref=g.nextSibling;const par=g.parentNode;for(const k of order){const L=buckets.get(k);if(!L)continue;for(let ci=0;ci<L.length;ci+=30){const part=L.slice(ci,ci+30);const nm=k+(L.length>30?' '+(ci/30+1):'');const det=document.createElement('details');det.className='c30-grp';det.dataset.g=nm;if(C30.open&&C30.open[nm]||C30.q)det.open=true;det.innerHTML=`<summary>${nm}<span class="c30-n"></span></summary>`;const box=document.createElement('div');box.className='c30-grpbox';part.forEach(x=>box.appendChild(x));det.appendChild(box);par.insertBefore(det,ref);groups.push(det)}}
+    const rest=g.querySelectorAll('.c30-grpbox>*');if(!rest.length){g.remove();groups.splice(groups.indexOf(g),1)}}
   for(const g of groups){const n=g.querySelectorAll('.seg').length;const c=g.querySelector('.c30-n');if(c)c.textContent=n?` ${n}개`:''}
-  if(firstSec&&fav.querySelectorAll('.seg').length)root.insertBefore(fav,firstSec);
+  if(firstSec&&firstSec.parentNode!==root)firstSec=root.querySelector('.c30-grp');if(firstSec&&fav.querySelectorAll('.seg').length)root.insertBefore(fav,firstSec);
   const head=tp.querySelector('.ov-head');const q=document.createElement('div');q.className='c30-q';q.innerHTML=`<input id="c30q" type="search" placeholder="🔍 설정 찾기 — 예: 소리, 교도소, 시점" value="${String(C30.q).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}">`;if(head&&head.parentNode)head.parentNode.insertBefore(q,head.nextSibling);else tp.insertBefore(q,tp.firstChild);
-  return tp.innerHTML}catch(e){c30Err(e);return h}}})();
+  /* v21.27(C40-10): 설명 끝의 판 번호(v20.97 등)는 지운다 */return tp.innerHTML.replace(/\s*\((?:v|V)\d+\.\d+[^)]*\)/g,'').replace(/\s*—\s*v\d+\.\d+(?:\.\d+)?/g,'').replace(/\bv\d+\.\d+(?:\.\d+)?\s?(?=모습|방식|화면|배치|판|때)/g,'예전 ').replace(/\bv\d+\.\d+(?:\.\d+)?/g,'예전')}catch(e){c30Err(e);return h}}})();
 function c30Filter(){const q=String(C30.q||'').trim();const o=document.getElementById('set84');if(!o)return;const segs=o.querySelectorAll('.seg');let n=0;segs.forEach(sg=>{const t=(sg.textContent||'');const hit=!q||t.indexOf(q)>=0;sg.style.display=hit?'':'none';if(hit)n++});o.querySelectorAll('.c30-grpbox>.s4-p,.c30-fav>.s4-sec').forEach(x=>{x.style.display=q?'none':''});o.querySelectorAll('.c30-grp').forEach(d=>{if(q)d.open=true;else d.open=!!(C30.open&&C30.open[d.dataset.g])})}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='c30q'){C30.q=e.target.value;c30Filter()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('c30-grp')&&!C30.q){C30.open=C30.open||{};C30.open[d.dataset.g]=d.open}},true);
@@ -53827,6 +53836,7 @@ body[data-screen="alert"] .sv3-panel .phone{max-width:none;margin:0 0 6px}
 body[data-screen="alert"] .sv3-panel .ph-time{font-size:28px;line-height:1.1}
 body[data-screen="alert"] .sv3-panel .ph-date{margin:2px 0 4px;font-size:12px}
 body[data-screen="alert"] .sv3-panel .cbs{display:none!important}
+@media (max-height:480px){body[data-screen="alert"] .sv3-panel .phone{display:none!important}body[data-screen="alert"] .sv3-panel>.sheet{display:flex;flex-direction:column;gap:6px;margin-top:8px}body[data-screen="alert"] .sv3-panel>.sheet>*{margin-top:0!important;margin-bottom:0!important}body[data-screen="alert"] .sv3-panel>.sheet>.hint{order:9}body[data-screen="alert"] .sv3-panel .choices{gap:5px!important}body[data-screen="alert"] .sv3-panel .choice{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important}}
 body[data-screen="alert"] .sv3-panel .phone{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
 body[data-screen="alert"] #bcast{left:10px!important;right:auto!important;transform:none!important;max-width:min(430px,52vw)!important;translate:none!important}
 /* 짐 요약 · 카드 띠 (C30-05 · 06) */
@@ -53892,6 +53902,168 @@ body:has(#hzLore) #oNote,body:has(#hzLore) .sv3-hint,body:has(#hzLore) #oActs,bo
 /* 내전판 한 줄 (C30-23) */
 #njBar.c30-slim{max-height:30px;overflow:hidden;padding-top:3px!important;padding-bottom:3px!important}
 /* 저격 설명 쪽지 (C30-24) */
+`;document.head.appendChild(st)}catch(e){}
+
+/* ===========================================================================
+   v21.27 (C40) — 40년 차 평론가 재검 조치
+   핵심: 덮개끼리 순서 규칙 하나 — 결정 카드 · 지도 · 설정 · 이야기 카드가 떠 있으면 방송 · 알림 · 안내는 비켜 서거나 기다린다.
+   · C40-01 결말 · 기록 · 처음 화면으로 갈 때 남은 판(이야기 카드 · 교전 보고 · 결정 카드 · 지도 · 방송 · 알림 · 안내)을 모두 닫음
+   · C40-02 방송 띠 → 상단 왼쪽 📻 칩(새 방송 점) · 누르면 두 줄로 4초 · 카드 · 지도 · 설정이 열려 있으면 숨김
+   · C40-04 알림이 선택지 · 행동 칸 위에 뜨면 왼쪽 위로 비킴
+   · C40-05 아지트 행동판 8칸 아이콘 옆으로 → 화면 안 / C30-06 선택지 최소 40px(!important)
+   · C40-06 거리 교전: 화면 밖 적은 가장자리 붉은 화살표 · 밤에는 화면 안 적 머리 위 ▼
+   · C40-08 드론: '지금 할 일' 칩 숨김 · 표적 감지 글은 아래로
+   · C40-09 벽을 뚫고 그리는 3D 표식(교도소 표식 포함)이 단추 밑이면 숨김
+   · C40-13 밖 맨손 싸움: 곁의 팀원은 3.5m 밖 옆으로 비킴 · 아래 설명 줄 숨김(가운데 한 줄만)
+   · C40-15 훈련 설정 칸 낮춤 · C40-16 교도소 1인칭 전환 직후 벽이면 트인 쪽으로 · C40-17 밖 시점 단추 '바꿀 쪽' 글
+   · C40-19 작은 단추 44px / C30-15 효과 칩 줄바꿈 금지 / C30-16 안내 말풍선은 결정 화면에서 숨김 · 4초 · 하나만
+   · C30-20 '격투 기록 · 최고 콤보'는 밖에서 싸움이 끝난 3초 안에만 / C30-22 권역 카드 동안 경보(포효) 미룸
+   · C30-25 교도소 1인칭 싸움 손가락 오므림 / C30-27 교도소 표식은 벽에 가려짐 / C30-28 결과 카드 손해 값 빨강 / C30-30 결말 첫 화면 단추
+   점검: navigator.webdriver면 window.__c40Test=true일 때만
+   =========================================================================== */
+const C40={err:0,n:{reset:0,bc:0,toast:0,ind:0,spr:0,aside:0,fp:0,tip:0,note:0,hzq:0,fist:0,neg:0},ffWas:false,ffEnd:-1e9,brWas:false,hzQ:[],tipT:new WeakMap(),sprH:new Set(),sprL:null,sprT:0,bcT:0};
+function c40On(){try{return !(navigator.webdriver&&!window.__c40Test)}catch(e){return false}}
+function c40Err(e){C40.err++;try{console.warn('[C40]',e)}catch(x){}}
+const _c40v=new T.Vector3();
+function c40Vis(el){if(!el||el.hidden)return false;const r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return false;const cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05}
+function c40Ov(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}
+
+/* ---------- C40-01 화면이 바뀔 때 남은 판 정리 ---------- */
+function c40Reset(){try{const st=document.getElementById('styScene');if(st){st.remove();try{STY.open=false;STY.cur=null;STY.pend=null}catch(e){}}}catch(e){}
+  try{if(typeof rkcRepClose==='function')rkcRepClose()}catch(e){}try{if(typeof rkcCineBtn==='function')rkcCineBtn(false)}catch(e){}
+  try{const o=document.getElementById('orgOv');if(o){o.remove();try{ORG.card=null}catch(e){}try{RW.card=null}catch(e){}try{PRZ.card=null}catch(e){}}}catch(e){}
+  try{if(document.getElementById('hzLore')&&typeof hzLore==='function')hzLore(false)}catch(e){}
+  try{if(document.getElementById('tjBig')&&typeof tjBigClose==='function')tjBigClose()}catch(e){}
+  for(const id of ['bcast','toast']){const e=document.getElementById(id);if(e)e.hidden=true}
+  document.querySelectorAll('.dtl-tip,#tip84').forEach(e=>e.remove());C40.hzQ.length=0;C40.n.reset++}
+(function(){const b=window.setScreen;if(typeof b!=='function')return;window.setScreen=function(s){try{if(c40On()&&/^(end|records|title|setup|family)$/.test(String(s))){c40Reset();C40.lastScr=String(s)}}catch(e){c40Err(e)}return b.apply(this,arguments)}})();
+
+/* ---------- C40-02 방송 띠 → 📻 칩 ---------- */
+function c40Bc(){const el=document.getElementById('bcast');if(!el||el.hidden)return;const s=UI.screen;const chip=c40On()&&!/^(alert|title|setup|family|end|records)$/.test(s);el.classList.toggle('c40-chip',chip);el.classList.remove('c40-open');
+  if(chip){let L=282;try{const h=document.querySelector('.sv3 .hud,#app .hud,.hud');if(h){const r=h.getBoundingClientRect();if(r.width>40&&r.right<420)L=Math.round(r.right)+4}}catch(e){}el.style.setProperty('--c40-l',L+'px');C40.n.bc++}}
+(function(){const b=window.broadcast;if(typeof b!=='function')return;window.broadcast=function(){const r=b.apply(this,arguments);try{c40Bc()}catch(e){c40Err(e)}return r}})();
+document.addEventListener('click',e=>{try{const el=e.target&&e.target.closest&&e.target.closest('#bcast.c40-chip');if(!el||e.target.closest('.bc-acts'))return;e.preventDefault();e.stopPropagation();el.classList.toggle('c40-open');clearTimeout(C40.bcT);if(el.classList.contains('c40-open'))C40.bcT=setTimeout(()=>{el.classList.remove('c40-open')},4000)}catch(x){}},true);
+
+/* ---------- C40-04 알림이 선택지 위면 왼쪽 위로 ---------- */
+function c40Toast(){const t=document.getElementById('toast');if(!t)return;if(t.hidden){t.classList.remove('c40-up');return}const was=t.classList.contains('c40-up');const W=innerWidth,H=innerHeight;const hw=Math.min(W*.46,230);const tr={left:W/2-hw,right:W/2+hw,top:H-18-84,bottom:H-14};let hit=false;
+  for(const c of document.querySelectorAll('.choice,.sv3-deck .act,[data-a="start"],.org-ch,.sct-chs button')){if(!c40Vis(c))continue;if(c40Ov(c.getBoundingClientRect(),tr)){hit=true;break}}
+  t.classList.toggle('c40-up',hit);if(hit&&!was)C40.n.toast++}
+(function(){const b=window.toast;if(typeof b!=='function')return;window.toast=function(msg){try{if(c40On()&&c40NoteBlock(msg))return}catch(e){}const r=b.apply(this,arguments);try{if(c40On())c40Toast()}catch(e){c40Err(e)}return r}})();
+
+/* ---------- C30-20 지난 싸움 기록은 밖에서 싸움이 끝난 3초 안에만 ---------- */
+function c40NoteBlock(h){if(typeof h!=='string'||!/격투 기록|최고 콤보/.test(h))return false;const fresh=performance.now()-C40.ffEnd<3000;const ok=fresh&&UI.screen==='outside'&&!document.getElementById('dfrOv')&&!(typeof OUT!=='undefined'&&(OUT.drv||OUT.ride))&&!(typeof IS!=='undefined'&&IS.on);if(!ok){C40.n.note++;return true}return false}
+(function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h){try{if(c40On()&&c40NoteBlock(h))return}catch(e){}return b.apply(this,arguments)}})();
+
+/* ---------- C30-22 권역 카드가 떠 있는 동안 경보(포효 등)는 미룸 ---------- */
+(function(){const b=window.hzWarn;if(typeof b!=='function')return;window.hzWarn=function(){try{if(c40On()&&document.getElementById('hzLore')){if(C40.hzQ.length<4)C40.hzQ.push([...arguments]);C40.n.hzq++;return}}catch(e){}return b.apply(this,arguments)}})();
+
+/* ---------- C40-06 거리 교전 적 표시 ---------- */
+function c40Ind(){const on=c40On()&&UI.screen==='outside'&&typeof IS!=='undefined'&&IS.on&&SV3.cam&&SV3.el&&!(typeof GUN!=='undefined'&&GUN.ads);let box=document.getElementById('c40Ind');if(!on){if(box)box.remove();return}
+  if(!box||box.parentNode!==SV3.el){if(box)box.remove();box=document.createElement('div');box.id='c40Ind';SV3.el.appendChild(box)}
+  let L=[];try{L=(typeof isLive==='function'?isLive():IS.en)||[]}catch(e){L=IS.en||[]}L=L.filter(a=>a&&a.h&&a.h.root&&a.h.root.visible!==false).slice(0,8);
+  const W=SV3.el.clientWidth||innerWidth,H=SV3.el.clientHeight||innerHeight;const night=typeof OUT!=='undefined'&&/night|dawn|dusk/.test(OUT.tod||'');const cam=SV3.cam;cam.updateMatrixWorld();
+  while(box.children.length<L.length)box.appendChild(document.createElement('i'));
+  [...box.children].forEach((d,i)=>{const a=L[i];if(!a){d.style.display='none';return}_c40v.copy(a.h.root.position);_c40v.y+=1.95;_c40v.project(cam);let x=_c40v.x,y=_c40v.y;const behind=_c40v.z>1;if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
+    const inside=!behind&&Math.abs(x)<=.94&&Math.abs(y)<=.9;
+    if(inside){if(!night){d.style.display='none';return}d.className='c40-in';d.style.transform=`translate(${Math.round((x+1)/2*W)}px,${Math.round((1-y)/2*H)}px)`;d.style.display=''}
+    else{const m=Math.max(Math.abs(x)/.9,Math.abs(y)/.78)||1;const ex=x/m,ey=y/m;const ang=Math.atan2(-y,x);d.className='c40-edge';d.style.transform=`translate(${Math.round((ex+1)/2*W)}px,${Math.round((1-ey)/2*H)}px) rotate(${ang.toFixed(3)}rad)`;d.style.display=''}});C40.n.ind++}
+
+/* ---------- C40-09 · C30-27 벽 뚫는 3D 표식 ---------- */
+function c40SprList(){const now=performance.now();if(C40.sprL&&now-C40.sprT<2000)return C40.sprL;const L=[];const sc=UI.screen==='prz'?(SV3&&SV3.scene):((typeof OUT!=='undefined'&&OUT.scene)||(SV3&&SV3.scene));
+  try{(sc||{traverse(){}}).traverse(o=>{if(o.isSprite&&o.material&&o.scale.x<2.5)L.push(o)})}catch(e){}
+  try{if(typeof PRZW!=='undefined'&&PRZW.mk)for(const m of PRZW.mk)if(m&&m.s&&L.indexOf(m.s)<0)L.push(m.s)}catch(e){}C40.sprL=L;C40.sprT=now;return L}
+function c40Spr(){const cam=SV3&&SV3.cam;if(!c40On()||!cam||!SV3.el||!/^(outside|prz|anx)$/.test(UI.screen)){c40SprOff();return}const W=SV3.el.clientWidth||innerWidth,H=SV3.el.clientHeight||innerHeight;
+  const R=[];for(const b of SV3.el.querySelectorAll('button,.owc-b,.ff-b,.iconbtn,.tj-mini,#pflBook,#pzvTg')){if(!b.offsetParent&&getComputedStyle(b).position!=='fixed')continue;const r=b.getBoundingClientRect();if(r.width<10||r.height<10||r.width>W*.6)continue;R.push(r)}
+  cam.updateMatrixWorld();const keep=new Set();
+  for(const s of c40SprList()){if(!s.parent)continue;const was=C40.sprH.has(s);if(!was&&!s.visible)continue;s.getWorldPosition(_c40v);_c40v.project(cam);if(_c40v.z>1)continue;const px=(_c40v.x+1)/2*W,py=(1-_c40v.y)/2*H;const rad=14;
+    const under=R.some(r=>px+rad>r.left-8&&px-rad<r.right+8&&py+rad>r.top-8&&py-rad<r.bottom+8);if(under){keep.add(s);if(!was){s.visible=false;C40.sprH.add(s);C40.n.spr++}}}
+  for(const s of [...C40.sprH])if(!keep.has(s)){s.visible=true;C40.sprH.delete(s)}}
+function c40SprOff(){for(const s of C40.sprH)s.visible=true;C40.sprH.clear()}
+(function(){const b=window.pflMarks;if(typeof b!=='function')return;window.pflMarks=function(){const r=b.apply(this,arguments);try{if(c40On()&&typeof PRZW!=='undefined')for(const m of PRZW.mk||[]){const sp=m&&m.s;if(sp&&sp.material&&!sp.userData.c40d){sp.material.depthTest=true;sp.material.depthWrite=false;sp.material.needsUpdate=true;sp.userData.c40d=1}}}catch(e){c40Err(e)}return r}})();
+
+/* ---------- C40-13 밖 맨손 싸움: 곁의 팀원 비키기 ---------- */
+function c40Aside(){try{if(typeof TEAM==='undefined'||!TEAM.list||typeof FF==='undefined')return;const P=FP3.pos;let ex=0,ez=-1;const e0=(FF.en||[]).find(e=>e&&e.h);if(e0){const q=e0.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z)||1;ex=(q.x-P.x)/d;ez=(q.z-P.z)/d}
+  const sides=[[-ez,ex],[ez,-ex]];let k=0;for(const a of TEAM.list){const h=a&&a.h;if(!h||!h.root)continue;const q=h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)>=3.4)continue;for(const r of [3.8,4.4,5.2]){const sd=sides[k%2];const x=P.x+sd[0]*r-ex*.8,z=P.z+sd[1]*r-ez*.8;if(!FP3.blocked(x,z,.3)){q.x=x;q.z=z;h.root.rotation.y=Math.atan2(P.x-x,P.z-z);C40.n.aside++;break}}k++}}catch(e){c40Err(e)}}
+
+/* ---------- C40-16 교도소 1인칭으로 바꿨는데 코앞이 벽 ---------- */
+function c40FpFace(){try{const P=FP3.pos;const free=(x,z)=>!FP3.blocked(x,z,.15)&&(typeof pflLos!=='function'||pflLos(P.x,P.z,x,z));const fw=a=>[-Math.sin(a),-Math.cos(a)];const [fx,fz]=fw(FP3.yaw);if(free(P.x+fx*.9,P.z+fz*.9)&&free(P.x+fx*1.6,P.z+fz*1.6))return;
+  let best=null,bd=0;for(let i=0;i<16;i++){const a=FP3.yaw+i*Math.PI/8;const [x,z]=fw(a);let d=0;for(const r of [.6,1.2,1.8,2.6,3.6,4.8]){if(free(P.x+x*r,P.z+z*r))d=r;else break}if(d>bd){bd=d;best=a}}if(best!=null&&bd>=1.2){FP3.yaw=Math.atan2(Math.sin(best),Math.cos(best));C40.n.fp++}}catch(e){c40Err(e)}}
+(function(){const b=window.pzvToggle;if(typeof b!=='function')return;window.pzvToggle=function(){const r=b.apply(this,arguments);try{if(c40On()&&typeof PZV!=='undefined'&&!PZV.on)c40FpFace()}catch(e){c40Err(e)}return r}})();
+
+/* ---------- C30-25 교도소 1인칭 싸움: 손가락 오므림(편 손 → 주먹) ---------- */
+const _c40q=new T.Quaternion(),_c40ax=new T.Vector3(0,0,1);
+function c40FistH(h,on){if(!h||!h.bone)return;for(const side of ['L','R'])for(const f of ['1','2','3','4'])for(const seg of ['','1','2']){const bn=h.bone['Bip01_'+side+'_Finger'+f+seg];if(!bn)continue;const u=bn.userData;
+    if(on){if(!u.c40q0||!(u.c40l&&bn.quaternion.equals(u.c40l)))u.c40q0=bn.quaternion.clone();_c40q.setFromAxisAngle(_c40ax,seg===''?1.05:1.25);bn.quaternion.copy(u.c40q0).multiply(_c40q);u.c40l=bn.quaternion.clone()}
+    else if(u.c40q0){if(u.c40l&&bn.quaternion.equals(u.c40l))bn.quaternion.copy(u.c40q0);u.c40q0=null;u.c40l=null}}}
+/* 맨손 싸움(교도소 · 밖) 동안 나와 상대의 손을 주먹으로 — 편 손가락이 가시처럼 보이던 것 */
+function c40Fist(on){try{const L=new Set();if(on){try{if(OUT.me)L.add(OUT.me)}catch(e){}for(const e of (typeof FF!=='undefined'&&FF.en)||[])if(e&&e.h)L.add(e.h)}for(const h of C40.fistL||[])if(!L.has(h))c40FistH(h,false);for(const h of L)c40FistH(h,true);C40.fistL=L}catch(e){c40Err(e)}}
+(function(){let tries=0;const hook=()=>{try{const R=typeof R3!=='undefined'&&R3.r;if(!R){if(tries++<40)setTimeout(hook,1500);return}if(R.__c40)return;const o=R.render;R.render=function(){try{const f=c40On()&&typeof FF!=='undefined'&&!!FF.on&&/^(prz|outside)$/.test(UI.screen);if(f||C40.fistOn)c40Fist(f);if(f!==!!C40.fistOn){C40.fistOn=f;if(f)C40.n.fist++}}catch(e){}return o.apply(this,arguments)};R.__c40=1}catch(e){c40Err(e)}};setTimeout(hook,2500)})();
+
+/* ---------- C30-28 결과 · 확인 카드: 손해는 빨강 · 그냥 정보는 흰색 ---------- */
+function c40Neg(){const o=document.getElementById('orgOv');if(!o)return;const k=o.innerHTML.length;if(o.__c40==k)return;o.__c40=k;for(const b of o.querySelectorAll('.sct-row b')){const t=b.textContent||'';const neg=/[−-]\s?\d/.test(t)||/형기\s*\+|독방|진압|탈주|발각/.test(t);const pos=!neg&&/\+\s?\d|✔|통과|성공/.test(t);b.classList.toggle('c40-neg',neg);b.classList.toggle('c40-neu',!neg&&!pos);if(neg)C40.n.neg++}o.__c40=o.innerHTML.length}
+
+/* ---------- 0.1초 / 0.2초 ---------- */
+function c40Fast(){if(!c40On())return;/* C40-18 짐 챙기기 첫 안내가 떠 있는 동안 남은 초를 멈춤 */try{const t84=document.getElementById('tip84');const now=performance.now();if(typeof GR!=='undefined'&&GR.running&&t84&&/grab/.test(UI.screen)){if(C40.tpLast)GR.end+=now-C40.tpLast;C40.tpLast=now;C40.n.tp=(C40.n.tp|0)+1}else C40.tpLast=0}catch(e){}try{const on=typeof FF!=='undefined'&&!!FF.on;const br=typeof BR!=='undefined'&&!!BR.on;if((C40.ffWas&&!on)||(C40.brWas&&!br))C40.ffEnd=performance.now();if(on&&!C40.ffWas&&UI.screen==='outside')setTimeout(c40Aside,60);C40.ffWas=on;C40.brWas=br}catch(e){}try{c40Ind()}catch(e){c40Err(e)}}
+function c40Tick(){if(!c40On())return;const s=UI.screen;/* 화면이 다른 길로 바뀌어도(직접 UI.screen 대입 등) 같은 정리 */if(s!==C40.lastScr){if(C40.lastScr&&/^(end|records|title|setup|family)$/.test(s))c40Reset();C40.lastScr=s}
+  try{c40Toast()}catch(e){}try{c40Spr()}catch(e){c40Err(e)}try{c40Neg()}catch(e){}
+  /* 권역 카드가 닫히면 미룬 경보를 하나씩 */try{if(C40.hzQ.length&&!document.getElementById('hzLore')){const a=C40.hzQ.shift();setTimeout(()=>{try{hzWarn.apply(null,a)}catch(e){}},900)}}catch(e){}
+  /* 안내 말풍선: 결정 화면이면 숨김 · 하나만 · 4초 */try{const tips=[...document.querySelectorAll('.dtl-tip')];const now=performance.now();tips.forEach((t,i)=>{if(!C40.tipT.has(t))C40.tipT.set(t,now);const old=now-C40.tipT.get(t)>4000;const notLast=i<tips.length-1;if((old||notLast)&&!t.classList.contains('c40-gone')){t.classList.add('c40-gone');C40.n.tip++}})}catch(e){}
+  /* 밖 시점 단추: '바꿀 쪽'으로 */try{const a=document.getElementById('ashTps');const sp=a&&a.querySelector('span');if(sp){let on=a.classList.contains('on');try{if(typeof ashTpsWant==='function')on=!!ashTpsWant()}catch(e){}const want=on?'1인칭으로':'어깨로';if(sp.textContent!==want)sp.textContent=want}}catch(e){}
+  try{if(SV3&&SV3.el)SV3.el.classList.toggle('c40-dfr',!!document.getElementById('dfrOv'))}catch(e){}}
+setInterval(()=>{try{c40Fast()}catch(e){}},100);setInterval(()=>{try{c40Tick()}catch(e){c40Err(e)}},200);
+
+try{const st=document.createElement('style');st.textContent=`
+/* C40-02 방송 칩 */
+#bcast.c40-chip{left:calc(var(--c40-l,282px) + env(safe-area-inset-left,0px))!important;top:calc(6px + env(safe-area-inset-top,0px))!important;transform:none!important;translate:none!important;width:auto!important;max-width:44px!important;min-width:42px;min-height:40px;padding:0 !important;display:flex!important;align-items:center;justify-content:center;pointer-events:auto!important;cursor:pointer;border-radius:12px!important;overflow:hidden;z-index:60!important}
+#bcast.c40-chip>div,#bcast.c40-chip .bc-acts{display:none!important}
+#bcast.c40-chip .ic{margin:0!important;width:20px;height:20px}
+#bcast.c40-chip::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 0 2px rgba(10,12,16,.8)}
+#bcast.c40-chip.c40-open{max-width:min(58vw,500px)!important;padding:5px 10px!important;justify-content:flex-start;gap:8px;overflow:visible}
+#bcast.c40-chip.c40-open>div:not(.bc-acts){display:grid!important;min-width:0}
+#bcast.c40-chip.c40-open>div span{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px!important;line-height:1.35}
+#bcast.c40-chip.c40-open .bc-acts{display:flex!important}
+#bcast.c40-chip.c40-open::after{display:none}
+body:has(#tjBig) #bcast,body:has(#orgOv) #bcast,body:has(#styScene) #bcast,body:has(#hzLore) #bcast,body:has(#set84) #bcast,body:has(#rkcRep:not([hidden])) #bcast,body:has(#tip84) #bcast{visibility:hidden!important}
+/* C40-04 알림 비키기 */
+#toast.c40-up{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:10px!important;right:auto!important;transform:none!important;translate:none!important;max-width:min(44vw,360px)!important}
+/* C40-05 아지트 행동판 · C30-06 선택지 */
+.sv3-deck .act{grid-template-columns:auto minmax(0,1fr)!important;column-gap:6px!important;align-items:center!important;padding:4px 8px!important}
+.sv3-deck .act>svg,.sv3-deck .act>.ic{grid-row:span 2}
+.sv3-deck .act small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv3-deck .choice{min-height:40px!important}
+/* C30-15 효과 칩 */
+.fx{white-space:nowrap}
+/* C30-16 안내 말풍선 */
+.dtl-tip.c40-gone{display:none!important}
+body:has(#orgOv) .dtl-tip,body:has(#styScene) .dtl-tip,body:has(.sv3-deck:not(.min):not(.fr-hide) .choice) .dtl-tip,body:has(#tip84) .dtl-tip{display:none!important}
+/* C40-06 적 표시 */
+#c40Ind{position:absolute;inset:0;pointer-events:none;z-index:14}
+#c40Ind i{position:absolute;left:0;top:0;width:0;height:0}
+#c40Ind i.c40-edge::before{content:'';position:absolute;left:-10px;top:-9px;border-left:19px solid #ff4a3a;border-top:9px solid transparent;border-bottom:9px solid transparent;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+#c40Ind i.c40-in::before{content:'▼';position:absolute;left:-7px;top:-18px;color:#ff5a4a;font:900 15px/1 system-ui,sans-serif;text-shadow:0 0 4px #000,0 0 2px #000}
+/* C40-08 드론 */
+.sv3.c40-dfr .gd-now,.sv3.c40-dfr #gdNow{display:none!important}
+#dfrOv .fpv-msg{top:auto!important;bottom:58px!important;font-size:13px!important;max-width:min(64vw,520px);white-space:normal!important;text-align:center;background:rgba(6,10,8,.55);padding:3px 10px;border-radius:8px}
+/* C40-13 싸움 설명은 가운데 한 줄만 */
+body[data-screen="outside"] .ff-help{display:none!important}
+/* C40-15 훈련 설정 */
+@media (max-height:480px){body[data-screen="setup"] .seg-opts button{min-height:0!important;padding-top:5px!important;padding-bottom:5px!important}body[data-screen="setup"] .seg-label{margin-top:6px!important;margin-bottom:4px!important}body[data-screen="setup"] #app{padding-bottom:76px}}
+/* C40-11 저격 설명: 조준경 원 밖(x≥590) · 말줄임 없이 여러 줄 */
+#oNote.c30-sn,#oNote.c30-sn *{white-space:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important}
+#oNote.c30-sn{overflow:visible!important}
+/* C40-19 작은 단추 */
+#hzLore .mis-head .btn{min-height:40px;min-width:56px}
+#ashTps{min-height:40px!important;min-width:64px}
+/* C30-28 결과 카드 */
+#orgOv .sct-row b.c40-neg{color:#ff7a6e!important}#orgOv .sct-row b.c40-neu{color:#dfe6ec!important}
+/* C30-30 결말: 등급 도장 안 잘림 · 다시 도전 단추 바닥 고정 */
+@media (max-height:480px){body[data-screen="end"] .end-art{overflow:visible!important;max-height:none!important}body[data-screen="end"] .end-art svg{max-height:96px!important}body[data-screen="end"] .end-art .stamp{transform:scale(.56)!important;transform-origin:right bottom!important;bottom:-18px!important}
+ body[data-screen="end"] .end-h{padding-right:70px}
+ body[data-screen="end"] #app .row:has([data-a="again"]){position:sticky;bottom:8px;z-index:6;background:var(--bg,#0b0e12);padding:6px 0;margin:0;box-shadow:0 -8px 18px rgba(6,8,11,.9)}}
+/* 설정(C40-10): 제목 줄 고정 · 검색칸은 그 아래 · 켬/끔 단추 크게 */
+#set84 .sheet .ov-head{position:sticky;top:0;z-index:5;background:var(--panel,#14181d)}
+#set84 .c30-q{top:46px!important}
+#set84 .seg .seg-opts button,#set84 .seg button{min-height:32px;min-width:44px}
 `;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
