@@ -15061,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.21';
+const APP_VER='21.22';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -53225,6 +53225,72 @@ body.calm-on #bcast{padding-top:5px!important;padding-bottom:5px!important}body.
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="calm"')<0){const add=s4Seg('calm','🧹 화면 정보','깔끔 = 알림 한 번에 하나 · 목표는 한 줄 · 이름표는 이름만 · 행동 카드는 아래 가운데(v21.20)',[[1,'깔끔'],[0,'전부']],store.get('sg.calm',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){calmErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='calm')return;try{const on=String(b.dataset.v)==='1';store.set('sg.calm',on);try{calmTick()}catch(x){}try{toast(on?'🧹 화면 정보 — 깔끔':'🧹 화면 정보 — 전부 보이기')}catch(x){}}catch(x){calmErr(x)}});
 try{if(typeof HELP84!=='undefined')HELP84.push(['🧹 화면 정보 — 깔끔(v21.20)','밖에서는 알림을 한 번에 하나씩만 보여 준다(위 가운데 하나 · 아래 가운데는 진행 띠와 알림 하나). 오늘의 목표는 "🎯 목표 1/3" 한 줄로 줄고, 누르면 6초 펼쳐진다. 동료 이름표는 이름만, 총을 든 동안의 행동 카드(줍기 등)는 아래 가운데 작은 단추로 모인다. 설정 "🧹 화면 정보"에서 "전부"를 고르면 예전처럼 다 보인다.'])}catch(e){}
+
+/* ===== 344 🧱 화면 겹침 자동 방지 · 📋 끊김 기록 복사 (v21.22) =====
+   사용자 요청(2026-12-14 12:39 "있으면 해 주세용" — 제안 ①②):
+   ① 343은 재현한 장면에 맞춘 정리라 계급 표시 · 구급차 · 내전판이 한꺼번에 뜨는 실제 화면은 다시 겹칠 수 있다
+     → 밖에서 0.4초마다 화면을 훑어, 판(움직여도 되는 것)이 단추 · 위 막대 · 미니맵 · 알림 자리(움직이면 안 되는 것)나 더 중요한 판과 겹치면
+       가장 조금 움직여 비킨다(최대 140px · 화면 안) · 비킬 데가 없으면 깔끔 모드에서만 잠시 숨긴다 · 총을 들면 조준점 둘레도 비운다
+   ② "그래픽 때문에 끊기면 안 된다" — 실제 폰 성능을 아직 못 봤다
+     → 화면이 그려지는 간격을 늘 재어(rAF) 최근 60초 · 10분을 모으고, 114 플레이 기록의 '기록 복사' 글 끝에 '최근 끊김' 묶음으로 붙인다(설정 › 📈 플레이 기록)
+       (기기 모델 · 이름 같은 개인 정보 없음 — 안드로이드 · 크롬 판 · 화면 크기 · GPU 이름 · fps · 끊김 목록과 그때 장면만)
+   ■ 자동 점검에서는 꺼짐(__hgTest) */
+const HG={err:0,t:0,n:{tick:0,move:0,hide:0},on:false};
+const HG_MOV=['#njBar','#isHud','#cdxCard','.gd-now','.njk-bar','#cdxRw','#dgBox','#bcast','#sv3Hint','#cdxSay'];
+const HG_FIX=['#oBar','#oStat','.hud','.tj-mini','.tj-attr','.owc-ammo','.mis-hud','.fr-note','.ev-alert','.camp-panel','#oActs','#pzrHud'];
+function hgErr(e){HG.err++;try{if(HG.err<4)console.warn('hg',e)}catch(x){}}
+function hgOn(){try{return !(navigator.webdriver&&!window.__hgTest)}catch(e){return false}}
+function hgVis(el){if(!el||!el.isConnected||el.hidden)return false;if(!el.offsetWidth||!el.offsetHeight)return false;let q=el;while(q&&q!==document.body){const c=getComputedStyle(q);if(c.display==='none'||(q!==el&&c.visibility==='hidden')||+c.opacity<.06)return false;q=q.parentElement}const c=getComputedStyle(el);if(c.visibility==='hidden'&&!el.classList.contains('hg-hide'))return false;return true}
+function hgR(el){const r=el.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}}
+function hgHit(a,b){return Math.min(a.r,b.r)-Math.max(a.l,b.l)>2&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>2}
+function hgOff(el){const o=el._hg;return o?o:{x:0,y:0}}
+function hgSet(el,x,y){const o=hgOff(el);if(o.x===x&&o.y===y)return;el._hg={x,y};if(!x&&!y)el.style.removeProperty('translate');else el.style.setProperty('translate',`${Math.round(x)}px ${Math.round(y)}px`,'important');HG.n.move++}
+/* 움직이면 안 되는 것: 위 목록 + 보이는 단추 전부(판 안의 단추는 빼고) */
+function hgFixed(host,movEls){const out=[];const inMov=el=>movEls.some(m=>m.contains(el));for(const s of HG_FIX)host.querySelectorAll(s).forEach(el=>{if(!inMov(el)&&hgVis(el)&&!el.classList.contains('calm-wait'))out.push(hgR(el))});
+  host.querySelectorAll('button,.owc-b,.hl-btn,.ash-tps,.cdx-b').forEach(el=>{if(inMov(el)||el.closest('#oBar,#oStat,#oActs,.fr-note,.mis-hud,.ev-alert'))return;if(hgVis(el))out.push(hgR(el))});
+  const b=document.getElementById('pzrRam');if(b&&hgVis(b))out.push(hgR(b));return out}
+/* 움직여도 되는 것: 목록(중요한 순) + 이름 모를 판(글이 있고 작은 것 — 가장 나중) */
+function hgMovables(host){const L=[];const seen=new Set();for(const s of HG_MOV)host.querySelectorAll(s).forEach(el=>{if(!seen.has(el)){seen.add(el);L.push(el)}});
+  const W=innerWidth,H=innerHeight;for(const el of host.children){if(seen.has(el))continue;if(el.matches(HG_FIX.join(','))||el.matches('canvas,button,.ntag,.cw-bubs,.owc-fire,.tj-hint'))continue;const cs=getComputedStyle(el);if(cs.position!=='absolute'&&cs.position!=='fixed')continue;const r=el.getBoundingClientRect();if(r.width*r.height>W*H*.2||r.width<20||r.height<12)continue;if(!(el.textContent||'').trim())continue;if(el.querySelector('button')&&r.width*r.height>W*H*.08)continue;seen.add(el);L.push(el)}
+  document.querySelectorAll('.dtl-tip').forEach(el=>{if(!seen.has(el)){seen.add(el);L.push(el)}});return L}
+function hgFits(r,obs,W,H){if(r.l<4||r.t<2||r.r>W-4||r.b>H-2)return false;for(const o of obs)if(hgHit(r,o))return false;return true}
+function hgPlace(r0,obs,W,H){const sh=(r,dx,dy)=>({l:r.l+dx,t:r.t+dy,r:r.r+dx,b:r.b+dy});let best=null;
+  /* 한 번 · 두 번까지 비키는 길을 모두 보고 가장 조금 움직이는 것 */const cand=(r,base)=>{const C=[];for(const o of obs){if(!hgHit(r,o))continue;C.push([base[0],base[1]+(o.b-r.t+4)],[base[0],base[1]-(r.b-o.t+4)],[base[0]+(o.r-r.l+4),base[1]],[base[0]-(r.r-o.l+4),base[1]])}return C};
+  const first=cand(r0,[0,0]);const tried=[];for(const c of first){tried.push(c);const r1=sh(r0,c[0],c[1]);if(!hgFits(r1,obs,W,H))for(const c2 of cand(r1,c))tried.push(c2)}
+  for(const c of tried){const [dx,dy]=c;if(Math.abs(dx)>140||Math.abs(dy)>140)continue;const r=sh(r0,dx,dy);if(!hgFits(r,obs,W,H))continue;const d=Math.abs(dx)+Math.abs(dy);if(!best||d<best.d)best={dx,dy,d,r}}return best}
+function hgTick(){const host=typeof SV3!=='undefined'&&SV3.el;if(!host||!host.isConnected)return;let on=false;try{on=hgOn()&&UI.screen==='outside'&&!!(typeof OUT!=='undefined'&&OUT.on)}catch(e){}
+  if(!on){if(HG.on){HG.on=false;host.querySelectorAll('.hg-hide').forEach(el=>el.classList.remove('hg-hide'));document.querySelectorAll('[style*="translate"]').forEach(el=>{if(el._hg)hgSet(el,0,0)})}return}HG.on=true;HG.n.tick++;
+  const W=innerWidth,H=innerHeight;const calm=host.classList.contains('calm-out');const mov=hgMovables(host);const obs=hgFixed(host,mov);
+  if(host.classList.contains('gun-fp')||host.classList.contains('gun-on'))obs.push({l:W/2-62,t:H/2-40,r:W/2+62,b:H/2+40});
+  for(const el of mov){try{if(el.classList.contains('calm-wait')){continue}const wasHid=el.classList.contains('hg-hide');if(!hgVis(el)){if(wasHid)el.classList.remove('hg-hide');continue}const o=hgOff(el);const cur=hgR(el);const r0={l:cur.l-o.x,t:cur.t-o.y,r:cur.r-o.x,b:cur.b-o.y};
+    let put=null;if(hgFits(r0,obs,W,H)){put={dx:0,dy:0,r:r0}}else if((o.x||o.y)&&hgFits(cur,obs,W,H)){put={dx:o.x,dy:o.y,r:cur}}else put=hgPlace(r0,obs,W,H);
+    if(put){hgSet(el,put.dx,put.dy);if(wasHid)el.classList.remove('hg-hide');obs.push(put.r)}else if(calm){if(!wasHid){el.classList.add('hg-hide');HG.n.hide++}hgSet(el,0,0)}else{if(wasHid)el.classList.remove('hg-hide');obs.push(cur)}}catch(e){hgErr(e)}}}
+setInterval(()=>{try{if(!document.hidden)hgTick()}catch(e){hgErr(e)}},400);
+/* ---------- 📋 끊김 기록 ---------- */
+const HGP={f:[],h:[],m:[],t0:performance.now(),last:0,gpu:'',cc:0,tt:0,fc:0,ft:0};
+/* 한 프레임에 여러 번 그린다(본 화면 · 미니맵 …) — 그리기 호출 · 삼각형을 프레임마다 더해 둔다 */
+function hgWrapR(){try{const r=typeof R3!=='undefined'&&R3.r;if(!r||r._hgW)return;r._hgW=1;const b=r.render;r.render=function(){const x=b.apply(this,arguments);try{HGP.cc+=this.info.render.calls;HGP.tt+=this.info.render.triangles}catch(e){}return x}}catch(e){hgErr(e)}}
+function hgCtx(){const c={scr:'',tag:[],ppl:0,calls:0,tri:0,mem:0};try{c.scr=UI.screen}catch(e){}try{if(typeof GUN!=='undefined'&&GUN.on)c.tag.push(GUN.fp?'총 1인칭':'총');if(typeof IS!=='undefined'&&IS.on)c.tag.push('교전');if(typeof OWC!=='undefined'&&OWC.on)c.tag.push('총격전');if(typeof FF!=='undefined'&&FF.on)c.tag.push('맨손');if(typeof PRZ!=='undefined'&&PRZ.walk&&c.scr==='prz')c.tag.push('교도소');if(typeof PZRT!=='undefined'&&PZRT.run)c.tag.push('폭동');if(typeof ASH!=='undefined'&&ASH.shed)c.tag.push('그래픽 덜기');}catch(e){}
+  try{c.ppl=typeof RBX!=='undefined'&&RBX.live?RBX.live.size:0}catch(e){}c.calls=HGP.fc;c.tri=HGP.ft;try{if(performance.memory)c.mem=Math.round(performance.memory.usedJSHeapSize/1048576)}catch(e){}return c}
+function hgFrame(dt,now){/* 앱을 내려놓았다 돌아온 틈(3초 넘게)은 끊김이 아니다 */if(!(dt>0)||dt>3000)return;const t=now||performance.now();HGP.f.push([t,dt]);while(HGP.f.length&&HGP.f[0][0]<t-60000)HGP.f.shift();if(dt>=80){const c=hgCtx();HGP.h.push({t:Date.now(),dt:Math.round(dt),c});if(HGP.h.length>40)HGP.h.shift();HGP.m.push([t,c.scr]);}while(HGP.m.length&&HGP.m[0][0]<t-600000)HGP.m.shift()}
+(function loop(){const go=t=>{try{hgWrapR();if(HGP.cc||HGP.tt){HGP.fc=HGP.cc;HGP.ft=HGP.tt;HGP.cc=HGP.tt=0}if(HGP.last)hgFrame(t-HGP.last,t)}catch(e){}HGP.last=t;requestAnimationFrame(go)};requestAnimationFrame(go)})();
+document.addEventListener('visibilitychange',()=>{HGP.last=0});
+function hgGpu(){if(HGP.gpu)return HGP.gpu;try{const g=R3.r.getContext();const x=g.getExtension('WEBGL_debug_renderer_info');HGP.gpu=String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)).replace(/\s+/g,' ').slice(0,60)}catch(e){HGP.gpu='?'}return HGP.gpu}
+const HG_SCR={outside:'밖',prz:'교도소',shelter:'아지트',title:'첫 화면',street:'거리',apt:'아파트',move:'이동',tun:'터널',anx:'아지트 안',shz:'교도소 입구',shzj:'교도소 입구',fab:'공장',brg:'다리',shop:'가게',bfight:'맨손 싸움',descent:'내려가기',asn:'작전',gw:'작전',grab:'작전',ebq:'작전',dsb:'작전',npx:'작전',rkb:'계급'};
+function hgTime(ms){const d=new Date(ms);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`}
+function hgSummary(){const F=HGP.f.map(x=>x[1]);const n=F.length;const sum=F.reduce((a,b)=>a+b,0);const avg=n?1000/(sum/n):0;const srt=F.slice().sort((a,b)=>b-a);const p1=n?1000/(srt[Math.max(0,Math.floor(n*.01)-1)]||16.7):0;const h80=F.filter(x=>x>=80).length,h250=F.filter(x=>x>=250).length,mx=n?Math.round(srt[0]):0;
+  const ua=navigator.userAgent;const an=(ua.match(/Android\s([\d.]+)/)||[])[1];const cr=(ua.match(/Chrome\/(\d+)/)||[])[1];const ios=/iPhone|iPad/.test(ua);const c=hgCtx();const by={};for(const m of HGP.m){const k=HG_SCR[m[1]]||m[1]||'?';by[k]=(by[k]||0)+1}
+  const L=[];let ver='';try{ver=APP_VER}catch(e){}const D=new Date();L.push(`[작전In탕정 끊김 기록 v${ver}] ${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')} ${hgTime(+D).slice(0,5)}`);
+  L.push(`기기: ${an?'Android '+an:ios?'iOS':'기타'}${cr?' · Chrome '+cr:''} · 화면 ${innerWidth}×${innerHeight} ×${(devicePixelRatio||1).toFixed(2)} · GPU ${hgGpu()}`);
+  L.push(`최근 60초: 평균 ${avg.toFixed(0)}fps · 하위 1% ${p1.toFixed(0)}fps · 끊김(80ms+) ${h80}회 · 큰 끊김(250ms+) ${h250}회 · 가장 긴 ${mx}ms`);
+  L.push(`지금 화면: ${HG_SCR[c.scr]||c.scr||'?'}${c.tag.length?' · '+c.tag.join(' · '):''} · 불러온 인물 ${c.ppl} · 그리기 ${c.calls} · 삼각형 ${Math.round(c.tri/1000)}k${c.mem?' · 메모리 '+c.mem+'MB':''}`);
+  L.push(`최근 10분 끊김: ${HGP.m.length}회${Object.keys(by).length?' ('+Object.entries(by).map(([k,v])=>k+' '+v).join(' · ')+')':''}`);
+  const H8=HGP.h.slice(-8).reverse();if(H8.length){L.push('끊김 목록(최근 8):');for(const h of H8)L.push(` ${hgTime(h.t)} ${h.dt}ms ${HG_SCR[h.c.scr]||h.c.scr||'?'}${h.c.tag.length?' · '+h.c.tag.join(' · '):''} · 인물 ${h.c.ppl} · 그리기 ${h.c.calls}`)}else L.push('끊김 목록: 없음');
+  return L.join('\n')}
+/* 114 플레이 기록(설정 › 📈 플레이 기록 › 기록 복사)에 붙인다 — 단추를 하나 더 만들지 않는다 */
+(function(){const b=window.plogText;if(typeof b!=='function')return;window.plogText=function(){let t=b.apply(this,arguments);try{const L=hgSummary().split('\n');t+='\n\n── 최근 끊김(v21.22) ──\n'+L.slice(2).join('\n')}catch(e){hgErr(e)}return t}})();
+try{const st=document.createElement('style');st.textContent=`.hg-hide{visibility:hidden!important;pointer-events:none!important}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧱 화면 겹침 자동 방지 · 끊김 기록(v21.22)','밖에서는 안내판이 단추나 다른 판과 겹치면 스스로 조금 비켜 선다(비킬 자리가 없으면 깔끔 모드에서 잠시 숨는다). 게임이 끊기는 느낌이 들면 설정 › 📈 플레이 기록 › "기록 복사"를 눌러 대화창에 붙여 넣어 보내 주면 된다(끝에 최근 끊김 목록이 붙는다) — 최근 1분의 fps와 끊긴 순간의 장면만 담기고 이름 같은 개인 정보는 들어가지 않는다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
