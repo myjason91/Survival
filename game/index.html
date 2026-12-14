@@ -15061,7 +15061,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.23';
+const APP_VER='21.24';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -53438,6 +53438,90 @@ setInterval(()=>{try{if(mtnOn())mtnHook()}catch(e){mtnErr(e)}},1000);
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="mtn"')<0){const add=s4Seg('mtn','🏃 몸 기울기','출발 · 멈춤에 몸이 기울고 방향을 틀 때 상체가 먼저 돈다(v21.23)',[[1,'켬'],[0,'끔']],store.get('sg.mtn',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){mtnErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='mtn')return;try{const on=String(b.dataset.v)==='1';store.set('sg.mtn',on);try{toast(on?'🏃 몸 기울기 — 켬':'🏃 몸 기울기 — 끔')}catch(x){}}catch(x){mtnErr(x)}});
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏃 몸 기울기(v21.23)','사람들이 뛰기 시작하면 앞으로, 멈추면 뒤로 살짝 기울고, 방향을 틀 때는 가슴과 머리가 먼저 돈다. 뛰면서 돌면 안쪽으로 조금 눕는다. 설정 "🏃 몸 기울기"로 끈다.'])}catch(e){}
+
+/* ===== 347 🔊 소리 보강 — 공간 울림 · 음량 다듬기 · 밖과 교도소의 배경 소리 · 발소리 · 내 총소리 메아리 (v21.24) =====
+   사용자 요청(2026-12-14 12:56 "평론가 기준 … 부족분 보완 개선 개발해 주세요"): 평론가 기준 가장 낮은 항목이 소리(5.0 · 추정)
+   먼저 있는 것 확인: 13b SFX(층층이 쌓은 총성 · 지면별 발소리 · 전투 지도 환경음 · 전투용 잔향) · 10 AMB(아지트 웅성거림 · 형광등 험 · 계단) · 15 MUS(배경음악)
+     · 136 비 · 눈 소리 · 289 소리 지킴이(모든 소리가 한 입구 → 한계기 → 기기)
+   비어 있던 곳(이 모듈이 채운다):
+   ■ 공간 울림: 전투 화면 말고는 울림이 없었다 → 289 입구와 한계기 사이에 '울림 보내기 + 부드러운 압축기'를 끼운다(모듈마다 고치지 않는다)
+     장소별 울림 — 밖 짧고 옅게(건물 벽 반사) · 아지트 지하 길고 진하게 · 교도소 단단하게 · 실내 중간 · 전투 화면은 13b 잔향이 있어 아주 옅게
+   ■ 배경 소리: 밖(10 AMB가 멈춘다)은 조용했다 → 바람(돌풍) · 휘파람 바람 · 낮은 도시 웅웅거림 · 먼 포성(평소 25~50초 · 교전 · 내전 중 7~15초마다)
+     교도소도 조용했다 → 실내 웅웅거림 · 사람 말소리 같은 웅성거림(폭동 때 커진다) · 가끔 먼 철문 / 아지트에는 물방울을 더한다(웅성 · 험은 10 그대로)
+     큰 소리(폭발 · 내 총)가 나면 배경 소리를 잠깐 낮춘다 · 화면이 숨으면 0
+   ■ 발소리: 13b 한 겹(지면별) 위에 뒤꿈치 쿵 + 앞꿈치 끌림을 더하고 좌우를 번갈아 · 비 온 뒤 밖에서는 물 튀는 소리
+   ■ 내 총소리: 13b가 이미 다섯 겹으로 쌓는다 → 밖에서는 건물에 맞고 돌아오는 메아리 두 번을 더한다
+   ■ 스쳐 가는 총알: 14개 모듈이 부르는 bSnap이 높은 삑 하나였다 → 날카로운 '딱' + 옆으로 지나가는 '휙'
+   끊김 없게: 울림 장치 하나 · 반복 잡음 몇 개뿐 · 화면 그리기와 상관없다 / 설정 '🔊 소리 보강'(sg.aud) · 자동 점검에서는 꺼짐(__audTest) */
+const AUD={err:0,ctx:null,ins:null,sc:'',rvK:'',amb:{},on:false,duck:1,boomT:20,dripT:4,doorT:12,stepL:0,n:{ins:0,amb:0,step:0,slap:0,snap:0,boom:0,drip:0,clank:0,duck:0},snapQ:[]};
+const AUD_SEND={out:.10,base:.26,prz:.22,in:.15,bat:.035,'':.05};
+const AUD_IR={out:[1.3,4.2],base:[2.6,2.4],prz:[1.9,2.8],in:[1.5,3.2],bat:[1.2,3.4],'':[1.2,3.4]};
+const AUD_IN=['apt','shop','dsb','shz','shzj','rkb','ebq','npx','asn','gw','grab','descent','brg','fab','move'];
+function audErr(e){AUD.err++;try{if(AUD.err<5)console.warn('[347]',e)}catch(x){}}
+function audWant(){try{if(navigator.webdriver&&!window.__audTest)return false;return store.get('sg.aud',true)!==false&&!!SND.on}catch(e){return false}}
+/* 울림: 잡음이 지수로 줄어드는 두 채널(앞 12ms는 부드럽게) */
+function audIR(c,sec,decay){const n=Math.floor(c.sampleRate*sec);const b=c.createBuffer(2,n,c.sampleRate);const a=c.sampleRate*.012;for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<a?i/a:1)}return b}
+/* ---------- 289 입구 → [마른 소리 + 울림] → 부드러운 압축기 → 289 한계기 ---------- */
+function audInsert(c){const S=c&&c.__sdg;if(!S)return false;if(AUD.ins&&AUD.ins.c===c)return true;try{
+  const dry=c.createGain();dry.gain.value=1;const send=c.createGain();send.gain.value=0;const rv=c.createConvolver();rv.normalize=true;rv.buffer=audIR(c,1.3,4.2);const rvg=c.createGain();rvg.gain.value=1;
+  const glue=c.createDynamicsCompressor();glue.threshold.value=-22;glue.knee.value=12;glue.ratio.value=2.4;glue.attack.value=.012;glue.release.value=.25;const mk=c.createGain();mk.gain.value=1.18;
+  try{S.inG.disconnect(S.comp)}catch(e){try{S.inG.disconnect()}catch(x){}}
+  S.inG.connect(dry);S.inG.connect(send);send.connect(rv);rv.connect(rvg);dry.connect(glue);rvg.connect(glue);glue.connect(mk);mk.connect(S.comp);
+  AUD.ins={c,dry,send,rv,rvg,glue,mk};AUD.rvK='out';AUD.n.ins++;return true}catch(e){audErr(e);try{S.inG.connect(S.comp)}catch(x){}AUD.ins=null;return false}}
+/* 끄면 그대로 지나가게(울림 0 · 압축 1:1 · 보정 1) */
+function audBypass(on){const I=AUD.ins;if(!I)return;try{const t=I.c.currentTime;I.send.gain.setTargetAtTime(0,t,.2);I.glue.ratio.value=on?1:2.4;I.mk.gain.setTargetAtTime(on?1:1.18,t,.2)}catch(e){audErr(e)}}
+/* ---------- 배경 소리 ---------- */
+function audNoise(c){if(AUD.nb&&AUD.nbc===c)return AUD.nb;const n=c.sampleRate*3;const b=c.createBuffer(1,n,c.sampleRate);const d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;p=(p+.02*w)/1.02;d[i]=w*.5+p*3.5}AUD.nb=b;AUD.nbc=c;return b}
+function audLoop(c,type,f,q,vol,lfo){const s=c.createBufferSource();s.buffer=audNoise(c);s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=c.createGain();g.gain.value=0;const v=c.createGain();v.gain.value=1;s.connect(fl);fl.connect(v);v.connect(g);g.connect(c.destination);s.start(0,Math.random()*2);let l=null;if(lfo){l=c.createOscillator();l.frequency.value=lfo;const lg=c.createGain();lg.gain.value=.55;l.connect(lg);lg.connect(v.gain);l.start()}return {s,g,l,vol}}
+function audAmbStop(){const c=AUD.ctx;for(const k in AUD.amb){const a=AUD.amb[k];try{if(c&&c.state!=='closed')a.g.gain.setTargetAtTime(0,c.currentTime,.3);setTimeout(()=>{try{a.s.stop()}catch(e){}try{a.l&&a.l.stop()}catch(e){}},1500)}catch(e){}}AUD.amb={}}
+function audScene(){try{const s=UI.screen;if(s==='outside'||s==='anx'||s==='street')return 'out';if(s==='shelter'||s==='tun')return 'base';if(s==='prz')return 'prz';if(s==='bfight')return 'bat';if(AUD_IN.includes(s))return 'in';return ''}catch(e){return ''}}
+function audAmbSet(sc){const c=AUD.ctx;audAmbStop();AUD.sc=sc;if(!c)return;AUD.n.amb++;
+  if(sc==='out'){AUD.amb.wind=audLoop(c,'bandpass',480,.6,.017,.07);AUD.amb.whis=audLoop(c,'bandpass',1250,1.6,.0045,.11);AUD.amb.city=audLoop(c,'lowpass',360,.7,.013,0);AUD.boomT=6+Math.random()*10}
+  else if(sc==='prz'){AUD.amb.room=audLoop(c,'lowpass',260,.7,.013,0);AUD.amb.v1=audLoop(c,'bandpass',460,2.2,.0095,2.3);AUD.amb.v2=audLoop(c,'bandpass',980,2.6,.0078,3.1);AUD.amb.v3=audLoop(c,'bandpass',1700,3,.005,4.3);AUD.amb.mob=audLoop(c,'bandpass',720,.8,.06,1.3);AUD.doorT=8+Math.random()*10}
+  else if(sc==='base'){AUD.dripT=2+Math.random()*3}}
+function audRev(sc){const I=AUD.ins;if(!I)return;try{if(AUD.rvK!==sc){const k=AUD_IR[sc]||AUD_IR[''];I.rv.buffer=audIR(I.c,k[0],k[1]);AUD.rvK=sc}I.send.gain.setTargetAtTime(AUD_SEND[sc]==null?.05:AUD_SEND[sc],I.c.currentTime,.4)}catch(e){audErr(e)}}
+function audWar(){try{if(typeof njWar==='function'&&njWar())return true;if(typeof OWC!=='undefined'&&OWC.on)return true;if(typeof IS!=='undefined'&&IS.on)return true}catch(e){}return false}
+function audRiot(){try{return typeof PZRT!=='undefined'&&!!PZRT.run}catch(e){return false}}
+/* 한 번씩 나는 소리 */
+function audBurst(c,type,f,q,v,dur,when,pan){const t=c.currentTime+(when||0);const s=c.createBufferSource();s.buffer=audNoise(c);const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.006,dur*.2));g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(fl);fl.connect(g);
+  let out=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);out=p}out.connect(c.destination);s.start(t,Math.random()*2);s.stop(t+dur+.05)}
+function audBoom(){const c=AUD.ctx;if(!c)return;AUD.n.boom++;const v=.07+Math.random()*.07;const pan=(Math.random()*2-1)*.6;audBurst(c,'lowpass',200+Math.random()*80,.7,v,2.4+Math.random(),0,pan);audBurst(c,'lowpass',120,.6,v*.6,3.2,.12,pan)}
+function audDrip(){const c=AUD.ctx;if(!c)return;AUD.n.drip++;const t=c.currentTime;const o=c.createOscillator();o.type='sine';const f0=1300+Math.random()*900;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.55,t+.07);const g=c.createGain();g.gain.setValueAtTime(.016,t);g.gain.exponentialRampToValueAtTime(.0004,t+.12);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.15)}
+function audClank(){const c=AUD.ctx;if(!c)return;AUD.n.clank++;const t=c.currentTime;audBurst(c,'bandpass',900,1.5,.02,.08,0,-.4);for(const [f,d] of [[176,.7],[263,.55],[417,.4]]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;const g=c.createGain();g.gain.setValueAtTime(.009,t);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}}
+/* 발소리 한 겹 더 — 13b SFX.step 뒤 */
+function audStep(surface,sprint){const c=AUD.ctx;if(!c||!AUD.on)return;AUD.n.step++;AUD.stepL=1-AUD.stepL;const pan=AUD.stepL?-.1:.1;const k=sprint?1.35:1;const soft=/grass|sand|dirt|dark/.test(surface||'');
+  audBurst(c,'lowpass',soft?220:280,.8,.028*k,.045,0,pan);/* 뒤꿈치 쿵 */
+  audBurst(c,'bandpass',soft?700+Math.random()*200:1100+Math.random()*400,1,.016*k,.06,.045+Math.random()*.03,pan);/* 앞꿈치 끌림 */
+  try{if(AUD.sc==='out'&&typeof WX!=='undefined'&&(WX.wet||0)>.3)audBurst(c,'bandpass',2800,.8,.02*Math.min(1,WX.wet),.09,.01,pan)}catch(e){}}
+/* 내 총 메아리(밖) */
+function audSlap(kind){const c=AUD.ctx;if(!c||!AUD.on||AUD.sc!=='out')return;AUD.n.slap++;const big=kind==='sniper';const p=(Math.random()<.5?-1:1)*.35;
+  audBurst(c,'bandpass',big?700:900,.8,big?.07:.05,.14,.16+Math.random()*.05,p);audBurst(c,'bandpass',big?520:700,.7,big?.045:.03,.18,.31+Math.random()*.07,-p)}
+/* 스쳐 가는 총알(14개 모듈이 부르는 bSnap — 3200Hz 삑 하나였다): 날카로운 '딱' + 옆으로 지나가는 '휙'(높은 데서 낮게) · 0.5초에 6번까지 */
+function audSnap(){const c=AUD.ctx;if(!c)return false;const t=c.currentTime;AUD.snapQ=AUD.snapQ.filter(x=>x>t);if(AUD.snapQ.length>=6)return true;AUD.snapQ.push(t+.5);AUD.n.snap++;const side=Math.random()<.5?-1:1;
+  audBurst(c,'highpass',3000,.7,.06,.014,0,side*.5);
+  const s=c.createBufferSource();s.buffer=audNoise(c);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(3800,t+.008);f.frequency.exponentialRampToValueAtTime(900,t+.16);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+.17);
+  let out=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.setValueAtTime(side*.8,t);p.pan.linearRampToValueAtTime(-side*.3,t+.16);g.connect(p);out=p}s.connect(f);f.connect(g);out.connect(c.destination);s.start(t,Math.random()*2);s.stop(t+.2);return true}
+function audDuck(x){if(!AUD.on)return;if(x<AUD.duck){AUD.duck=x;AUD.n.duck++}}
+(function(){const b=SFX.step;if(typeof b!=='function')return;SFX.step=function(surface,sprint){const r=b.apply(this,arguments);try{if(AUD.on)audStep(surface,sprint)}catch(e){audErr(e)}return r}})();
+(function(){const b=SFX.shot;if(typeof b!=='function')return;SFX.shot=function(kind,o){const r=b.apply(this,arguments);try{if(AUD.on&&o&&o.mine){audDuck(.5);audSlap(kind)}}catch(e){audErr(e)}return r}})();
+(function(){const b=window.bSnap;if(typeof b!=='function')return;window.bSnap=function(){try{if(AUD.on&&SND.on&&audSnap())return}catch(e){audErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=SND.boom;if(typeof b!=='function')return;SND.boom=function(big,v){try{if(AUD.on)audDuck(big?.2:.4)}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 0.1초마다: 장치 · 장면 · 음량 · 가끔 나는 소리 ---------- */
+function audTick(dt){const c=SND.ctx;if(!audWant()){if(AUD.on){AUD.on=false;audAmbStop();AUD.sc='';audBypass(true)}return}
+  if(!c||c.state==='closed')return;if(AUD.ctx!==c){AUD.ctx=c;AUD.amb={};AUD.sc='~';AUD.ins=null}if(!AUD.ins&&!audInsert(c))return;if(!AUD.on){AUD.on=true;audBypass(false);AUD.sc='~'}if(c.state!=='running')return;
+  const sc=audScene();if(sc!==AUD.sc){audAmbSet(sc);audRev(sc)}AUD.duck+=(1-AUD.duck)*Math.min(1,dt*.9);const war=audWar(),riot=audRiot();
+  let drv=false;try{drv=typeof OUT!=='undefined'&&!!(OUT.drv||OUT.ride)}catch(e){}const hid=document.hidden;
+  for(const k in AUD.amb){const a=AUD.amb[k];let v=a.vol*AUD.duck;if(k==='city'&&war)v*=1.5;if(drv&&sc==='out')v*=.6;if(riot&&/^v/.test(k))v*=3;if(k==='mob'&&!riot)v=0;try{a.g.gain.setTargetAtTime(hid?0:v,c.currentTime,.35)}catch(e){}}
+  if(hid)return;
+  if(sc==='out'){AUD.boomT-=dt;if(AUD.boomT<=0){AUD.boomT=war?7+Math.random()*8:25+Math.random()*25;audBoom()}}
+  else if(sc==='base'){AUD.dripT-=dt;if(AUD.dripT<=0){AUD.dripT=4+Math.random()*5;audDrip()}}
+  else if(sc==='prz'){AUD.doorT-=dt;if(AUD.doorT<=0){AUD.doorT=riot?5+Math.random()*6:14+Math.random()*16;audClank()}}}
+{let last=performance.now();setInterval(()=>{const now=performance.now();const dt=Math.min(.5,(now-last)/1000);last=now;try{audTick(dt)}catch(e){audErr(e)}},100)}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden)for(const k in AUD.amb)AUD.amb[k].g.gain.value=0}catch(e){}});
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="aud"')<0){const add=s4Seg('aud','🔊 소리 보강','장소별 울림 · 밖과 교도소의 배경 소리 · 발소리 · 내 총 메아리 · 스치는 총알(v21.24)',[[1,'켬'],[0,'끔']],store.get('sg.aud',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){audErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='aud')return;try{const on=String(b.dataset.v)==='1';store.set('sg.aud',on);try{toast(on?'🔊 소리 보강 — 켬':'🔊 소리 보강 — 끔')}catch(x){}}catch(x){audErr(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔊 소리 보강(v21.24)','모든 소리에 장소에 맞는 울림이 붙는다 — 밖은 짧게, 아지트 지하는 길게, 교도소는 단단하게. 밖에서는 바람과 도시 웅웅거림 위로 먼 포성이 들리고(교전 중에는 더 자주), 교도소에서는 웅성거림과 먼 철문 소리가 깔린다(폭동 때 커진다). 아지트에는 물방울 소리가 더해진다. 발소리는 뒤꿈치와 앞꿈치가 따로 들리고, 비 온 뒤에는 물이 튄다. 밖에서 쏘면 건물에 맞고 돌아오는 메아리가 들리고, 총알이 스쳐 가면 \'딱 — 휙\' 하고 옆으로 지나간다. 큰 소리가 나면 배경 소리가 잠깐 줄어든다. 설정 "🔊 소리 보강"으로 끈다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
