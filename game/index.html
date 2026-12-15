@@ -15063,7 +15063,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.29';
+const APP_VER='21.30';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -51850,8 +51850,15 @@ function njkDrGo(){if(!njkDrCan())return false;if(!njkGar()){try{njNote('<b>🐝
   try{njNote('<b>🐝 초소형 드론</b><div>천천히, 높게 난다. 사령관 머리에 닿으면 끝난다 — 경호대 가까이에서 빠르게 날면 들킨다.</div>',4200);SND.tone(1900,.3,'sine',.02)}catch(e){}njkHook(njkDrStep);return true}
 function njkDrEnd(why){const D=NJK.d;if(!D)return;NJK.d=null;njkUnhook();njkMeHide(false);njkBuzz(false);if(why==='shot'){NJK.n.drShot++;try{NJ.sus=Math.max(NJ.sus||0,.6)}catch(e){}try{njNote('<b>🐝 드론이 격추됐다</b><div>경호대가 하늘을 살핀다 — 한동안 더 날카롭다.</div>',3600);SND.tone(300,.3,'sawtooth',.06,0,80)}catch(e){}}else if(why==='bat'){NJK.n.drBat++;try{njNote('<b>🐝 배터리가 다 됐다</b><div>드론이 떨어졌다.</div>',2800)}catch(e){}}else if(why==='sig'){try{njNote('<b>🐝 신호가 끊겼다</b><div>너무 멀리 날았다(360 m).</div>',2800)}catch(e){}}else if(why==='back'){try{njNote('<b>🐝 드론을 버렸다</b>',1800)}catch(e){}}}
 function njkBuzz(on,v){try{if(!on){const S=NJK.bz;NJK.bz=null;if(S){S.g.gain.setTargetAtTime(0,S.c.currentTime,.1);setTimeout(()=>{try{S.o.stop()}catch(e){}},400)}return}if(!SND.on)return;let S=NJK.bz;if(!S){const c=SND.ac();if(!c)return;const o=c.createOscillator();o.type='sawtooth';o.frequency.value=520;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=2;const g=c.createGain();g.gain.value=0;o.connect(f);f.connect(g);g.connect(c.destination);o.start();S=NJK.bz={c,o,g}}S.g.gain.setTargetAtTime(.012+.02*v,S.c.currentTime,.1);S.o.frequency.setTargetAtTime(480+260*v,S.c.currentTime,.1)}catch(e){}}
+/* v21.30: 초소형 드론은 '걷는 길' 막힘(TJ.occ: 건물 + 울타리 + 하천)을 그대로 써서 시냇가 · 하천 위를 못 지나갔다(2026-12-15 23:36 사진)
+   → 날아가는 물체의 막힘 = 건물(12m 아래) + 1.4m 아래의 낮은 장애물(울타리 · 진지 등)만. 물 위는 지나간다 */
+function njkOccB(){try{if(TJ.occB)return TJ.occB;const D=TJ_DATA,R=D.R,N=2*R;const c=cvs(N,N),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,N,N);x.fillStyle='#000';x.strokeStyle='#000';x.lineJoin='round';x.lineWidth=1;
+  for(const b of D.B){const p=b[4];let near=false;for(let i=0;i<p.length;i+=2)if(Math.abs(p[i])<R+30&&Math.abs(p[i+1])<R+30){near=true;break}if(!near)continue;x.beginPath();for(let i=0;i<p.length;i+=2){i?x.lineTo(p[i]+R,p[i+1]+R):x.moveTo(p[i]+R,p[i+1]+R)}x.closePath();x.fill();x.stroke()}
+  const d=x.getImageData(0,0,N,N).data;const b=new Uint8Array(N*N);for(let i=0;i<N*N;i++)b[i]=d[i*4]<128?1:0;return TJ.occB={x0:-R,z0:-R,n:N,b}}catch(e){njkErr(e);return null}}
+function njkDrBlk(x,z,y){const r=.3;const hit=(O,water)=>{if(!O)return false;let lc=null;if(water){try{lc=tjRas('lc').a}catch(e){lc=null}}for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(di*di+dj*dj>r*r+.5)continue;const i=Math.floor(x+di-O.x0),j=Math.floor(z+dj-O.z0);if(i<0||j<0||i>=O.n||j>=O.n)return true;const k=j*O.n+i;if(O.b[k]&&!(lc&&lc[k]===5))return true}return false};
+  if(y<12&&hit(njkOccB(),false))return true;if(y<1.4&&typeof TJ!=='undefined'&&TJ.occ&&hit(TJ.occ,true))return true;return false}
 function njkDrStep(dt){const D=NJK.d;if(!D)return;if(!njWar()||UI.screen!=='outside'||IS.on||NJ.fight){njkDrEnd('war');return}D.t+=dt;D.bat-=dt;const yaw=FP3.yaw;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);const mv=FP3.mv;const sp=11;let vx=(fx*mv.y+rx*mv.x)*sp,vz=(fz*mv.y+rz*mv.x)*sp;D.v+=(Math.hypot(vx,vz)-D.v)*Math.min(1,dt*5);
-  const nx=D.x+vx*dt,nz=D.z+vz*dt;const blk=(x,z)=>{try{return D.y<12&&!owcFree(x,z,.3)}catch(e){return false}};if(!blk(nx,D.z))D.x=nx;if(!blk(D.x,nz))D.z=nz;D.y=Math.max(.7,Math.min(60,D.y+D.up*4.5*dt));
+  const nx=D.x+vx*dt,nz=D.z+vz*dt;const blk=(x,z)=>{try{return njkDrBlk(x,z,D.y)}catch(e){return false}};if(!blk(nx,D.z))D.x=nx;if(!blk(D.x,nz))D.z=nz;D.y=Math.max(.7,Math.min(60,D.y+D.up*4.5*dt));
   const c=SV3.cam;c.position.set(D.x,D.y+Math.sin(D.t*31)*.012,D.z);c.rotation.order='YXZ';c.rotation.set(FP3.pitch,yaw,Math.sin(D.t*2.3)*.01-mv.x*.07);c.updateMatrixWorld();njkBuzz(true,Math.min(1,D.v/sp));
   /* 들킴 */let rate=0;let near=99;for(const a of NJ.ag){if(a.dead||!a.h||a.h.dead)continue;const q=a.h.root.position;const d=Math.hypot(q.x-D.x,q.z-D.z,(D.y-1.6)*.7);near=Math.min(near,d);if(d<26)rate=Math.max(rate,(1-d/26)*(.3+D.v/sp*.95)*(D.y>10?.5:1)*(d<6?2:1))}D.sus=Math.max(0,Math.min(1,D.sus+(rate>0?rate*.45:-.14)*dt));D.near=near;
   const B=njkBoss();let bd=999;if(B){const q=B.h.root.position;bd=Math.hypot(q.x-D.x,q.z-D.z,D.y-1.6);if(bd<1.6){NJK.n.drKill++;NJK.d=null;njkUnhook();njkBuzz(false);try{SND.tone(1400,.05,'square',.08);SND.tone(90,.25,'sine',.2,.03);sv3Flash&&sv3Flash(.5)}catch(e){}njkKill('drone');return}}
