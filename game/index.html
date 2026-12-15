@@ -15063,7 +15063,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.28';
+const APP_VER='21.29';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -53944,22 +53944,36 @@ function c40Reset(){try{const st=document.getElementById('styScene');if(st){st.r
    처음 · 결말 · 기록 · 훈련 설정 · 가족 화면과 교도소에서는 칩이 없다. */
 const C40_BCS=/^(outside|shelter|anx|descent|move)$/;
 function c40BcEl(){let c=document.getElementById('c40Radio');if(!c){c=document.createElement('button');c.id='c40Radio';c.type='button';c.setAttribute('aria-label','라디오 방송');c.innerHTML='<b>📻</b><i class="dot"></i>';document.body.appendChild(c)}return c}
-function c40BcUi(){const c=document.getElementById('c40Radio');const show=c40On()&&C40_BCS.test(UI.screen)&&(C40.bcH||[]).length>0;if(!c){if(show)c40BcEl();else return}const el=c40BcEl();el.hidden=!show;if(!show){const pn=document.getElementById('c40RadioP');if(pn)pn.remove();return}el.classList.toggle('unread',!!C40.bcU);
-  let L=282;try{const h=document.querySelector('.sv3 .hud,#app .hud,.hud');if(h){const r=h.getBoundingClientRect();if(r.width>40&&r.right<420&&r.bottom<70)L=Math.round(r.right)+4}}catch(e){}el.style.left=L+'px'}
+/* ---------- v21.29(C42-01): 화면 위쪽 배치 관리자 — 위 120px 안에 실제로 보이는 HUD 상자를 모아 두고, 새 요소는 빈자리를 찾아 앉는다 ---------- */
+function c41Obs(skip){const now=performance.now();if(C40.obs&&now-C40.obsT<900&&!skip)return C40.obs;const L=[];const W=innerWidth;const roots=[SV3&&SV3.el,document.getElementById('app')].filter(Boolean);const extra=[...document.body.children].filter(e=>e.id!=='c40Radio'&&e.id!=='c40RadioP'&&e.id!=='c41Tick');
+  const seen=new Set();const add=e=>{if(seen.has(e))return;seen.add(e);if(e.id==='c40Radio'||e.id==='c40RadioP'||e.id==='c41Tick'||e.closest&&e.closest('#c40Radio,#c40RadioP,#c41Tick'))return;const r=e.getBoundingClientRect();if(r.top>=124||r.bottom<=0||r.width<6||r.height<6||r.width>W*.75||r.height>130)return;if(e.checkVisibility&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return;const cs=getComputedStyle(e);const painted=cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.borderTopWidth!=='0px'||e.tagName==='BUTTON'||(e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))||e.tagName==='CANVAS'||e.tagName==='svg';if(painted)L.push(r)};
+  for(const R of roots)for(const e of R.querySelectorAll('*'))add(e);for(const e of extra){add(e);if(e.children.length<40)for(const k of e.querySelectorAll('*'))add(k)}C40.obs=L;C40.obsT=now;return L}
+function c41Free(x,y,w,h,L){if(x<4||y<2||x+w>innerWidth-4)return false;return !(L||c41Obs()).some(r=>x<r.right+3&&x+w>r.left-3&&y<r.bottom+3&&y+h>r.top-3)}
+function c41Spot(w,h,pref){const L=c41Obs();for(const [x,y] of pref)if(c41Free(x,y,w,h,L))return [x,y];for(const y of [6,52,98])for(let x=200;x<=innerWidth*.62;x+=23)if(c41Free(x,y,w,h,L))return [x,y];return null}
+function c41Immersive(){try{if(typeof FF!=='undefined'&&FF.on)return true;if(typeof BR!=='undefined'&&BR.on)return true;if(typeof NJK!=='undefined'&&NJK.s)return true;if(typeof GUN!=='undefined'&&GUN.ads)return true;if(document.getElementById('dfrOv')||document.getElementById('ffUI'))return true;const rr=document.getElementById('rkcRep');if(rr&&!rr.hidden)return true}catch(e){}return false}
+function c40BcUi(){const c=document.getElementById('c40Radio');const show=c40On()&&C40_BCS.test(UI.screen)&&(C40.bcH||[]).length>0&&!c41Immersive();if(!c){if(show)c40BcEl();else return}const el=c40BcEl();el.classList.toggle('unread',!!C40.bcU);
+  if(!show){el.hidden=true;const pn=document.getElementById('c40RadioP');if(pn)pn.remove();c41TickHide();C40.bcPos=null;return}
+  const now=performance.now();if(!C40.bcPos||now-(C40.bcPosT||0)>1000||el.hidden){let L=282;try{const hd=document.querySelector('.sv3 .hud,#app .hud,.hud');if(hd){const r=hd.getBoundingClientRect();if(r.width>40&&r.right<420&&r.bottom<70)L=Math.round(r.right)+4}}catch(e){}
+    const wasHid=el.hidden;el.hidden=true;const sp=c41Spot(42,40,[[L,6],[10,56],[L,52]]);el.hidden=wasHid;C40.bcPos=sp;C40.bcPosT=now}
+  if(!C40.bcPos){el.hidden=true;return}el.hidden=false;el.style.left=C40.bcPos[0]+'px';el.style.top=C40.bcPos[1]+'px';if(C40.tickWant)c41TickShow()}
+/* 새 방송 한 줄(3초): 칩 오른쪽 빈자리 → 없으면 칩 아래 → 없으면 생략(빨간 점과 반짝임만) */
+function c41TickHide(){const t=document.getElementById('c41Tick');if(t)t.remove()}
+function c41TickShow(){const c=document.getElementById('c40Radio');const b=(C40.bcH||[])[C40.bcH.length-1];if(!c||c.hidden||!b){return}C40.tickWant=false;c41TickHide();const t=document.createElement('div');t.id='c41Tick';const lab=String(b.label).split('·')[0].trim();t.textContent='📻 '+lab+' — '+(b.text.length>26?b.text.slice(0,26)+'…':b.text);document.body.appendChild(t);const w=Math.min(320,Math.ceil(t.getBoundingClientRect().width)+2);const r=c.getBoundingClientRect();
+  const sp=c41Spot(w,28,[[Math.round(r.right)+6,Math.round(r.top)+6],[Math.round(r.left),Math.round(r.bottom)+4]]);if(!sp){t.remove();return}t.style.left=sp[0]+'px';t.style.top=sp[1]+'px';t.style.width=w+'px';C40.n.tick=(C40.n.tick|0)+1;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3000)}
 function c40BcOpen(on){let pn=document.getElementById('c40RadioP');if(!on){if(pn)pn.remove();return}const c=c40BcEl();if(!pn){pn=document.createElement('div');pn.id='c40RadioP';document.body.appendChild(pn)}const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   pn.innerHTML=(C40.bcH||[]).slice().reverse().map((b,i)=>`<div class="it${i===0&&C40.bcU?' new':''}"><b>${esc(b.label)}</b><span>${esc(b.text)}</span></div>`).join('')+`<div class="acts">${C40.bcRadio?'<button type="button" data-c40r="off">📻 라디오 끄기</button>':''}<button type="button" data-c40r="x">닫기</button></div>`;
-  const r=c.getBoundingClientRect();pn.style.left=Math.round(r.left)+'px';pn.style.top=Math.round(r.bottom+6)+'px';C40.bcU=false;c.classList.remove('unread');clearTimeout(C40.bcT);C40.bcT=setTimeout(()=>c40BcOpen(false),6000);C40.n.bcOpen=(C40.n.bcOpen|0)+1}
+  const r=c.getBoundingClientRect();const pw=Math.min(300,innerWidth*.4);pn.style.width=pw+'px';pn.style.left=Math.round(Math.max(6,Math.min(r.left,586-pw)))+'px';pn.style.top=Math.round(r.bottom+6)+'px';C40.bcU=false;c.classList.remove('unread');clearTimeout(C40.bcT);C40.bcT=setTimeout(()=>c40BcOpen(false),6000);C40.n.bcOpen=(C40.n.bcOpen|0)+1}
 function c40Bc(label,text){if(!c40On()||!C40_BCS.test(UI.screen))return false;C40.bcH=C40.bcH||[];C40.bcH.push({label:String(label||'방송').replace(/<[^>]*>/g,''),text:String(text||'').replace(/<[^>]*>/g,''),t:Date.now()});if(C40.bcH.length>3)C40.bcH.shift();C40.bcU=true;C40.bcRadio=typeof STY_L!=='undefined'&&label===STY_L;
-  const el=document.getElementById('bcast');if(el){el.hidden=true;el.classList.remove('c40-chip')}c40BcUi();C40.n.bc++;return true}
+  const el=document.getElementById('bcast');if(el){el.hidden=true;el.classList.remove('c40-chip')}C40.tickWant=true;C40.bcPosT=0;c40BcUi();const c=document.getElementById('c40Radio');if(c&&!c.hidden){c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')}C40.n.bc++;return true}
 (function(){const b=window.broadcast;if(typeof b!=='function')return;window.broadcast=function(label,text){const r=b.apply(this,arguments);try{c40Bc(label,text)}catch(e){c40Err(e)}return r}})();
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;const rb=t.closest('[data-c40r]');if(rb){e.preventDefault();e.stopPropagation();if(rb.dataset.c40r==='off'){try{store.set('sg.radio',false)}catch(x){}try{hush()}catch(x){}C40.bcH=[];c40BcUi();try{toast("📻 탕정 생활 라디오를 껐다 — 설정 '탕정 생활 라디오'에서 다시 켠다",2400)}catch(x){}}c40BcOpen(false);return}
-  const c=t.closest('#c40Radio');if(!c)return;e.preventDefault();e.stopPropagation();c40BcOpen(!document.getElementById('c40RadioP'))}catch(x){}},true);
+  const c=t.closest('#c40Radio');if(!c){if(document.getElementById('c40RadioP')&&!t.closest('#c40RadioP'))c40BcOpen(false);return}e.preventDefault();e.stopPropagation();c40BcOpen(!document.getElementById('c40RadioP'))}catch(x){}},true);
 
 /* ---------- C40-04 알림이 선택지 위면 왼쪽 위로 ---------- */
 function c40Toast(){const t=document.getElementById('toast');if(!t)return;if(t.hidden){t.classList.remove('c40-up');return}const was=t.classList.contains('c40-up');const W=innerWidth,H=innerHeight;const hw=Math.min(W*.46,230);const tr={left:W/2-hw,right:W/2+hw,top:H-18-84,bottom:H-14};let hit=false;
   for(const c of document.querySelectorAll('.choice,.sv3-deck .act,[data-a="start"],.org-ch,.sct-chs button')){if(!c40Vis(c))continue;if(c40Ov(c.getBoundingClientRect(),tr)){hit=true;break}}
   t.classList.toggle('c40-up',hit);if(hit&&!was)C40.n.toast++;
-  /* C41-04: 옮겨 갈 자리(왼쪽 위)가 방송 띠면 띠 아래로 */let top='';if(hit){const bc=document.getElementById('bcast');if(bc&&c40Vis(bc)){const q=bc.getBoundingClientRect();if(q.left<W*.5&&q.top<140)top=Math.round(q.bottom+6)+'px'}}if(top)t.style.setProperty('top',top,'important');else t.style.removeProperty('top')}
+  /* C41-04 · C42-08: 경보 화면에서는 처음부터 방송 띠 아래 자리(176px)에 — 띠가 늦게 열려도 튀지 않음 */if(hit&&UI.screen==='alert')t.style.setProperty('top','176px','important');else t.style.removeProperty('top')}
 (function(){const b=window.toast;if(typeof b!=='function')return;window.toast=function(msg){try{if(c40On()&&c40NoteBlock(msg))return}catch(e){}const r=b.apply(this,arguments);try{if(c40On())c40Toast()}catch(e){c40Err(e)}return r}})();
 
 /* ---------- C30-20 지난 싸움 기록은 밖에서 싸움이 끝난 3초 안에만 ---------- */
@@ -53975,10 +53989,10 @@ function c40Ind(){const on=c40On()&&UI.screen==='outside'&&typeof IS!=='undefine
   let L=[];try{L=(typeof isLive==='function'?isLive():IS.en)||[]}catch(e){L=IS.en||[]}L=L.filter(a=>a&&a.h&&a.h.root&&a.h.root.visible!==false).slice(0,10);
   const W=SV3.el.clientWidth||innerWidth,H=SV3.el.clientHeight||innerHeight;const night=typeof OUT!=='undefined'&&/night|dawn|dusk/.test(OUT.tod||'');const cam=SV3.cam;cam.updateMatrixWorld();
   /* v21.28(C41-03): 화살표는 HUD를 피한 안전 사각형(미니맵 · 오른쪽 단추 열 · 위 칩 줄 · 아래 HUD 바깥)의 둘레에만 · 20px 안에 모이면 하나로 합쳐 ×N */
-  const S0={l:Math.min(140,W*.17),r:Math.max(W*.3,Math.min(590,W-242)),t:Math.min(112,H*.29),b:Math.max(H*.45,Math.min(298,H-86))};const cx=(S0.l+S0.r)/2,cy=(S0.t+S0.b)/2,hw=(S0.r-S0.l)/2,hh=(S0.b-S0.t)/2;
+  /* v21.29(C42-03): 십자선 둘레 원(타원) 위에 — 화면 속 깃발처럼 떠 보이지 않게 */const cx=W/2,cy=H/2,hw=Math.min(150,W*.2),hh=Math.min(108,H*.28);
   const marks=[];for(const a of L){_c40v.copy(a.h.root.position);_c40v.y+=1.95;_c40v.project(cam);let x=_c40v.x,y=_c40v.y;const behind=_c40v.z>1;if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
     const inside=!behind&&Math.abs(x)<=.94&&Math.abs(y)<=.9;if(inside){if(night)marks.push({k:'in',x:(x+1)/2*W,y:(1-y)/2*H,n:1});continue}
-    const dx=x*W/2,dy=-y*H/2;const m=Math.max(Math.abs(dx)/hw,Math.abs(dy)/hh)||1;const px=cx+dx/m,py=cy+dy/m;const ang=Math.atan2(dy,dx);const g=marks.find(q=>q.k==='edge'&&Math.hypot(q.x-px,q.y-py)<20);if(g){g.n++;continue}marks.push({k:'edge',x:px,y:py,a:ang,n:1})}
+    const dx=x*W/2,dy=-y*H/2;const m=Math.hypot(dx/hw,dy/hh)||1;const px=cx+dx/m,py=cy+dy/m;const ang=Math.atan2(dy,dx);const g=marks.find(q=>q.k==='edge'&&Math.hypot(q.x-px,q.y-py)<20);if(g){g.n++;continue}marks.push({k:'edge',x:px,y:py,a:ang,n:1})}
   while(box.children.length<marks.length)box.appendChild(document.createElement('i'));
   [...box.children].forEach((d,i)=>{const m=marks[i];if(!m){d.style.display='none';return}d.className=m.k==='in'?'c40-in':'c40-edge';d.style.display='';d.style.transform=m.k==='in'?`translate(${Math.round(m.x)}px,${Math.round(m.y)}px)`:`translate(${Math.round(m.x)}px,${Math.round(m.y)}px) rotate(${m.a.toFixed(3)}rad)`;const lab=m.n>1?'×'+m.n:'';if(d.dataset.n!==lab){d.dataset.n=lab;d.textContent=''}if(lab&&m.k==='edge'){let sp=d.querySelector('b');if(!sp){sp=document.createElement('b');d.appendChild(sp)}sp.textContent=lab;sp.style.transform=`rotate(${(-m.a).toFixed(3)}rad)`}else{const sp=d.querySelector('b');if(sp)sp.remove()}});C40.n.ind++}
 
@@ -54010,7 +54024,7 @@ function c40FistH(h,on){if(!h||!h.bone)return;for(const side of ['L','R'])for(co
     if(on){if(!u.c40q0||!(u.c40l&&bn.quaternion.equals(u.c40l)))u.c40q0=bn.quaternion.clone();_c40q.setFromAxisAngle(_c40ax,seg===''?1.45:1.55);bn.quaternion.copy(u.c40q0).multiply(_c40q);u.c40l=bn.quaternion.clone()}
     else if(u.c40q0){if(u.c40l&&bn.quaternion.equals(u.c40l))bn.quaternion.copy(u.c40q0);u.c40q0=null;u.c40l=null}}}
 /* 맨손 싸움(교도소 · 밖) 동안 나와 상대의 손을 주먹으로 — 편 손가락이 가시처럼 보이던 것 */
-function c40Fist(on){try{const L=new Set();if(on){try{if(OUT.me)L.add(OUT.me)}catch(e){}for(const e of (typeof FF!=='undefined'&&FF.en)||[])if(e&&e.h)L.add(e.h)}for(const h of C40.fistL||[])if(!L.has(h))c40FistH(h,false);for(const h of L)c40FistH(h,true);C40.fistL=L}catch(e){c40Err(e)}}
+function c40Fist(on){try{const L=new Set();if(on){try{if(OUT.me)L.add(OUT.me)}catch(e){}try{if(typeof PZV!=='undefined'&&PZV.me)L.add(PZV.me)}catch(e){}for(const e of (typeof FF!=='undefined'&&FF.en)||[])if(e&&e.h)L.add(e.h)}for(const h of C40.fistL||[])if(!L.has(h))c40FistH(h,false);for(const h of L)c40FistH(h,true);C40.fistL=L}catch(e){c40Err(e)}}
 (function(){let tries=0;const hook=()=>{try{const R=typeof R3!=='undefined'&&R3.r;if(!R){if(tries++<40)setTimeout(hook,1500);return}if(R.__c40)return;const o=R.render;R.render=function(){try{const f=c40On()&&typeof FF!=='undefined'&&!!FF.on&&/^(prz|outside)$/.test(UI.screen);if(f||C40.fistOn)c40Fist(f);if(f!==!!C40.fistOn){C40.fistOn=f;if(f)C40.n.fist++}}catch(e){}return o.apply(this,arguments)};R.__c40=1}catch(e){c40Err(e)}};setTimeout(hook,2500)})();
 
 /* ---------- C30-28 결과 · 확인 카드: 손해는 빨강 · 그냥 정보는 흰색 ---------- */
@@ -54022,11 +54036,16 @@ function c40Neg(){const o=document.getElementById('orgOv');if(!o)return;const k=
 function c40TeamHide(on){try{const H=C40.tmH||(C40.tmH=new Set());if(!on){for(const h of H)if(h&&h.root)h.root.visible=true;H.clear();return}const P=FP3.pos;for(const a of (typeof TEAM!=='undefined'&&TEAM.list)||[]){const h=a&&a.h;if(!h||!h.root)continue;const d=Math.hypot(h.root.position.x-P.x,h.root.position.z-P.z);if(d<3.4){if(h.root.visible){h.root.visible=false;H.add(h)}}else if(H.has(h)&&d>4.2){h.root.visible=true;H.delete(h)}}}catch(e){c40Err(e)}}
 /* ---------- C30-16 · C41-12 결정 화면: 안내 말풍선은 숨기고, 첫 안내(#tip84)는 왼쪽 위로 ---------- */
 function c40Dec(){const any=[...document.querySelectorAll('.choice,.fr-act,.sv3-deck:not(.min):not(.fr-hide) .act,#orgOv button')].some(c40Vis);document.body.classList.toggle('c40-dec',any);return any}
+/* ---------- C41-12 재검: 86-dock이 #tip84에 인라인 left/top !important를 넣어 CSS가 졌다 → dock 뒤에 덮어씀 ---------- */
+function c41Tip(){const d=document.getElementById('tip84');if(!d)return;if(document.body.classList.contains('c40-dec')){const st=d.style;for(const [k,v] of [['left','10px'],['top','52px'],['right','auto'],['bottom','auto'],['transform','none'],['translate','none'],['max-width','min(44vw,380px)']])if(st.getPropertyValue(k)!==v||st.getPropertyPriority(k)!=='important')st.setProperty(k,v,'important');C40.n.tip84=(C40.n.tip84|0)+1}else{const r=d.getBoundingClientRect();if(r.right>innerWidth-6){d.style.setProperty('left',Math.max(6,innerWidth-6-r.width)+'px','important');d.style.setProperty('right','auto','important');d.style.setProperty('transform','none','important')}}}
+(function(){const b=window.dockStep;if(typeof b!=='function')return;window.dockStep=function(){const r=b.apply(this,arguments);try{if(c40On())c41Tip()}catch(e){}return r}})();
+/* ---------- C42-04: 위 오른쪽 줄(.fr-bar)은 왼쪽 HUD · 📻 칩 오른쪽 끝 + 8px부터만 쓴다(넘치면 줄바꿈) ---------- */
+function c41Bar(){const bar=document.querySelector('.sv3 .fr-bar');if(!bar)return;let L=0;try{const hd=document.querySelector('.sv3 .hud');if(hd){const r=hd.getBoundingClientRect();if(r.right<500)L=r.right}const c=document.getElementById('c40Radio');if(c&&!c.hidden){const q=c.getBoundingClientRect();if(q.top<40)L=Math.max(L,q.right)}}catch(e){}if(!L)return;const mw=Math.max(200,Math.floor(innerWidth-10-(L+8)))+'px';if(bar.style.maxWidth!==mw)bar.style.setProperty('max-width',mw,'important')}
 /* ---------- 0.1초 / 0.2초 ---------- */
-function c40Fast(){if(!c40On())return;/* C40-18 짐 챙기기 첫 안내가 떠 있는 동안 남은 초를 멈춤 */try{const t84=document.getElementById('tip84');const now=performance.now();if(typeof GR!=='undefined'&&GR.running&&t84&&/grab/.test(UI.screen)){if(C40.tpLast)GR.end+=now-C40.tpLast;C40.tpLast=now;C40.n.tp=(C40.n.tp|0)+1}else C40.tpLast=0}catch(e){}try{const on=typeof FF!=='undefined'&&!!FF.on;const br=typeof BR!=='undefined'&&!!BR.on;if((C40.ffWas&&!on)||(C40.brWas&&!br))C40.ffEnd=performance.now();if(on&&!C40.ffWas&&UI.screen==='outside')setTimeout(c40Aside,60);C40.ffWas=on;C40.brWas=br;c40TeamHide(on&&UI.screen==='outside')}catch(e){}try{c40Ind()}catch(e){c40Err(e)}}
+function c40Fast(){if(!c40On())return;/* C40-18 짐 챙기기 첫 안내가 떠 있는 동안 남은 초를 멈춤 */try{const t84=document.getElementById('tip84');const now=performance.now();if(typeof GR!=='undefined'&&GR.running&&t84&&/grab/.test(UI.screen)){if(C40.tpLast)GR.end+=now-C40.tpLast;C40.tpLast=now;C40.n.tp=(C40.n.tp|0)+1}else C40.tpLast=0}catch(e){}try{const on=typeof FF!=='undefined'&&!!FF.on;const br=typeof BR!=='undefined'&&!!BR.on;if((C40.ffWas&&!on)||(C40.brWas&&!br))C40.ffEnd=performance.now();if(on&&!C40.ffWas&&UI.screen==='outside')setTimeout(c40Aside,60);C40.ffWas=on;C40.brWas=br;if(C40.tmH&&C40.tmH.size)c40TeamHide(false)}catch(e){}try{c40Ind()}catch(e){c40Err(e)}}
 function c40Tick(){if(!c40On())return;const s=UI.screen;/* 화면이 다른 길로 바뀌어도(직접 UI.screen 대입 등) 같은 정리 */if(s!==C40.lastScr){if(C40.lastScr&&/^(end|records|title|setup|family)$/.test(s))c40Reset();try{c40BcOpen(false)}catch(e){}C40.lastScr=s}
   try{c40BcUi();document.body.classList.toggle('c40-bc',C40_BCS.test(s))}catch(e){c40Err(e)}
-  try{c40Dec()}catch(e){}
+  try{c40Dec();c41Tip()}catch(e){}try{if(/^(outside|anx)$/.test(s))c41Bar()}catch(e){}
   /* C41-05 설정: 검색칸은 제목 줄 바로 아래 */try{const o=document.getElementById('set84');if(o){const h=o.querySelector('.ov-head'),q=o.querySelector('.c30-q');if(h&&q){const t=Math.round(h.offsetHeight)+'px';if(q.style.top!==t)q.style.setProperty('top',t,'important')}}}catch(e){}
   try{c40Toast()}catch(e){}if(++C40.sprK%2===0){try{c40Spr()}catch(e){c40Err(e)}}try{c40Neg()}catch(e){}
   /* 권역 카드가 닫히면 미룬 경보를 하나씩 */try{if(C40.hzQ.length&&!document.getElementById('hzLore')){const a=C40.hzQ.shift();setTimeout(()=>{try{hzWarn.apply(null,a)}catch(e){}},900)}}catch(e){}
@@ -54055,7 +54074,7 @@ body.c40-bc #bcast{display:none!important}
 .sv3-deck .choices:has(>.choice:nth-child(4)) .choice{min-height:32px!important;padding-top:3px!important;padding-bottom:3px!important}
 body.c40-dec .dtl-tip{display:none!important}
 body.c40-dec #tip84{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:10px!important;right:auto!important;transform:none!important;translate:none!important;max-width:min(44vw,380px)!important}
-#c40Ind i b{position:absolute;left:-26px;top:-30px;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#c0392b;border-radius:8px;padding:2px 5px;white-space:nowrap}
+#c40Ind i b{position:absolute;left:-52px;top:-10px;width:30px;text-align:center;font:800 13px/1 system-ui,sans-serif;color:#fff;background:#c0392b;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:2px 0;white-space:nowrap;z-index:2}
 #set84 .sheet{padding-top:0!important}#set84 .sheet>.ov-head{top:0!important;margin-top:0!important;padding-top:10px}
 .fr-note{max-width:min(450px,54vw)!important}.fr-note .fx-list{flex-wrap:wrap!important}
 .mst-btn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.mst-btn .small{display:block;white-space:nowrap}
@@ -54064,6 +54083,14 @@ body.c40-dec #tip84{top:calc(52px + env(safe-area-inset-top,0px))!important;bott
 /* C40-15 재검: 훈련 설정 줄 간격 · C41-07 아지트 행동 칸 4열 전체 폭(설명이 잘리지 않게) */
 @media (max-height:480px){body[data-screen="setup"] #app{gap:6px!important}body[data-screen="setup"] .seg{margin:0!important;gap:4px!important}body[data-screen="setup"] .seg-label{margin:0!important;padding:0!important}body[data-screen="setup"] .seg-opts>*{min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;line-height:1.2!important;gap:1px!important}body[data-screen="setup"] .seg-opts>* b,body[data-screen="setup"] .seg-opts>* span{line-height:1.2!important}}
 @media (min-width:760px) and (max-height:480px){.sv3-deck .sheet>.actions{grid-column:1 / -1!important}.sv3-deck .actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}.sv3-deck .act small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}}
+/* v21.29 C42 */
+#c40Radio.pulse{animation:c41pulse .7s ease 1}@keyframes c41pulse{0%{box-shadow:0 0 0 0 rgba(255,200,90,.85)}100%{box-shadow:0 0 0 14px rgba(255,200,90,0)}}
+#c41Tick{position:fixed;z-index:199;height:28px;line-height:28px;padding:0 10px;border-radius:9px;background:rgba(14,18,23,.92);border:1px solid rgba(255,210,122,.55);color:#ffe2a8;font:700 12.5px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;pointer-events:none;transition:opacity .35s}
+#c41Tick.out{opacity:0}
+body:has(#tjBig) #c41Tick,body:has(#orgOv) #c41Tick,body:has(#styScene) #c41Tick,body:has(#hzLore) #c41Tick,body:has(#set84) #c41Tick{display:none!important}
+.sv3 .hz-warn{top:204px!important}
+@media (min-width:760px) and (max-height:480px){.sv3-deck .sheet:has(>.actions)>.lead{grid-column:1 / -1!important;grid-row:1!important}.sv3-deck .sheet>.actions{grid-row:2!important}}
+body[data-screen="setup"] [data-a="start"]{box-shadow:0 0 0 12px var(--bg,#0b0e12),0 -16px 18px rgba(6,8,11,.95)!important}
 /* C40-04 알림 비키기 */
 #toast.c40-up{top:calc(52px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:10px!important;right:auto!important;transform:none!important;translate:none!important;max-width:min(44vw,360px)!important}
 /* C40-05 아지트 행동판 · C30-06 선택지 */
