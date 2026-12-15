@@ -12246,7 +12246,7 @@ function sv3Unmount(){cancelAnimationFrame(SV3.raf);SV3.raf=0;const el=$('#sv3')
   const r=R3.r;if(r&&r.domElement.parentNode)r.domElement.parentNode.removeChild(r.domElement)}
 /* ---------- 화질 단계(전투 모드와 공유: cb.sel.qual = auto/low/mid/high). 자동은 첫 4초 프레임을 재서 정하고 기억한다 ---------- */
 function sv3QualTier(){const q=(typeof cbGet==='function'?cbGet('sel',{}):{}).qual||'auto';if(q!=='auto')return q;return store.get('sg.qtier','high')}
-function sv3SetQual(t,force){if(!force&&SV3.qt===t)return;SV3.qt=t;const r=R3.r;if(!r)return;const pr=Math.min(window.devicePixelRatio||1,t==='high'?2:t==='mid'?1.3:1);r.setPixelRatio(pr);r.shadowMap.enabled=t!=='low';r.shadowMap.type=T.PCFShadowMap||1/* v12.0: 묶음에 상수가 없어 기본(계단 그림자)으로 돌던 것 — PCF=1 */;
+function sv3SetQual(t,force){if(!force&&SV3.qt===t)return;SV3.qt=t;const r=R3.r;if(!r)return;const pr=Math.min(window.devicePixelRatio||1,t==='high'?2:t==='mid'?1.6:1)/* v21.31: 중간 1.3 → 1.6(폰 화면이 뿌옇게 보이던 원인) */;r.setPixelRatio(pr);r.shadowMap.enabled=t!=='low';r.shadowMap.type=T.PCFShadowMap||1/* v12.0: 묶음에 상수가 없어 기본(계단 그림자)으로 돌던 것 — PCF=1 */;
   if(SV3.scene)SV3.scene.traverse(o=>{if(o.userData&&o.userData.clutter)o.visible=t!=='low'});sv3Composer(t);sv3Resize()}
 /* v9.5: 생존 장면은 합성기(EffectComposer)를 쓰지 않고 바로 그린다 — 합성기 경로(렌더 타깃)에서 그림자 샘플러 불일치(GL_INVALID_OPERATION)로 대피소가 검게/어둡게 나오던 원인. 비네트·블룸보다 밝기·안정이 우선 */
 function sv3Composer(t){const r=R3.r;if(SV3.comp){try{SV3.comp.dispose()}catch(e){}SV3.comp=null}SV3.rp=null;SV3.vigPass=null;SV3.bloomPass=null;if(!SV3.useComp)return;if(!r||t==='low'||!T.EffectComposer||!SV3.scene)return;
@@ -12265,9 +12265,10 @@ function sv3Loop(now){if(!SV3.el||!SV3.scene)return;/* v19.5: 프레임 시각�
   try{if(SV3.step)SV3.step(dt)}catch(e){console.error(e)}
   perfHud(!!(cbGet('sel',{}).perf),SV3.qt,SV3.kind);
   /* 자동 화질: 무거운 첫 화면(집·계단·대피소)에서 4초 측정해 단계를 정하고 기억한다. 이후에도 3초 평균이 24fps 아래면 한 단계 내린다 */
-  if((cbGet('sel',{}).qual||'auto')==='auto'&&!window.__noRender&&SV3.kind!=='alert'){SV3.fpsAcc=(SV3.fpsAcc||0)+real;SV3.fpsN=(SV3.fpsN||0)+1;
+  if((cbGet('sel',{}).qual||'auto')==='auto'&&!window.__noRender&&SV3.kind!=='alert'){/* v21.31: 장면을 짓는 첫 5초 · 0.2초 넘게 멈춘 틈(불러오기 · 화면 꺼짐)은 세지 않는다 — 한 번 버벅이면 화질이 영영 내려가 화면이 뿌옇던 것 */if(SV3.t>5&&real<.2&&!document.hidden){SV3.fpsAcc=(SV3.fpsAcc||0)+real;SV3.fpsN=(SV3.fpsN||0)+1}
     if(!SV3.qualDone&&!store.get('sg.qtierSet',false)&&SV3.fpsAcc>=4){SV3.qualDone=1;const fps=SV3.fpsN/SV3.fpsAcc;const t=fps>=45?'high':fps>=26?'mid':'low';store.set('sg.qtier',t);store.set('sg.qtierSet',true);SV3.fpsAcc=0;SV3.fpsN=0;if(t!==SV3.qt){sv3SetQual(t);if(t==='low')toast('기기 성능에 맞춰 화질을 낮췄다 (메뉴에서 바꿀 수 있다)')}}
-    else if(SV3.fpsAcc>=3){const fps=SV3.fpsN/SV3.fpsAcc;SV3.fpsAcc=0;SV3.fpsN=0;if(fps<24&&SV3.qt!=='low'){const t=SV3.qt==='high'?'mid':'low';store.set('sg.qtier',t);store.set('sg.qtierSet',true);sv3SetQual(t)}}}
+    else if(SV3.fpsAcc>=3){const fps=SV3.fpsN/SV3.fpsAcc;SV3.fpsAcc=0;SV3.fpsN=0;const qn=performance.now();if(fps<24&&SV3.qt!=='low'){const t=SV3.qt==='high'?'mid':'low';store.set('sg.qtier',t);store.set('sg.qtierSet',true);sv3SetQual(t);SV3.qDnAt=qn;SV3.qUp=0}
+      /* v21.31: 다시 올리기 — 3초 평균 50fps 넘게 세 번 이어지면 한 단계 위로(내린 지 2분 안에는 올리지 않는다) */else if(fps>=50&&SV3.qt!=='high'&&qn-(SV3.qDnAt||-1e9)>120000){SV3.qUp=(SV3.qUp|0)+1;if(SV3.qUp>=3){SV3.qUp=0;const t=SV3.qt==='low'?'mid':'high';store.set('sg.qtier',t);store.set('sg.qtierSet',true);sv3SetQual(t)}}else SV3.qUp=0}}
   if(window.__noRender)SV3.scene.updateMatrixWorld(true);else{const r=R3.r;r.autoClear=true;r.toneMappingExposure=(SV3.exp||1)*(typeof brtFactor==='function'?brtFactor():1);if(SV3.comp){if(SV3.rp&&SV3.rp.scene!==SV3.scene)SV3.rp.scene=SV3.scene;SV3.comp.render()}else r.render(SV3.scene,SV3.cam);SV3.drawn=(SV3.drawn||0)+1/* v12.0: 본 화면을 실제로 그린 횟수 — 덧그리기(조준경 속 화면)는 이 값이 바뀐 틱에만 */}
   SV3.raf=requestAnimationFrame(sv3Loop)}
 /* 화면 흔들림(폭발): 진폭을 올리면 루프에서 감쇠 */
@@ -15027,7 +15028,7 @@ function crowdSound(v){try{if(!SND.on)return;const c=SND.ac();if(!c)return;if(!C
 const PERF84={rbxParse:0};
 const DRS={s:1,acc:0,n:0,last:0,kind:'',min:.6,max:1,changes:0,fps:0};
 function drsOn(){if(window.__noRender)return false;if(navigator.webdriver&&!window.__drsTest)return false;const q=(typeof cbGet==='function'?cbGet('sel',{}):{}).qual||'auto';return q==='auto'}
-function drsBase(kind){const dpr=window.devicePixelRatio||1;if(kind==='b'){const t=typeof BS!=='undefined'&&BS?BS.qt:'mid';return Math.min(dpr,t==='high'?1.75:t==='mid'?1.25:1)}const t=SV3.qt;return Math.min(dpr,t==='high'?2:t==='mid'?1.5:1)}
+function drsBase(kind){const dpr=window.devicePixelRatio||1;if(kind==='b'){const t=typeof BS!=='undefined'&&BS?BS.qt:'mid';return Math.min(dpr,t==='high'?1.75:t==='mid'?1.25:1)}const t=SV3.qt;return Math.min(dpr,t==='high'?2:t==='mid'?1.6:1)}
 function drsApply(kind){const r=R3.r;if(!r)return;const pr=Math.max(.5,+(drsBase(kind)*DRS.s).toFixed(3));if(Math.abs(r.getPixelRatio()-pr)<.01)return;r.setPixelRatio(pr);DRS.changes++;
   try{if(kind==='b'){if(BS.comp&&BS.comp.setPixelRatio)BS.comp.setPixelRatio(pr);bResize()}else{if(SV3.comp&&SV3.comp.setPixelRatio)SV3.comp.setPixelRatio(pr);sv3Resize()}}catch(e){}}
 function drsTick(kind,now){if(kind!==DRS.kind){DRS.kind=kind;DRS.last=0;DRS.acc=0;DRS.n=0}
@@ -15063,7 +15064,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.30';
+const APP_VER='21.31';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -51313,7 +51314,7 @@ try{const st=document.createElement('style');st.textContent=`.dg-box{position:ab
    ■ 숨은 단서 6개: 무리의 평판 · 노병 · 도서실 · 세탁 작업 · 정전의 밤에서 한 조각씩 — 바깥의 큰 이야기와 이어진다(내용은 직접 플레이로 · 도움말 · 알림에 적지 않는다)
    지킨 선: 모두 가상(법 · 교도소 · 조직 · 인물) · 다툼은 '밀치고 대치하는' 선까지(잔혹 · 가혹 행위 · 탈옥 묘사 없음) · 가족 · 아이는 나오지 않음 · 방은 308 구금실을 팻말만 바꿔 씀 · 자동 점검 __przTest · 설정 '🔒 수감 생활'(끄면 바로 석방) */
 const PRZ={err:0,ppl:[],uiT:0,card:null,n:{enter:0,pick:0,ev:0,out:0,clue:0}};
-const PRZ_DAYS=5;
+const PRZ_DAYS=3;/* v21.31(사용자 요청 2026-12-16 00:20 "깜빵 일수를 3일로 줄여주세요"): 5일 → 3일 · 임무 기준도 함께 줄였다 */
 function przErr(e){if(PRZ.err<6){PRZ.err++;try{console.error('[324]',e)}catch(x){}}}
 function przOn(){try{return store.get('sg.prz',true)!==false&&!(navigator.webdriver&&!window.__przTest)}catch(e){return false}}
 function przS(){return G&&G.prz&&G.prz.v===2?G.prz:null}
@@ -51350,7 +51351,7 @@ const PRZ_EV=[
  {k:'newbie',t:'새로 온 사람',d:'겁에 질린 젊은 수용자가 담요를 안고 우리 방 문 앞에 서 있다. 정원은 넷, 방에는 이미 넷.',o:[['자리를 좁혀 눕게 한다','대원들에게 눈짓한다',{bond:1,cond:1},'대원들이 말없이 담요를 민다. 젊은이는 벽 쪽에서 한참 만에 잠든다.'],['교도관을 부른다','정원 초과다',{},'교도관이 그를 다른 방으로 데려간다.']]},
  {k:'boss',t:'운동장 한가운데',d:'철심단의 우두머리 — 다들 「독사」라고만 부른다 — 가 대원들 앞에서 나를 부른다. 사람들이 둥글게 둘러선다. 망루의 교도관은 다른 쪽을 보고 있다. "네 방 사람들이 요즘 고개를 들고 다니더라. 누가 그러라 했나."',o:[['앞으로 나선다 — 주먹으로 정한다','몸을 만들어 뒀다면 해볼 만하다',{cond:-1},'',{vg:'fight',need:['fit',3],ok:{fx:{i:3,bond:2},t:'세 번을 주고받는다. 네 번째에 그가 한쪽 무릎을 짚는다. 한참 숨을 고르던 그가 손을 든다. "됐다. 이 방은 내 손님이다." 둘러선 사람들이 길을 튼다.'},no:{fx:{hp:-10,i:1,bond:1},t:'버텼지만 끝내 무릎이 꺾인다. 그가 내려다보다 돌아선다. "끝까지 서 있으려 한 건 봐줬다." 대원들이 달려와 어깨를 받친다. 그날 밤, 이 방을 건드리는 사람은 없다.'}}],['주먹을 쥐지 않고 눈을 피하지 않는다','대원들이 뒤에 서 준다면',{cond:1},'',{vg:'stare',need:['bond',3],ok:{fx:{i:1,bond:1},t:'뒤에서 발소리. 대원들이 말없이 한 줄로 선다. 독사가 한참 보다가 웃는다. "사람은 잘 뒀네." 그가 먼저 등을 돌린다.'},no:{fx:{i:-1,hp:-4},t:'혼자 서 있었다. 어깨를 세게 밀치고 지나가는 손. 넘어지지는 않았다.'}}],['호루라기 쪽으로 손을 든다','교도관을 부른다',{cond:1,i:-3,bond:-1},'교도관이 뛰어온다. 원이 흩어진다. 독사는 웃으며 물러나지만, 그 웃음이 오래 남는다.',{vg:'guard'}]]},
  {k:'parcel',t:'끊긴 영치품',d:'대원들 앞으로 올 영치품이 이틀째 안 온다. 북문회 사람이 귀띔한다. "창구에서 누가 손을 타고 있소."',o:[['북문회에 부탁한다','그들 손을 거치면 온다',{n:1,bond:1,cond:-1},'저녁에 상자가 온다. 테이프가 두 번 붙어 있지만 안은 그대로다.'],['정식으로 민원을 쓴다','느리지만 떳떳하다',{cond:1},'사흘 뒤에 온다고 한다. 대원들이 괜찮다고 웃는다.']]}];
-const PRZ_M=[{k:'model',ico:'🎗',t:'모범수',need:6,f:'cond',r:'군 신임 · 공적 벌점이 크게 준다'},{k:'bond',ico:'🤝',t:'대원 지키기',need:4,f:'bond',r:'대원들의 사기가 꺾이지 않는다 · 이웃 신뢰 벌점 없음'},{k:'fit',ico:'💪',t:'몸 만들기',need:3,f:'fit',r:'석방 때 체력 +15'},{k:'vet',ico:'🗺',t:'노병의 지도',need:3,f:'intel',r:'석방 뒤 숨은 창고의 물자'},{k:'stmt',ico:'✍',t:'반성문 두 장',need:2,f:'stmt',r:'권총 한 자루를 돌려받는다'},{k:'mail',ico:'✉',t:'가족의 편지',need:1,f:'mail',r:'사기 +4'},{k:'rope',ico:'🪢',t:'줄타기',need:1,f:'_rope',r:'세 무리 누구와도 원수지지 않고 나간다 — 이웃 신뢰 +2'},{k:'note',ico:'📓',t:'벽 안의 수첩',need:4,f:'_clue',r:'숨은 단서 넷 — 공적 +30'}];
+const PRZ_M=[{k:'model',ico:'🎗',t:'모범수',need:4,f:'cond',r:'군 신임 · 공적 벌점이 크게 준다'},{k:'bond',ico:'🤝',t:'대원 지키기',need:3,f:'bond',r:'대원들의 사기가 꺾이지 않는다 · 이웃 신뢰 벌점 없음'},{k:'fit',ico:'💪',t:'몸 만들기',need:2,f:'fit',r:'석방 때 체력 +15'},{k:'vet',ico:'🗺',t:'노병의 지도',need:2,f:'intel',r:'석방 뒤 숨은 창고의 물자'},{k:'stmt',ico:'✍',t:'반성문 두 장',need:2,f:'stmt',r:'권총 한 자루를 돌려받는다'},{k:'mail',ico:'✉',t:'가족의 편지',need:1,f:'mail',r:'사기 +4'},{k:'rope',ico:'🪢',t:'줄타기',need:1,f:'_rope',r:'세 무리 누구와도 원수지지 않고 나간다 — 이웃 신뢰 +2'},{k:'note',ico:'📓',t:'벽 안의 수첩',need:3,f:'_clue',r:'숨은 단서 셋 — 공적 +30'}];
 function przVal(S,m){if(m.f==='_rope')return (S.day>PRZ_DAYS&&S.n>=0&&S.i>=0&&S.e>=0)?1:0;if(m.f==='_clue')return S.clue.length;return Math.max(0,S[m.f]|0)}
 function przDone(S,k){const m=PRZ_M.find(q=>q.k===k);return przVal(S,m)>=m.need}
 function przMates(){try{return (G.team||[]).filter(d=>d&&d.st!=='kia'&&!d.smu&&!d.rokSub)}catch(e){return []}}
@@ -51548,7 +51549,7 @@ const PRZW_SAY={
  e:['"읽을 줄 아는 사람은 여기서 귀하지. 도서실에서 보자고."','"담배 한 개비, 비누 한 장. 다 값이 있어."','"소문은 물건보다 빨리 돌아. 그래서 더 비싸지."'],
  vet:['"오래 있다 보면 벽이 말을 걸어. 귀 기울일 줄만 알면 돼."','"내 얘기가 듣고 싶으면 오후에 오게. 나뭇가지 하나 들고 기다리지."','"자네 대원들, 눈빛이 좋아. 저런 건 돈 주고 못 사."'],
  cop:['"복도에서 뛰지 않는다. 용건은?"','"점호 시간 지켜. 그것만 지키면 서로 편하다."','"작업장은 아침, 운동장은 점심 뒤다."'],
- mp:['"정문 접근 금지. 물러서."','"허가 없이 선을 넘지 않는다."','"…닷새면 나간다. 사고 치지 마라."'],
+ mp:['"정문 접근 금지. 물러서."','"허가 없이 선을 넘지 않는다."','"…사흘이면 나간다. 사고 치지 마라."'],
  in:['"…"','"새로 온 방이지? 줄은 잘 서야 해."','"밥은 식기 전에 먹어. 여기선 그게 제일 큰 낙이야."','"세탁 작업장은 따뜻해서 좋아."']};
 function przwPeople(){const W=PRZ.W2;if(!W)return;przwPeopleOff();const S=przS();const add=(h,x,z,ry,o)=>{if(!h||!h.root)return null;h.root.position.set(x,(o&&o.y)||0,z);h.root.rotation.y=ry;W.sc.add(h.root);const n=Object.assign({h,x,z,say:'in',si:0},o||{});PRZW.npc.push(n);return n};
   try{/* 세 무리의 윗사람 · 노병 */add(przwInmate(1,'idle'),23.4,26.3,-2.2,{say:'n',nm:'북문회 사람'});add(przwInmate(2,'idle'),9.2,22.0,-1.2,{say:'i',nm:'철심단 사람'});add(przwInmate(3,'look'),17.2,15.4,.4,{say:'e',nm:'은하상회 사람'});add(przwInmate(4,'idle'),20.0,21.2,2.6,{say:'vet',nm:'늙은 상사'});
@@ -52469,15 +52470,15 @@ const ASH_GLSL=`vec3 CustomToneMapping( vec3 color ) {
 	if ( sgn < 0.0 ) {
 		vec3 d = sqrt( clamp( c, 0.0, 1.0 ) );
 		float ld = dot( d, vec3( 0.2126, 0.7152, 0.0722 ) );
-		d = mix( vec3( ld ), d, 0.57 );
-		d *= vec3( 0.948, 0.990, 1.052 );
+		d = mix( vec3( ld ), d, 0.82 );
+		d *= vec3( 0.966, 0.994, 1.034 );
 		float alo = 1.0 - smoothstep( 0.0, 0.55, ld ), ahi = smoothstep( 0.6, 1.0, ld );
-		d += vec3( -0.014, 0.004, 0.024 ) * alo;
-		d += vec3( 0.026, 0.010, -0.020 ) * ahi;
+		d += vec3( -0.010, 0.003, 0.016 ) * alo;
+		d += vec3( 0.020, 0.008, -0.014 ) * ahi;
 		d = clamp( d, 0.0, 1.0 );
-		d = mix( d, d * d * ( 3.0 - 2.0 * d ), 0.45 );
-		d *= 0.86 + 0.09 * d;
-		d = mix( vec3( 0.035, 0.046, 0.070 ), vec3( 1.0 ), d );
+		d = mix( d, d * d * ( 3.0 - 2.0 * d ), 0.55 );
+		d *= 0.90 + 0.10 * d;
+		d = mix( vec3( 0.012, 0.016, 0.026 ), vec3( 1.0 ), d );
 		c = d * d;
 	} else {
 		c = mix( vec3( l ), c, 1.10 );
@@ -52494,11 +52495,11 @@ const ASH_GLSL=`vec3 CustomToneMapping( vec3 color ) {
 function ashExp(){const r=typeof R3!=='undefined'&&R3.r;if(!r)return;if(!r.__ashExp){try{const v=r.toneMappingExposure;Object.defineProperty(r,'toneMappingExposure',{configurable:true,enumerable:true,get(){return this.__tme},set(x){x=Math.abs(+x||0);this.__tme=(ASH.neg&&this.toneMapping===5)?-x:x}});r.__ashExp=1;r.__tme=Math.abs(+v||1)}catch(e){ashErr(e);return}}
   const want=ashOn()&&ASH.patched;const cur=r.__tme<0;const ok=want&&r.toneMapping===5;if(want!==ASH.neg||cur!==ok){ASH.neg=want;r.toneMappingExposure=Math.abs(r.__tme);ASH.n.flip++}}
 /* 하늘 바탕색(톤매핑을 타지 않는다)을 같은 식으로 */
-function ashColor(c){/* 셰이더의 잿빛 식과 같다 — 화면에 보이는 밝기(제곱근)에서 손본 뒤 제곱해 되돌린다 */const cl=x=>Math.max(0,Math.min(1,x));const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};let r=Math.sqrt(cl(c.r)),g=Math.sqrt(cl(c.g)),b=Math.sqrt(cl(c.b));const l=r*.2126+g*.7152+b*.0722;r=l+(r-l)*.57;g=l+(g-l)*.57;b=l+(b-l)*.57;r*=.948;g*=.990;b*=1.052;const alo=1-ss(0,.55,l),ahi=ss(.6,1,l);r+=-.014*alo+.026*ahi;g+=.004*alo+.010*ahi;b+=.024*alo-.020*ahi;r=cl(r);g=cl(g);b=cl(b);const sc=x=>x+(x*x*(3-2*x)-x)*.45;r=sc(r);g=sc(g);b=sc(b);r*=.86+.09*r;g*=.86+.09*g;b*=.86+.09*b;r=.035+(1-.035)*r;g=.046+(1-.046)*g;b=.07+(1-.07)*b;c.setRGB(r*r,g*g,b*b);return c}
+function ashColor(c){/* 셰이더의 잿빛 식과 같다 — 화면에 보이는 밝기(제곱근)에서 손본 뒤 제곱해 되돌린다 */const cl=x=>Math.max(0,Math.min(1,x));const ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};let r=Math.sqrt(cl(c.r)),g=Math.sqrt(cl(c.g)),b=Math.sqrt(cl(c.b));const l=r*.2126+g*.7152+b*.0722;r=l+(r-l)*.82;g=l+(g-l)*.82;b=l+(b-l)*.82;r*=.966;g*=.994;b*=1.034;const alo=1-ss(0,.55,l),ahi=ss(.6,1,l);r+=-.010*alo+.020*ahi;g+=.003*alo+.008*ahi;b+=.016*alo-.014*ahi;r=cl(r);g=cl(g);b=cl(b);const sc=x=>x+(x*x*(3-2*x)-x)*.55;r=sc(r);g=sc(g);b=sc(b);r*=.90+.10*r;g*=.90+.10*g;b*=.90+.10*b;r=.012+(1-.012)*r;g=.016+(1-.016)*g;b=.026+(1-.026)*b;c.setRGB(r*r,g*g,b*b);return c}
 /* 그리는 동안에만 바꿔 넣고 곧바로 되돌린다 — 장면에 남는 값은 늘 원래 색이라, 날씨(136)가 '원래 값'을 다시 적어 둘 때 바뀐 색이 섞이지 않는다 */
 function ashBg(){try{const r=typeof R3!=='undefined'&&R3.r;if(!r||r.__ashRender)return;r.__ashRender=1;const b=r.render;const raw=new T.Color();r.render=function(sc,cam){let bg=null;try{if(ASH.neg&&this.toneMapping===5&&sc&&sc.background&&sc.background.isColor){bg=sc.background;raw.copy(bg);ashColor(bg);ASH.n.bg++;ASH.lastBg=bg.getHex();ASH.lastRaw=raw.getHex()}}catch(e){bg=null}try{return b.apply(this,arguments)}finally{if(bg)bg.copy(raw)}}}catch(e){ashErr(e)}}
 /* ---------- ② 옅은 안개 ---------- */
-(function(){const b=window.wxLook;if(typeof b!=='function')return;window.wxLook=function(){const r=b.apply(this,arguments);try{ashTick();if(ashOn()&&typeof OUT!=='undefined'&&OUT.on){const sc=OUT.scene||SV3.scene;if(sc&&sc.fog&&sc.fog.isFog){const cap=OUT.tod==='night'?300:430;if(sc.fog.far>cap){sc.fog.far=cap;ASH.n.fog++}sc.fog.near=Math.min(sc.fog.near,sc.fog.far*.12)}}}catch(e){ashErr(e)}return r}})();
+(function(){const b=window.wxLook;if(typeof b!=='function')return;window.wxLook=function(){const r=b.apply(this,arguments);try{ashTick();if(ashOn()&&typeof OUT!=='undefined'&&OUT.on){const sc=OUT.scene||SV3.scene;if(sc&&sc.fog&&sc.fog.isFog){const cap=OUT.tod==='night'?560:1000/* v21.31: 430 → 1000 · 밤 300 → 560(뿌옇던 화면) */;if(sc.fog.far>cap){sc.fog.far=cap;ASH.n.fog++}sc.fog.near=Math.min(sc.fog.near,sc.fog.far*.3)}}}catch(e){ashErr(e)}return r}})();
 /* ---------- ③ 길가 소품 ---------- */
 function ashMerge(parts){const pos=[],nor=[],col=[];const C=new T.Color();const v=new T.Vector3(),n=new T.Vector3();const nm=new T.Matrix3();for(const P of parts){const g=P.g.index?P.g.toNonIndexed():P.g;const p=g.attributes.position,q=g.attributes.normal;C.set(P.c);if(P.m)nm.getNormalMatrix(P.m);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);n.fromBufferAttribute(q,i);if(P.m){v.applyMatrix4(P.m);n.applyMatrix3(nm).normalize()}pos.push(v.x,v.y,v.z);nor.push(n.x,n.y,n.z);col.push(C.r,C.g,C.b)}}const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));G.setAttribute('normal',new T.BufferAttribute(new Float32Array(nor),3));G.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));G.computeBoundingSphere();return G}
 function ashGeos(){const M=(x,y,z,ry,rx,rz,sx,sy,sz)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new T.Vector3(sx||1,sy||1,sz||1));const cyl=(r0,r1,h,n,open)=>new T.CylinderGeometry(r0,r1,h,n||10,1,!!open);const box=(a,b,c)=>new T.BoxGeometry(a,b,c);const or='#c2562c',wh='#e6e3d8';
@@ -52577,7 +52578,7 @@ function ashLive(){try{if(!ashOn()||!ASH.patched)return false;/* 색 보정(152)
 /* 하늘 돔은 톤매핑을 타지 않아 화면만 잿빛이고 하늘은 맑은 파랑으로 따로 놀았다 → 같은 화가(104)에게 '잿빛으로 옮긴 물감'을 쥐여 흐린 하늘을 그린다(지평선 = 잿빛으로 옮긴 안개색이라 먼 건물과 이어진다) */
 function ashHex(hex,grey,k){const c=ashColor(new T.Color(hex));if(grey){const g=new T.Color(grey);c.lerp(g,k||0)}return '#'+c.getHexString()}
 function ashRgb(a,grey,k){const c=new T.Color().setRGB(a[0]/255,a[1]/255,a[2]/255,T.SRGBColorSpace);ashColor(c);if(grey)c.lerp(new T.Color(grey),k||0);const h=c.getHexString();return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-function ashSkyPal(P,tod){const night=tod==='night';const G=night?'#0b0e14':tod==='dusk'?'#8a8482':tod==='dawn'?'#7f8794':'#98a2ae';const Q=Object.assign({},P);Q.z=ashHex(P.z,G,night?.2:.5);Q.m=ashHex(P.m,G,night?.2:.5);Q.h2=ashHex(P.h2,G,night?.1:.3);Q.h=ashHex(P.h,G,.2);Q.g=ashHex(P.g);Q.g2=ashHex(P.g2);Q.hz=ashHex(gfxHz(P));if(P.sun)Q.sun=ashHex(P.sun,G,.15);if(P.halo){const m=/rgba\((\d+),(\d+),(\d+),/.exec(P.halo);if(m){const h=ashRgb([+m[1],+m[2],+m[3]],G,.25);Q.halo='rgba('+h[0]+','+h[1]+','+h[2]+','}}Q.cl=ashRgb(P.cl,G,night?.1:.22);Q.clS=ashRgb(P.clS,G,.3);/* 구름을 더 많이 · 낮게 깔아 흐린 날로 */Q.n=Math.round(P.n*(night?1.2:1.7));return Q}
+function ashSkyPal(P,tod){const night=tod==='night';const G=night?'#0b0e14':tod==='dusk'?'#8a8482':tod==='dawn'?'#7f8794':'#98a2ae';const Q=Object.assign({},P);Q.z=ashHex(P.z,G,night?.12:.2);Q.m=ashHex(P.m,G,night?.12:.22);Q.h2=ashHex(P.h2,G,night?.06:.12);Q.h=ashHex(P.h,G,.08);Q.g=ashHex(P.g);Q.g2=ashHex(P.g2);Q.hz=ashHex(gfxHz(P));if(P.sun)Q.sun=ashHex(P.sun,G,.15);if(P.halo){const m=/rgba\((\d+),(\d+),(\d+),/.exec(P.halo);if(m){const h=ashRgb([+m[1],+m[2],+m[3]],G,.25);Q.halo='rgba('+h[0]+','+h[1]+','+h[2]+','}}Q.cl=ashRgb(P.cl,G,night?.06:.12);Q.clS=ashRgb(P.clS,G,.15);/* 구름을 조금 더(v21.31: 1.7배 → 1.25배 — 하늘이 잿빛으로 덮여 뿌옇던 것) */Q.n=Math.round(P.n*(night?1.1:1.25));return Q}
 (function(){const b=window.gfxSkyTex;if(typeof b!=='function'||typeof gfxSkyCanvas!=='function'||typeof GFX_SKY==='undefined')return;window.gfxSkyTex=function(tod,W){try{if(ashLive()){const k=GFX_SKY[tod]?tod:'day';const key='ashSky_'+k+'_'+W;if(TEX[key])return TEX[key];const real=GFX_SKY[k];let c;GFX_SKY[k]=ashSkyPal(real,k);try{c=gfxSkyCanvas(k,W)}finally{GFX_SKY[k]=real}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.offset.x=.5;t.anisotropy=2;ASH.n.sky=(ASH.n.sky|0)+1;return TEX[key]=t}}catch(e){ashErr(e)}return b.apply(this,arguments)}})();
 /* 젖은 노면: 비 갠 뒤처럼 길이 하늘을 은은하게 비춘다 — 152가 비 올 때 쓰는 손잡이(거칠기 · 하늘 비침)를 맑은 날에도 조금 당겨 둔다. 비가 오면 그쪽 값이 이긴다 */
 const ASH_WET=.16;
@@ -54139,6 +54140,47 @@ body[data-screen="outside"] .ff-help{display:none!important}
 #set84 .c30-q{top:46px!important}
 #set84 .seg .seg-opts button,#set84 .seg button{min-height:32px;min-width:44px}
 `;document.head.appendChild(st)}catch(e){}
+
+/* ===== 351 🔆 화면 선명하게 · 출소하면 수배 소멸 · 설정창 가로 끊김 · 수감 3일 (v21.31) =====
+   사용자 요청(2026-12-16 00:20 · 사진 셋)
+   · "1. 화면이 전체적으로 뿌연 느낌이에요 그래픽디자인 명확하게 해 주시고"
+   · "2. 교도소 출소했으면 계엄치안대 수배는 없어져야하나 계속 유효해서 피로도가 있음 교도소 출소 시 수배명령은 소멸바랍니다"
+   · "3. 설정창 클릭 시 가로 방향이 끊여서 스크롤을 좌.우로 건by건으로 이동하는 불편함이 있어 개선 필요."
+   · "깜빵 일수를 3일로 줄여주세요" (324 PRZ_DAYS 5 → 3 · 임무 기준을 함께 줄임)
+   ■ 뿌연 화면 — 원인 셋이 겹쳤다
+     ① 해상도: 화질 '자동'은 3초 평균이 24fps 아래로 한 번만 떨어져도 단계를 내리고 기억했다(장면을 짓는 동안의 버벅임까지 셌다) — 오래 하면 '낮음'(배율 1.0)에 묶여
+        폰 화면(기기 배율 3 안팎)이 3배로 늘려 그려졌다 → 첫 5초 · 0.2초 넘는 멈춤은 세지 않고 · 50fps 넘게 이어지면 다시 올리고 · 중간 배율 1.3 → 1.6(16 · 35)
+        · 이번 판에 한 번: 저장된 단계가 '높음'이 아니면 다시 잰다(저사양 모드는 그대로)
+     ② 잿빛 색 보정(338): 채도 57% · 밝은 곳 눌림 · 검정 띄움 → 채도 82% · 흰색은 희게 · 검정은 깊게 · 대비 조금 더(같은 잿빛 · 푸른 기운은 남김)
+     ③ 안개 · 하늘: 낮 430 m · 밤 300 m로 당기고 52 m부터 깔던 안개 → 1,000 m · 560 m · 시작은 그 30% / 하늘 돔의 잿빛 섞기를 절반 아래로 · 구름 1.7배 → 1.25배 · 필름 낟알 끔
+   ■ 출소: 석방(324 przRelease — 형기 · 출소 시험 · 담장 · 폭동 어느 길이든)되면 계엄 치안대 수배(131 · ★)를 지운다 — 석방 카드에 '수배 말소' 한 줄
+   ■ 설정창: 판(.sheet)이 격자라 묶음을 펼치면 긴 설명(한 줄 고정) 폭만큼 판 전체가 오른쪽으로 늘어나 단추 · 닫기가 화면 밖으로 밀렸다
+     → 격자 칸을 판 너비로 묶고(minmax(0,1fr)) · 설명은 두 줄까지 줄을 바꾸고 · 단추 줄도 모자라면 다음 줄로 — 가로로 밀어 볼 일이 없다 */
+const C51={err:0,n:{rel:0,clr:0,mig:0,row:0}};
+function c51Err(e){C51.err++;try{if(C51.err<4)console.warn('c51',e)}catch(x){}}
+/* ---------- ① 화질 단계 다시 재기(이번 판에 한 번) ---------- */
+(function(){try{if(navigator.webdriver&&!window.__c51Test)return;if(store.get('sg.c51q',false))return;store.set('sg.c51q',true);const lo=typeof lowIs==='function'&&lowIs();if(lo)return;const t=store.get('sg.qtier','high');if(t!=='high'){store.set('sg.qtier','high');store.set('sg.qtierSet',false);C51.n.mig++}}catch(e){c51Err(e)}})();
+/* ---------- ② 출소하면 계엄 치안대 수배를 지운다 ---------- */
+function c51Wanted(){try{const p=+((typeof G!=='undefined'&&G&&G.flags&&G.flags.olPts)||0);if(p>0)return true;return typeof OL!=='undefined'&&!!(OL.star||OL.pts>0)}catch(e){return false}}
+function c51ClearWanted(){const had=c51Wanted();try{if(G&&G.flags){G.flags.olPts=0;G.flags.olTurn=G.turn|0}}catch(e){}
+  try{if(typeof OL!=='undefined'){OL.pts=0;OL.star=0;OL.cool=0;OL.full=0;OL.seen=false;OL.hotT=0;OL.late=[];OL.bust=0;OL.spT=0;OL.carry=0;OL.carryPos=0}}catch(e){}if(had)C51.n.clr++;return had}
+(function(){const b=window.przOutCard;if(typeof b!=='function')return;window.przOutCard=function(){const r=b.apply(this,arguments);try{if(c51Wanted()){const o=document.getElementById('orgOv');const row=o&&o.querySelector('.org-row');if(row&&!o.querySelector('.c51-row')){row.insertAdjacentHTML('beforebegin','<div class="sct-row c51-row"><span>🚔 계엄 치안대 수배 — 형을 다 살았다</span><b>말소</b></div>');C51.n.row++}}}catch(e){c51Err(e)}return r}})();
+(function(){const b=window.przRelease;if(typeof b!=='function')return;window.przRelease=function(){let had=false;try{if(typeof przS==='function'&&przS()){had=c51ClearWanted();C51.n.rel++}}catch(e){c51Err(e)}const r=b.apply(this,arguments);
+  try{c51ClearWanted();if(had)setTimeout(()=>{try{toast('🚔 계엄 치안대 수배 말소 — 형을 다 살았다',3200)}catch(e){}},2400)}catch(e){c51Err(e)}return r}})();
+/* ---------- ③ 설정창 · ④ 필름 낟알 ---------- */
+(function(){try{const st=document.createElement('style');st.id='c51Css';st.textContent=`
+#set84 .sheet{grid-template-columns:minmax(0,1fr)!important;overflow-x:hidden!important}
+#set84 .sheet>*:not(.ov-head),#set84 details,#set84 .c30-grp,#set84 .seg{min-width:0;max-width:100%}
+#set84 .seg-label{display:block!important;min-width:0;overflow-wrap:anywhere;flex:1 1 150px!important}
+#set84 .seg-label .small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.3;margin-top:1px;font-weight:500}
+#set84 .seg-opts{flex:0 1 auto!important;flex-wrap:wrap!important;justify-content:flex-end;max-width:100%;min-width:0}
+#set84 .seg-opts button{flex:0 0 auto}
+.g2-grain{display:none!important}
+`;document.head.appendChild(st)}catch(e){c51Err(e)}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔆 또렷한 화면 · 출소와 수배(v21.31)','화면이 뿌옇던 것을 걷었다 — 화질 자동은 잠깐의 버벅임으로 내려가지 않고 다시 올라온다 · 잿빛 색감은 남기되 색과 대비를 살렸다 · 안개는 멀리 · 하늘은 맑게. 국군교도소(가상)에서 풀려나면 계엄 치안대 수배(★)가 말소된다. 수감은 3일이다.'])}catch(e){}
+/* ---------- ⑤ 방송 한 줄(c41Tick) 자리: 위 띠가 꽉 차면 띠 바로 아래 가운데로(예전에는 자리가 없으면 아예 안 떴다) ---------- */
+function c51Busy(x,y,w,h){try{const W=innerWidth,H=innerHeight;const pts=[[x+2,y+2],[x+w-2,y+2],[x+2,y+h-2],[x+w-2,y+h-2],[x+w/2,y+h/2]];for(const [px,py] of pts){for(const e of document.elementsFromPoint(px,py)){if(!e||e===document.body||e===document.documentElement||e.tagName==='CANVAS'||e.id==='c41Tick')continue;const r=e.getBoundingClientRect();if(r.width*r.height>W*H*.4)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.06)continue;return true}}}catch(e){return false}return false}
+(function(){const b=window.c41Spot;if(typeof b!=='function')return;window.c41Spot=function(w,h){const r=b.apply(this,arguments);if(r)return r;try{for(const y of [128,152])for(let x=Math.round(innerWidth*.26);x+w<=innerWidth*.74;x+=23)if(!c51Busy(x,y,w,h)){C51.n.tick=(C51.n.tick|0)+1;return [x,y]}}catch(e){c51Err(e)}return null}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
