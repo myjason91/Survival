@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.45';
+const APP_VER='21.46';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -59863,6 +59863,203 @@ function c50sTick(){try{if(typeof RBX==='undefined'||!RBX.live||typeof SV3==='un
     if(!off&&r.parent&&dd>R2){if(!h.__c50ns){const L=[];r.traverse(m=>{if(m.isSkinnedMesh&&m.castShadow){m.castShadow=false;L.push(m)}});h.__c50ns=L;C50S.n.off++}}
     else if(h.__c50ns&&(off||!r.parent||dd<R2b)){for(const m of h.__c50ns)m.castShadow=true;h.__c50ns=null;C50S.n.on++}}}catch(e){c50pErr(e)}}
 try{loopEvery(()=>{c50pRun();c50sTick()},250)}catch(e){}
+
+/* ===================== 380 · v21.46 🪖 국군 정보장교 공훈 특권 — 새벽별과 저울 맞추기 =====================
+   사용자 요청(2026-12-20 05:41): "밸런스가 안맞는데 딱봐도 새벽별이 넘 좋은데 국군도 새벽별과 같은 국군부대 안에서 정보장교만이 누릴 수 있는 merit컨텐츠들을 많이 제공하시어 사용자가 고민할 수 있도록 밸런스를 맞춰주세요"
+   ■ 공훈 사다리(10단계 · 국군 길에서만): 📡 포격(일지 1장) · 🎒 군 보급 요청(공훈 10) · 🚁 증원(일지 2장) · 🛰 정찰 무인기(24) · 🗂 정보 분석실(30)
+     · 🩺 의무병 배속(40) · 🏠 군 가족 숙소 배급(48) · 🎖 무공 표창(64) · ⭐ 진급(일지 5장) · 🏅 정보참모(일지 8장)
+   ■ 작전 일지 5장 → 8장(국군만의 이야기 — 인물 · 부대 모두 가상) · 7장은 합동 작전(교전) · 8장은 정보참모 보직과 진급
+   ■ 비교 카드: 국군 ✔ 다섯 줄(특권 사다리) · 새벽별 ✖ '포격 · 증원 · 군 보급 없음'
+   지킨 선: 가족은 지금 규칙 그대로(다치지만 죽지 않음 · 이 일에 휘말리지 않음 — 배급은 말과 숫자로만) · 신문 · 고문 없음 · 실제 부대 · 기관 이름 없음 · 새벽별 이야기는 건드리지 않음 */
+const RKP={err:0,uav:null,q:null,ribT:0,n:{unlock:0,req:0,uav:0,uavMk:0,ana:0,anaOk:0,med:0,fam:0,op2:0,cos:0,rib:0}};
+function rkpErr(e){if(RKP.err<6){RKP.err++;try{console.error('[380]',e)}catch(x){}}}
+const RKP_P=[
+ {id:'arty',m:6,ch:1,ico:'📡',n:'포격 요청',d:'교전 중 첩보 6 — 사령부 포대가 적 무리를 때린다'},
+ {id:'req',m:10,ico:'🎒',n:'군 보급 요청',d:'턴마다 한 번 — 탄약 · 의약품 · 물과 식량 중 하나'},
+ {id:'reinf',m:18,ch:2,ico:'🚁',n:'증원 요청',d:'교전 중 첩보 4 — 증원조 2명(교전마다 한 번)'},
+ {id:'uav',m:24,ico:'🛰',n:'정찰 무인기',d:'교전 중 첩보 3 — 20초 동안 적 위치를 벽 너머로 표시'},
+ {id:'ana',m:30,ico:'🗂',n:'정보 분석실',d:'감청 해독 · 항공사진 판독 — 턴마다 두 번 · 첩보와 공훈'},
+ {id:'med',m:40,ico:'🩺',n:'의무병 배속',d:'교전에서 이기면 팀원 체력 +25 · 나 +15'},
+ {id:'fam',m:48,ico:'🏠',n:'군 가족 숙소 배급',d:'턴마다 물 2 · 식량 2 · 사기 +2'},
+ {id:'medal',m:64,ico:'🎖',n:'무공 표창',d:'가슴에 약장 · 부하 명중 +15%'},
+ {id:'promo',m:78,ch:5,ico:'⭐',n:'진급 · 부하 증원',d:'작전 일지 5장 — 한 계급 진급 · 부하 한 명 더'},
+ {id:'cos',m:145,ch:8,ico:'🏅',n:'정보참모',d:'작전 일지 8장 — 포격 대기 15초 · 포격 첩보 4'}];
+function rkpHas(id){try{if(typeof sctRok!=='function'||!sctRok())return false;const P=RKP_P.find(p=>p.id===id);const S=sctS();if(!P||!S)return false;return P.ch?(S.ch|0)>=P.ch:(S.merit|0)>=P.m}catch(e){return false}}
+/* 새로 열린 특권 알림(6시 방향 알림 한 번 — 여러 개가 한꺼번에 열리면 한 줄로) */
+function rkpCheck(quiet){try{if(typeof sctRok!=='function'||!sctRok())return;const S=sctS();if(!S)return;if(!Array.isArray(S.pk))S.pk=[];const nw=[];for(const P of RKP_P){if(S.pk.includes(P.id)||!rkpHas(P.id))continue;S.pk.push(P.id);if(!P.ch)nw.push(P)}
+  if(nw.length&&!quiet){RKP.n.unlock+=nw.length;const h=`<b>🎖 정보장교 특권 — ${nw.map(P=>P.ico+' '+P.n).join(' · ')}</b><div>${nw.length===1?nw[0].d:'무엇이 열렸는지는 상황판에서'} — 🪖 상황판</div>`;try{if(typeof OUT!=='undefined'&&OUT.on)outNote(h,5200);else toast(h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim())}catch(e){}}}catch(e){rkpErr(e)}}
+(function(){const b=window.sctAdd;if(typeof b!=='function')return;window.sctAdd=function(){const r=b.apply(this,arguments);try{rkpCheck(false)}catch(e){}return r}})();
+/* ---------- 🎒 군 보급 요청 ---------- */
+function rkpReqOk(){try{return rkpHas('req')&&sctS().reqT!==(G.turn|0)}catch(e){return false}}
+function rkpReq(k){if(!rkpReqOk())return false;const S=sctS();S.reqT=G.turn|0;RKP.n.req++;let msg='';try{FX=[]}catch(e){}
+  try{if(k==='ammo'){let am=null;try{const id=GUN.eq||G.eq;am=id&&ARMS[id]&&ARMS[id].am}catch(e){}if(am){gunAmmoAdd(am,90);msg='쥔 총 탄 90발'}else{res('meds',1);msg='쥔 총이 없어 탄약 대신 의약품 1'}}
+    else if(k==='meds'){res('meds',2);msg='의약품 2'}else{res('water',4);res('food',4);msg='물 4 · 식량 4'}}catch(e){rkpErr(e)}
+  try{if(typeof OUT!=='undefined'&&OUT.on){OUT.fx.push(...FX);outStat()}if(typeof gunAmmoUI==='function')gunAmmoUI()}catch(e){}
+  try{const h=`<b>🎒 군 보급 도착</b><div>${msg} — 다음 턴에 다시 요청할 수 있다.</div>`;if(typeof OUT!=='undefined'&&OUT.on)outNote(h,3200);else toast(`🎒 군 보급 도착 — ${msg}`)}catch(e){}try{save()}catch(e){}return true}
+/* ---------- 🛰 정찰 무인기(교전 중 · 20초 · 적 머리 위 붉은 표시 — 벽 너머도 보임) ---------- */
+function rkpMarkTex(){if(RKP.mkTex)return RKP.mkTex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#ff4a3c';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(10,12);x.lineTo(54,12);x.lineTo(32,52);x.closePath();x.stroke();x.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;RKP.mkTex=t;return t}
+function rkpMark(){const m=new T.SpriteMaterial({map:rkpMarkTex(),depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false});const s=new T.Sprite(m);s.scale.set(.05,.05,1);s.renderOrder=999;s.frustumCulled=false;s.userData.rkpMk=1;s.userData.noMerge=1;return s}
+const _rkpV=new T.Vector3();
+function rkpUav(){try{const S=sctS();if(typeof IS==='undefined'||!IS.on||!rkpHas('uav')||RKP.uav)return false;if((S.intel|0)<3){toast('🛰 첩보가 모자란다 — 작전 명령을 완수하면 모인다');return false}
+    S.intel-=3;RKP.uav={t:20,mk:new Map()};RKP.n.uav++;SCT.chipT=0;try{outNote('<b>🛰 "정찰 무인기 투입 — 20초."</b><div>적 위치가 붉은 표시로 보인다 — 벽 너머까지.</div>',2800);SND.tone&&SND.tone(1240,.06,'sine',.04)}catch(e){}rkpUavStep(0);return true}catch(e){rkpErr(e);return false}}
+function rkpUavOff(){const U=RKP.uav;RKP.uav=null;if(!U)return;for(const s of U.mk.values()){try{s.removeFromParent();s.material.dispose()}catch(e){}}U.mk.clear();try{SCT.chipT=0}catch(e){}}
+function rkpUavStep(dt){const U=RKP.uav;if(!U)return;if(typeof IS==='undefined'||!IS.on){rkpUavOff();return}U.t-=dt;if(U.t<=0){rkpUavOff();try{outNote('<b>🛰 무인기 복귀</b><div>표시가 사라졌다.</div>',1800)}catch(e){}return}
+  const sc=(typeof OUT!=='undefined'&&OUT.scene)||(typeof SV3!=='undefined'&&SV3.scene);if(!sc)return;const L=isLive();const live=new Set();for(const a of L){if(!a.h||!a.h.root)continue;live.add(a.h);let s=U.mk.get(a.h);if(!s){s=rkpMark();sc.add(s);U.mk.set(a.h,s);RKP.n.uavMk++}else if(s.parent!==sc)sc.add(s);a.h.root.getWorldPosition(_rkpV);s.position.set(_rkpV.x,_rkpV.y+2.3,_rkpV.z)}
+  for(const [h,s] of U.mk){if(!live.has(h)){try{s.removeFromParent();s.material.dispose()}catch(e){}U.mk.delete(h)}else s.visible=U.t>3||Math.floor(U.t*4)%2===0}}
+function rkpAbBtn(){const e=document.getElementById('sctAb');if(!e)return;let u=e.querySelector('[data-rkp="uav"]');if(!rkpHas('uav')){if(u)u.remove();return}if(!u){u=document.createElement('button');u.type='button';u.dataset.rkp='uav';e.appendChild(u)}
+  const S=sctS();const U=RKP.uav;const t=U?`🛰 무인기 ${Math.ceil(U.t)}s`:'🛰 무인기 · 🛰3';if(u.textContent!==t)u.textContent=t;u.classList.toggle('off',!!U||(S.intel|0)<3)}
+(function(){const b=window.sctAbUI;if(typeof b!=='function')return;window.sctAbUI=function(){const r=b.apply(this,arguments);try{rkpAbBtn()}catch(e){rkpErr(e)}return r}})();
+/* ---------- 🩺 의무병 배속: 교전에서 이기면 치료 ---------- */
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){const was=typeof IS!=='undefined'&&IS.on;const r=b.apply(this,arguments);try{if(was){rkpUavOff();if(why==='win'&&rkpHas('med')){let n=0;for(const d of tmData()){if(!d||d.st==='kia'||typeof d.hp!=='number')continue;const h0=d.hp;d.hp=Math.min(100,d.hp+25);if(d.hp>h0)n++}try{heal('me',15)}catch(e){}RKP.n.med++;try{tmUI()}catch(e){}
+      setTimeout(()=>{try{if(typeof OUT!=='undefined'&&OUT.on)outNote(`<b>🩺 의무병 — "다친 곳부터 보겠습니다."</b><div>팀원 ${n}명 체력 +25 · 나 +15.</div>`,3000)}catch(e){}},1400)}}}catch(e){rkpErr(e)}return r}})();
+/* ---------- 🏠 군 가족 숙소 배급: 턴마다 ---------- */
+(function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{if(rkpHas('fam')){const S=sctS();if(S.famT!==(G.turn|0)){S.famT=G.turn|0;try{FX=[]}catch(e){}res('water',2);res('food',2);mor(2);RKP.n.fam++;try{toast('🏠 군 가족 숙소 배급 — 물 2 · 식량 2 · 사기 +2')}catch(e){}}}}catch(e){rkpErr(e)}return r}})();
+/* ---------- 🎖 무공 표창: 부하 명중 +15% · 가슴 약장 ---------- */
+(function(){const b=window.tnsK;if(typeof b!=='function')return;window.tnsK=function(k){const v=b.apply(this,arguments);try{if(k==='tmAcc'&&rkpHas('medal'))return v*1.15}catch(e){}return v}})();
+function rkpRibTex(){if(RKP.ribTex)return RKP.ribTex;const c=document.createElement('canvas');c.width=96;c.height=32;const x=c.getContext('2d');const cols=['#2f5fa8','#efe9da','#b8342c','#efe9da','#2f5fa8'];for(let i=0;i<5;i++){x.fillStyle=cols[i];x.fillRect(4+i*17.6,4,17.6,24)}x.strokeStyle='#c9a440';x.lineWidth=4;x.strokeRect(2,2,92,28);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;RKP.ribTex=t;return t}
+function rkpRibbon(){if(!rkpHas('medal')||typeof RBX==='undefined'||!RBX.live||typeof agwFrame!=='function')return;for(const h of RBX.live){if(!h||!h.sctW||h.rkpRib||!h.b||!h.b.chest)continue;h.rkpRib=1;try{const C=agwFrame(h,h.b.chest);const pt=C(-.075,.085,.152);MM(GG.pl(.07,.024),new T.MeshStandardMaterial({map:rkpRibTex(),roughness:.7}),0,0,0,{p:pt,cast:false});RKP.n.rib++}catch(e){rkpErr(e)}}}
+/* ---------- 🏅 정보참모: 포격 첩보 4 · 대기 15초 ---------- */
+(function(){const b=window.sctArtyCost;if(typeof b!=='function')return;window.sctArtyCost=function(){const v=b.apply(this,arguments);try{if(rkpHas('cos'))return Math.min(v,4)}catch(e){}return v}})();
+(function(){const b=window.sctArtyHit;if(typeof b!=='function')return;window.sctArtyHit=function(){const r=b.apply(this,arguments);try{if(rkpHas('cos')&&SCT.artyT>15)SCT.artyT=15}catch(e){}return r}})();
+/* ---------- 🗂 정보 분석실: 감청 해독 · 항공사진 판독(턴마다 두 번) ---------- */
+const RKP_CS=['까마귀','올빼미','두루미','갈매기','참새','부엉이'];
+function rkpCoord(){return 'ABCDEF'[Math.floor(Math.random()*6)]+'-'+(1+Math.floor(Math.random()*6))}
+function rkpShuf(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function rkpAnaLeft(){try{const S=sctS();if(S.anaT!==(G.turn|0)){S.anaT=G.turn|0;S.anaN=0}return Math.max(0,2-(S.anaN|0))}catch(e){return 0}}
+function rkpRadioQ(){const cs=rkpShuf(RKP_CS);const T0=cs[0];const X=rkpCoord();const used=new Set([X]);const gap=5+Math.floor(Math.random()*5);const t0=300+Math.floor(Math.random()*60);const L=[];
+  for(let i=0;i<3;i++)L.push({t:t0+i*gap,c:T0,x:X});
+  for(let j=1;j<=3;j++){const n=j===1?2:1;for(let i=0;i<n;i++){let y;do{y=rkpCoord()}while(used.has(y));used.add(y);L.push({t:t0+Math.floor(Math.random()*(gap*2+3)),c:cs[j],x:y})}}
+  L.sort((a,b)=>a.t-b.t||(a.c===T0?1:-1));const pool=rkpShuf([...new Set(L.filter(l=>l.x!==X).map(l=>l.x))]).slice(0,3);const opts=rkpShuf([X,...pool]);return {k:'radio',T:T0,X,gap,L,opts,ans:opts.indexOf(X)}}
+function rkpPhotoQ(){return {k:'photo',ans:Math.floor(Math.random()*9),seed:1+Math.floor(Math.random()*2e9)}}
+function rkpPhotoDraw(cv,q,reveal){const x=cv.getContext('2d');const W=cv.width,H=cv.height;let sd=q.seed%2147483647||7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  x.fillStyle='#5f6852';x.fillRect(0,0,W,H);for(let i=0;i<1400;i++){x.fillStyle=`rgba(${55+R()*45|0},${66+R()*42|0},${46+R()*34|0},.55)`;x.fillRect(R()*W,R()*H,2+R()*5,2+R()*5)}
+  x.fillStyle='#8c8b84';x.fillRect(0,H*(.28+R()*.44),W,9);x.fillRect(W*(.28+R()*.44),0,9,H);const cw=W/3,ch=H/3;
+  for(let c=0;c<9;c++){const cx=(c%3)*cw,cy=Math.floor(c/3)*ch;const nr=1+Math.floor(R()*3);for(let i=0;i<nr;i++){const w=16+R()*26,h=11+R()*18,px=cx+8+R()*(cw-w-16),py=cy+8+R()*(ch-h-16);x.fillStyle=['#9c8f7d','#7f8890','#a9a39a','#6f6a60'][Math.floor(R()*4)];x.fillRect(px,py,w,h);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(px+w,py+3,3,h)}
+    const nt=4+Math.floor(R()*7);for(let i=0;i<nt;i++){const px=cx+5+R()*(cw-10),py=cy+5+R()*(ch-10),r=3+R()*5;x.fillStyle=`rgb(${38+R()*24|0},${66+R()*30|0},${36+R()*20|0})`;x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}
+    if(c===q.ans){/* 위장 포진지: 위장망 얼룩 + 모래주머니 고리 + 포신 */const px=cx+cw*(.32+R()*.36),py=cy+ch*(.34+R()*.32);x.fillStyle='rgba(66,86,48,.9)';x.beginPath();x.ellipse(px,py,17,12,R()*3,0,6.283);x.fill();
+      for(let k=0;k<14;k++){const a=k/14*6.283;x.fillStyle='#bba87f';x.fillRect(px+Math.cos(a)*12-1.6,py+Math.sin(a)*9-1.6,3.2,3.2)}const a=R()*6.283;x.strokeStyle='#22231f';x.lineWidth=2.6;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*18,py+Math.sin(a)*18);x.stroke()}}
+  x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;for(let i=1;i<3;i++){x.beginPath();x.moveTo(i*cw,0);x.lineTo(i*cw,H);x.stroke();x.beginPath();x.moveTo(0,i*ch);x.lineTo(W,i*ch);x.stroke()}
+  x.font='bold 12px sans-serif';for(let c=0;c<9;c++){x.fillStyle='rgba(0,0,0,.55)';x.fillRect((c%3)*cw+3,Math.floor(c/3)*ch+3,15,15);x.fillStyle='#fff';x.fillText(String(c+1),(c%3)*cw+7,Math.floor(c/3)*ch+15)}
+  if(reveal!=null){const c=q.ans;x.strokeStyle='#ffd24a';x.lineWidth=3;x.strokeRect((c%3)*cw+2,Math.floor(c/3)*ch+2,cw-4,ch-4);if(reveal!==q.ans&&reveal>=0){x.strokeStyle='#ff6a5a';x.strokeRect((reveal%3)*cw+4,Math.floor(reveal/3)*ch+4,cw-8,ch-8)}}}
+function rkpHm(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function rkpSheet(){let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}return o.firstElementChild}
+function rkpAnaOpen(kind){if(!rkpHas('ana')||rkpAnaLeft()<=0)return false;RKP.q=kind==='photo'?rkpPhotoQ():rkpRadioQ();RKP.q.done=-1;SCT.card={k:'ana',i:0};rkpAnaCard();try{FP3.mv.x=FP3.mv.y=0}catch(e){}return true}
+function rkpAnaCard(){const q=RKP.q;if(!q)return;const sh=rkpSheet();const left=rkpAnaLeft();const done=q.done>=0;const ok=done&&q.done===q.ans;
+  const head=`<div class="org-h"><i>🗂</i><div><small>방위사령부 정보과 · 분석실 · 오늘 남은 분석 ${left}</small><b>${q.k==='radio'?'감청 해독 — 같은 목소리를 찾아라':'항공사진 판독 — 위장 진지를 찾아라'}</b></div></div>`;
+  const res=done?`<p class="org-say rkp-res">${ok?'✅ 맞다 — 🛰 첩보 +4 · 🎖 공훈 +3':'❌ 아니다 — 🛰 첩보 +1 · 🎖 공훈 +1'}${q.k==='radio'?` · 「${q.T}」가 ${q.gap}분 간격으로 ${q.X}를 세 번 불렀다.`:` · 노란 칸이 위장 진지다.`}</p>`:'';
+  let body='';if(q.k==='radio'){body=`<div class="rkp-ana"><div class="rkp-log">${q.L.map(l=>`<div><span>${rkpHm(l.t)}</span> 「${l.c}」 <b>${l.x}</b></div>`).join('')}</div><div class="rkp-r"><p class="org-nar">감청병이 밤사이 받은 짧은 무전. 한 호출 부호가 <b>같은 간격</b>으로 <b>같은 좌표</b>를 세 번 불렀다 — 적 관측조가 있는 곳은?</p>
+    <div class="rkp-opts">${q.opts.map((o,i)=>`<button class="btn${done?(i===q.ans?' rkp-ok':i===q.done?' rkp-no':''):''}" data-rkp="ans" data-i="${i}"${done?' disabled':''}>${o}</button>`).join('')}</div>${res}</div></div>`}
+  else body=`<div class="rkp-ana"><div class="rkp-ph"><canvas id="rkpCv" width="330" height="222"></canvas></div><div class="rkp-r"><p class="org-nar">정찰기가 찍은 사진 아홉 칸. 나무와 지붕 사이 한 칸에 <b>위장망을 덮은 포진지</b>(모래주머니 고리 · 포신)가 숨어 있다. 그 칸을 누른다.</p>${res}</div></div>`;
+  sh.innerHTML=head+body+`<div class="org-row">${done&&left>0?`<button class="btn" data-rkp="ana" data-k="${q.k==='radio'?'photo':'radio'}">🗂 다른 분석 (${left})</button>`:''}<button class="btn${done?' pri':''}" data-rkp="board">◀ 상황판</button></div>`;
+  if(q.k==='photo'){const cv=document.getElementById('rkpCv');if(cv){rkpPhotoDraw(cv,q,done?q.done:null);if(!done)cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect();const cx=Math.min(2,Math.max(0,Math.floor((ev.clientX-r.left)/r.width*3))),cy=Math.min(2,Math.max(0,Math.floor((ev.clientY-r.top)/r.height*3)));rkpAnaAns(cy*3+cx)})}}}
+function rkpAnaAns(i){const q=RKP.q;if(!q||q.done>=0)return;const S=sctS();if(S.anaT!==(G.turn|0)){S.anaT=G.turn|0;S.anaN=0}S.anaN=(S.anaN|0)+1;q.done=i;const ok=i===q.ans;RKP.n.ana++;if(ok)RKP.n.anaOk++;try{sctAdd(ok?4:1,ok?3:1,'')}catch(e){rkpErr(e)}try{if(ok&&SND.ok)SND.ok();else if(!ok&&SND.bad)SND.bad()}catch(e){}try{save()}catch(e){}rkpAnaCard()}
+/* ---------- 상황판에 특권 사다리 · 보급 요청 · 분석실 ---------- */
+function rkpBoardHtml(){const S=sctS();const row=(a,b)=>`<div class="sct-row"><span>${a}</span><b>${b}</b></div>`;const U=RKP_P.map(P=>{const on=rkpHas(P.id);return `<div class="rkp-pk${on?' on':''}"><i>${on?P.ico:'🔒'}</i><span><b>${P.n}</b><small>${P.d}</small></span><em>${on?'열림':P.ch?`일지 ${P.ch}장`:`공훈 ${P.m}`}</em></div>`}).join('');
+  let h=`<div class="sct-sec">🎖 정보장교 특권 — 공훈으로 하나씩 열린다(지금 공훈 ${S.merit|0})</div><div class="rkp-lad">${U}</div>`;
+  if(rkpHas('req')){const ok=rkpReqOk();h+=`<div class="sct-sec">🎒 군 보급 요청 — ${ok?'이번 턴 한 번':'이번 턴은 받았다 · 다음 턴에 다시'}</div><div class="rkp-req"><button class="btn" data-rkp="req" data-k="ammo"${ok?'':' disabled'}>🔫 탄약</button><button class="btn" data-rkp="req" data-k="meds"${ok?'':' disabled'}>💊 의약품 2</button><button class="btn" data-rkp="req" data-k="food"${ok?'':' disabled'}>🥫 물 4 · 식량 4</button></div>`}
+  if(rkpHas('ana')){const left=rkpAnaLeft();h+=`<div class="sct-sec">🗂 정보 분석실 — 오늘 남은 분석 ${left}</div><div class="rkp-req"><button class="btn" data-rkp="ana" data-k="radio"${left?'':' disabled'}>📻 감청 해독</button><button class="btn" data-rkp="ana" data-k="photo"${left?'':' disabled'}>🛩 항공사진 판독</button></div>`}
+  if(rkpHas('uav'))h+=row('🛰 정찰 무인기(교전 중 화면 위 단추)','첩보 3 · 20초');return h}
+(function(){const b=window.sctBoard;if(typeof b!=='function')return;window.sctBoard=function(){const r=b.apply(this,arguments);try{rkpCheck(true);const o=document.getElementById('orgOv');const sh=o&&o.firstElementChild;const row=sh&&sh.querySelector('.org-row');if(row&&!sh.querySelector('.rkp-lad'))row.insertAdjacentHTML('beforebegin',rkpBoardHtml())}catch(e){rkpErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rkp]');if(!b||b.disabled)return;const k=b.dataset.rkp;try{
+  if(k==='uav')rkpUav();else if(k==='req'){if(rkpReq(b.dataset.k))sctBoard()}else if(k==='ana')rkpAnaOpen(b.dataset.k);else if(k==='ans')rkpAnaAns(+b.dataset.i);else if(k==='board')sctBoard()}catch(x){rkpErr(x)}},true);
+/* ---------- 작전 일지 6~8장(국군만의 이야기 — 인물 · 부대 가상) ---------- */
+try{if(typeof SCT_CH!=='undefined'&&SCT_CH.length===5)SCT_CH.push(
+ {m:96,t:'끊긴 보급로',h:'정보과 분석실',b:['항공사진 석 장을 나란히 놓자 남쪽 하천의 다리 하나만 사흘째 사람이 지나지 않았다. 그런데 다리 아래 둑길의 풀은 매일 조금씩 눕혀져 있다.','도 중령이 사진 위에 연필로 동그라미를 친다. "길을 막은 게 아니라, 길 밑에 숨은 거다. 보급로를 쥔 쪽이 이 도시를 쥔다."'],r:'🗂 분석실 사진이 하나 더 쌓였다 — 공훈을 더 모으면 보급로 탈환 작전이 내려온다.'},
+ {m:118,t:'다리 아래 — 보급로 탈환',h:'합동 작전 명령',op:2,b:['작전 명령서 두 번째 장. 「정보과 중위 지휘 — 남쪽 다리 아래 매복조 소탕 · 보급로 확보. 방위사령부 1개 조 배속, 무인기 · 포대 대기.」','이 상병이 구급낭 끈을 조이며 웃는다. "이번엔 제가 먼저 뛰겠습니다. 다치시면 바로 오겠습니다."'],r:'다리를 되찾았다 — 대피소로 가는 보급 트럭이 다시 다닌다.'},
+ {m:145,t:'정보참모',h:'사령부 회의실',b:['한 준장이 회의실 맨 앞자리를 가리킨다. "오늘부터 자네 자리다. 포대도, 무인기도, 분석실도 자네 판단을 기다린다."','회의가 끝나자 부하들이 복도에 줄지어 서 있다. 김 병장이 경례를 하고 작게 덧붙인다. "참모님 밑이면 어디든 갑니다."'],r:'🏅 정보참모 보직 · 한 계급 진급 — 포격 대기 15초 · 포격 첩보 4.'})}catch(e){rkpErr(e)}
+function rkpOp2(){const S=sctS();S.opTry=G.turn|0;const al=[0,1,2,3].map(i=>({rok:1,n:'배속조',r:['중사','하사','병장','상병'][i],id:'rkpO'+i,acc:.45}));
+  const ok=isStart({k:'rkpop',nm:'다리 아래 매복조',ico:'🪖',waves:[['gun','gun','mark'],['gun','rush','gun','lead','gun']],allies:al,grace:3,dmin:30,dmax:50,say:'<b>🪖 보급로 탈환</b><div>다리 아래와 둑길에 매복조가 있다. 배속조 넷과 함께 — 🛰 무인기로 먼저 본다.</div>',onEnd:r=>{if(r.win){setTimeout(()=>{try{sctChOk(6);sctAdd(6,10,'');sctChCard(6,false)}catch(e){rkpErr(e)}},900);return '<b>🪖 다리 확보</b><div>둑길 아래에 상자와 무전기가 쌓여 있다.</div>'}return '<b>🪖 물러났다</b><div>매복조는 아직 다리 아래 있다. 다음 턴에 다시 명령이 내려온다.</div>'}});
+  if(!ok){S.opTry=-1;try{toast('지금은 출동할 수 없다 — 잠시 뒤 다시')}catch(e){}}else RKP.n.op2++;return ok}
+(function(){const b=window.sctOp;if(typeof b!=='function')return;window.sctOp=function(){try{if((sctS().ch|0)===6)return rkpOp2()}catch(e){rkpErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.sctChOk;if(typeof b!=='function')return;window.sctChOk=function(i){const S=sctS();const was=S&&S.ch===i;const r=b.apply(this,arguments);try{if(was&&i===7){SCT.pass++;try{const R=rkS();if(R&&R.r<RK_R.length-1){R.r++;const need=RK_R[R.r].lv;if(R.lv<need){R.lv=need;R.xp=Math.max(R.xp,rkXpAt(need))}}}finally{SCT.pass--}S.cos=1;RKP.n.cos++;try{mor(6)}catch(e){}try{save()}catch(e){}}}catch(e){rkpErr(e)}return r}})();
+/* ---------- 비교 카드 · 도움말 ---------- */
+try{if(typeof DUO_CMP!=='undefined'){DUO_CMP.dawn.m=['위장 계급 소위 · 군번 없음','붙잡히면 나라는 모른다','포격 · 증원 · 군 보급 없음 — 스스로 구한다'];
+  DUO_CMP.rok.p=['진짜 계급 중위 · 군번 · 군 신임 +25 · 진급','부하 군인 셋 · 의무병 · 무공 표창','첩보로 📡 포격 · 🚁 증원 · 🛰 정찰 무인기','🎒 군 보급 요청 · 🏠 군 가족 숙소 배급','🗂 정보 분석실 · 국군만의 작전 일지 8장']}}catch(e){rkpErr(e)}
+try{if(typeof SCT_T!=='undefined'&&SCT_T[2]&&!/특권/.test(SCT_T[2][2]))SCT_T[2][2]=SCT_T[2][2].replace(/"$/,' 공을 세우실수록 정보장교만의 특권이 하나씩 열립니다 — 군 보급 · 정찰 무인기 · 분석실 · 의무병까지."')}catch(e){rkpErr(e)}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎖 국군 정보장교 특권(v21.46)','국군 길에서 공훈이 쌓이면 정보장교만의 특권이 하나씩 열린다: 📡 포격 · 🎒 군 보급 요청(턴마다 한 번) · 🚁 증원 · 🛰 정찰 무인기(교전 중 첩보 3 — 20초 동안 적 위치 표시) · 🗂 정보 분석실(감청 해독 · 항공사진 판독, 턴마다 두 번) · 🩺 의무병(교전 승리 뒤 치료) · 🏠 군 가족 숙소 배급(턴마다 물 · 식량 · 사기) · 🎖 무공 표창(부하 명중 +15%) · ⭐ 진급 · 🏅 정보참모(포격 대기 15초 · 첩보 4). 작전 일지는 8장까지 — 🪖 상황판에서 본다.'])}catch(e){}
+/* ---------- 걸음마다 ---------- */
+function rkpStep(dt){try{if(RKP.uav)rkpUavStep(dt);RKP.ribT-=dt;if(RKP.ribT<=0){RKP.ribT=1;rkpRibbon();rkpCheck(false)}}catch(e){rkpErr(e)}}
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{rkpStep(dt||0)}catch(e){rkpErr(e)}return r}})();
+for(const nm of ['outReturn']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(){try{rkpUavOff()}catch(e){}return b.apply(this,arguments)}}
+try{const st=document.createElement('style');st.id='rkpCss';st.textContent=`.rkp-lad{display:grid;gap:4px}.rkp-pk{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);opacity:.62}
+.rkp-pk.on{opacity:1;border-color:rgba(127,191,77,.45);background:rgba(127,191,77,.08)}.rkp-pk i{font-style:normal;font-size:16px;text-align:center}.rkp-pk b{display:block;font:800 12.5px/1.25 var(--sans,system-ui);color:#eef4ee}.rkp-pk small{display:block;font:500 11.5px/1.3 var(--sans,system-ui);color:#aab8b0}.rkp-pk em{font:700 11px/1 var(--sans,system-ui);font-style:normal;color:#9fe0ae;white-space:nowrap}.rkp-pk:not(.on) em{color:#8f9a94}
+.rkp-req{display:flex;flex-wrap:wrap;gap:6px}.rkp-req .btn{min-height:40px;font-size:12.5px;padding:6px 10px}.rkp-log{display:grid;gap:2px;margin:4px 0 8px;padding:7px 9px;border-radius:9px;background:rgba(0,0,0,.35);font:600 13px/1.45 ui-monospace,monospace;color:#cfe3d2}.rkp-log span{color:#8fa39a}.rkp-log b{color:#ffd24a}
+.rkp-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.rkp-opts .btn{min-height:42px;font:800 15px/1 var(--sans,system-ui)}.rkp-opts .btn.rkp-ok{border-color:#7fbf4d;background:rgba(127,191,77,.22)}.rkp-opts .btn.rkp-no{border-color:#ff6a5a;background:rgba(255,106,90,.18)}
+.rkp-ana{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin:2px 0 8px}.rkp-ana .org-nar{margin-top:0}.rkp-ana .rkp-log{margin:0;min-width:178px}.rkp-res{margin:8px 0 0;font-size:13px}.rkp-ana .rkp-opts{grid-template-columns:1fr 1fr;margin-bottom:0}
+.rkp-ph{display:flex;justify-content:center}.rkp-ph canvas{width:min(300px,42vw);height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.18);touch-action:manipulation;cursor:pointer}
+.sct-ab button[data-rkp]{border-color:rgba(120,190,255,.75);background:rgba(12,24,40,.88);color:#e6f2ff}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 381 · v21.46 👑 마스터모드는 안보실장으로 · 🎓 교육장 바로가기(국군 본관 · 새벽별 아지트) · 📝 모의 시험 =====================
+   사용자 요청(2026-12-20 06:09): "오프닝에서 마스터모드는 안보실장으로 시작하게 해 주시고 / 게임 내 교육 관련, 새벽별아지트.국군부대에 교육장이 안보이는데 여기서 교육강의 듣고 시험풀게도 해 주세요"
+   ■ 마스터모드: 모든 부문 최고(250) + 탕정 안보실장 임명을 마친 채 시작(1부 필기 · 2부 면접 · 임명식은 마친 것으로) → 첫 대피소에서 안보 상황실이 바로 열린다
+   ■ 교육장: 간부교육실은 국군 방위사령부 본관 4층 · 새벽별 아지트 생활동 브리핑실 안쪽(356)에 있었지만 깊숙해서 보이지 않았다
+     · 밖 위 줄에 🎓 단추(40px) → 갈 수 있는 교육장 고르기 → 그 방 강의실 자리로 옮기고 간부교육실 메뉴(강의 · 직무 교육 · 진급 시험 · 오답 노트)를 연다
+     · 본관 · 아지트 안 위 줄에도 '🎓 교육장' — 어느 층 · 어느 방에 있든 바로 강의실로 · 국군 상황판에도 같은 단추
+   ■ 📝 모의 시험: 간부교육실 메뉴에 — 진급과 상관없이 언제나 10문제(들은 강의의 확인 문제 + 반도체 직무) · 틀린 문제는 📕 오답 노트 · 턴마다 첫 응시에 공적 +3
+   지킨 선: 강의 · 문제 · 강사는 356 · 354 그대로 · 진급 시험 규칙은 바꾸지 않는다 · 자동 점검(webdriver)은 각 문(__okeTest · __secTest)을 따른다 */
+const EDU={err:0,pend:null,n:{btn:0,menu:0,go:0,seat:0,mock:0,mockDone:0,sec:0,mst:0}};
+function eduErr(e){EDU.err++;try{if(EDU.err<5)console.warn('edu',e)}catch(x){}}
+/* ---------- 👑 마스터모드 → 탕정 안보실장 ---------- */
+(function(){const b=window.mstApply;if(typeof b!=='function')return;window.mstApply=function(){const R=b.apply(this,arguments);try{if(R&&typeof secS==='function'){const S=secS();if(S&&S.st!=='on'){const K=rkS();if(S.x0==null)S.x0=Math.max(0,(K.xp|0)-((typeof SEC_REQ!=='undefined'&&SEC_REQ.xp)||200));
+      S.exam={t:G.turn|0,raw:100,pass:1};S.iv={t:G.turn|0,sc:10,pass:1};S.st='on';S.ap=G.turn|0;S.day=1;S.lastT=G.turn|0;try{secLog('🛡 탕정 안보실장 — 마스터모드로 임명된 채 시작')}catch(e){}try{rkLog(K,'🛡 탕정 안보실장 임명(마스터모드)')}catch(e){}try{secNewAgenda()}catch(e){eduErr(e)}}
+    G.flags.mstSec=1;R.sec=1;EDU.n.mst++}}catch(e){eduErr(e)}return R}})();
+function eduSecOpen(n){setTimeout(()=>{try{if(!G||!G.flags||!G.flags.mstSec||document.getElementById('secOv'))return;const busy=document.querySelector('.overlay:not(#secOv)')||document.getElementById('styScene')||document.getElementById('orgOv')||document.getElementById('ajtFade')&&document.getElementById('ajtFade').classList.contains('on');
+    if(busy&&n<24){eduSecOpen(n+1);return}if(typeof secRoom==='function'&&secRoom('main')){EDU.n.sec++;try{toast('🛡 탕정 안보실장 — 안보 상황실에서 시작한다',3200)}catch(e){}}}catch(e){eduErr(e)}},n?800:1400)}
+(function(){const b=window.mstStart;if(typeof b!=='function')return;window.mstStart=function(){const r=b.apply(this,arguments);try{if(r&&G&&G.flags&&G.flags.mstSec)eduSecOpen(0)}catch(e){eduErr(e)}return r}})();
+(function(){const b=window.mstAsk;if(typeof b!=='function')return;window.mstAsk=function(){const r=b.apply(this,arguments);try{const u=document.querySelector('#ov .mst-list');if(u&&!u.querySelector('.mst-sec')){u.insertAdjacentHTML('afterbegin','<li class="mst-sec">🛡 <b>탕정 안보실장</b>으로 임명된 채 시작 — 안보 상황실이 바로 열린다</li>')}}catch(e){eduErr(e)}return r}})();
+/* ---------- 🎓 교육장: 어디에 갈 수 있나 ---------- */
+function eduRokOk(){try{return typeof okeOn==='function'&&okeOn()&&typeof rkbOn==='function'&&rkbOn()&&typeof RKB!=='undefined'&&!!RKB.site&&typeof rkiEnter==='function'&&(RKI.on||rkiCan())}catch(e){return false}}
+function eduDsbOk(){try{return typeof okeDsbDoor==='function'&&okeDsbDoor()&&typeof dsbOn==='function'&&dsbOn()&&typeof dsbEnter==='function'&&(DSB.on||dsbCan())}catch(e){return false}}
+function eduHalls(){const inR=typeof RKI!=='undefined'&&RKI.on,inD=typeof DSB!=='undefined'&&DSB.on;const L=[];
+  L.push({k:'rok',ico:'🪖',n:'국군 방위사령부 — 본관 4층 간부교육실',ok:eduRokOk()&&!inD,why:inD?'아지트를 나간 뒤 간다':(typeof rkbOn==='function'&&!rkbOn())?'국군 방위사령부가 꺼져 있다(설정)':(typeof RKB!=='undefined'&&!RKB.site)?'이 구역에는 국군 방위사령부가 없다':'지금은 갈 수 없다(교전 · 운전 중)'});
+  let sworn=true;try{sworn=typeof orgIn!=='function'||!!orgIn()}catch(e){}let rok=false;try{rok=typeof sctRok==='function'&&sctRok()}catch(e){}
+  L.push({k:'dsb',ico:'🌟',n:'새벽별 아지트 — 생활동 간부교육실',ok:eduDsbOk()&&!inR,why:inR?'본관을 나간 뒤 간다':rok?'국군 길에서는 새벽별 아지트가 잠겨 있다':!sworn?'새벽별에 합류(서약)하면 열린다':(typeof dsbOn==='function'&&!dsbOn())?'새벽별 아지트가 꺼져 있다(설정)':'지금은 갈 수 없다(교전 · 운전 중)'});return L}
+function eduSheet(){let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}return o.firstElementChild}
+function eduClose(){try{const o=document.getElementById('orgOv');if(o)o.remove();if(typeof SCT!=='undefined')SCT.card=null}catch(e){}}
+function eduMenu(){EDU.n.menu++;const L=eduHalls();const sh=eduSheet();try{if(typeof SCT!=='undefined')SCT.card={k:'edu',i:0}}catch(e){}const c=typeof kyoCount==='function'?kyoCount():{all:0};
+  sh.innerHTML=`<div class="org-h"><i>🎓</i><div><small>강의 듣기 · 직무 교육 · 진급 시험 · 모의 시험 · 오답 노트 — 들은 강의 ${c.all|0}</small><b>교육장 — 어디로 갈까</b></div></div>
+   <div class="edu-list">${L.map(h=>`<button class="btn edu-h${h.ok?'':' off'}" data-edu="go" data-k="${h.k}"${h.ok?'':' disabled'}><i>${h.ico}</i><span><b>${h.n}</b><small>${h.ok?'누르면 강의실 자리로 — 간부교육실 메뉴가 열린다':h.why}</small></span></button>`).join('')}</div>
+   <p class="org-nar">두 교육실은 같은 강의 · 같은 기록(들은 강의 · 오답 노트)을 쓴다. 나올 때는 위 줄 '나가기'.</p><div class="org-row"><button class="btn pri" data-edu="x">닫기</button></div>`;try{FP3.mv.x=FP3.mv.y=0}catch(e){}return true}
+function eduGo(k){EDU.n.go++;eduClose();try{
+  if(k==='rok'){if(RKI.on){eduRokSeat();return true}if(!eduRokOk()){toast('🎓 지금은 본관에 갈 수 없다');return false}if(!rkiEnter())return false;EDU.pend={k:'rok',t:0,ok:0};return true}
+  if(k==='dsb'){if(DSB.on){eduDsbSeat();return true}if(!eduDsbOk()){toast('🎓 지금은 아지트에 갈 수 없다');return false}if(!dsbEnter('town'))return false;EDU.pend={k:'dsb',t:0,ok:0};return true}}catch(e){eduErr(e)}return false}
+function eduRokSeat(){try{if(!RKI.on)return false;rkiFloor(4);FP3.pos.set(rkiX(4,11.5),0,5.6);FP3.yaw=Math.PI/2;FP3.pitch=0;FP3.mv.x=FP3.mv.y=0;EDU.n.seat++;setTimeout(()=>{try{if(RKI.on&&KYO.rooms.rok)okeMenu('rok')}catch(e){eduErr(e)}},350);return true}catch(e){eduErr(e);return false}}
+function eduDsbSeat(){try{if(!DSB.on)return false;FP3.pos.set(41.2,0,-23.8);FP3.yaw=0;FP3.pitch=0;FP3.mv.x=FP3.mv.y=0;EDU.n.seat++;setTimeout(()=>{try{if(DSB.on&&KYO.rooms.dsb)okeMenu('dsb')}catch(e){eduErr(e)}},350);return true}catch(e){eduErr(e);return false}}
+function eduPendTick(dt){const P=EDU.pend;if(!P)return;P.t+=dt;if(P.t>15){EDU.pend=null;return}const fade=document.getElementById('ajtFade');if(fade&&fade.classList.contains('on'))return;
+  const ready=P.k==='rok'?(RKI.on&&RKI.W&&KYO.rooms.rok&&UI.screen==='rkb'):(DSB.on&&DSB.W&&DSB.W.oke&&KYO.rooms.dsb&&UI.screen==='dsb');if(!ready){P.ok=0;return}if(++P.ok<3)return;EDU.pend=null;if(P.k==='rok')eduRokSeat();else eduDsbSeat()}
+/* ---------- 단추: 밖 위 줄(🎓 40px) · 본관 · 아지트 위 줄 · 국군 상황판 ---------- */
+function eduBtnOut(){try{const b=document.getElementById('oBar');if(!b)return;let e=b.querySelector('.edu-go');const on=typeof okeOn==='function'&&okeOn()&&!(typeof RKI!=='undefined'&&RKI.on)&&!(typeof DSB!=='undefined'&&DSB.on);if(!on){if(e)e.remove();return}
+    if(!e){e=document.createElement('button');e.type='button';e.className='mis-btn edu-go';e.dataset.edu='menu';e.title='교육장 — 강의 · 시험';const more=b.querySelector('.gd-more');if(more)b.insertBefore(e,more);else b.appendChild(e);EDU.n.btn++}
+    const slim=b.classList.contains('gd-slim')&&!b.classList.contains('gd-open');const t=slim?'🎓':'🎓 교육장';if(e.textContent!==t)e.textContent=t}catch(x){eduErr(x)}}
+(function(){const b=window.outBar;if(typeof b!=='function')return;window.outBar=function(){const r=b.apply(this,arguments);eduBtnOut();return r}})();
+(function(){const b=window.gdBar;if(typeof b!=='function')return;window.gdBar=function(){const r=b.apply(this,arguments);eduBtnOut();return r}})();
+function eduBtnIn(id){try{const b=document.getElementById(id);if(!b)return;if(b.querySelector('.edu-in'))return;const on=id==='rkiBar'?(typeof okeOn==='function'&&okeOn()):(typeof okeDsbDoor==='function'&&okeDsbDoor());if(!on)return;const e=document.createElement('button');e.type='button';e.className='btn sm edu-in';e.dataset.edu='here';e.textContent='🎓 교육장';b.appendChild(e)}catch(x){eduErr(x)}}
+(function(){const b=window.rkiBar;if(typeof b!=='function')return;window.rkiBar=function(){const r=b.apply(this,arguments);eduBtnIn('rkiBar');return r}})();
+(function(){const b=window.dsbBar;if(typeof b!=='function')return;window.dsbBar=function(){const r=b.apply(this,arguments);eduBtnIn('dsbBar');return r}})();
+(function(){const b=window.sctBoard;if(typeof b!=='function')return;window.sctBoard=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('orgOv');const sh=o&&o.firstElementChild;const row=sh&&sh.querySelector('.org-row');if(row&&!sh.querySelector('[data-edu=go]')&&typeof okeOn==='function'&&okeOn())row.insertAdjacentHTML('afterbegin','<button class="btn" data-edu="go" data-k="rok">🎓 교육장 — 본관 4층</button>')}catch(e){eduErr(e)}return r}})();
+/* ---------- 📝 모의 시험(간부교육실 메뉴 · 언제나 · 10문제) ---------- */
+function eduMockItems(R){let out=[];try{const take=(sub,n)=>okeShuf(okeSubPool(sub),R).slice(0,n).map(q=>okeKItem(q,R)).filter(Boolean).map(it=>Object.assign(it,{sub}));out=out.concat(take('phil',4),take('sun',2),take('eng',2));out=out.concat(okeFabItems(Math.max(2,10-out.length),R))}catch(e){eduErr(e)}return okeShuf(out,R).slice(0,10)}
+function eduMock(){try{if(typeof PZX==='undefined'||PZX.q)return false;const R=typeof pzxRnd==='function'?pzxRnd((G.turn|0)*733+(EDU.n.mock|0)*97+13):Math.random;const L=eduMockItems(R);if(L.length<5){toast('📝 문제를 만들지 못했다 — 강의를 조금 더 듣고 오자',2400);return false}
+    EDU.n.mock++;try{przClose()}catch(e){}try{FP3.mv.x=FP3.mv.y=0}catch(e){}const Q={kind:'edx',L,i:0,ok:0,ans:-1,hit:[]};Q.done=()=>eduMockDone(Q);PZX.q=Q;pzxQRender();return true}catch(e){eduErr(e);return false}}
+(function(){const b=window.pzxAnswer;if(typeof b!=='function')return;window.pzxAnswer=function(k){try{const Q=PZX.q;if(Q&&Q.kind==='edx'&&Q.ans<0)Q.hit[Q.i]=k===Q.L[Q.i].a}catch(e){eduErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.pzxQRender;if(typeof b!=='function')return;window.pzxQRender=function(){const r=b.apply(this,arguments);try{const Q=PZX.q;if(!Q||Q.kind!=='edx')return r;const o=document.getElementById('orgOv');const it=Q.L[Q.i];if(!o||!it)return r;const sm=o.querySelector('.org-h small'),ic=o.querySelector('.org-h i');if(ic)ic.textContent='📝';
+    if(sm)sm.innerHTML=`모의 시험 · ${Q.i+1}/${Q.L.length} · 맞힌 것 ${Q.ok} · <em class="job-tag">${(typeof OKE_SUBN!=='undefined'&&OKE_SUBN[it.sub])||''}</em> <button class="oke-quit" data-edu="mockq">그만두기</button>`}catch(e){eduErr(e)}return r}})();
+function eduMockDone(Q){EDU.n.mockDone++;const L=Q.L;const hit=Q.hit||[];const ok=hit.filter(Boolean).length,n=L.length;const sc=Math.round(ok/Math.max(1,n)*100);const E=typeof okeS==='function'?okeS():null;let first=false;
+  if(E){if(E.mockT!==(G.turn|0)){E.mockT=G.turn|0;first=true;try{rkGain(3,'모의 시험')}catch(e){}}E.mockBest=Math.max(E.mockBest|0,sc)}try{save()}catch(e){}
+  const by={};L.forEach((it,i)=>{const s=it.sub||'fab';by[s]=by[s]||{ok:0,n:0};by[s].n++;if(hit[i])by[s].ok++});const lw=(typeof lrnS==='function'&&lrnS())?lrnS().wrong.length:0;const o=przOv();try{KYO.card={k:'edures'}}catch(e){}
+  o.firstElementChild.innerHTML=`<div class="org-h"><i>📝</i><div><small>모의 시험 · ${n}문제 · 진급과 상관없음</small><b>${sc}점 — ${sc>=90?'최우수':sc>=80?'우수':sc>=70?'합격선 넘음':'조금 더'}</b></div></div>
+    ${Object.keys(by).map(s=>`<div class="sct-row"><span>${(typeof OKE_SUBN!=='undefined'&&OKE_SUBN[s])||s}</span><b>${by[s].ok}/${by[s].n}</b></div>`).join('')}<div class="sct-row"><span>최고 점수</span><b>${E?E.mockBest|0:sc}</b></div>
+    <p class="org-nar">${first?'🎖 공적 +3(이번 턴 첫 응시) · ':''}틀린 문제는 📕 오답 노트에 모였다.</p>
+    <div class="org-row"><button class="btn" data-oke="note"${lw?'':' disabled'}>📕 오답 노트 (${lw})</button><button class="btn" data-edu="mock">📝 한 번 더</button><button class="btn" data-oke="menu">간부교육실</button><button class="btn pri" data-oke="close">닫기</button></div>`}
+(function(){const b=window.okeMenu;if(typeof b!=='function')return;window.okeMenu=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('orgOv');const bx=o&&o.querySelector('.oke-btns');if(bx&&!bx.querySelector('[data-edu=mock]')){const E=okeS();bx.insertAdjacentHTML('beforeend',`<button class="btn" data-edu="mock"><b>📝 모의 시험</b><small>10문제 · 언제나 · 최고 ${E&&E.mockBest|0}점</small></button>`)}}catch(e){eduErr(e)}return r}})();
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-edu]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.edu;
+  if(k==='menu')eduMenu();else if(k==='x')eduClose();else if(k==='go')eduGo(t.dataset.k);else if(k==='here'){if(typeof RKI!=='undefined'&&RKI.on)eduRokSeat();else if(typeof DSB!=='undefined'&&DSB.on)eduDsbSeat()}
+  else if(k==='mock'){if(typeof PZX!=='undefined'&&!PZX.q)eduMock()}else if(k==='mockq'){if(PZX.q&&PZX.q.kind==='edx'){PZX.q=null;try{przClose()}catch(x){}try{toast('📝 모의 시험을 그만뒀다',1800)}catch(x){}}}}catch(x){eduErr(x)}},true);
+try{loopEvery(()=>{try{eduPendTick(.25)}catch(e){eduErr(e)}},250)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎓 교육장 바로가기 · 모의 시험(v21.46)','밖 위 줄의 🎓 단추를 누르면 갈 수 있는 교육장(국군 방위사령부 본관 4층 · 새벽별 아지트 생활동)이 나온다. 고르면 강의실 자리로 옮겨 간부교육실 메뉴가 열린다 — 📜 강의 듣기 · 📗 직무 교육 · 📝 진급 시험 · 📝 모의 시험(언제나 10문제) · 📕 오답 노트. 본관 · 아지트 안에서는 위 줄 \'🎓 교육장\'. 마스터모드는 탕정 안보실장으로 임명된 채 시작한다.'])}catch(e){}
+try{const st=document.createElement('style');st.id='eduCss';st.textContent=`#oBar>button.mis-btn.edu-go{display:inline-flex!important;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-height:40px;min-width:40px;box-sizing:border-box;padding:6px 10px}#oBar.gd-slim:not(.gd-open)>button.mis-btn.edu-go{padding:6px 9px;font-size:17px;line-height:1}
+.edu-list{display:grid;gap:8px;margin:4px 0 8px}.edu-h{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px}.edu-h i{font-style:normal;font-size:22px;text-align:center}.edu-h b{display:block;font:800 14px/1.3 var(--sans,system-ui)}.edu-h small{display:block;font:500 12px/1.35 var(--sans,system-ui);color:#aebcc6}.edu-h.off{opacity:.55}
+.edu-in{margin-left:6px;min-height:34px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
