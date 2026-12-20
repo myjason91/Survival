@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.50';
+const APP_VER='21.51';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60436,6 +60436,184 @@ function hfPipWarm(){const R=R3.r;if(!R||!SV3.scene||!SV3.cam||typeof pipEnsure!
 function hfHasScope(){try{if(hfScoped())return true;for(const a of gunArms()){const W=ARMS[a.id];if(W&&W.zoom>1)return true}if(G&&G.inv)for(const k in G.inv)if(/^opt_x/.test(k)&&G.inv[k]>0)return true}catch(e){}return false}
 try{loopEvery(()=>{try{if(!hfOn()||!SV3.scene||!SV3.el||HFL.warmScene===SV3.scene||!hfHasScope())return;if(typeof pipOn==='function'&&!pipOn())return;if(typeof GUN==='undefined'&&typeof OWC==='undefined')return;hfPipWarm()}catch(e){hfErr(e)}},700)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 사격 손맛(v21.50)','조준점이 적 위나 가까이에 있으면 총알이 그 적에게 간다(적에게만 — 주민 · 투항자 · 아군에는 붙지 않는다). 조준 중 연사 퍼짐을 줄였고, 맞은 적은 몸이 젖혀진다. 사격 단추를 누르고 있으면 달리지 않고 바로 쏜다. 조준 전환이 빨라졌고, 조준경 총을 들면 렌즈 화면을 미리 준비해 첫 조준이 멈추지 않는다.'])}catch(e){}
+
+/* ===================== 388 · v21.51 🪖 탕정역 국군 강화 · 국군 설비(원격 사격 포탑 · 박격포 진지 · 무인 경계차) · ⭐ 준장 야전 지휘 =====================
+   사용자 요청(2026-12-20 10:14): "탕정역에서 국군들 싸우는 실력이 너무 허접한데 제대로 잘 싸우게끔 upgrade해 주시고, 국군의 설비도 차별화 해주세요
+     미사일터렛.기관총포대.자동사격로봇은 새벽별이라면, 국군은 위와 다르지만 화력은 비슷한 것으로 몇 가지 구성하시고 그 플레이는 탕정역 부대장(계급: 준장)이
+     야전을 부하직원들과 누비며 설치 및 운용관리 하는 컨셉을 구현 바랍니다. 단, 내가 국군일 때에는 새벽별부대장(계급:준장)이 알아서 부대원들과 전장을 누비며 설비 설치 및 운용관리 역할해 주시면 됩니다."
+   원인(실측): 국군 수비대 넷이 1.4~2.2초에 한 발 · 30m 명중 22% — 한 사람이 1초에 감염체 체력 0.17 · 서서 겨누기만 했다
+   ■ 국군 수비대: 넷 → 여섯 · 세 발 점사(1.6~2.2초마다) · 30m 명중 25%(가까울수록 44%) — 한 사람 약 2.6배 · 총구 불꽃
+      · 방벽을 넘은 놈 → 방벽을 두드리는 놈 → 가까운 놈 순 · 감염체가 몰린 구간 쪽으로 옆걸음(제자리 ±6m)
+      · 셋 이상 뭉치면 수류탄(사람마다 24~34초) · 30발마다 장전 2.2초
+   ■ 설비 차별화: 새벽별 = 🔫 기관총 벙커 · 🚀 미사일 터렛 · 🤖 자동사격 로봇 / 국군 = 🎯 원격 사격 포탑(벙커와 같은 화력 · 사수 없음) · 💥 박격포 진지(미사일과 같은 화력 · 높은 곡사) · 🚙 무인 경계차(로봇과 같은 화력)
+   ■ ⭐ 준장 야전 지휘(상대 진영이 스스로): 내가 새벽별(또는 무소속)이면 탕정역 국군 부대장(준장 · 가상 이름) + 부하 다섯, 내가 국군 길이면 새벽별 부대장(준장) + 부하 다섯
+      · 방어가 시작되면 역 쪽에서 뛰어나와 제 진영 설비 여섯(세 종류 × 둘)을 깐다 — 준장이 자리를 찍으면 설치조(둘씩 두 조)가 번갈아 받아 3.5초 만에 세우고(무릎 · 불꽃 · 설비가 자라난다)
+        준장은 쉬지 않고 다음 자리로 뛴다(엇갈려 나아가기) · 무전병 하나는 늘 준장 곁
+      · 다 깔면 두 조는 왼쪽 · 오른쪽 날개에서 대기 → 상하거나 부서진 설비는 가장 가까운 조원이 뛰어가 고친다(5초 안 · 설치 중에도) · 준장은 무전병과 설비를 돈다
+      · 틈틈이 30m 안 좀비를 쏜다 · 준장 머리 위에 '⭐ 준장 이름' · 모두 물리지 않는다(예전 규칙) · 처치는 연합 몫
+      · 내 진영 설비는 예전처럼 내가 짓는다 — 내가 국군 길이면 설비 판 세 칸이 국군 설비(이름 · 모양)로 바뀐다(화력 · 값 · 자리 같음)
+   지킨 선: 부대 · 이름 · 장비 모두 가상(실존 무기 이름 없음) · 나의 보급점 · 장부는 쓰지 않는다 · 끄기 설정 '준장 야전 지휘(v21.51)' · 자동 점검은 __rkfTest(+ __zbTest) */
+const RKF={err:0,errs:[],on:false,D:null,side:null,cmd:null,cmdName:'',men:[],st:[],ms:[],gr:[],slots:[],sayT:0,phase:'',bi:0,fr:0,lab:null,jd:[],hot:null,hotT:0,pi:0,
+  n:{setup:0,build:0,fix:0,shot:0,boom:0,gren:0,defShot:0,defMove:0,shell:0,swap:0,disp:0,lf:0}};
+const RKF_NM={bk:{n:'원격 사격 포탑',ico:'🎯'},tur:{n:'박격포 진지',ico:'💥'},rob:{n:'무인 경계차',ico:'🚙'}};
+const RKF_DW={bk:{n:'기관총 벙커',ico:'🔫'},tur:{n:'미사일 터렛',ico:'🚀'},rob:{n:'자동사격 로봇',ico:'🤖'}};
+const RKF_FX={bk:'포탑',tur:'박격포',rob:'경계차'},RKF_FXDW={bk:'벙커',tur:'터렛',rob:'로봇'};
+function rkfErr(e){RKF.err++;try{if(RKF.errs.length<6)RKF.errs.push(String(e&&e.stack||e).slice(0,260));if(RKF.err<6)console.error('[388]',e)}catch(x){}}
+function rkfOn(){try{if(navigator.webdriver&&!window.__rkfTest)return false;return store.get('sg.rkField',true)!==false&&typeof ZB!=='undefined'&&typeof ANX!=='undefined'}catch(e){return false}}
+function rkfFac(){try{return typeof sctRok==='function'&&sctRok()?'rok':'dawn'}catch(e){return 'dawn'}}
+function rkfNm(k,side){const M=side==='rok'?RKF_NM:RKF_DW;return M[k]?M[k].ico+' '+M[k].n:k}
+function rkfMat(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o||{}))}
+/* ---------- 내 진영 설비 이름(국군 길이면 국군 설비) ---------- */
+function rkfNames(){try{if(typeof DFS_K==='undefined')return;const rok=rkfOn()&&rkfFac()==='rok';const src=rok?RKF_NM:RKF_DW;for(const k of ['bk','tur','rob']){if(DFS_K[k].n!==src[k].n){DFS_K[k].n=src[k].n;DFS_K[k].ico=src[k].ico;RKF.n.swap++}}
+  if(typeof FXA_NM!=='undefined'){const f=rok?RKF_FX:RKF_FXDW;for(const k in f)FXA_NM[k]=f[k]}}catch(e){rkfErr(e)}}
+/* ---------- 국군 설비 모양(가상) ---------- */
+/* 모래주머니: 눕힌 캡슐(조금 납작) · 정적인 부분은 재질별로 한 덩어리로 묶는다(그리기 호출 절약) */
+const RKF_MT={};function rkfM(k,c,o){return RKF_MT[k]||(RKF_MT[k]=rkfMat(c,o))}
+function rkfBags(g,r,n,h,a0,a1){const sb=[rkfM('sb1','#857a55',{roughness:.97}),rkfM('sb2','#7a6f4c',{roughness:.97})];const geo=RKF_MT.bagG||(RKF_MT.bagG=new T.CapsuleGeometry(.15,.34,3,8));
+  for(let k=0;k<h;k++){const off=(k%2)*.5;for(let i=0;i<n;i++){const t=(i+off)/n;const a=a0+(a1-a0)*t;const b=new T.Mesh(geo,sb[(i+k)%2]);b.rotation.set(0,a+Math.PI/2,Math.PI/2);b.scale.set(.78,1,1);b.position.set(Math.sin(a)*r,.12+k*.22,Math.cos(a)*r);b.castShadow=true;b.receiveShadow=true;g.add(b)}}}
+function rkfStatic(g,stat){try{if(typeof rideMerge==='function'&&T.mergeGeometries){const m=rideMerge(stat);if(m&&m.children.length){m.children.forEach(e=>{e.castShadow=true;e.receiveShadow=true});g.add(m);return}}}catch(e){}g.add(stat)}
+function rkfMeshRws(){const g=new T.Group();const stat=new T.Group();const od=rkfM('od','#56603f',{metalness:.3,roughness:.6}),dk=rkfM('dk','#222527',{metalness:.55,roughness:.45}),cn=rkfM('cn','#8f9091',{roughness:.95}),gr=rkfM('gr','#3f4a2e',{metalness:.3,roughness:.6}),
+    gl=RKF_MT.glB||(RKF_MT.glB=new T.MeshStandardMaterial({color:'#3b7bd6',emissive:'#1d4f9a',emissiveIntensity:1.1,roughness:.2}));
+  const pad=new T.Mesh(new T.CylinderGeometry(1.05,1.12,.16,8),cn);pad.position.y=.08;stat.add(pad);rkfBags(stat,1.35,9,2,-1.75,1.75);
+  const ped=new T.Mesh(new T.CylinderGeometry(.2,.26,.74,10),od);ped.position.y=.53;stat.add(ped);const rg=new T.Mesh(new T.CylinderGeometry(.32,.32,.08,14),dk);rg.position.y=.92;stat.add(rg);rkfStatic(g,stat);
+  const gun=new T.Group();gun.position.y=1.1;g.add(gun);const cr=new T.Mesh(new T.BoxGeometry(.46,.3,.62),od);cr.castShadow=true;gun.add(cr);const top=new T.Mesh(new T.BoxGeometry(.4,.08,.5),gr);top.position.set(0,.19,-.02);gun.add(top);
+  const br=new T.Mesh(new T.CylinderGeometry(.034,.034,1.15,8),dk);br.rotation.x=Math.PI/2;br.position.set(.06,-.02,.88);gun.add(br);const fh=new T.Mesh(new T.CylinderGeometry(.052,.052,.14,8),dk);fh.rotation.x=Math.PI/2;fh.position.set(.06,-.02,1.46);gun.add(fh);
+  const am=new T.Mesh(new T.BoxGeometry(.2,.22,.34),gr);am.position.set(-.34,-.02,.02);gun.add(am);const sp=new T.Mesh(new T.BoxGeometry(.18,.2,.26),dk);sp.position.set(.33,.06,.12);gun.add(sp);
+  const ln=new T.Mesh(new T.SphereGeometry(.055,10,8),gl);ln.position.set(.33,.06,.26);gun.add(ln);const an=new T.Mesh(new T.CylinderGeometry(.01,.01,.75,4),dk);an.position.set(-.18,.55,-.24);gun.add(an);
+  const mz=new T.Object3D();mz.position.set(.06,-.02,1.56);gun.add(mz);g.userData.gun=gun;g.userData.mz=mz;g.userData.rkf='rws';return g}
+function rkfMeshMor(){const g=new T.Group();const stat=new T.Group();const od=rkfM('od2','#4f5a3a',{metalness:.35,roughness:.55}),dk=rkfM('dk','#222527',{metalness:.55,roughness:.45}),wd=rkfM('wd','#6b5536',{roughness:.9}),wd2=rkfM('wd2','#5b4630',{roughness:.9});
+  rkfBags(stat,1.55,14,2,0,Math.PI*2);const bp=new T.Mesh(new T.CylinderGeometry(.4,.44,.06,12),dk);bp.position.y=.04;stat.add(bp);
+  for(const [x,z,r] of [[.8,-.7,.3],[1.0,-.25,-.2],[.62,-1.0,.1]]){const c=new T.Mesh(new T.BoxGeometry(.44,.24,.3),x>.9?wd2:wd);c.position.set(x,.13,z);c.rotation.y=r;stat.add(c)}
+  const st2=new T.Mesh(new T.BoxGeometry(.5,.05,.5),wd2);st2.position.set(-.85,.03,-.6);stat.add(st2);rkfStatic(g,stat);
+  const head=new T.Group();head.position.y=.07;g.add(head);const tube=new T.Mesh(new T.CylinderGeometry(.068,.08,1.2,12),od);tube.position.set(0,.46,.22);tube.rotation.x=.72;tube.castShadow=true;head.add(tube);
+  const mzl=new T.Mesh(new T.CylinderGeometry(.085,.085,.06,12),dk);mzl.position.set(0,.9,.6);mzl.rotation.x=.72;head.add(mzl);
+  for(const sd of [-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.016,.016,.78,5),dk);l.position.set(sd*.2,.33,.56);l.rotation.set(-.32,0,sd*.3);head.add(l)}
+  const sg=new T.Mesh(new T.BoxGeometry(.1,.1,.12),dk);sg.position.set(.13,.42,.34);head.add(sg);
+  const mz=new T.Object3D();mz.position.set(0,.95,.64);head.add(mz);g.userData.head=head;g.userData.mz=mz;g.userData.mortar=1;g.userData.rkf='mor';return g}
+function rkfMeshUgv(){const g=new T.Group();const stat=new T.Group();const od=rkfM('od3','#58633f',{metalness:.35,roughness:.55}),dk=rkfM('rb','#161718',{roughness:.92}),mt=rkfM('dk','#222527',{metalness:.55,roughness:.45}),eye=RKF_MT.eye||(RKF_MT.eye=new T.MeshBasicMaterial({color:'#ff3322'}));
+  const hull=new T.Mesh(new T.BoxGeometry(.86,.32,1.18),od);hull.position.y=.42;stat.add(hull);const nose=new T.Mesh(new T.BoxGeometry(.86,.22,.3),od);nose.position.set(0,.36,.7);nose.rotation.x=-.5;stat.add(nose);
+  const deck=new T.Mesh(new T.BoxGeometry(.7,.06,.8),mt);deck.position.set(0,.61,-.12);stat.add(deck);
+  const wg=RKF_MT.whG||(RKF_MT.whG=new T.CylinderGeometry(.2,.2,.14,14));for(const sd of [-1,1])for(const z of [-.42,0,.42]){const w=new T.Mesh(wg,dk);w.rotation.z=Math.PI/2;w.position.set(sd*.5,.2,z);stat.add(w)}
+  const mast=new T.Mesh(new T.CylinderGeometry(.022,.022,.5,6),mt);mast.position.set(-.26,.86,-.4);stat.add(mast);const sh=new T.Mesh(new T.BoxGeometry(.18,.12,.13),mt);sh.position.set(-.26,1.14,-.4);stat.add(sh);
+  const an=new T.Mesh(new T.CylinderGeometry(.008,.008,.8,4),mt);an.position.set(.3,1.0,-.5);stat.add(an);rkfStatic(g,stat);
+  const se=new T.Mesh(new T.SphereGeometry(.035,8,6),eye);se.position.set(-.26,1.14,-.33);g.add(se);
+  const tur=new T.Group();tur.position.y=.78;g.add(tur);const tb=new T.Mesh(new T.BoxGeometry(.42,.22,.46),od);tb.castShadow=true;tur.add(tb);const br=new T.Mesh(new T.CylinderGeometry(.03,.03,.74,8),mt);br.rotation.x=Math.PI/2;br.position.set(.08,0,.56);tur.add(br);
+  const ey=new T.Mesh(new T.SphereGeometry(.04,8,6),eye);ey.position.set(-.12,.05,.24);tur.add(ey);const mz=new T.Object3D();mz.position.set(.08,0,.94);tur.add(mz);
+  const lz=new T.Mesh(new T.CylinderGeometry(.008,.008,1,4),new T.MeshBasicMaterial({color:'#ff2a1a',transparent:true,opacity:.7,depthWrite:false}));lz.rotation.x=Math.PI/2;lz.visible=false;tur.add(lz);g.userData.tur=tur;g.userData.mz=mz;g.userData.lz=lz;g.userData.rkf='ugv';return g}
+/* 내 진영이 국군이면 내가 짓는 설비도 국군 모양(화력 · 자리 · 값 그대로) */
+(function(){const b=window.dfMk;if(typeof b!=='function')return;window.dfMk=function(k,i){if(!(rkfOn()&&rkfFac()==='rok'))return b.apply(this,arguments);const o={bk:window.dfMeshBk,tur:window.dfMeshTur,rob:window.dfMeshRob};window.dfMeshBk=rkfMeshRws;window.dfMeshTur=rkfMeshMor;window.dfMeshRob=rkfMeshUgv;let s;try{s=b.apply(this,arguments)}finally{window.dfMeshBk=o.bk;window.dfMeshTur=o.tur;window.dfMeshRob=o.rob}
+  try{if(s&&s.k==='bk'&&s.gun){s.gun.root.removeFromParent();RBX.live.delete(s.gun);s.gun=null}}catch(e){rkfErr(e)}return s}})();
+/* 박격포는 곡사 포탄 */
+/* 박격포는 높은 곡사 포탄 · (상대 진영 새벽별 미사일은 낮은 곡선 + 연기) */
+function rkfShell(from,to,list,kind){const g=new T.Group();const mis=kind==='mis';const body=new T.Mesh(new T.CylinderGeometry(mis?.07:.06,mis?.07:.05,mis?.62:.36,8),rkfMat(mis?'#e8e8e2':'#3a3f33',{metalness:.4}));body.rotation.x=Math.PI/2;g.add(body);
+  if(mis){const tip=new T.Mesh(new T.ConeGeometry(.07,.18,8),rkfMat('#c0392b'));tip.rotation.x=Math.PI/2;tip.position.z=.4;g.add(tip)}
+  g.position.copy(from);ANX.W.R.add(g);const d=from.distanceTo(to);
+  list.push(mis?{g,a:from.clone(),b:new T.Vector3(to.x,.4,to.z),t:0,dur:Math.max(.6,d/48),arc:Math.min(14,d*.18),pf:0,mis:1}:{g,a:from.clone(),b:new T.Vector3(to.x,.35,to.z),t:0,dur:Math.max(1.1,d/30),arc:Math.min(26,6+d*.42),pf:1e9,mor:1});
+  try{if(mis)SND.boom(false,.25);else{SND.tone(120,.18,'triangle',.08);SND.boom(false,.18)}}catch(e){}RKF.n.shell++}
+(function(){const b=window.dfMissile;if(typeof b!=='function')return;window.dfMissile=function(s,to){try{if(s&&s.g&&s.g.userData&&s.g.userData.mortar){DFS.n.ms++;const mz=s.g.userData.mz;mz.updateMatrixWorld(true);rkfShell(mz.getWorldPosition(new T.Vector3()),to,DFS.ms,'mor');return}}catch(e){rkfErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 상대 진영 준장 · 부하 · 설비 ---------- */
+function rkfName(side){try{const r=engRng((side==='rok'?0x51a7:0x77d3)^(((G&&G.rngS)|0)>>>0));return fxName(r,new Set())}catch(e){return side==='rok'?'한도윤':'서지훈'}}
+const RKF_ROLE=['C','A','A','B','B','E'];/* C 준장 · A/B 설치 · 수리조 · E 무전병 */
+function rkfMan(side,i,x,z){let h=null;try{h=side==='rok'?civHuman(470+i*13,'idle','rok'):makeHumanRBX('military_m_1',{pose:'idle',seed:520+i*11,variant:'engr'})}catch(e){h=null}if(!h)return null;h.lookKeep=true;h.root.position.set(x,0,z);ANX.W.R.add(h.root);
+  try{const B=h.b||{};if(i===0&&B.head){const st=new T.Mesh(new T.BoxGeometry(.06,.06,.012),new T.MeshStandardMaterial({color:side==='rok'?'#e6e6e6':'#ffd24a',metalness:.8,roughness:.25,emissive:side==='rok'?'#555':'#7a5a00',emissiveIntensity:.4}));st.rotation.z=Math.PI/4;st.position.set(0,.13,.1);B.head.add(st)}
+    if(side!=='rok'&&B.shL){const bd=new T.Mesh(new T.CylinderGeometry(.066,.066,.08,10),new T.MeshStandardMaterial({color:'#f2c230',roughness:.6}));bd.rotation.z=Math.PI/2;bd.position.set(.09,0,0);B.shL.add(bd)}}catch(e){rkfErr(e)}
+  const g=typeof eauGun==='function'?eauGun(h):null;return {h,i,role:RKF_ROLE[i]||'E',x,z,yaw:0,ry:0,st:'idle',sp:2.2,fol:0,path:null,pi:0,wp:'idle',gun:g,fT:.5+Math.random(),rn:0,rT:0,thT:0,foe:null,job:null,t:0,pt:3}}
+function rkfLabel(h,txt){try{const cv=document.createElement('canvas');cv.width=512;cv.height=96;const x=cv.getContext('2d');x.fillStyle='rgba(16,20,26,.82)';x.beginPath();if(x.roundRect)x.roundRect(4,8,504,80,22);else x.rect(4,8,504,80);x.fill();x.fillStyle='#ffd24a';x.font='800 46px system-ui,sans-serif';x.textAlign='center';x.fillText(txt,256,64);
+  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));sp.scale.set(1.7,.32,1);sp.position.set(0,2.32,0);h.root.add(sp);return sp}catch(e){rkfErr(e);return null}}
+/* 자리: 내 설비 자리(벙커 ±18 · 터렛 ±31 · 로봇 ±8 · ±24)와 겹치지 않게 — 안쪽에서 바깥 날개로, 왼쪽 끝까지 깐 뒤 오른쪽 */
+const RKF_SL=[['tur',-12.5,-16.5],['bk',-9,-27],['rob',-4.6,-40],['tur',-12.5,16.5],['bk',-9,27],['rob',-4.6,40]];/* 박격포는 고가 선로(o ±11) · 역 계단(o -11~-13) 밖 */
+function rkfSlot(L,u,o){const O=ANX.W&&ANX.W.occG;for(let k=0;k<4;k++){const p=zdW(L,u-k*2,o);if(!O||anxFree(O,p.x,p.z,1.5))return {x:p.x,z:p.z,u:u-k*2,o}}return null}
+function rkfSetup(D){rkfTeardown();if(!rkfOn()||!D||!ANX.W||(ANX.zk||'A')!=='A')return;const side=rkfFac()==='rok'?'dawn':'rok';RKF.side=side;RKF.D=D;RKF.on=true;RKF.phase='build';RKF.bi=0;RKF.jd=[];RKF.n.setup++;const L=D.L;
+  const st=zdW(L,-24,0);RKF.men=[];for(let i=0;i<6;i++){const m=rkfMan(side,i,st.x+(i%3-1)*1.2,st.z+((i/3)|0)*1.2);if(m)RKF.men.push(m)}
+  RKF.cmd=RKF.men.find(m=>m.i===0)||null;RKF.cmdName=rkfName(side);if(RKF.cmd)RKF.lab=rkfLabel(RKF.cmd.h,'⭐ 준장 '+RKF.cmdName);
+  RKF.slots=RKF_SL.map(([k,u,o])=>{const p=rkfSlot(L,u,o);return p?Object.assign(p,{k,s:null}):null}).filter(Boolean);
+  const sA=zdW(L,-7,-20),sB=zdW(L,-7,20);RKF.sb={A:{x:sA.x,z:sA.z},B:{x:sB.x,z:sB.z}};
+  const unit=side==='rok'?'탕정역 국군 부대장':'새벽별 부대장';const what=side==='rok'?'국군 설비(🎯 원격 사격 포탑 · 💥 박격포 진지 · 🚙 무인 경계차)':'새벽별 설비(🔫 기관총 벙커 · 🚀 미사일 터렛 · 🤖 자동사격 로봇)';
+  try{outNote(`<b>⭐ ${unit} 준장 ${RKF.cmdName}</b><div>부하 다섯과 야전에 나와 ${what}를 깐다 — 고장은 그쪽 부하들이 고친다.</div>`,4200)}catch(e){}rkfSay(side==='rok'?'국군, 설비 전개! 나를 따라라.':'새벽별, 설비 전개! 따라와.',2.6)}
+function rkfTeardown(){for(const m of RKF.men){try{m.h.root.removeFromParent();RBX.live.delete(m.h)}catch(e){}}for(const s of RKF.st){try{s.g.removeFromParent()}catch(e){}}for(const q of RKF.ms.concat(RKF.gr)){try{q.g.removeFromParent()}catch(e){}}RKF.men=[];RKF.st=[];RKF.ms=[];RKF.gr=[];RKF.slots=[];RKF.cmd=null;RKF.on=false;RKF.D=null;RKF.lab=null;RKF.phase=''}
+function rkfSay(t,sec){const now=performance.now();if(now-RKF.sayT<1400)return;RKF.sayT=now;try{if(RKF.cmd)bubSay(RKF.cmd.h,t,sec||2.2,'ok')}catch(e){}}
+/* 설비는 자리를 찍을 때 보이지 않게 만들어 두고, 조원이 손대는 순간부터 자라난다 */
+function rkfFacMk(sl){const L=RKF.D.L;const rok=RKF.side==='rok';const g=sl.k==='bk'?(rok?rkfMeshRws():dfMeshBk()):sl.k==='tur'?(rok?rkfMeshMor():dfMeshTur()):(rok?rkfMeshUgv():dfMeshRob());g.position.set(sl.x,0,sl.z);g.rotation.y=Math.atan2(L.tx,L.tz);g.scale.setScalar(.25);g.visible=false;ANX.W.R.add(g);
+  const hp=(DFS_K[sl.k]&&DFS_K[sl.k].hp)||200;const s={k:sl.k,g,hp,max:hp,t:.6+Math.random(),u:sl.u,o:sl.o,o0:sl.o,dir:Math.random()<.5?1:-1,brk:0,build:1,bp:0,bpF:-1,wT:0,rp:0,rpF:-1,rD:4.5,fixer:null};RKF.st.push(s);RKF.n.build++;return s}
+/* 한 프레임에 한 번만 진척(둘이 붙어도 3.5초 · 수리는 상한 4.5초) */
+function rkfWork(s,dt){if(s.build){if(s.bpF===RKF.fr)return false;s.bpF=RKF.fr;s.g.visible=true;s.wT=(s.wT||0)+dt;s.bp=Math.min(1,s.bp+dt/3.5);s.g.scale.setScalar(.25+.75*s.bp);if(s.bp>=1){s.build=0;s.g.scale.setScalar(1);RKF.jd.push(+s.wT.toFixed(2));return true}return false}
+  if(!s.brk&&s.hp>=s.max)return true;if(s.rpF===RKF.fr)return false;s.rpF=RKF.fr;if(!s.rp)s.rD=s.brk?4.3:1+2.4*(1-Math.max(0,s.hp)/s.max);s.rp+=dt;if(Math.random()<dt*5)try{zwSpark(s.g.position.x+(Math.random()-.5),.9,s.g.position.z+(Math.random()-.5),2)}catch(e){}
+  if(s.rp>=s.rD){RKF.jd.push(+s.rp.toFixed(2));s.rp=0;if(s.brk){s.brk=0;try{s.g.traverse(o=>{if(o.isMesh&&o.userData.rkfM0){o.material=o.userData.rkfM0;delete o.userData.rkfM0}});if(s.k==='rob')s.g.rotation.z=0}catch(e){}}s.hp=s.max;RKF.n.fix++;return true}return false}
+/* ---------- 걷기 · 사격(공병 386과 같은 방식) ---------- */
+function rkfMove(m,dt,sp){const P=m.path;if(!P||m.pi>=P.length)return true;let mv=sp*dt;while(mv>1e-5&&m.pi<P.length){const q=P[m.pi];const dx=q.x-m.x,dz=q.z-m.z;const d=Math.hypot(dx,dz);if(d<1e-3){m.pi++;continue}const st=Math.min(d,mv);m.x+=dx/d*st;m.z+=dz/d*st;m.yaw=Math.atan2(dx,dz);mv-=st;if(st>=d-1e-6)m.pi++}return m.pi>=P.length}
+function rkfGo(m,x,z,sp){m.path=typeof engPath==='function'?engPath(m.x,m.z,x,z):[{x,z}];m.pi=0;if(sp)m.sp=sp}
+function rkfFoe(x,z,R){let best=null,bs=1e9;try{for(const a of zbLive()){const q=a.h.root.position;const d=Math.hypot(q.x-x,q.z-z);if(d>R)continue;const sc=d-(a.over?14:0);if(sc<bs){bs=sc;best=a}}}catch(e){}return best}
+function rkfFire(m,a,dt){const q=a.h.root.position;m.yaw=Math.atan2(q.x-m.x,q.z-m.z);m.wp='aim';if(m.gun&&!m.gun.visible)m.gun.visible=true;m.fT-=dt;if(m.rn>0){m.rT-=dt;if(m.rT<=0){m.rn--;m.rT=.11;rkfRound(m.x,m.z,m.yaw,a,.6,'al',m);RKF.n.shot++}return}if(m.fT<=0){m.fT=1.5+Math.random()*.7;m.rn=2;m.rT=0}}
+function rkfRound(x,z,yaw,a,k,by,m){if(a.dead)return;try{const R0=ANX.W.R.position;const from=new T.Vector3(x+Math.sin(yaw)*.55+R0.x,1.38+R0.y,z+Math.cos(yaw)*.55+R0.z);const q=a.h.root.position;const d=Math.hypot(q.x-x,q.z-z);const p=clamp(1.05-d/50,.2,.8)*(k||.55);try{tfFlash(from)}catch(e){}zbFire(from,a,p,by||'al',m||null)}catch(e){rkfErr(e)}}
+function rkfShot(from,a,p,dmg){const q=a.h.root.position;const tgt=new T.Vector3(q.x,1.15,q.z);const hit=Math.random()<p;try{owcTracer(from.clone(),hit?tgt:tgt.clone().add(new T.Vector3((Math.random()-.5)*1.4,(Math.random()-.3),(Math.random()-.5)*1.4)),0)}catch(e){}if(hit){a.hp-=dmg;a.stag=.15;if(a.hp<=0)zbKill(a,'al',false,null)}}
+function rkfBoom(p,r,dmg,lab){try{FX3.explode(new T.Vector3(p.x,.6,p.z),{r:r>4.6?5:3.5,kind:'he'})}catch(e){}try{SND.boom(true,.7);sv3Shake(.25)}catch(e){}let n=0;for(const a of zbLive()){const q=a.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<r){a.hp-=d<r*.55?99:dmg;if(a.hp<=0){zbKill(a,'al',false,null);n++}else a.stag=.4}}RKF.n.boom++;if(n>=3&&lab)try{if(typeof imOn==='function'&&imOn())imBanner(lab.split(' ')[0],`${lab} — ${n}마리`,'','')}catch(e){}return n}
+/* ---------- 한 사람의 걸음 ---------- */
+function rkfManTick(m,dt){const s=m.job;
+  if(m.st==='go'||m.st==='walk'){if(m.gun)m.gun.visible=false;m.wp='idle';if(rkfMove(m,dt,m.sp||2.2)){m.fol=0;if(m.st==='go'&&s){m.st='fix';m.t=0;m.yaw=Math.atan2(s.g.position.x-m.x,s.g.position.z-m.z)}else m.st='idle'}return}
+  if(m.st==='fix'){if(!s||!RKF.st.includes(s)){m.st='idle';m.job=null;return}const a=rkfFoe(m.x,m.z,7);if(a){rkfFire(m,a,dt);return}if(m.gun)m.gun.visible=false;m.wp='kneel';m.t+=dt;if(s.build&&Math.random()<dt*5)try{zwSpark(s.g.position.x+(Math.random()-.5),.7,s.g.position.z+(Math.random()-.5),2)}catch(e){}
+    const was=s.build;if(rkfWork(s,dt)){if(was)rkfSay(`${rkfNm(s.k,RKF.side)} 설치 완료!`,1.6);for(const w of RKF.men)if(w.job===s){w.job=null;w.st='idle'}if(s.fixer)s.fixer=null}return}
+  /* 서 있을 때: 30m 안 좀비를 쏜다 */m.thT-=dt;if(m.thT<=0){m.thT=.3;m.foe=rkfFoe(m.x,m.z,30)}const a=m.foe&&!m.foe.dead?m.foe:null;if(a){rkfFire(m,a,dt);return}if(m.gun)m.gun.visible=false;m.wp=m.i===0?'talk':'idle'}
+function rkfFree(m){return m.role!=='C'&&m.role!=='E'&&!m.job&&(m.st==='idle'||(m.st==='walk'&&m.fol))}
+function rkfSend(m,s,x,z){m.job=s;m.st='go';m.fol=0;rkfGo(m,x,z,4.6)}
+function rkfSquad(dt){const D=RKF.D;if(!D||!D.on){rkfTeardown();return}RKF.fr++;const men=RKF.men;if(!men.length)return;const C=RKF.cmd;
+  /* ① 고장 — 가까운 조원(설치 · 대기 · 따라가는 중)이 뛰어간다: 설치 중에도 */
+  for(const s of RKF.st){if(s.build||s.fixer||(!s.brk&&s.hp>=s.max*.85))continue;const P=s.g.position;const free=men.filter(rkfFree);if(!free.length)break;free.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));const m=free[0];s.fixer=m;rkfSend(m,s,P.x+1.3,P.z+1.3);RKF.n.disp++;rkfSay(`${s.brk?'복구':'정비'}! ${rkfNm(s.k,RKF.side)}`,1.6)}
+  /* ② 설치: 준장이 자리를 찍으면 쉬고 있는 조가 받아 세운다 — 준장은 바로 다음 자리로(엇갈려 나아가기) */
+  if(RKF.phase==='build'&&C){const sl=RKF.slots[RKF.bi];
+    if(!sl){if(RKF.st.every(s=>!s.build)){RKF.phase='run';rkfSay(RKF.side==='rok'?'전개 완료 — 수리조는 날개에서 대기, 나는 순찰한다.':'전개 끝 — 수리조 날개로, 나는 돈다!',2.4)}}
+    else{const d=Math.hypot(C.x-sl.x,C.z-sl.z);
+      if(d>3.2){if(C.st!=='walk'||C.tgt!==sl){C.st='walk';C.tgt=sl;rkfGo(C,sl.x+1.8,sl.z+1.8,4.2)}}
+      else if(C.st!=='walk'){const team=['A','B'].map(r=>men.filter(m=>m.role===r)).find(T2=>T2.length&&T2.every(m=>!m.job));
+        if(team){const s=rkfFacMk(sl);sl.s=s;team.forEach((m,j)=>rkfSend(m,s,sl.x+(j?-1.2:1.2),sl.z+(j?.9:-.9)));RKF.bi++;RKF.n.lf++;rkfSay(`${rkfNm(sl.k,RKF.side)} — 여기 설치! ${team[0].role==='A'?'1조':'2조'} 맡아!`,1.8)}}}}
+  /* ③ 따라가기 · 대기 · 순찰 */
+  if(C)for(const m of men){if(m===C||m.job||m.st==='go'||m.st==='fix')continue;
+    if(m.role==='E'||RKF.phase==='build'){const gx=C.x+(m.role==='E'?-1.4:(m.role==='A'?1.6:-1.6)),gz=C.z+(m.role==='E'?-1.4:1.6);m.rpT=(m.rpT||0)-dt;const far=Math.hypot(m.x-gx,m.z-gz);if(m.rpT<=0&&far>(m.st==='walk'?1.5:4.5)&&(!m.path||m.pi>=m.path.length||Math.hypot(m.path[m.path.length-1].x-gx,m.path[m.path.length-1].z-gz)>3)){m.rpT=.8;m.st='walk';m.fol=1;rkfGo(m,gx,gz,C.st==='walk'&&C.sp>3?4.6:2.4)}}
+    else{const sb=RKF.sb&&RKF.sb[m.role];if(sb&&m.st==='idle'&&!m.foe&&Math.hypot(m.x-sb.x,m.z-sb.z)>3){m.st='walk';m.fol=1;rkfGo(m,sb.x+(m.i%2?1.2:-1.2),sb.z,2.4)}}}
+  if(C&&RKF.phase==='run'&&C.st==='idle'&&!C.foe&&RKF.st.length){C.pt-=dt;if(C.pt<=0){C.pt=9+Math.random()*4;RKF.pi=(RKF.pi+1)%RKF.st.length;const P=RKF.st[RKF.pi].g.position;C.st='walk';C.tgt=null;rkfGo(C,P.x+2,P.z+2,2.2)}}
+  for(const m of men){const x0=m.x,z0=m.z;try{rkfManTick(m,dt)}catch(e){rkfErr(e)}const v=Math.hypot(m.x-x0,m.z-z0)/Math.max(dt,1e-4);const want=v>2.8?'run':v>.25?'walk':(m.wp||'idle');const h=m.h;if(h.pose!==want)try{h.setPose(want)}catch(e){}
+    let dy=m.yaw-m.ry;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;m.ry+=dy*Math.min(1,dt*10);h.root.position.set(m.x,0,m.z);h.root.rotation.y=m.ry;const c=SV3.cam.position;if(Math.hypot(m.x-c.x,m.z-c.z)<140)try{h.update(dt*(v>2.8?1.25:1))}catch(e){}}}
+/* ---------- 상대 진영 설비가 싸운다(새벽별 설비와 같은 화력 — 처치는 연합 몫) ---------- */
+function rkfFacStep(dt){const D=RKF.D;if(!D||!D.on)return;const L=D.L;
+  for(const s of RKF.st){if(s.build||s.brk)continue;s.t-=dt;const P=s.g.position;const ud=s.g.userData;
+    if(s.k==='bk'){const a=dfTgt(P,70,true);if(!a)continue;const q=a.h.root.position;const yaw=Math.atan2(q.x-P.x,q.z-P.z);if(ud.gun)ud.gun.rotation.y=yaw-s.g.rotation.y;
+      if(s.t<=0){s.t=.14;s.bn=(s.bn||0)+1;if(s.bn%9===0)s.t=.9;const mz=(ud.mz||s.g).getWorldPosition(new T.Vector3());try{tfFlash(mz)}catch(e){}if(s.bn%2===0)try{SFX.shot('mg',{d:SV3.cam.position.distanceTo(mz),az:0})}catch(e){}rkfShot(mz,a,.33,1.3)}}
+    else if(s.k==='tur'){const head=ud.head;if(s.t<=0){let best=null,bs=0;const Z=zbLive();for(const a of Z){const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>120)continue;let n=0;for(const b of Z){const w=b.h.root.position;if(Math.hypot(w.x-q.x,w.z-q.z)<5)n++}if(n>bs){bs=n;best=a}}
+        if(best){s.t=5;s.aim=best.h.root.position.clone();const src=(ud.mortar?ud.mz:head)||s.g;src.updateMatrixWorld(true);const a0=src.getWorldPosition(new T.Vector3());if(!ud.mortar)a0.y+=.3;rkfShell(a0,s.aim,RKF.ms,ud.mortar?'mor':'mis')}else s.t=.8}
+      if(s.aim&&head){const want=Math.atan2(s.aim.x-P.x,s.aim.z-P.z)-s.g.rotation.y;let dy=want-head.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));head.rotation.y+=clamp(dy,-2*dt,2*dt)}}
+    else{const a=dfTgt(P,45,true);if(a&&ud.tur){const q=a.h.root.position;ud.tur.rotation.y=Math.atan2(q.x-P.x,q.z-P.z)-s.g.rotation.y;const L2=Math.hypot(q.x-P.x,q.z-P.z);if(ud.lz){ud.lz.visible=true;ud.lz.scale.y=Math.max(.5,L2-.9);ud.lz.position.set(.08,0,.86+(L2-.9)/2)}
+        if(s.t<=0){s.t=1.1;const mz=ud.mz.getWorldPosition(new T.Vector3());for(let k=0;k<3;k++)setTimeout(()=>{try{if(!a.dead&&RKF.on){rkfShot(mz,a,.5,1.4);try{SFX.shot('rifle',{d:SV3.cam.position.distanceTo(mz),az:0})}catch(e){}}}catch(e){}},k*90)}}
+      else{if(ud.lz)ud.lz.visible=false;s.o+=s.dir*1.2*dt;if(Math.abs(s.o-s.o0)>5)s.dir=-s.dir;const w=zdW(L,s.u,s.o);P.x=w.x;P.z=w.z;if(ud.tur)ud.tur.rotation.y*=.9}}}
+  /* 포탄 · 미사일 */RKF.ms=RKF.ms.filter(m=>{m.t+=dt;const u=Math.min(1,m.t/m.dur);const x=m.a.x+(m.b.x-m.a.x)*u,z=m.a.z+(m.b.z-m.a.z)*u,y=m.a.y+(m.b.y-m.a.y)*u+Math.sin(u*Math.PI)*m.arc;const px=m.g.position.clone();m.g.position.set(x,y,z);m.g.lookAt(px.lerp(m.g.position,2));
+    if(m.mis){m.pf-=dt;if(m.pf<=0){m.pf=.05;try{if(typeof dvSmoke1==='function')dvSmoke1(px)}catch(e){}}}
+    if(u>=1){try{m.g.removeFromParent()}catch(e){}rkfBoom(m.b,5.2,3.5,m.mis?'🚀 미사일':'💥 박격포');return false}return true});
+  /* 돌파 뒤: 가까운 좀비가 설비를 할퀸다 */if(ANX.W.zdBar&&ANX.W.zdBar.broken)for(const s of RKF.st){if(s.brk||s.build)continue;const P=s.g.position;for(const a of zbLive()){const q=a.h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)<1.9){s.hp-=a.rate*2*dt;a.stag=Math.max(a.stag,.05)}}if(s.hp<=0)rkfBreak(s)}}
+function rkfBreak(s){if(s.brk)return;s.brk=1;s.hp=0;s.rp=0;const P=s.g.position;try{FX3.explode(new T.Vector3(P.x,1,P.z),{r:3,kind:'he'})}catch(e){}try{SND.boom(false,.5)}catch(e){}s.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.userData.rkfM0){o.userData.rkfM0=o.material;const m=o.material.clone();m.color.multiplyScalar(.25);o.material=m}});if(s.k==='rob')s.g.rotation.z=.5;if(s.fixer){s.fixer.job=null;s.fixer.st='idle';s.fixer=null}}
+/* ---------- 국군 수비대: 여섯 · 점사 · 옆걸음 · 수류탄 · 장전 ---------- */
+function rkfDefAdd(D){try{const L=D.L;D.rkfAdd=0;for(const o of [-38,38]){const p=zdW(L,-2.6,o);let h=null;try{h=civHuman(250+(o>0?1:0),'aim','rok')}catch(e){h=null}if(!h)continue;h.root.position.set(p.x,0,p.z);h.root.rotation.y=Math.atan2(L.tx,L.tz);h.lookKeep=true;ANX.W.R.add(h.root);D.al.push({h,t:1,rkfAdd:1});D.rkfAdd++}
+  for(const s of D.al){const q=zdLoc(L,s.h.root.position.x,s.h.root.position.z);s.rkf={o0:q.o,o:q.o,u:q.u,fT:.3+Math.random()*.9,rn:0,rT:0,mag:30,rl:0,grT:10+Math.random()*12,tgT:0,tg:null}}}catch(e){rkfErr(e)}}
+function rkfDefTick(dt){const D=ZB.D;if(!D||!D.on||!D.al||!D.al.length)return;const L=D.L;const Z=zbLive();if(!Z.length)return;
+  /* 몰린 구간: 방벽 밖 12m 안 감염체가 가장 많은 쪽(3초마다) */RKF.hotT-=dt;if(RKF.hotT<=0){RKF.hotT=3;let best=null,bn=0;for(let o=-40;o<=40;o+=8){let n=0;for(const a of Z){const q=zdLoc(L,a.h.root.position.x,a.h.root.position.z);if(q.u>-2&&q.u<12&&Math.abs(q.o-o)<6)n++}if(n>bn){bn=n;best=o}}RKF.hot=bn>=3?best:null}
+  for(const s of D.al){const R=s.rkf;if(!R)continue;s.t=99;const P=s.h.root.position;
+    if(R.rl>0){R.rl-=dt;continue}
+    /* 옆걸음: 몰린 구간 쪽으로 제자리 ±6m */if(RKF.hot!=null){const want=clamp(RKF.hot,R.o0-6,R.o0+6);if(Math.abs(want-R.o)>.3){R.o+=Math.sign(want-R.o)*Math.min(Math.abs(want-R.o),1.6*dt);const w=zdW(L,R.u,R.o);P.x=w.x;P.z=w.z;RKF.n.defMove++}}
+    R.tgT-=dt;if(R.tgT<=0||!R.tg||R.tg.dead){R.tgT=.3;let best=null,bs=1e9;for(const a of Z){const q=a.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d>60)continue;const l=zdLoc(L,q.x,q.z);const sc=d-(a.over?30:0)-(l.u>-1&&l.u<2.2?12:0);if(sc<bs){bs=sc;best=a}}R.tg=best}
+    const a=R.tg;if(!a)continue;const q=a.h.root.position;s.h.root.rotation.y=Math.atan2(q.x-P.x,q.z-P.z);
+    /* 수류탄: 셋 이상 뭉친 곳(6~32m) */R.grT-=dt;if(R.grT<=0){R.grT=24+Math.random()*10;let bp=null,bn=0;for(const b of Z){const w=b.h.root.position;const d=Math.hypot(w.x-P.x,w.z-P.z);if(d<6||d>32)continue;let n=0;for(const c of Z){const v=c.h.root.position;if(Math.hypot(v.x-w.x,v.z-w.z)<4)n++}if(n>bn){bn=n;bp=w}}if(bp&&bn>=3){rkfNade(P,bp);try{bubSay(s.h,['수류탄!','뭉친 데 던진다!','엎드려!'][(Math.random()*3)|0],1.3,'ok')}catch(e){}}else R.grT=4}
+    if(R.rn>0){R.rT-=dt;if(R.rT<=0){R.rn--;R.rT=.1;R.mag--;rkfRound(P.x,P.z,s.h.root.rotation.y,a,.55,'al',null);RKF.n.defShot++;if(R.mag<=0){R.mag=30;R.rl=2.2;R.rn=0;if(Math.random()<.4)try{bubSay(s.h,'장전!',1.1,'ok')}catch(e){}}}continue}
+    R.fT-=dt;if(R.fT<=0){R.fT=1.6+Math.random()*.6;R.rn=3;R.rT=0}}}
+function rkfNade(from,to){const g=new T.Mesh(new T.SphereGeometry(.07,8,6),rkfMat('#3d4430'));g.position.set(from.x,1.6,from.z);ANX.W.R.add(g);RKF.gr.push({g,a:new T.Vector3(from.x,1.6,from.z),b:new T.Vector3(to.x,.2,to.z),t:0,dur:.9,arc:3.2});RKF.n.gren++}
+function rkfNadeStep(dt){RKF.gr=RKF.gr.filter(m=>{m.t+=dt;const u=Math.min(1,m.t/m.dur);m.g.position.set(m.a.x+(m.b.x-m.a.x)*u,m.a.y+(m.b.y-m.a.y)*u+Math.sin(u*Math.PI)*m.arc,m.a.z+(m.b.z-m.a.z)*u);if(u>=1){try{m.g.removeFromParent()}catch(e){}rkfBoom(m.b,4.5,6,'💣 수류탄');return false}return true})}
+/* ---------- 걸기 ---------- */
+(function(){const b=window.zdStart;if(typeof b!=='function')return;window.zdStart=function(){const r=b.apply(this,arguments);try{rkfNames();const D=ZB.D;if(r!==false&&D&&D.on&&rkfOn()){rkfDefAdd(D);rkfSetup(D)}}catch(e){rkfErr(e)}return r}})();
+/* 띠: '수비대 6/4' → 늘어난 둘을 정원에 더한다(301 증원 표시와 함께) */
+(function(){const b=window.zdUI;if(typeof b!=='function')return;window.zdUI=function(){const r=b.apply(this,arguments);try{const D=ZB.D;if(D&&D.on&&D.rkfAdd){const sm=document.querySelector('#zbHud .hz-x small');if(sm){const t0=sm.textContent;const sup=D.al.filter(q=>q.rkcSup).length;const t=t0.replace(/수비대 (\d+)\/(\d+)(?!\d)/,(x,a)=>`수비대 ${a}/${4+sup+D.rkfAdd}`);if(t!==t0)sm.textContent=t}}}catch(e){rkfErr(e)}return r}})();
+(function(){const b=window.zdEnd;if(typeof b!=='function')return;window.zdEnd=function(){try{rkfTeardown()}catch(e){rkfErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.zbAllies;if(typeof b!=='function')return;window.zbAllies=function(dt){try{if(rkfOn()){const D=ZB.D;if(D&&D.on)for(const s of D.al)if(s.rkf)s.t=99}}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.zbTick;if(typeof b!=='function')return;window.zbTick=function(dt){const r=b.apply(this,arguments);try{if(rkfOn()&&dt>0){rkfDefTick(dt);if(RKF.on){rkfSquad(dt);rkfFacStep(dt)}rkfNadeStep(dt)}}catch(e){rkfErr(e)}return r}})();
+try{loopEvery(()=>{try{rkfNames()}catch(e){}},1500)}catch(e){}
+/* 설정 */(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="rkField"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('rkField','준장 야전 지휘(v21.51)','탕정역 방어 때 상대 진영 준장이 부하와 제 설비를 깔고 고친다 · 국군 수비대 강화 · 국군 길이면 내 설비가 국군 설비로',[[1,'켬'],[0,'끔']],store.get('sg.rkField',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){rkfErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rkField')return;try{store.set('sg.rkField',b.dataset.v==='1');toast(b.dataset.v==='1'?'준장 야전 지휘 켬 — 다음 방어부터':'준장 야전 지휘 끔 — 다음 방어부터',2200)}catch(x){rkfErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['⭐ 준장 야전 지휘 · 국군 설비(v21.51)','탕정역 방어가 시작되면 상대 진영 준장(내가 새벽별 쪽이면 국군 부대장, 국군 길이면 새벽별 부대장)이 부하 다섯과 나와 제 설비 여섯을 깔고, 상하면 부하가 고친다. 국군 설비는 🎯 원격 사격 포탑 · 💥 박격포 진지 · 🚙 무인 경계차(새벽별 벙커 · 터렛 · 로봇과 같은 화력). 국군 수비대는 여섯이 점사 · 옆걸음 · 수류탄으로 싸운다. 국군 길이면 내가 짓는 설비도 국군 설비로 바뀐다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
