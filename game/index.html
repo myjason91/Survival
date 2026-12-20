@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.62';
+const APP_VER='21.63';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -28900,6 +28900,12 @@ const RK_R=[
  {n:'대장',lv:40,ins:['s',4],perk:'새벽별 총사령관 — 거대 감염체 처치 부품 2배'}];
 const RK_MAXLV=40;
 const RK_ROLE={사격:'🎯 저격 요원',정찰:'🔭 첩보 요원',응급:'⛑ 의무 요원',체력:'💪 소탕 요원'};
+/* v21.63: 국군 정보장교 길(319 · path 'rok') — 계급 특전 · 보직 · 부대 소개는 국군 쪽 말로(406) */
+const RK_ROLE_ROK={사격:'🎯 사격병',정찰:'🔭 정찰병',응급:'⛑ 의무병',체력:'💪 소총병'};
+const RK_POST_ROK=['정보장교(정보과)','정보장교(정보과)','정보과장','작전참모','대대장','참모장','부사령관','사령관','군단장','탕정 방위군 총사령관'];
+function rkPerk(i){const R=RK_R[i];if(!R)return '';const p=R.perk;if(!(typeof rokP==='function'&&rokP()))return p;return p.replace('새벽별 부대장','방위사령부 부사령관').replace('새벽별 총사령관','국군 탕정 방위군 총사령관')}
+function rkRokLore(S){const post=RK_POST_ROK[Math.max(0,Math.min(RK_POST_ROK.length-1,S&&S.r|0))];let sn='';try{const G0=G.org||{};if(!G0.sn){let h=2166136261;const k=String((G.seed|0)||G.turn||7)+':rok';for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)>>>0}G0.sn='26-7'+String(h%10000000).padStart(7,'0')}sn=G0.sn}catch(e){}
+  return `<div class="rk-lore"><b>국군 탕정 방위사령부 정보장교</b>${sn?` · 군번 ${sn}`:''} · 보직 <b>${post}</b> — 방어전에서 눈에 띄어 특채로 임관한 진짜 군인이다. 계급장도 군번도 진짜고, 명령 계통을 따른다. 정보과에서 적 기지 첩보를 모아 사령부에 올리고, 부하 병사 셋과 함께 작전에 나간다 — 첩보가 쌓이면 포격과 증원을 부른다. 가족은 군 가족 숙소가 맡는다. <em>"정확한 정보가 병사를 살린다."</em> 그래서 위법은 곧 진급 보류다.</div>`}
 function rkErr(e){if(RK.err<6){RK.err++;try{console.error(e)}catch(x){}}}
 function rkOn(){try{if(navigator.webdriver&&!window.__rkTest)return false;return store.get('sg.rank',true)!==false}catch(e){return false}}
 function rkXpAt(n){return n<=1?0:Math.round(10*Math.pow(n-1,1.7))}
@@ -28913,7 +28919,7 @@ function rkGain(n,why){if(!rkOn()||!G||!(n>0))return 0;const S=rkS();S.xp+=n;RK.
   if(up){try{toast(`🎖 레벨 ${S.lv} — 공적 ${S.xp}`,1800)}catch(e){}}rkPromoCheck(S);try{rkChip()}catch(e){}return n}
 function rkPromoCheck(S){S=S||rkS();if(!S)return;let want=S.r;while(want+1<RK_R.length&&S.lv>=RK_R[want+1].lv)want++;if(want<=S.r){S.hold=0;return}
   if(S.disc<60){if(!S.hold){S.hold=1;RK.n.hold++;rkLog(S,`진급 보류 — 기강 ${S.disc}(60 필요)`);try{toast(`🎖 진급 심사 보류 — 기강 ${S.disc} · 60 이상이어야 ${RK_R[S.r+1].n}로 진급`,3200)}catch(e){}}return}
-  S.hold=0;const from=S.r;S.r=S.r+1;S.promoT.push(G.turn|0);RK.n.promo++;rkLog(S,`진급 — ${RK_R[S.r].n}`);rkBanner(`🎖 진급`,RK_R[S.r].n,RK_R[S.r].perk,S.r);try{if(typeof agwRank==='function')agwRank()}catch(e){}if(S.r<want)setTimeout(()=>{try{rkPromoCheck(S)}catch(e){}},3600);return from}
+  S.hold=0;const from=S.r;S.r=S.r+1;S.promoT.push(G.turn|0);RK.n.promo++;rkLog(S,`진급 — ${RK_R[S.r].n}`);rkBanner(`🎖 진급`,RK_R[S.r].n,rkPerk(S.r),S.r);try{if(typeof agwRank==='function')agwRank()}catch(e){}if(S.r<want)setTimeout(()=>{try{rkPromoCheck(S)}catch(e){}},3600);return from}
 /* 기강 */
 function rkDisc(d,why){if(!rkOn()||!G)return;const S=rkS();const before=S.disc;S.disc=Math.max(0,Math.min(100,S.disc+d));if(d<0){S.clean=0;RK.n.viol++;rkLog(S,`기강 ${d} ${why}`);try{toast(`⚖ 기강 ${d} — ${why} (기강 ${S.disc})`,2600)}catch(e){}
     if(S.disc<20&&S.r>0&&before>=20){S.r--;S.disc=40;RK.n.demote++;rkLog(S,`강등 — ${RK_R[S.r].n}`);rkBanner('⚖ 강등',RK_R[S.r].n,'위법이 쌓여 계급이 떨어졌다 — 기강을 다시 쌓으면 레벨에 맞춰 진급 심사를 받는다',S.r,true);try{if(typeof agwRank==='function')agwRank()}catch(e){}}}
@@ -28943,15 +28949,15 @@ function rkChip(){const el=SV3.el;let c=document.getElementById('rkChip');const 
   const h=`<i class="rk-ins r${S.r}">${rkInsTxt(S.r)}</i><b>${rkName(S)}</b><span>Lv.${S.lv}</span>${S.hold?'<em>보류</em>':''}${brk?'<em>충성✕</em>':''}<i class="rk-bar"><i style="width:${pc}%"></i></i>`;if(c._h!==h){c._h=h;c.innerHTML=h}}
 function rkPanel(open){const el=SV3.el;let p=document.getElementById('rkPanel');if(!open){if(p)p.remove();RK.open=false;return}const S=rkS();if(!el||!S)return;RK.open=true;if(!p){p=document.createElement('div');p.id='rkPanel';p.className='mis-panel rk-panel';el.appendChild(p)}
   const a=rkXpAt(S.lv),b=rkXpAt(Math.min(RK_MAXLV,S.lv+1));const nx=RK_R[S.r+1];const brk=S.brk>(G.turn|0);
-  const rows=RK_R.map((R,i)=>`<div class="rk-row${i===S.r?' cur':i<S.r?' done':''}"><i class="rk-ins r${i}">${rkInsTxt(i)}</i><b>${R.n}</b><small>Lv.${R.lv}</small><span>${R.perk}</span></div>`).join('');
-  let team='';try{const L=typeof tmData==='function'?tmData():[];team=L.filter(d=>d&&d.st!=='kia').map(d=>`<span>${RK_ROLE[d.role]||'요원'} ${d.nm}${d.lv>1?' · Lv'+d.lv:''}</span>`).join('')}catch(e){}
-  p.innerHTML=`<div class="mis-head"><b>🎖 새벽별 — ${rkName(S)} · Lv.${S.lv}</b><button class="mis-x" data-rk="close">닫기</button></div>
-   <div class="rk-lore"><b>새벽별 비밀정보부대</b> — 서류에는 '육군 특수첩보대'라고만 적힌 껍데기 편제다. 실제로는 국가정보처 안에서도 비공식으로 굴린다. 직업군인 경력이 없는 민간인을 골라 요원으로 기른다 — 붙잡혀도 군의 도발이 되지 않게. 계급장은 위장 계급이고 군번은 없다. 요원은 믿을 만한 주민을 민간 요원으로 꾸려 첩보·저격·소탕을 맡고, 먼저 간 요원의 가족은 나라가 아니라 새벽별이 끝까지 맡는다. <em>"어둠 속에서 일하고, 빛을 향해 간다."</em> 그래서 위법은 곧 진급 보류다.</div>
+  const rok=typeof rokP==='function'&&rokP();const rows=RK_R.map((R,i)=>`<div class="rk-row${i===S.r?' cur':i<S.r?' done':''}"><i class="rk-ins r${i}">${rkInsTxt(i)}</i><b>${R.n}</b><small>Lv.${R.lv}</small><span>${rkPerk(i)}</span></div>`).join('');
+  let team='';try{const L=typeof tmData==='function'?tmData():[];team=L.filter(d=>d&&d.st!=='kia').map(d=>`<span>${(rok?RK_ROLE_ROK:RK_ROLE)[d.role]||(rok?'병사':'요원')} ${d.nm}${d.lv>1?' · Lv'+d.lv:''}</span>`).join('')}catch(e){}
+  p.innerHTML=`<div class="mis-head"><b>🎖 ${rok?'국군 탕정 방위사령부':'새벽별'} — ${rkName(S)} · Lv.${S.lv}</b><button class="mis-x" data-rk="close">닫기</button></div>
+   ${rok?rkRokLore(S):`<div class="rk-lore"><b>새벽별 비밀정보부대</b> — 서류에는 '육군 특수첩보대'라고만 적힌 껍데기 편제다. 실제로는 국가정보처 안에서도 비공식으로 굴린다. 직업군인 경력이 없는 민간인을 골라 요원으로 기른다 — 붙잡혀도 군의 도발이 되지 않게. 계급장은 위장 계급이고 군번은 없다. 요원은 믿을 만한 주민을 민간 요원으로 꾸려 첩보·저격·소탕을 맡고, 먼저 간 요원의 가족은 나라가 아니라 새벽별이 끝까지 맡는다. <em>"어둠 속에서 일하고, 빛을 향해 간다."</em> 그래서 위법은 곧 진급 보류다.</div>`}
    <div class="rk-stat"><div><small>공적</small><b>${S.xp}</b><i class="rk-bar"><i style="width:${S.lv>=RK_MAXLV?100:Math.round((S.xp-a)/Math.max(1,b-a)*100)}%"></i></i><small>${S.lv>=RK_MAXLV?'최고 레벨':`다음 레벨까지 ${b-S.xp}`}</small></div>
      <div><small>기강</small><b class="${S.disc<60?'low':''}">${S.disc}</b><i class="rk-bar disc"><i style="width:${S.disc}%"></i></i><small>${S.hold?'진급 보류 — 60 이상 필요':S.disc<60?'60 밑이면 진급 심사 보류 · 20 밑이면 강등':'깨끗한 턴마다 +5'}</small></div></div>
-   ${nx?`<div class="rk-next">다음 계급 <b>${nx.n}</b> — Lv.${nx.lv}${S.lv>=nx.lv?(S.disc<60?' 도달 · 기강 60 이상이면 진급':' 도달'):` (${rkXpAt(nx.lv)-S.xp} 공적 남음)`} · ${nx.perk}</div>`:'<div class="rk-next">최고 계급 — 새벽별 부대장</div>'}
+   ${nx?`<div class="rk-next">다음 계급 <b>${nx.n}</b> — Lv.${nx.lv}${S.lv>=nx.lv?(S.disc<60?' 도달 · 기강 60 이상이면 진급':' 도달'):` (${rkXpAt(nx.lv)-S.xp} 공적 남음)`} · ${nx.perk}</div>`:`<div class="rk-next">최고 계급 — ${rok?'국군 대장 · 탕정 방위군 총사령관':'새벽별 부대장'}</div>`}
    ${brk?`<div class="rk-warn">⚠ 군인의 충성이 끊겼다 — ${S.brk-(G.turn|0)}턴 뒤 회복(국군·경찰을 쐈다)</div>`:''}
-   <div class="rk-rows">${rows}</div>${team?`<div class="rk-team"><small>민간 요원</small>${team}</div>`:''}
+   <div class="rk-rows">${rows}</div>${team?`<div class="rk-team"><small>${rok?'부하 병사':'민간 요원'}</small>${team}</div>`:''}
    <div class="rk-log">${S.log.slice(-5).reverse().map(l=>`<div>${l.s}</div>`).join('')||'<div>아직 공적이 없다 — 미션·돌발 상황·교전으로 쌓는다.</div>'}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;e.preventDefault();e.stopPropagation();try{const k=b.dataset.rk;if(k==='open')rkPanel(!RK.open);else if(k==='close')rkPanel(false)}catch(x){rkErr(x)}},true);
 /* 처음 나갈 때 한 번: 부대 소개 */
@@ -29031,11 +29037,14 @@ function agwRankTex(r){const k='rk'+r;if(AGW.tex[k])return AGW.tex[k];const c=do
   const I=RK_R[Math.max(0,Math.min(RK_R.length-1,r|0))].ins;const n=I[1];const sp=n===1?0:n===2?46:n===3?48:43;const g=x.createLinearGradient(0,20,0,108);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#a9b0b8');x.fillStyle=g;
   for(let i=0;i<n;i++){const cx=96+(i-(n-1)/2)*sp,cy=64;if(I[0]==='d')agwDiamond(x,cx,cy,34);else if(I[0]==='m')agwFlower(x,cx,cy,30);else agwStar(x,cx,cy,n>=4?23:n===3?26:n===2?30:40)}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;AGW.tex[k]=t;return t}
-function agwUnitTex(){if(AGW.tex.unit)return AGW.tex.unit;const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#14182a';x.beginPath();x.arc(96,96,92,0,7);x.fill();x.strokeStyle='#c9a54a';x.lineWidth=7;x.stroke();
+function agwUnitTex(){/* v21.63: 국군 정보장교 길이면 국군 부대 패치(406) */if(typeof rokP==='function'&&rokP())return agwUnitTexRok();if(AGW.tex.unit)return AGW.tex.unit;const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#14182a';x.beginPath();x.arc(96,96,92,0,7);x.fill();x.strokeStyle='#c9a54a';x.lineWidth=7;x.stroke();
   /* 어둠 위로 떠오르는 별(새벽) — 우리 디자인 */const g=x.createLinearGradient(0,60,0,150);g.addColorStop(0,'#1c2440');g.addColorStop(1,'#4a3a6a');x.fillStyle=g;x.beginPath();x.arc(96,96,80,0,7);x.fill();
   x.fillStyle='#e8a84a';x.fillRect(22,118,148,5);x.fillStyle='#ffd88a';x.save();x.translate(96,82);x.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2?12:42;x[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();x.restore();
   x.fillStyle='#f2e2b8';x.font='800 26px system-ui,sans-serif';x.textAlign='center';x.fillText('새벽별',96,156);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;AGW.tex.unit=t;return t}
-function agwTapeTex(){if(AGW.tex.tape)return AGW.tex.tape;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#2e3328';x.fillRect(0,0,256,64);x.fillStyle='#cfd6c4';x.font='800 38px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('새 벽 별',128,34);
+function agwUnitTexRok(){if(AGW.tex.unitR)return AGW.tex.unitR;const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#2f3a24';x.beginPath();x.arc(96,96,92,0,7);x.fill();x.strokeStyle='#c9b15a';x.lineWidth=7;x.stroke();x.fillStyle='#46552f';x.beginPath();x.arc(96,96,80,0,7);x.fill();
+  /* 방패 위 별 하나 — 우리 디자인(실제 부대 표식 아님) */x.fillStyle='#d9cf9a';x.beginPath();x.moveTo(96,34);x.lineTo(140,50);x.lineTo(134,104);x.quadraticCurveTo(96,140,96,140);x.quadraticCurveTo(96,140,58,104);x.lineTo(52,50);x.closePath();x.fill();x.fillStyle='#2f3a24';x.save();x.translate(96,84);x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?9:22;x[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();x.restore();
+  x.fillStyle='#e8e2c2';x.font='800 22px system-ui,sans-serif';x.textAlign='center';x.fillText('방위사령부',96,166);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;AGW.tex.unitR=t;return t}
+function agwTapeTex(){if(typeof rokP==='function'&&rokP()){if(AGW.tex.tapeR)return AGW.tex.tapeR;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#2e3328';x.fillRect(0,0,256,64);x.fillStyle='#cfd6c4';x.font='800 38px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('국 군',128,34);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;AGW.tex.tapeR=t;return t}if(AGW.tex.tape)return AGW.tex.tape;const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#2e3328';x.fillRect(0,0,256,64);x.fillStyle='#cfd6c4';x.font='800 38px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('새 벽 별',128,34);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;AGW.tex.tape=t;return t}
 function agwCamo(){if(AGW.tex.camo)return AGW.tex.camo;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#262927';x.fillRect(0,0,256,256);const cols=['#1a1c1b','#323730','#212428','#3a3f35'];let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   for(let i=0;i<1100;i++){x.fillStyle=cols[i%4];const w=4+Math.floor(R()*4)*3,h=4+Math.floor(R()*3)*3;x.fillRect(Math.floor(R()*64)*4,Math.floor(R()*64)*4,w,h)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);t.anisotropy=4;AGW.tex.camo=t;return t}
@@ -29904,17 +29913,17 @@ function acCapOn(){try{return typeof SPY!=='undefined'}catch(e){return false}}
 function acJailFree(){try{if(typeof ajtOn!=='function'||!ajtOn())return 0;const S=ajtS();if(!S||!S.on)return 0;return Math.max(0,3-S.pr.length)}catch(e){return 0}}
 function acBind(a){a.spy=null;a.mode='stand';a.kind='cap';a.acCap=1;a.tagL=`🔗 ${a.nm} — 생포`;try{a.h.setPose('kneel')}catch(e){try{a.h.setPose('crouch')}catch(x){}}try{lifeFace(a.h,FP3.pos.x,FP3.pos.z)}catch(e){}if(typeof PED!=='undefined')PED.list=PED.list.filter(x=>x!==a)}
 function acRemove(a){try{a.h.root.visible=false;a.kind='gone'}catch(e){}if(typeof PED!=='undefined')PED.list=PED.list.filter(x=>x!==a);OUT.npcs=OUT.npcs.filter(x=>x!==a);if(typeof SPY!=='undefined'&&SPY.cur===a)SPY.cur=null}
-function acCapCard(){const C=AC.cap;if(!C||!OUT.on)return;const a=C.a;const free=acJailFree();const ch=[];
+function acCapCard(){const C=AC.cap;if(!C||!OUT.on)return;const a=C.a;/* v21.63: 국군 정보장교 길 — 새벽별 아지트 구치소는 없다 · 방위사령부 헌병대에 넘긴다 */const rok=typeof rokP==='function'&&rokP();const free=rok?0:acJailFree();const ch=[];
   if(free)ch.push({t:'🔒 새벽별 아지트 지하 구치소로 데려간다',ok:true,s:`팀원 한 명이 호송 — 심문한 뒤 헌병에 넘긴다(빈칸 ${free}/3)`,go:()=>{let add=null;try{add=ajtCapture({spyCap:1})}catch(e){acErr(e)}if(add&&add.jail){AC.n.jail++;acEscort(a);return `${a.nm} — 두 손을 뒤로 묶고 머리에 천을 씌웠다. 팀원이 뒷골목으로 아지트까지 호송한다. 구치소에서 심문을 기다린다.`}acArmy(a);return '구치소가 가득 찼다 — 계엄군을 불러 넘긴다.'}});
-  ch.push({t:'🪖 가까운 계엄군을 부른다 — 달려와 인계받는다',ok:true,s:'무전 · 1분 안에 도착',go:()=>{acArmy(a);return '무전으로 위치를 불렀다. 계엄군 둘이 뛰어온다 — 그동안 묶인 채 꿇어앉아 있다.'}});
-  const why=free?'':((typeof ajtOn==='function'&&ajtOn()&&ajtS()&&ajtS().on)?' 아지트 구치소는 가득 찼다.':' 아직 아지트가 없다 — 계엄군에 넘긴다.');
+  ch.push({t:rok?'🪖 방위사령부 헌병대를 부른다 — 달려와 인계받는다':'🪖 가까운 계엄군을 부른다 — 달려와 인계받는다',ok:true,s:rok?'무전 · 1분 안에 도착 · 정보과에 생포 보고':'무전 · 1분 안에 도착',go:()=>{acArmy(a);return rok?'무전으로 위치를 불렀다. 헌병 둘이 뛰어온다 — 그동안 묶인 채 꿇어앉아 있다. 생포 보고는 정보과로 올라간다.':'무전으로 위치를 불렀다. 계엄군 둘이 뛰어온다 — 그동안 묶인 채 꿇어앉아 있다.'}});
+  const why=rok?' 방위사령부 헌병대에 넘긴다.':free?'':((typeof ajtOn==='function'&&ajtOn()&&ajtS()&&ajtS().on)?' 아지트 구치소는 가득 찼다.':' 아직 아지트가 없다 — 계엄군에 넘긴다.');
   try{outEncShow({id:'spy-cap',cat:'검문 · 생포',art:'shield',tone:'amber',title:`${a.nm} — 생포했다`,text:`무전기·위조 신분증·좌표 메모. 두 손을 뒤로 묶고 무릎을 꿇렸다.${why} 어디로 넘길까?`,choices:ch})}catch(e){acErr(e);acArmy(a)}}
 /* 아지트로 호송: 묶인 채 일어나 뒷골목 쪽으로 걸어가 사라진다 */
 function acEscort(a){try{a.h.setPose('walk')}catch(e){}const p=FP3.pos;const q=a.h.root.position;let dx=q.x-p.x,dz=q.z-p.z;const d=Math.hypot(dx,dz)||1;AC.esc={a,t:0,dx:dx/d,dz:dz/d}}
 /* 계엄군 둘이 달려와 데려간다 */
 function acArmy(a){AC.n.army++;const q=a.h.root.position;let best=null;for(let k=0;k<16;k++){const ang=k/16*6.283;const x=q.x+Math.cos(ang)*34,z=q.z+Math.sin(ang)*34;let ok=true;try{ok=owcFree(x,z,.6)}catch(e){}if(ok){best={x,z};break}}if(!best)best={x:q.x+30,z:q.z};
   const S=[];for(let i=0;i<2;i++){let h=null;try{h=civHuman(70+i,'run','rok')}catch(e){h=null}if(!h)continue;h.root.position.set(best.x+i*1.1,0,best.z+i*.8);OUT.scene.add(h.root);try{if(typeof mlBand==='function')mlBand(h)}catch(e){}try{if(typeof mlGun==='function')mlGun(h)}catch(e){}S.push({h,i})}
-  AC.army={a,S,ph:'run',t:0,from:best};if(!S.length){acRemove(a);AC.army=null}try{outNote('<b>🪖 계엄군 출동</b><div>두 명이 뛰어온다 — 붙잡은 사람을 넘긴다.</div>',2600)}catch(e){}}
+  AC.army={a,S,ph:'run',t:0,from:best};if(!S.length){acRemove(a);AC.army=null}try{outNote((typeof rokP==='function'&&rokP())?'<b>🪖 헌병 출동</b><div>두 명이 뛰어온다 — 붙잡은 사람을 넘긴다.</div>':'<b>🪖 계엄군 출동</b><div>두 명이 뛰어온다 — 붙잡은 사람을 넘긴다.</div>',2600)}catch(e){}}
 function acStep(dt){
   const E=AC.esc;if(E){E.t+=dt;const P=E.a.h.root.position;P.x+=E.dx*1.3*dt;P.z+=E.dz*1.3*dt;E.a.h.root.rotation.y=Math.atan2(E.dx,E.dz);try{E.a.h.update(dt)}catch(e){}if(E.t>4.5){acRemove(E.a);AC.esc=null}}
   const A=AC.army;if(!A)return;A.t+=dt;const q=A.a.h.root.position;
@@ -36598,7 +36607,7 @@ function zwLedger(){try{return G.zwL||(G.zwL={tanks:0,parts:0,last:0})}catch(e){
 /* ---------- 아지트 장비실 장부(새벽별 부대 자산) ---------- */
 function zwLedgerDraw(){try{const W=DSB.W;if(!W||!W.sc)return;let m=W.zwBoard;const Q=zwLedger();const parts=typeof ajtParts==='function'?ajtParts():0;const key=parts+'|'+Q.tanks+'|'+Q.parts;if(m&&m.userData.key===key)return;
   let c=m?m.userData.cv:null;if(!c){c=document.createElement('canvas');c.width=512;c.height=320}const x=c.getContext('2d');x.fillStyle='#1d2228';x.fillRect(0,0,512,320);x.strokeStyle='#c9a54a';x.lineWidth=6;x.strokeRect(8,8,496,304);
-  x.fillStyle='#ffd27a';x.font='900 34px system-ui,sans-serif';x.fillText('새벽별 부대 자산 장부',28,58);x.fillStyle='#9aa4ae';x.font='700 18px system-ui,sans-serif';x.fillText('장비실 · 회수 자산 관리',30,88);
+  x.fillStyle='#ffd27a';x.font='900 34px system-ui,sans-serif';x.fillText((typeof rokP==='function'&&rokP())?'방위사령부 장비 장부':'새벽별 부대 자산 장부',28,58);x.fillStyle='#9aa4ae';x.font='700 18px system-ui,sans-serif';x.fillText('장비실 · 회수 자산 관리',30,88);
   x.fillStyle='#fff';x.font='800 30px system-ui,sans-serif';x.fillText(`🔩 부품 보유  ${parts}개`,30,150);x.fillText(`🛠 전차 회수  ${Q.tanks}대`,30,200);x.fillText(`📦 회수 부품 누계  ${Q.parts}개`,30,250);x.fillStyle='#7d8894';x.font='600 16px system-ui,sans-serif';x.fillText('탕정역 방어 뒤 격파 전차 분해 — 공병대 · 인부 합동',30,292);
   if(!m){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;m=new T.Mesh(new T.PlaneGeometry(1.6,1.0),new T.MeshStandardMaterial({map:t,roughness:.7,emissive:'#ffffff',emissiveIntensity:.12,emissiveMap:t}));m.position.set(2.82,1.75,-17.6);m.rotation.y=-Math.PI/2;m.userData.cv=c;W.sc.add(m);W.zwBoard=m}else{m.material.map.needsUpdate=true}m.userData.key=key}catch(e){zwErr(e)}}
 (function(){const b=window.vDsb3;if(typeof b!=='function')return;window.vDsb3=function(){const r=b.apply(this,arguments);try{if(zwOn()&&DSB.W&&DSB.W.q20)zwLedgerDraw()}catch(e){zwErr(e)}return r};try{if(SV3.views&&SV3.views.dsb)SV3.views.dsb=window.vDsb3}catch(e){}})();
@@ -38372,12 +38381,12 @@ function tcwMolleTex(){if(TCW.tex.molle)return TCW.tex.molle;TCW.tex.molle=tcwCv
 /* 목 스카프: 모래색 바탕 · 짙은 격자 */
 function tcwScarfTex(){if(TCW.tex.scarf)return TCW.tex.scarf;TCW.tex.scarf=tcwCv(128,128,(x,W,H)=>{x.fillStyle='#b2a582';x.fillRect(0,0,W,H);x.fillStyle='rgba(52,50,40,.85)';for(let i=0;i<W;i+=16){x.fillRect(i,0,3,H);x.fillRect(0,i,W,3)}x.fillStyle='rgba(52,50,40,.35)';for(let i=8;i<W;i+=16){x.fillRect(i,0,1,H);x.fillRect(0,i,W,1)}},[4,1]);return TCW.tex.scarf}
 /* 지휘 태블릿 화면: 작전 지도(가상 — 등고선 · 격자 · 아군 파랑 · 적 빨강 · 진격 화살표) */
-function tcwMapTex(){if(TCW.tex.map)return TCW.tex.map;TCW.tex.map=tcwCv(256,160,(x,W,H)=>{x.fillStyle='#0d1a17';x.fillRect(0,0,W,H);x.strokeStyle='rgba(90,200,150,.35)';x.lineWidth=1.2;
+function tcwMapTex(){/* v21.63: 국군 길이면 '방위사령부 작전도'(따로 보관) */const rokM=typeof rokP==='function'&&rokP();const mk=rokM?'mapR':'map';if(TCW.tex[mk])return TCW.tex[mk];TCW.tex[mk]=tcwCv(256,160,(x,W,H)=>{x.fillStyle='#0d1a17';x.fillRect(0,0,W,H);x.strokeStyle='rgba(90,200,150,.35)';x.lineWidth=1.2;
     for(let k=0;k<7;k++){x.beginPath();const cy=20+k*20;for(let i=0;i<=W;i+=8){const y=cy+Math.sin(i*.03+k)*8+Math.sin(i*.011+k*2)*6;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()}
     x.strokeStyle='rgba(140,220,200,.18)';for(let i=0;i<W;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=32){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
     x.fillStyle='#3f8cff';for(const [a,b] of [[60,110],[84,96],[110,120]])x.fillRect(a,b,14,9);x.fillStyle='#ff4a4a';for(const [a,b] of [[180,44],[200,62],[166,70]]){x.beginPath();x.moveTo(a,b-7);x.lineTo(a+7,b);x.lineTo(a,b+7);x.lineTo(a-7,b);x.closePath();x.fill()}
     x.strokeStyle='#ffd23f';x.lineWidth=3;x.beginPath();x.moveTo(90,104);x.lineTo(150,72);x.stroke();x.fillStyle='#ffd23f';x.beginPath();x.moveTo(158,68);x.lineTo(144,68);x.lineTo(150,80);x.closePath();x.fill();
-    x.fillStyle='rgba(20,40,36,.9)';x.fillRect(0,0,W,16);x.fillStyle='#9fe8c8';x.font='700 11px system-ui,sans-serif';x.fillText('새벽별 작전도',6,12)});return TCW.tex.map}
+    x.fillStyle='rgba(20,40,36,.9)';x.fillRect(0,0,W,16);x.fillStyle='#9fe8c8';x.font='700 11px system-ui,sans-serif';x.fillText(rokM?'방위사령부 작전도':'새벽별 작전도',6,12)});return TCW.tex[mk]}
 /* ---------- 지오메트리 ---------- */
 function tcwSS(e0,e1,v){const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)}
 /* 헬멧 테두리 높이: 앞(이마 · 눈썹 2cm 위) → 귀 위(하이컷) → 뒤(뒤통수 아래) */
@@ -38903,7 +38912,7 @@ function fabBuild(){const M=q20Mats();const sc=new T.Scene();sc.background=new T
   /* 동북: 교육장 — 화이트보드 · 걸상 · 강사 */{const dx=X+15.2;box(4.2,1.4,.06,M.wht,dx,1.75,-4.9);box(4.3,.06,.1,M.steel,dx,1.02,-4.88);const t=fabTex('edu',512,160,(x,Wd,Hh)=>{x.fillStyle='#ffffff';x.fillRect(0,0,Wd,Hh);x.fillStyle='#12305a';x.font='900 44px system-ui,"Noto Sans KR",sans-serif';x.fillText('오늘의 교육 — 후공정 한 바퀴',16,58);x.fillStyle='#b3261e';x.font='700 30px system-ui,"Noto Sans KR",sans-serif';x.fillText('웨이퍼 → 조립 → 검사 → 출하',16,118)});
     const p=new T.Mesh(GG.pl(3.8,1.2),new T.MeshStandardMaterial({map:t,roughness:.7}));p.position.set(dx,1.76,-4.86);D.add(p);const s=new T.Mesh(GG.pl(1.9,.48),q20Sign('🎓 교육장','종합 평가 · 예상문제 · 오답 복습','#e6c470'));s.position.set(dx,2.86,-4.86);D.add(s);
     for(const ox of [-1.1,.7]){q20PTable(D,M,dx+ox,-3.5,1.2,.5,.72,deskM);q20PChair(D,M,dx+ox,-2.95,Math.PI,M.blue);solid(dx+ox-.6,-3.75,dx+ox+.6,-3.25,.75)}fabNpc('f_13',dx+2.0,-4.1,0,'명하은 강사',D,W)}
-  /* 동남: 군납 출하대 */{const dx=X+15.4;box(1.3,.14,1.1,M.wood2,dx,.07,3.9,{solid:1});for(const [a,b,c] of [[-.3,.36,3.7],[.3,.36,3.7],[-.3,.36,4.2],[.3,.36,4.2],[0,.8,3.95]])box(.52,.42,.42,mat('#2c3a4c',{r:.6}),dx+a,b,c);const s=new T.Mesh(GG.pl(1.6,.4),q20Sign('🚚 군납 출하대','새벽별 부대행','#ffb224'));s.position.set(dx,2.3,4.86);s.rotation.y=Math.PI;D.add(s)}
+  /* 동남: 군납 출하대 */{const dx=X+15.4;box(1.3,.14,1.1,M.wood2,dx,.07,3.9,{solid:1});for(const [a,b,c] of [[-.3,.36,3.7],[.3,.36,3.7],[-.3,.36,4.2],[.3,.36,4.2],[0,.8,3.95]])box(.52,.42,.42,mat('#2c3a4c',{r:.6}),dx+a,b,c);const s=new T.Mesh(GG.pl(1.6,.4),q20Sign('🚚 군납 출하대',(typeof rokP==='function'&&rokP())?'국군 부대행':'새벽별 부대행','#ffb224'));s.position.set(dx,2.3,4.86);s.rotation.y=Math.PI;D.add(s)}
   /* 동쪽 문: 클린룸(249가 켜져 있으면 열린 문) */if(CR){const s=new T.Mesh(GG.pl(2.2,.52),q20Sign('🏭 클린룸 · 스막룸','방진복 · 에어샤워 → 공정 20곳','#5cd0ff'));s.position.set(X1-.16,2.86,0);s.rotation.y=-Math.PI/2;D.add(s)}else{q20PDoor(D,M,X1-.14,0,-Math.PI/2,'','',null,M.lampR);const s=new T.Mesh(GG.pl(2.2,.52),q20Sign('🏭 클린룸 · 스막룸','설비 반입 중 — 곧 가동','#5cd0ff'));s.position.set(X1-.16,2.86,0);s.rotation.y=-Math.PI/2;D.add(s)}
   /* 화분 · 포스터 · 소화기 · 천장등 */q20PPlant(D,M,X+.55,-.0-4.55,1.0);q20PPlant(D,M,X1-.6,-4.5,1.2);q20PPlant(D,M,X1-.6,4.5,1.2);for(const [z,ry,k] of [[-4.86,0,0],[4.86,Math.PI,1]]){const p=new T.Mesh(GG.pl(.9,1.26),new T.MeshStandardMaterial({map:fabPosterTex(k),roughness:.8}));/* v20.63: 남쪽 포스터는 9번째 책상(원가회계) 자리를 비켜 동쪽 끝으로 */p.position.set(X+(z>0?17.0:12.5),1.7,z);p.rotation.y=ry;D.add(p)}
   q20PExt(D,M,X+14.45,4.8,Math.PI);for(let u=2;u<=16.5;u+=3.6)for(const z of [-2.6,2.6])box(1.3,.05,.4,M.lamp,X+u,H-.03,z);
@@ -42287,7 +42296,7 @@ function rkiFurnish(W,D,K,M,fl,r){const [side,a,b,name,k]=r;const X=x=>rkiX(fl,x
   if(k==='coy'||k==='bn'||k==='cdr'||k==='aide'){const big=k==='cdr';const dx=cx+(big?2:1),dz=cz+back*-1.2;q20PTable(D,M,dx,dz,big?2.2:1.8,1,.78,M.desk,face);q20PChair(D,M,dx,dz+back*-.75,face,M.navy);K.box(.6,.12,.18,mat('#ffffff',{map:rkbSignTex(k==='cdr'?'사령관':k==='bn'?'대대장':k==='coy'?'중대장':'부관'),r:.6}),dx,.92,dz+back*.42,{ry:face});
     if(k!=='aide'){flagSet(X(a+1.4));q20PSofa(D,M,cx-(big?3:2),cz+back*1.4,face+Math.PI,2.2,M.navy);q20PTable(D,M,cx-(big?3:2),cz+back*.4,1.2,.6,.42,M.desk);K.box(2.4,2.2,.4,mat('#ffffff',{map:rkiShelfTex(),r:.85}),X(b-1.6),1.1,wz+back*.25,{solid:1})}
     if(big)K.box(3.6,2,.05,rkiGlow(rkiScrTex('cdrmap','작전 지도 · 탕정',['국군 기지 · 탕정역','특수조 출현 구역','보급로'])),cx-2.4,1.8,wz+back*.03,{ry:face});
-    const T0={cdr:{t:'사령관(소장)',l:['자네가 새벽별의 그 지휘관인가 — 마침 맡길 일이 있네.','국군은 자네 편이야. 시내에서 밀리면 무전하게.'],g:'🪖',n:'사령관 — 작전 수령 · 국군 지원',s:'작전 3가지 · 지원 요청권'},bn:{t:'대대장(중령)',l:['기지 경계는 제가 책임집니다.','습격이 오면 옥상초소부터 깨웁니다.'],g:'📋',n:'대대장 — 기지 경계 태세',s:'경계 수준 · 습격 대비'},coy:{t:'중대장(대위)',l:['사격 기록 보셨습니까? 우리 중대 자랑입니다.','사격장은 연병장 북쪽입니다.'],g:'🎖',n:'중대장 — 사격 기록',s:'25 · 100 · 200m 최고 기록'},aide:{t:'부관(중위)',l:['사령관님 일정 확인해 드리겠습니다.']}}[k];
+    const T0={cdr:{t:'사령관(소장)',l:(typeof rokP==='function'&&rokP())?['정보과 보고서 잘 받았네 — 마침 맡길 일이 있네.','자네는 이제 우리 사령부 사람이야. 시내에서 밀리면 바로 무전하게.']:['자네가 새벽별의 그 지휘관인가 — 마침 맡길 일이 있네.','국군은 자네 편이야. 시내에서 밀리면 무전하게.'],g:'🪖',n:'사령관 — 작전 수령 · 국군 지원',s:'작전 3가지 · 지원 요청권'},bn:{t:'대대장(중령)',l:['기지 경계는 제가 책임집니다.','습격이 오면 옥상초소부터 깨웁니다.'],g:'📋',n:'대대장 — 기지 경계 태세',s:'경계 수준 · 습격 대비'},coy:{t:'중대장(대위)',l:['사격 기록 보셨습니까? 우리 중대 자랑입니다.','사격장은 연병장 북쪽입니다.'],g:'🎖',n:'중대장 — 사격 기록',s:'25 · 100 · 200m 최고 기록'},aide:{t:'부관(중위)',l:['사령관님 일정 확인해 드리겠습니다.']}}[k];
     const sitA=k==='aide';const o=rkiNpc(W,D,fl,{x:sitA?dx:dx-.8,z:dz+back*(sitA?-.82:-.95),ry:face,pose:sitA?'sit':'idle',seed:34+k.length,line:T0.l,title:T0.t});if(o)o.tag=T0.t;/* 표식은 책상 앞(손님 자리) — 지휘관이 문 쪽을 보고 선다 */if(T0.g)spot(k,T0.g,T0.n,T0.s,dx,dz+back*1.35,1.9);return}
   if(k==='meet'||k==='brief'){screen(k==='brief'?'작전 브리핑':'회의',k==='brief'?['오늘의 위협: 특수조 3팀','국군 순찰 강화 구역','보급 호송로']:['주간 훈련 계획','장비 정비 현황']);if(k==='meet'){q20PTable(D,M,cx,cz+back*-.6,6,1.4,.76,M.desk);for(let i=0;i<5;i++)for(const s of [-1,1])q20PChair(D,M,cx-2.4+i*1.2,cz+back*-.6+s*1.05,s>0?Math.PI:0)}
     else{for(let r2=0;r2<3;r2++)for(let i=0;i<6;i++)q20PChair(D,M,X(a+4+i*2.4),cz+back*(-1.2+r2*1.2)*-1,face+Math.PI);rkiNpc(W,D,fl,{x:cx+3,z:wz+back*1.3,ry:face+Math.PI,pose:'talk',seed:44,line:['브리핑 시작합니다 — 오늘 위협은 특수조 세 팀입니다.']})}return}
@@ -42414,7 +42423,7 @@ EVK.rkbRaid={n:'국군 기지 습격',ico:'🚨',col:'#ff4a3a',combat:1,er:70,
 function rkoOnce(k){const S=rkoS();return S[k]!==G.turn}
 function rkoSub(c){const S=rkoS();if(c.k==='armory')return rkoOnce('arm')?'탄약 60발 · 턴마다 한 번':'이번 턴엔 받았다';if(c.k==='mess')return rkoOnce('mess')?'사기 +1 · 턴마다 한 번':'이번 턴엔 먹었다';if(c.k==='comm'||c.k==='cdr')return `지원 요청권 ${rkoSupN()}장`;if(c.k==='coy'){let R={};try{R=store.get('sg.rkRange',{})||{}}catch(e){}return R.best?`최고 ${R.best}점 · ${R.g}`:'아직 기록 없음'}return ''}
 function rkoDo(c){const k=c.k;const S=rkoS();
-  if(k==='cdr'){outEncShow({id:'rkb-cdr',cat:'국군 기지 · 사령관실',art:'flag',tone:'',title:'🪖 사령관(소장) — 작전 수령',text:'"새벽별 지휘관, 앉게. 국군이 할 일과 자네가 할 일이 겹치는 곳이 있지. 하나 고르게 — 그리고 시내에서 밀리면 무전하게."',
+  if(k==='cdr'){outEncShow({id:'rkb-cdr',cat:'국군 기지 · 사령관실',art:'flag',tone:'',title:'🪖 사령관(소장) — 작전 수령',text:(typeof rokP==='function'&&rokP())?`"${typeof rkName==='function'?rkName():'중위'}, 앉게. 정보과에서 올린 보고서는 잘 봤네. 이번 턴 임무를 하달하지 — 하나 고르게. 시내에서 밀리면 바로 무전하고."`:'"새벽별 지휘관, 앉게. 국군이 할 일과 자네가 할 일이 겹치는 곳이 있지. 하나 고르게 — 그리고 시내에서 밀리면 무전하게."',
     choices:[{t:'🦅 특수조 소탕',s:'다음 특수조가 곧 나타난다 · 전원 무력화하면 부품 +4 · 사기 +2',ok:null,go:()=>{S.op={k:'sfq',turn:G.turn};G.flags.sfqT=null;try{EVD.nextT=Math.min(EVD.nextT||60,25)}catch(e){}return '"정보과가 놈들 무전을 잡았네. 밖에 나가면 곧 붙을 거야."'}},
       {t:'🛸 드론 정찰 지원',s:'정찰 작전(273) · ★★ 이상 부품 +2',ok:null,need:()=>typeof dopStart==='function',go:()=>{S.op={k:'dop',turn:G.turn};setTimeout(()=>{try{if(!dopStart('scout'))toast('드론을 지금 띄울 수 없다 — 밖에서 다시',2000)}catch(e){rkoErr(e)}},600);return '"하늘에서 먼저 보게. 적이 어디 있는지만 알아도 반은 이긴 거야."'}},
       {t:'🪖 국군 지원 요청권 2장',s:'이번 턴 · 시내 교전 중 분대 또는 전차',ok:null,go:()=>{S.sup=2;S.supT=G.turn;return '"교전 중에 무전하게. 분대든 전차든 보내 주지."'}},{t:'나중에',ok:null,go:()=>'"언제든 오게."'}]});return true}
@@ -48209,7 +48218,7 @@ function engApprove(){const S=engS();const P=engPend();const H=engHold();const p
 function engDayCheck(){if(!G||!G.flags||!G.flags.eng)return;const S=engS();const d=engDay();if(S.day==null){S.day=d;return}if(d===S.day)return;S.day=d;const P=engPend();if(P.parts>0||P.cash>0){S.due=1;S.docN=(S.docN|0)+1;ENG.n.doc++;setTimeout(()=>{try{engDocOpen(true)}catch(e){engErr(e)}},900)}}
 (function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{engDayCheck()}catch(e){engErr(e)}return r}})();
 /* ---------- 결재 문서 ---------- */
-function engMe(){try{if(typeof rkS==='function'&&typeof rkName==='function')return '새벽별 '+rkName(rkS())}catch(e){}return '새벽별 지휘관'}
+function engMe(){const rok=typeof rokP==='function'&&rokP();try{if(typeof rkS==='function'&&typeof rkName==='function')return (rok?'정보장교 ':'새벽별 ')+rkName(rkS())}catch(e){}return rok?'정보장교':'새벽별 지휘관'}
 function engDocHtml(auto){const S=engS();const L0=engRoster()[0];const P=engPend();const H=engHold();const rows=[];let i=0;
   for(const e of S.led){i++;const K=(typeof DFS_K!=='undefined'&&DFS_K[e.k])||{ico:'🔧',n:e.k};rows.push(`<tr><td>${i}</td><td>${K.ico} ${K.n}</td><td>${e.rev?'파괴 → 복구 100%':`손상 ${e.f0}% → 100%`}</td><td>${e.d+1}일차</td><td class="n">부품 ${e.p}</td></tr>`)}
   for(const d of Object.keys(S.labor).map(Number).filter(d=>S.labor[d]===1).sort((a,b)=>a-b)){i++;rows.push(`<tr class="lab"><td>${i}</td><td>👷 인건비</td><td>공병소대 8명 · 일당</td><td>${d+1}일차</td><td class="n">현금 봉투 1</td></tr>`)}
@@ -48264,7 +48273,7 @@ function engPath(x0,z0,x1,z1){const O=ANX.W&&ANX.W.occG;const line=[{x:x1,z:z1,y
 /* ---------- 공병 열차(2량 · 가상 도색) ---------- */
 function engTrMats(){if(ENG.trm)return ENG.trm;const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.fillStyle='#5b6343';x.fillRect(0,0,1024,128);x.fillStyle='#252a1e';x.fillRect(0,28,1024,34);for(let i=0;i<14;i++){const u=24+i*72;x.fillStyle='#3a4130';x.fillRect(u,31,56,28);x.fillStyle='rgba(255,255,255,.14)';x.fillRect(u+3,33,18,6)}
   x.fillStyle='#d8b23a';x.fillRect(0,68,1024,10);x.fillStyle='#3e4430';x.fillRect(0,108,1024,20);for(const u of [.17,.39,.61,.83]){const X=Math.round(u*1024);x.fillStyle='#727a58';x.fillRect(X-34,20,68,88);x.strokeStyle='#2c3024';x.lineWidth=3;x.strokeRect(X-34,20,68,88);x.beginPath();x.moveTo(X,20);x.lineTo(X,108);x.stroke();x.fillStyle='#252a1e';x.fillRect(X-28,30,22,30);x.fillRect(X+6,30,22,30)}
-  x.fillStyle='#f3e4a8';x.font='800 17px system-ui,sans-serif';x.fillText('★ 새벽별 공병',840,101);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+  x.fillStyle='#f3e4a8';x.font='800 17px system-ui,sans-serif';x.fillText((typeof rokP==='function'&&rokP())?'★ 국군 공병':'★ 새벽별 공병',840,101);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   return ENG.trm={side:new T.MeshStandardMaterial({map:t,roughness:.62,metalness:.15}),end:new T.MeshStandardMaterial({color:'#545c3d',roughness:.6}),door:new T.MeshStandardMaterial({color:'#737b59',roughness:.55}),band:new T.MeshStandardMaterial({color:'#d8b23a',roughness:.5})}}
 function engTrSpawn(){const W=ANX.W;if(!W)return null;const M=trnMats(),E=engTrMats();const g=new T.Group();g.name='engTrain';const cars=[];for(let i=0;i<2;i++){const c=trnCar(i===0,i===1,i===0);
     c.traverse(o=>{if(!o.isMesh)return;if(Array.isArray(o.material))o.material=o.material.map(m=>m===M.side?E.side:m===M.end?E.end:m);else if(o.material===M.end)o.material=E.end;else if(o.material===M.door)o.material=E.door;else if(o.material&&o.material.color&&o.material.color.getHexString()==='14808a')o.material=E.band});g.add(c);cars.push({g:c,len:TRN_CL})}
@@ -56230,11 +56239,11 @@ function secCerStart(){try{const S=secS();const st=secStat();if(!st||S.st==='on'
 /* 정장 몸(business_m_1) + 다른 얼굴 — 대장 · 원어민 선생님 얼굴은 쓰지 않고, 가족 · 팀원 얼굴(304 rkwBan)도 피한다 */
 function secSuit(seed,pref){try{if(typeof RBX_DATA==='undefined'||!RBX_DATA.tex||!RBX_DATA.avatars||!RBX_DATA.avatars.business_m_1)return null;const X=RBX_DATA.tex;const used=SEC.suitUsed||(SEC.suitUsed=new Set());
   for(const hk of pref){if(used.has(hk)||!X[hk+'_1'])continue;let ban=false;try{ban=typeof rkwBan==='function'&&rkwBan(hk)}catch(e){}if(ban)continue;const v='sec'+hk.replace(/_/g,'');X['business_m_1_1_'+v]=X[hk+'_1'];const h=makeHumanRBX('business_m_1',{pose:'idle',seed,variant:v});if(h){used.add(hk);h.secFace=hk;return h}}}catch(e){secErr(e)}return null}
-function secCerLine(){const C=SEC.cer;if(!C)return;const L=SEC_CER[C.i];if(!L){secCerEnd();return}const who=L[0];const W={c:'외교 담당 각료',h:'국가 원수',me:'나 — 선서',rok:'국군 사령관',cert:'임명장'}[who]||'';
+function secCerLine(){const C=SEC.cer;if(!C)return;let L=SEC_CER[C.i];if(!L){secCerEnd();return}/* v21.63: 국군 정보장교 길 — 국가 원수의 말 · 임명장 줄 */const rokC=typeof rokP==='function'&&rokP();if(rokC&&L[0]==='h'&&/새벽별 총사령관으로서/.test(L[1]))L=['h','그대는 국군 탕정 방위사령부의 장군으로서 정확한 정보로 병사들을 지켜 왔소.'];const who=L[0];const W={c:'외교 담당 각료',h:'국가 원수',me:'나 — 선서',rok:'국군 사령관',cert:'임명장'}[who]||'';
   for(const h of C.ppl)if(h&&h.setPose)h.setPose('idle');const sp=who==='h'?C.hos:who==='c'?C.min:who==='rok'?C.rok:null;if(sp&&sp.setPose)sp.setPose('talk');
   let cap=document.getElementById('secCap');if(!cap){cap=document.createElement('div');cap.id='secCap';cap.className='sec-cap';(SV3.el||document.body).appendChild(cap)}
   let cert=document.getElementById('secCert');if(who==='cert'){if(!cert){cert=document.createElement('div');cert.id='secCert';cert.className='sec-cert';document.body.appendChild(cert)}const rn=(typeof rkS==='function'&&rkS())?RK_R[rkS().r].n:'대장';
-    cert.innerHTML=`<div class="sec-cert-in"><small>임 명 장</small><b>탕정 안보실장(가상)</b><p>새벽별 총사령관 ${rn}</p><p>${L[1].replace(/^임명장 — 탕정 안보실장\(가상\)\. /,'')}</p><div class="sec-seal">🛡</div><small>국가 원수</small></div>`}else if(cert)cert.remove();
+    cert.innerHTML=`<div class="sec-cert-in"><small>임 명 장</small><b>탕정 안보실장(가상)</b><p>${rokC?'국군 '+rn+' · 탕정 방위군 총사령관':'새벽별 총사령관 '+rn}</p><p>${L[1].replace(/^임명장 — 탕정 안보실장\(가상\)\. /,'')}</p><div class="sec-seal">🛡</div><small>국가 원수</small></div>`}else if(cert)cert.remove();
   const btn=who==='me'?'<button class="btn pri" data-sec="cnext">✋ 선서합니다</button>':`<button class="btn pri" data-sec="cnext">${C.i+1<SEC_CER.length?'다음 ▶':'마치기'}</button>`;
   cap.innerHTML=`<div class="sec-cap-who">🎖 임명식 · ${W} <small>${C.i+1}/${SEC_CER.length}</small></div><div class="sec-cap-t">${who==='cert'?'임명장을 받는다.':`"${L[1]}"`}</div><div class="sec-cap-b"><button class="btn" data-sec="cskip">건너뛰기</button>${btn}</div>`}
 function secCerNext(){const C=SEC.cer;if(!C)return;C.i++;if(C.i>=SEC_CER.length){secCerEnd();return}secCerLine()}
@@ -60392,7 +60401,7 @@ function eauRestBuild(){const W=ANX.W;if(!W)return;const pk=eauRestPick();let P=
   box(2.6,2.55,6.2,M.c,0,1.28,0);box(2.8,.12,6.4,M.r,0,2.61,0);for(let k=-2;k<=2;k++)box(2.66,2.5,.07,M.r,0,1.27,k*1.25);
   box(.06,2.05,.95,M.d,1.32,1.03,-1.6);box(.05,.7,1.15,M.w,1.32,1.62,.35);box(.05,.7,1.15,M.w,1.32,1.62,1.95);
   /* 긴 의자 · 다리 · 로봇 자리(노란 테두리) */box(.44,.07,5.0,M.b,2.1,.45,.6);for(const z of [-1.7,.6,2.9])box(.06,.42,.06,M.s,2.1,.21,z);for(const z of [3.6,5.0]){box(1.3,.02,1.2,M.y,3.4,.01,z)}
-  /* 간판(가상): 노란 바탕 · 검은 글씨 */try{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#e4bd2e';x.fillRect(0,0,512,128);x.fillStyle='#161a1e';x.font='800 48px system-ui,sans-serif';x.textAlign='center';x.fillText('🛠 공병 휴게실',256,62);x.font='700 28px system-ui,sans-serif';x.fillText('새벽별 공병소대 · 지상 1층',256,104);
+  /* 간판(가상): 노란 바탕 · 검은 글씨 */try{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#e4bd2e';x.fillRect(0,0,512,128);x.fillStyle='#161a1e';x.font='800 48px system-ui,sans-serif';x.textAlign='center';x.fillText('🛠 공병 휴게실',256,62);x.font='700 28px system-ui,sans-serif';x.fillText((typeof rokP==='function'&&rokP())?'국군 공병소대 · 지상 1층':'새벽별 공병소대 · 지상 1층',256,104);
     const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const sg=new T.Mesh(new T.PlaneGeometry(2.0,.5),new T.MeshBasicMaterial({map:tx}));sg.position.set(1.36,2.22,.9);sg.rotation.y=Math.PI/2;g.add(sg)}catch(e){eauErr(e)}
   W.R.add(g);EAU.rest=g;
   /* 자리: 소대장은 문 앞에 서서 · 공병 일곱은 긴 의자에 앉아(얼굴은 광장 쪽) · 로봇 둘은 노란 자리 */
@@ -62018,6 +62027,87 @@ function apxAptName(d){try{if(!d||d.own||typeof ZN==='undefined'||ZN.k==='home')
 (function(){const b=window.tjAptAsk;if(typeof b!=='function')return;window.tjAptAsk=function(c){const r=b.apply(this,arguments);try{const d=c&&tjAptDoors()[c.apt];const nm=apxAptName(d);const ey=nm&&document.querySelector('#oEnc .eyebrow');if(ey){ey.textContent=`${nm} · 정전 — 엘리베이터 멈춤`;APX.n.name++}}catch(e){apxErr(e)}return r}})();
 function apxNameHint(){try{const A=OUT.apt;if(!A||!A.door||A.raid)return;const nm=apxAptName(A.door);if(!nm)return;A.nm=nm;const h=$('#sv3Hint');if(h&&h.textContent.indexOf(nm)<0)h.textContent=nm+' '+h.textContent}catch(e){apxErr(e)}}
 if(typeof HELP84!=='undefined')HELP84.push(['🏢 아파트 들어가기(v21.62)','집 구역 · 동쪽 구역 · 불당동(북쪽 구역) 아파트 모두 1층 유리문 현관(⌂ 표식)으로 들어간다. 북쪽 · 동쪽 구역에서는 층 고르는 카드에 단지 이름이 보인다. 밤에 총을 든 채 들어가면 시점이 바깥 골목으로 튀던 오류를 고쳤다.']);
+
+/* ===================== 406 · v21.63 🪖 국군 정보장교 길 전수 정리 — 새벽별 주인공 세계관과 겹치던 말 · 기능을 국군 경력으로 =====================
+   사용자 요청(2026-12-20 21:52, 캡처: 국군 기지 사령관실 "새벽별 지휘관, 앉게"): "국군 정보장교를 선택했으면 오로지 진짜 군인의 길로 들어선 건데
+     새벽별 주인공 세계관과 겹치는 부문 전수조사 후 전부 국군 정보장교의 커리어로 바꿔주세요"
+   조사(정적 · 코드 문자열 1,137곳 · 98개 파일): 새벽별 쪽 기능 대부분은 이미 잠겨 있다(259 orgIn — 대장실 · 안전가옥 · 지하통로 · 생활동 · 점조직 · 평의회 · 전황판 · 아지트 · 친위대 · 사건 · 경쟁 사령관).
+     국군 길에서도 보이던 것: 사령관실 대사(278 · 279) · 계급표(173 — 제목 · 부대 소개 · 특전 · 부하) · 검문 경례 · 보급(174) · 생포 인계(186) · 공병소대 · 결재 문서(300 · 386) · 교전 보고(301)
+     · 부품 장부(231 · 244) · 공장 출하(248) · 긴장 모드 문구(306) · 공부 교재 이름(340 · 345 · 353) · 교육장 목록(356 · 381) · 리셋 장소(392) · 외출 시작(397) · 경쟁 장교 둘(223 · 224)
+     · 이동 화면 · 순환 안내(226 · 251) · 첩보 출처(360) · 안보실장 임명식(357 · 358) · 화염방사기 출처(290) · 내전(302 — 새벽별 대 계엄군 이야기)
+   ■ 국군 길(319 · G.org.path='rok')에서만:
+     · 직접 고침: 사령관 대사 · 계급표(국군 탕정 방위사령부 · 군번 · 보직 · 부하 병사) · 진급 특전 · 생포는 방위사령부 헌병대로 · 결재자 '정보장교' · 공병 열차 · 휴게실 · 장부 · 출하대 간판 · 임명식
+     · 내전(302)은 새벽별 이야기라 국군 길에서는 열리지 않는다(국군 요구서 · 계엄 · 대장실 결정 없음)
+     · 교육장 목록에서 새벽별 아지트를 뺀다 · 설정의 '내 모습'은 '국군 전투복 고정'으로 · '외출 시작(아지트)' 줄은 숨긴다
+     · 화면 글자 정리(안전망): 주인공을 새벽별 사람으로 부르는 정해진 말만 국군 말로 바꾼다 — 새벽별을 '다른 부대'로 말하는 곳(불당 전초 거점 · 탕정역 설비 비교 · 안보실장 보고)은 그대로
+   ■ 새벽별 길은 아무것도 바뀌지 않는다 · 인물 · 부대 · 군번은 모두 가상(군번은 판마다 만든 숫자 · 개인 정보 아님) */
+const RCR={err:0,obs:null,n:{tx:0,seg:0,hall:0,nj:0}};
+function rcrErr(e){if(RCR.err<6){RCR.err++;try{console.error('[406]',e)}catch(x){}}}
+function rokP(){try{return typeof sctRok==='function'&&sctRok()}catch(e){return false}}
+/* ---------- 화면 글자 정리: 국군 길에서 주인공을 새벽별 사람으로 부르던 정해진 말 → 국군 말 ---------- */
+const RCR_MAP=[
+  ['그대는 새벽별 총사령관으로서 어둠 속에서 일하고 빛을 향해 왔소.','그대는 국군 탕정 방위사령부의 장군으로서 정확한 정보로 병사들을 지켜 왔소.'],
+  ['🏚 새벽별 아지트에서 총기 · 드론을 조립한다','🪖 국군 본관 무기고에서 탄약을 받고, 정보과에서 첩보를 정리한다'],
+  ['🏚 새벽별 아지트에서 총기·드론을 조립한다','🪖 국군 본관 무기고에서 탄약을 받고, 정보과에서 첩보를 정리한다'],
+  ['🌙 국군이 정면을 막는 동안 새벽별은 골목 · 지하 · 사람 속을 맡는다','🌙 정보장교는 적 기지 첩보를 모아 포격 · 증원을 부른다'],
+  ['국군이 정면을 막는 동안 새벽별 부대는 골목·지하·사람 속을 맡는다','국군 정보장교는 적 기지 첩보를 모으고, 새벽별 부대는 골목·지하·사람 속을 맡는다'],
+  ['간부교육실(국군 본관 4층 · 새벽별 아지트 생활동)','간부교육실(국군 본관 4층)'],
+  ['간부교육실(국군 본관 4층 · 새벽별 아지트)','간부교육실(국군 본관 4층)'],
+  ['국군 본관 4층 · 새벽별 아지트 생활동','국군 본관 4층'],
+  ['공격 설비 소유: 새벽별부대','공격 설비 소유: 국군 탕정 방위사령부'],
+  ['공격 설비(새벽별부대 소유)','공격 설비(국군 소유)'],
+  ['황혼회가 새벽별의 드론 전술을 배웠다','황혼회가 우리 드론 전술을 배웠다'],
+  ['황혼회가 새벽별 전술을 배웠다','황혼회가 우리 전술을 배웠다'],
+  ['최고 계급 — 새벽별 부대장','최고 계급 — 국군 대장'],
+  ['새벽별 부대장 — 지원조','방위사령부 부사령관 — 지원조'],
+  ['새벽별 총사령관 — 거대','국군 탕정 방위군 총사령관 — 거대'],
+  ['칩이 새벽별 부대로 나갔다','칩이 국군 부대로 나갔다'],
+  ['(새벽별 첩보 · 일부 봉인)','(새벽별 공유 첩보 · 일부 봉인)'],
+  ['(새벽별 첩보)','(새벽별 공유 첩보)'],
+  ['새벽별 한 기수 위지','정보과 한 기수 위지'],
+  ['새벽별부대 공병소대','국군 공병소대'],
+  ['새벽별 공병소대','국군 공병소대'],
+  ['새벽별 부대 자산 장부','방위사령부 장비 장부'],
+  ['새벽별 부대 자산','방위사령부 자산'],
+  ['아지트 장비실 장부','사령부 장비 장부'],
+  ['새벽별 부대행','국군 부대행'],
+  ['새벽별반도체 교재','반도체 직무 교재'],
+  ['새벽별반도체 예상문제','반도체 직무 예상문제'],
+  ['기본(아지트 · 대피소)','기본(대피소)'],
+  ['아지트 · 대피소','대피소'],
+  ['🏠 아지트 · 거점','🌟 새벽별 길 전용 — 아지트 · 거점'],
+  ['📚 아지트 공부','📚 교재 공부'],
+  ['아지트 공부','교재 공부'],
+  ['대장실 행정병','사령부 행정병'],
+  ['대장실에 내 보고서보다','사령부에 내 보고서보다'],
+  ['대장실 보고서 사본','사령부 보고서 사본'],
+  ['내 친위대로 데려올','내 분대로 데려올'],
+  ['친위대 전과','분대 전과'],
+  ['새벽별 저격조','국군 저격조'],
+  ['새벽별 지휘관','정보장교'],
+  ['새벽별 동기','방위사령부 동기'],
+  ['새벽별 장교','국군 정보장교'],
+  [/새벽별 (소위|중위|대위|소령|중령|대령|준장|소장|중장)/g,'국군 $1']];
+const RCR_HINT=/새벽별|친위대|아지트|대장실/;
+function rcrTx(s){let t=s;for(const [a,b] of RCR_MAP){if(typeof a==='string'){if(t.indexOf(a)>=0)t=t.split(a).join(b)}else{a.lastIndex=0;t=t.replace(a,b)}}return t}
+function rcrText(x){const v=x.nodeValue;if(!v||!RCR_HINT.test(v))return;const t=rcrTx(v);if(t!==v){x.nodeValue=t;RCR.n.tx++}}
+function rcrNode(n){try{if(!n)return;if(n.nodeType===3){rcrText(n);return}if(n.nodeType!==1)return;const tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='INPUT')return;if(!RCR_HINT.test(n.textContent||''))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))rcrText(x)}catch(e){rcrErr(e)}}
+function rcrWatch(on){try{if(on&&!RCR.obs&&typeof MutationObserver!=='undefined'&&document.body){RCR.obs=new MutationObserver(ms=>{if(!rokP())return;for(const m of ms){if(m.type==='characterData')rcrNode(m.target);else for(const n of m.addedNodes)rcrNode(n)}});RCR.obs.observe(document.body,{childList:true,subtree:true,characterData:true});rcrNode(document.body)}
+  else if(!on&&RCR.obs){RCR.obs.disconnect();RCR.obs=null}}catch(e){rcrErr(e)}}
+loopEvery(()=>{rcrWatch(rokP())},1000);
+/* ---------- 새벽별 이야기는 국군 길에서 열리지 않는다: 내전(302 — 새벽별 대 계엄군 · 대장실 결정 · 국군 요구서) ---------- */
+(function(){const b=window.njOn;if(typeof b!=='function')return;window.njOn=function(){if(rokP()){RCR.n.nj++;return false}return b.apply(this,arguments)}})();
+/* ---------- 교육장 목록: 국군 길이면 본관 간부교육실만 ---------- */
+(function(){const b=window.eduHalls;if(typeof b!=='function')return;window.eduHalls=function(){const L=b.apply(this,arguments);try{if(rokP()&&Array.isArray(L)){RCR.n.hall++;return L.filter(x=>x&&x.k!=='dsb')}}catch(e){rcrErr(e)}return L}})();
+/* ---------- 설정: 내 모습(국군 전투복 고정) · 외출 시작(아지트) 줄 숨김 · 내전 줄 안내 ---------- */
+(function(){const b=window.s4Seg;if(typeof b!=='function')return;window.s4Seg=function(k,label,sub,opts,cur){try{if(rokP()){
+    if(k==='melook'&&Array.isArray(opts)){RCR.n.seg++;const NM={tac:'국군 전투 장구',coat:'트렌치코트',champ:'챔피언',std:'국군 전투복만'};opts=opts.filter(o=>o&&o[0]!=='agent').map(o=>[o[0],NM[o[0]]||o[1]]);sub='국군 정보장교 길 — 국군 전투복(녹색 얼룩무늬 · 가슴 계급장) 위에 고른 장구 · 부대 패치는 방위사령부 · 다음 장면부터';if(cur==='agent')cur='std'}
+    if(k==='hmbStart'){RCR.n.seg++;return ''}
+    if(k==='nj')sub=(sub?sub+' · ':'')+'국군 정보장교 길에서는 열리지 않는다(새벽별 이야기)';
+    if(k==='oke'&&typeof sub==='string')sub=sub.replace(' · 새벽별 아지트 생활동 간부교육실',' 간부교육실')}}catch(e){rcrErr(e)}return b.call(this,k,label,sub,opts,cur)}})();
+/* ---------- 화염방사기 출처(무기 창): 국군 길이면 아지트 조립 대신 국군 무기고 ---------- */
+try{if(typeof ARMS_SRC!=='undefined'&&ARMS_SRC&&Object.prototype.hasOwnProperty.call(ARMS_SRC,'ftk')){const v0=ARMS_SRC.ftk;Object.defineProperty(ARMS_SRC,'ftk',{configurable:true,enumerable:true,get(){return rokP()?'탕정역 방어 지급 · 국군 무기고 보급':v0},set(v){}})}}catch(e){rcrErr(e)}
+if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 정보장교 길(v21.63)','국군 탕정 방위사령부 정보장교로 임관하면 진짜 군인의 길이다 — 계급표에 군번 · 보직(정보장교 → 정보과장 → 작전참모 → … → 탕정 방위군 총사령관)과 부하 병사가 나오고, 사령관은 \'정보장교\'로 부르며 임무를 하달한다. 생포한 간첩은 방위사령부 헌병대에 넘기고, 탕정역 설비 · 공병소대 · 부품 장부는 국군 소속이다. 새벽별부대는 함께 싸우는 다른 부대로만 나오고, 새벽별 이야기(아지트 · 친위대 · 대장실 · 내전)는 열리지 않는다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
