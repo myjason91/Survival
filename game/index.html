@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.46';
+const APP_VER='21.47';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60060,6 +60060,71 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['🎓 교육장 바로가기 · 
 try{const st=document.createElement('style');st.id='eduCss';st.textContent=`#oBar>button.mis-btn.edu-go{display:inline-flex!important;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-height:40px;min-width:40px;box-sizing:border-box;padding:6px 10px}#oBar.gd-slim:not(.gd-open)>button.mis-btn.edu-go{padding:6px 9px;font-size:17px;line-height:1}
 .edu-list{display:grid;gap:8px;margin:4px 0 8px}.edu-h{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px}.edu-h i{font-style:normal;font-size:22px;text-align:center}.edu-h b{display:block;font:800 14px/1.3 var(--sans,system-ui)}.edu-h small{display:block;font:500 12px/1.35 var(--sans,system-ui);color:#aebcc6}.edu-h.off{opacity:.55}
 .edu-in{margin-left:6px;min-height:34px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 382 · v21.47 📚 공부 모드 — 처음 화면에서 게임 없이 바로 동양 고전 강의 · 직무 공부 · 모의 시험 · 오답 노트 =====================
+   사용자 요청(2026-12-20 06:09): "오프닝 때, 공부 버튼을 눌러서 게임플레이 않고 바로 동양철학/직무공부를 할 수 있게끔 해 주면 좋겠습니다."
+   ■ 처음 화면 '📚 공부'(⚡ 바로 실전 옆) → 공부방: 3D 강의실 하나(354 키트 그대로 — 큰 칠판 3.8 × 2.0m · 강사 · 책상 · 앉은 학생) — 게임 판을 시작하지 않는다
+   ■ 공부방 메뉴 · 위 줄: 📜 강의 듣기(16권 182강 · 이어 듣기) · 📗 직무 공부(반도체 아홉 직무 · 8문제) · 📝 모의 시험(10문제) · 📕 오답 노트 · ◀ 처음 화면
+   ■ 기록: 들은 강의 · 확인 문제 점수는 원래대로 이 기기의 강의 기억(sg.kyoMem — 게임과 함께 씀) · 오답 노트 · 직무 선택은 '공부 수첩'(sg.studyG)에 따로
+     · 진행 중인 판의 저장(sg.save)은 읽기만 한다(오답 노트를 처음 한 번 가져옴) — 절대 쓰지 않는다 · 공부방 안의 저장은 공부 수첩으로 간다
+   지킨 선: 강의 · 문제 · 강사 · 학생 모습 규칙 그대로(354 · 353 · 356 — 가족 · 팀 얼굴 없음) · 계급 · 시간 · 게임 진행은 바뀌지 않는다 · 자동 점검(webdriver)은 __stuTest(+ __kyoTest) */
+const STU={err:0,on:false,mk:false,prevG:null,W:null,rm:null,uiT:0,jobPend:false,saveB:null,n:{enter:0,exit:0,menu:0,lec:0,job:0,mock:0,build:0}};
+function stuErr(e){STU.err++;try{if(STU.err<5)console.warn('stu',e)}catch(x){}}
+function stuOn(){try{if(navigator.webdriver&&!window.__stuTest)return false;return typeof kyoOn==='function'&&kyoOn()&&store.get('sg.stu',true)!==false}catch(e){return false}}
+/* ---------- 공부 수첩(게임 판과 따로) ---------- */
+/* 저장 가로채기(모듈을 읽을 때 한 번): 공부방 안이거나 공부 수첩을 만드는 동안에는 게임 저장(sg.save)에 절대 쓰지 않는다 — newGame에 붙은 기능(키트 지급 등)이 save()를 부르기 때문 */
+(function(){const b=window.save;if(typeof b!=='function')return;STU.saveB=b;window.save=function(){if(STU.on||STU.mk){try{if(STU.on&&G&&G.flags&&G.flags.study)store.set('sg.studyG',G)}catch(e){}return}return b.apply(this,arguments)}})();
+function stuMkG(){let g=null;try{g=store.get('sg.studyG',null)}catch(e){}if(g&&g.v===2&&g.flags&&g.flags.study)return g;const keep=G;let ng=null;STU.mk=true;const t0=window.toast,n0=window.outNote;/* 새 판에 붙은 '시작 장비' 같은 알림은 공부방에서는 띄우지 않는다 */window.toast=function(){};window.outNote=function(){};try{newGame(Object.assign({},defaultSetup()));ng=G}catch(e){stuErr(e)}finally{G=keep;STU.mk=false;window.toast=t0;window.outNote=n0}if(!ng)return null;ng.flags=ng.flags||{};ng.flags.study=1;return ng}
+function stuImport(g){try{if(g.flags.stuImp)return;g.flags.stuImp=1;const m=store.get('sg.save',null);if(!m||m.v!==2||!m.study||!Array.isArray(m.study.wrong))return;if(!g.study||typeof g.study!=='object')g.study={lv:1,wrong:[],right:{},n:0,ok:0,ses:0};const t=g.study;if(!Array.isArray(t.wrong))t.wrong=[];
+    for(const q of m.study.wrong)if(!t.wrong.includes(q))t.wrong.push(q);while(t.wrong.length>120)t.wrong.shift();t.wmine=Object.assign({},m.study.wmine||{},t.wmine||{});if(typeof t.job!=='number'&&typeof m.study.job==='number')t.job=m.study.job}catch(e){stuErr(e)}}
+function stuEnter(){if(STU.on||!stuOn())return false;try{if(typeof SV3==='undefined'||!SV3.on||!SV3.on()){toast('📚 3D 화면이 꺼져 있어 공부방을 열 수 없다 — 설정에서 3D를 켜 주세요',3200);return false}}catch(e){}
+  const g=stuMkG();if(!g){toast('📚 공부방을 열지 못했다 — 다시 눌러 주세요',2400);return false}stuImport(g);STU.prevG=G;G=g;STU.on=true;STU.n.enter++;
+  try{if(typeof kyoS==='function')kyoS()}catch(e){stuErr(e)}try{save()}catch(e){}UI.screen='stu';render();return true}
+function stuExit(){if(!STU.on)return false;try{if(KYO.lec)kyoEnd()}catch(e){}try{if(typeof PZX!=='undefined')PZX.q=null}catch(e){}try{przClose()}catch(e){}try{KYO.card=null}catch(e){}try{const o=document.getElementById('orgOv');if(o)o.remove()}catch(e){}
+  try{if(typeof kmemSync==='function')kmemSync()}catch(e){}try{if(G&&G.flags&&G.flags.study)store.set('sg.studyG',G)}catch(e){stuErr(e)}try{if(STU.rm)kyoPeopleOff(STU.rm)}catch(e){}
+  G=STU.prevG;STU.prevG=null;STU.on=false;STU.jobPend=false;STU.n.exit++;UI.screen='title';render();return true}
+/* ---------- 공부방(3D) — 교화실과 같은 크기 · 같은 큰 칠판 ---------- */
+function stuStud(i){const ban=(()=>{try{return typeof mstBan==='function'?mstBan():null}catch(e){return null}})();const L=['m_20','m_1','m_5','m_14','f_8','f_3','f_4','f_2'].filter(k=>!(ban&&ban.has(k))&&k!==kyoTeacherKey('f_15')&&KYO_TCH.slice(0,3).indexOf(k)<0);const k=L[i%Math.max(1,L.length)]||'m_20';let h=null;try{h=makeHumanRBX(k,{pose:'sit',seed:90+i})}catch(e){stuErr(e)}if(h)h.kind='civ';return h}
+function stuReward(C,first){const c=kyoCount();return [first?'📚 새 강의 — 강의 기억에 남았다':'📚 다시 들은 강의',`들은 강의 ${c.all}/${KYO_L.length} · 동양철학 ${c.phil} · 손자 ${c.sun} · 영어 ${c.eng}`]}
+function stuBuild(){STU.n.build++;const sc=new T.Scene();sc.background=new T.Color('#23272b');sc.fog=new T.Fog('#23272b',16,48);const W={sc,boxes:[]};
+  sc.add(new T.HemisphereLight('#f4f6ff','#3b3127',1.1));for(const [x,i] of [[28.0,9],[30.6,12],[32.8,8]]){const pl=new T.PointLight('#fff2dc',i,14,1.6);pl.position.set(x,2.75,3.1);sc.add(pl)}
+  const D=new T.Group();D.name='stuRoom';sc.add(D);const K=q20Kit(D,W.boxes);const R={x0:26,x1:33.6,z0:0,z1:6.2},H=3.0;
+  const M={wall:mat('#d9d2c3',{r:.95}),lo:mat('#8a6f52',{r:.8}),flr:mat('#7a6048',{r:.85}),ceil:mat('#eceae4',{r:.95}),lamp:mat('#f7f7f2',{e:'#fff6e0',ei:1.4}),win:mat('#9fc3dc',{e:'#bcd9ec',ei:.55,r:.3})};
+  K.pl(R.x1-R.x0,R.z1-R.z0,M.flr,(R.x0+R.x1)/2,0,(R.z0+R.z1)/2,0,-Math.PI/2);K.pl(R.x1-R.x0,R.z1-R.z0,M.ceil,(R.x0+R.x1)/2,H,(R.z0+R.z1)/2,0,Math.PI/2);
+  K.box(R.x1-R.x0+.2,H,.2,M.wall,(R.x0+R.x1)/2,H/2,R.z0,{solid:1});K.box(R.x1-R.x0+.2,H,.2,M.wall,(R.x0+R.x1)/2,H/2,R.z1,{solid:1});K.box(.2,H,R.z1-R.z0+.2,M.wall,R.x1,H/2,(R.z0+R.z1)/2,{solid:1});K.box(.2,H,R.z1-R.z0+.2,M.wall,R.x0,H/2,(R.z0+R.z1)/2,{solid:1});
+  K.box(.02,.9,R.z1-R.z0-.2,M.lo,R.x1-.11,.45,(R.z0+R.z1)/2);for(const x of [27.6,30.0,32.4])K.box(1.0,.05,.2,M.lamp,x,H-.03,3.1);for(const x of [27.4,29.6,31.8])K.box(1.3,1.1,.04,M.win,x,1.75,R.z1-.11);
+  const rm=kyoRoom({id:'stu',th:-Math.PI/2,C:{x:R.x1-.17,y:1.52,z:3.1},bw:3.8,bh:2.0,side:typeof KYO_SIDE_PRZ!=='undefined'?KYO_SIDE_PRZ:undefined,title:'강사',plaque:['공부방','게임 없이 — 언제든 배운다'],tchKey:'f_15',seed:5,sc:W.sc,skip:[3,8],
+    inside:()=>STU.on&&UI.screen==='stu',exit:(p)=>({x:Math.max(R.x0+.6,p.x-.2),z:Math.min(R.z1-.5,Math.max(R.z0+.5,p.z))}),act:()=>{try{stuBar()}catch(e){}},stud:stuStud,reward:stuReward});
+  kyoKit(rm,K,D,null);STU.rm=rm;return W}
+function vStu3(){if(!STU.on){setTimeout(()=>{UI.screen='title';render()},0);return ''}if(!STU.W)STU.W=stuBuild();const W=STU.W;SV3.scene=W.sc;
+  const html=`<div class="fr-bar stu-bar" id="stuBar"></div><div class="fr-note" id="oNote" hidden></div>${typeof SV3_JOY!=='undefined'?SV3_JOY:''}<div class="sv3-hint" id="sv3Hint" style="top:56px;left:10px;right:auto;bottom:auto">📚 공부방 — 위 줄에서 강의 · 직무 공부 · 시험을 고른다 · 걸어서 둘러봐도 된다</div>`;
+  sv3Mount('stu',html);SV3.el.classList.add('fr-on','stu-on');FP3.attach(SV3.el);FP3.pos.set(27.0,0,3.1);FP3.yaw=-Math.PI/2;FP3.pitch=-.03;FP3.eye=1.55;FP3.boxes=W.boxes;FP3.bounds=[26.35,.35,33.25,5.85];FP3.speed=2.2;FP3.surface='concrete';FP3.nav=null;FP3.lock=false;FP3.onTap=null;FP3.occ=null;FP3.noWalk=false;
+  try{SV3.cam.far=60;SV3.cam.near=.05;SV3.cam.updateProjectionMatrix()}catch(e){}SV3.exp=1.05;try{kyoPeople(STU.rm)}catch(e){stuErr(e)}KYO.rm=STU.rm;SV3.step=stuStep;STU.uiT=0;stuBar();
+  setTimeout(()=>{try{const h=document.getElementById('sv3Hint');if(h)h.classList.add('out')}catch(e){}},6000);setTimeout(()=>{try{if(STU.on&&!KYO.lec&&!document.getElementById('orgOv'))stuMenu()}catch(e){stuErr(e)}},450);return ''}
+try{SV3.screens.push('stu');SV3.views=Object.assign(SV3.views||{},{stu:vStu3})}catch(e){}
+function stuStep(dt){if(!STU.on)return;try{FP3.speed=Math.hypot(FP3.mv.x,FP3.mv.y)>.7?3.4:2.2;FP3.step(dt)}catch(e){stuErr(e)}try{okeRoomTick(STU.rm,dt,true)}catch(e){stuErr(e)}
+  if(STU.jobPend&&typeof jobCat==='function'&&jobCat()>=0&&!document.getElementById('orgOv')){STU.jobPend=false;stuJob()}STU.uiT-=dt;if(STU.uiT<=0){STU.uiT=.4;stuBar()}}
+function stuBar(){const b=document.getElementById('stuBar');if(!b)return;const c=typeof kyoCount==='function'?kyoCount():{all:0};const lw=(typeof lrnS==='function'&&lrnS())?lrnS().wrong.length:0;const lec=!!KYO.lec;
+  const h=`<button class="mis-btn" data-stu="exit">◀ 처음</button><span class="stu-t">📚 공부방 <b>${c.all}</b>/${KYO_L.length}강</span>${lec?'':`<button class="mis-btn" data-stu="lec">📜 강의</button><button class="mis-btn" data-stu="job">📗 직무</button><button class="mis-btn" data-stu="mock">📝 시험</button><button class="mis-btn" data-stu="note"${lw?'':' disabled'}>📕 ${lw}</button><button class="mis-btn" data-stu="menu">☰</button>`}`;if(b._h!==h){b._h=h;b.innerHTML=h}}
+function stuMenu(){if(!STU.on)return false;const o=przOv();try{PRZ.card={k:'stumenu'}}catch(e){}STU.n.menu++;const c=kyoCount();const lw=(typeof lrnS==='function'&&lrnS())?lrnS().wrong.length:0;const jc=typeof jobCat==='function'?jobCat():-1;
+  o.firstElementChild.innerHTML=`<div class="org-h"><i>📚</i><div><small>게임 판 없이 — 들은 강의는 게임과 같은 강의 기억 · 오답 노트는 공부 수첩</small><b>공부방</b></div></div>
+    <div class="oke-btns stu-btns"><button class="btn" data-stu="lec"><b>📜 강의 듣기</b><small>동양 고전 · 손자병법 · 비즈니스 영어 — 들은 강의 ${c.all}/${KYO_L.length}</small></button><button class="btn" data-stu="job"><b>📗 직무 공부</b><small>반도체 아홉 직무 · 8문제${jc>=0&&typeof jobDeptN==='function'?' · '+jobDeptN(jc):' · 처음에 직무를 고른다'}</small></button>
+      <button class="btn" data-stu="mock"><b>📝 모의 시험</b><small>10문제 · 들은 강의 + 직무 · 언제나</small></button><button class="btn" data-stu="note"${lw?'':' disabled'}><b>📕 오답 노트</b><small>틀린 문제 ${lw}개</small></button></div>
+    <div class="org-row"><button class="btn" data-stu="pick">📗 직무 바꾸기</button><button class="btn" data-stu="exit">◀ 처음 화면</button><button class="btn pri" data-stu="close">강의실 둘러보기</button></div>`;try{FP3.mv.x=FP3.mv.y=0}catch(e){}return true}
+function stuJob(){if(typeof jobCat!=='function'||typeof okeJobStart!=='function')return false;STU.n.job++;if(jobCat()<0){STU.jobPend=true;try{jobPickCard('')}catch(e){stuErr(e)}return true}return okeJobStart()}
+/* 결과 카드의 '간부교육실'은 공부방 메뉴로 · 공부방에서는 진급 요건표 대신 */
+(function(){const b=window.okeMenu;if(typeof b!=='function')return;window.okeMenu=function(){if(STU.on)return stuMenu();return b.apply(this,arguments)}})();
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-stu]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.stu;
+  if(k==='go')stuEnter();else if(k==='exit')stuExit();else if(k==='close'){try{przClose()}catch(x){}}else if(k==='menu')stuMenu();else if(k==='lec'){STU.n.lec++;KYO.rm=STU.rm;kyoList('stu')}
+  else if(k==='job')stuJob();else if(k==='pick'){STU.jobPend=true;try{jobPickCard('')}catch(x){stuErr(x)}}else if(k==='mock'){STU.n.mock++;if(typeof eduMock==='function'&&!(typeof PZX!=='undefined'&&PZX.q))eduMock()}else if(k==='note'){if(typeof jobNoteCard==='function')jobNoteCard()}}catch(x){stuErr(x)}},true);
+/* ---------- 처음 화면 단추: '⚡ 바로 실전' 옆 한 줄 ---------- */
+(function(){const b=window.vTitle;if(typeof b!=='function')return;window.vTitle=function(){let h=b.apply(this,arguments);try{if(stuOn()&&h.indexOf('data-stu="go"')<0){const btn=`<button class="btn stu-go" data-stu="go"><b>📚 공부</b><span>게임 없이 바로 — 동양 고전 강의 · 직무 공부 · 시험</span></button>`;const m=/<button class="btn sv-quick"[\s\S]*?<\/button>/.exec(h);
+    if(m)h=h.slice(0,m.index)+'<div class="row stu-row">'+m[0]+btn+'</div>'+h.slice(m.index+m[0].length);else h=h.replace(/(<div class="row"><button class="btn ghost" data-a="family">)/,btn+'$1')}}catch(e){stuErr(e)}return h}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['📚 공부 모드(v21.47)','처음 화면 \'📚 공부\'를 누르면 게임을 시작하지 않고 공부방(강의실)으로 바로 간다 — 📜 강의 듣기(16권 182강 · 칠판 · 강사) · 📗 직무 공부(반도체 아홉 직무) · 📝 모의 시험(10문제) · 📕 오답 노트. 들은 강의는 게임과 같은 강의 기억에 남고, 오답 노트는 이 기기의 공부 수첩에 따로 남는다. 진행 중인 판의 저장은 바뀌지 않는다.'])}catch(e){}
+try{const st=document.createElement('style');st.id='stuCss';st.textContent=`.stu-row{display:flex;gap:8px}.stu-row>.btn{flex:1 1 0;min-width:0}
+.stu-go{display:grid!important;gap:1px;text-align:left;border-color:rgba(120,200,255,.6)!important;background:linear-gradient(90deg,rgba(80,170,255,.16),rgba(80,170,255,.04))!important}.stu-go b{color:#9fd4ff;font-size:15px}.stu-go span{font-size:11.5px;font-weight:600;opacity:.85}
+.stu-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.stu-bar .mis-btn{min-height:40px;flex-shrink:0}.stu-bar .stu-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;font:700 12.5px/1.2 var(--sans,system-ui);color:#e8eef2}.stu-bar .stu-t b{color:#9fd4ff}
+.stu-btns .btn{min-height:56px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
