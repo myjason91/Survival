@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.48';
+const APP_VER='21.49';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60230,6 +60230,141 @@ try{const st=document.createElement('style');st.id='wctCss';st.textContent=`
 .wpk.wct .wpk-r{min-height:40px}
 `;document.head.appendChild(st)}catch(e){}
 if(typeof HELP84!=='undefined')HELP84.push(['🔫 무기 대분류 · 🔭 배율(v21.48)','무기 바꾸기 창 위쪽 탭으로 소총 · 기관단총 · 산탄총 · 저격 · 기관총 · 권총 · 유탄 · 발사기 · 특수를 골라 본다. 그 아래 🔭 배율 줄에서 지금 든 총의 조준경을 바로 바꿔 단다(가진 조준경만).']);
+
+/* ===================== 386 · v21.49 🛠 공병부대 자동 정비 — 1인 1설비 · 스스로 출동 · 1층 휴게실 · 🤖 방벽 수리 로봇 · 할 일 없으면 사격 · 빠른 걸음 =====================
+   사용자 요청(2026-12-20 09:40): "공병부대 탕정역에서 너무 수동적임 자동으로 알아서 공병부대 여러 대원들이 각 인당1대설비를 유지보수 수리를 빨리 하게끔 해 주시고
+     시키지 않아도 자동으로 수리를 찾아서 하러 다니게 해 주세요. 공병부대 휴게실은 지상1층에 위치하여 이동 동선을 최적화 해 주세요
+     방벽수리도 방벽수리 로봇이 자동으로 하게끔 해 주세요ㅡ 방벽수리로봇은 공병부대 소유로 공병부대장이 알아서 진행하도록 해 주세요
+     공병부대도 수리가 없는 상태면 총들고 근처 좀비를 사격하게 해 주세요. 공병부대 걸음이 너무 느려서 신속하고빠르게 움직이는 모션 적용바랍니다"
+   ■ 출근은 그대로(시내 → 열차 → 2층 하차) — 내리면 곧장 공병 계단으로 1층 '공병 휴게실'(계단 아래 컨테이너 · 긴 의자)로 내려가 앉는다(2층 대기 없음)
+   ■ 소대장(휴게실 앞에서 지휘): 0.5초마다 설비를 살펴 고장 난 설비 하나에 공병 한 명(파괴 → 많이 부서진 순 · 가장 가까운 공병) — 여럿이 동시에
+      · 수리를 마친 공병은 시키지 않아도 가장 가까운 다음 고장으로 간다 · 뛰어간다(4.6m/s · 달리기 동작 빠르게) · 무릎 꿇고 불꽃 — 손상 1.2~4초 · 파괴 6초
+   ■ 🤖 방벽 수리 로봇 2대(공병부대 소유): 소대장이 방벽 면(동 · 북 · 서 · 남)이 90% 밑이거나 돌파되면 가장 가까운 로봇을 보낸다
+      → 방벽 안쪽에 붙어 용접(3.2초마다 +250 · 무너진 면은 다시 세움) → 다 되면 휴게실 옆 자리로
+   ■ 고칠 것이 없으면 총을 들고 30m 안 좀비를 쏜다(두 발 점사 1.5~2.2초마다 · 방벽을 넘은 놈부터) · 수리 중에도 8m 안으로 오면 먼저 쏘고 이어서 고친다 · 공병과 로봇은 물리지 않는다(예전 규칙)
+   ■ 장부 · 결재 · 외상 차단 그대로: 설비 수리 한 건 = 부품(일괄 수리 값의 1/10), 로봇 방벽 +250마다 부품 4 · 일한 날 현금 봉투 1 — 진행 중인 일의 부품은 미리 잡아 두어 외상이 생기지 않는다
+   끄기: 설정 '공병 자동 정비(v21.49)' — 끄면 예전 방식(2층 대기 · 소대가 한 대씩) · 자동 점검은 __engTest(+ __zwTest)
+   지킨 선: 부대 · 이름 · 장비는 모두 가상 · 공병은 죽지 않는다 · 가족 · 아이와 무관 */
+const EAU={err:0,W:null,rest:null,spots:[],dock:[],bots:[],dispT:0,resv:0,sayT:0,occ:[],n:{setup:0,down:0,disp:0,self:0,fix:0,rev:0,shot:0,guard:0,bot:0,botFix:0,credit:0}};
+const EAU_RUN=4.6,EAU_GR=30,EAU_NEAR=8,EAU_BOT_SP=3.2,EAU_BOT_T=3.2,EAU_WALL_P=4;
+function eauErr(e){EAU.err++;try{if(EAU.err<6)console.error('[386]',e)}catch(x){}}
+function eauOn(){try{return typeof engOn==='function'&&engOn()&&store.get('sg.engAuto',true)!==false}catch(e){return false}}
+/* ---------- 1층 공병 휴게실(계단 아래 컨테이너) ---------- */
+/* 자리: 공병 계단 출구에서 가장 가까운 빈 땅 — 방벽(동쪽 선 · 네 면)에서 안쪽으로 9m 넘게 · 계단에서 4m 넘게 · 건물 · 길 막힘 칸이 아닌 곳 */
+function eauRestPick(){const W=ANX.W;const O=W.occG;let Lw=null;try{Lw=(ZB.D&&ZB.D.L)||zdLine()}catch(e){}const ex=engExit();const st0=engF(engS0(),ENG_SO,0),st1=engF(engS1(),ENG_SO,0);
+  const segD=p=>{const ax=st1.x-st0.x,az=st1.z-st0.z;const L2=ax*ax+az*az||1;let t=((p.x-st0.x)*ax+(p.z-st0.z)*az)/L2;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(st0.x+ax*t),p.z-(st0.z+az*t))};
+  let wl=[];try{if(typeof wl4Act==='function'&&wl4Act()&&WL4.sides)wl=WL4.sides.filter(q=>q.i&&q.F)}catch(e){}
+  for(let r=4;r<=30;r+=2)for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const p={x:ex.x+Math.cos(a)*r,z:ex.z+Math.sin(a)*r};if(O&&!anxFree(O,p.x,p.z,3.6))continue;if(segD(p)<4.2)continue;
+    if(Lw){const q=zdLoc(Lw,p.x,p.z);if(q.u>-9)continue}if(wl.some(q=>{const l=zdLoc(q.F,p.x,p.z);return l.u>-7&&Math.abs(l.o)<q.F.half+4}))continue;return {p,Lw}}
+  return {p:null,Lw}}
+function eauRestBuild(){const W=ANX.W;if(!W)return;const pk=eauRestPick();let P=pk.p;if(!P){P=engF(engS1()+7,ENG_SO-4.4,0)}P={x:P.x,z:P.z,y:0};
+  /* 문(+X)은 방벽 쪽 — 앉아서 바깥을 본다 */const Lw=pk.Lw;const a=anxAt(engS1());const th=Lw?Math.atan2(-Lw.tz,Lw.tx):Math.atan2(a.tx,a.tz);const c=Math.cos(th),sn=Math.sin(th);const L=(lx,lz)=>({x:P.x+lx*c+lz*sn,z:P.z-lx*sn+lz*c});
+  const g=new T.Group();g.name='eauRest';g.position.set(P.x,0,P.z);g.rotation.y=th;
+  const M={c:new T.MeshStandardMaterial({color:'#5f6b4a',roughness:.75,metalness:.15}),r:new T.MeshStandardMaterial({color:'#4b553b',roughness:.8}),d:new T.MeshStandardMaterial({color:'#39402f',roughness:.7}),
+    w:new T.MeshStandardMaterial({color:'#9fc4dc',roughness:.2,metalness:.3,emissive:'#3a5a70',emissiveIntensity:.35}),b:new T.MeshStandardMaterial({color:'#7a5a3a',roughness:.85}),s:new T.MeshStandardMaterial({color:'#4f565e',roughness:.6,metalness:.35}),y:new T.MeshStandardMaterial({color:'#d8b23a',roughness:.5})};
+  const box=(w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+  box(2.6,2.55,6.2,M.c,0,1.28,0);box(2.8,.12,6.4,M.r,0,2.61,0);for(let k=-2;k<=2;k++)box(2.66,2.5,.07,M.r,0,1.27,k*1.25);
+  box(.06,2.05,.95,M.d,1.32,1.03,-1.6);box(.05,.7,1.15,M.w,1.32,1.62,.35);box(.05,.7,1.15,M.w,1.32,1.62,1.95);
+  /* 긴 의자 · 다리 · 로봇 자리(노란 테두리) */box(.44,.07,5.0,M.b,2.1,.45,.6);for(const z of [-1.7,.6,2.9])box(.06,.42,.06,M.s,2.1,.21,z);for(const z of [3.6,5.0]){box(1.3,.02,1.2,M.y,3.4,.01,z)}
+  /* 간판(가상): 노란 바탕 · 검은 글씨 */try{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#e4bd2e';x.fillRect(0,0,512,128);x.fillStyle='#161a1e';x.font='800 48px system-ui,sans-serif';x.textAlign='center';x.fillText('🛠 공병 휴게실',256,62);x.font='700 28px system-ui,sans-serif';x.fillText('새벽별 공병소대 · 지상 1층',256,104);
+    const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const sg=new T.Mesh(new T.PlaneGeometry(2.0,.5),new T.MeshBasicMaterial({map:tx}));sg.position.set(1.36,2.22,.9);sg.rotation.y=Math.PI/2;g.add(sg)}catch(e){eauErr(e)}
+  W.R.add(g);EAU.rest=g;
+  /* 자리: 소대장은 문 앞에 서서 · 공병 일곱은 긴 의자에 앉아(얼굴은 광장 쪽) · 로봇 둘은 노란 자리 */
+  EAU.spots=[Object.assign(L(3.3,-1.6),{y:0,pose:'talk',face:L(9,-1.6)})];for(let k=1;k<8;k++){const lz=-1.55+(k-1)*.8;EAU.spots[k]=Object.assign(L(2.12,lz),{y:0,pose:'sit',face:L(7,lz)})}
+  EAU.dock=[Object.assign(L(3.4,3.6),{yaw:Math.atan2(L(8,3.6).x-L(3.4,3.6).x,L(8,3.6).z-L(3.4,3.6).z)}),Object.assign(L(3.4,5.0),{yaw:Math.atan2(L(8,5).x-L(3.4,5).x,L(8,5).z-L(3.4,5).z)})];
+  /* 안쪽만 길 막기(사람 · 감염체 · 길 찾기 격자) — 의자 쪽 바깥은 비워 둔다 */try{const O=W.occG;EAU.occ=[];if(O&&O.b){for(let lx=-1.0;lx<=1.0;lx+=.5)for(let lz=-2.8;lz<=2.8;lz+=.5){const p=L(lx,lz);const i=Math.floor(p.x-O.x0),j=Math.floor(p.z-O.z0);if(i<0||j<0||i>=O.n||j>=O.n)continue;const k=j*O.n+i;if(!O.b[k]){O.b[k]=1;EAU.occ.push(k)}}}}catch(e){eauErr(e)}
+  EAU.restAt={x:P.x,z:P.z,th}}
+/* ---------- 🤖 방벽 수리 로봇(공병부대 소유 · 가상) ---------- */
+function eauBotMake(i){const g=new T.Group();g.name='eauBot';const M={y:new T.MeshStandardMaterial({color:'#d8b23a',roughness:.5,metalness:.25}),d:new T.MeshStandardMaterial({color:'#2b3036',roughness:.75,metalness:.3}),s:new T.MeshStandardMaterial({color:'#8a939b',roughness:.4,metalness:.6}),l:new T.MeshStandardMaterial({color:'#ffb347',emissive:'#ff8a1e',emissiveIntensity:1.4})};
+  const box=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;(p||g).add(o);return o};
+  for(const sx of [-.42,.42])box(.26,.32,1.12,M.d,sx,.16,0);box(.72,.46,.86,M.y,0,.55,-.04);box(.5,.08,.5,M.d,0,.82,-.1);
+  const arm=new T.Group();arm.position.set(0,.86,.2);g.add(arm);box(.11,.11,.72,M.s,0,.12,.3,arm).rotation.x=-.5;const tip=box(.09,.09,.16,M.d,0,.32,.66,arm);
+  const bc=new T.Mesh(new T.SphereGeometry(.07,10,8),M.l);bc.position.set(.22,.95,-.32);g.add(bc);
+  try{const cv=document.createElement('canvas');cv.width=128;cv.height=48;const x=cv.getContext('2d');x.fillStyle='#161a1e';x.fillRect(0,0,128,48);x.fillStyle='#e4bd2e';x.font='800 26px system-ui,sans-serif';x.textAlign='center';x.fillText('공병 0'+(i+1),64,34);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+    for(const sx of [-1,1]){const pl=new T.Mesh(new T.PlaneGeometry(.5,.19),new T.MeshBasicMaterial({map:tx}));pl.position.set(sx*.362,.6,-.04);pl.rotation.y=sx*Math.PI/2;g.add(pl)}}catch(e){eauErr(e)}
+  const d=EAU.dock[i]||{x:0,z:0,yaw:0};g.position.set(d.x,0,d.z);g.rotation.y=d.yaw||0;ANX.W.R.add(g);
+  return {i,g,arm,tip,bc,x:d.x,z:d.z,yaw:d.yaw||0,st:'dock',side:-1,path:null,pi:0,t:0,spT:0,spot:null}}
+function eauSetup(){if(!ANX.W)return;eauTeardown();EAU.W=ANX.W;EAU.dispT=1;EAU.resv=0;try{eauRestBuild()}catch(e){eauErr(e)}try{EAU.bots=[0,1].map(eauBotMake)}catch(e){eauErr(e);EAU.bots=[]}EAU.n.setup++}
+function eauTeardown(){try{if(EAU.rest)EAU.rest.removeFromParent()}catch(e){}try{const O=EAU.W&&EAU.W.occG;if(O&&O.b)for(const k of EAU.occ)O.b[k]=0}catch(e){}EAU.occ=[];EAU.rest=null;for(const b of EAU.bots){try{b.g.removeFromParent()}catch(e){}}EAU.bots=[];EAU.W=null;EAU.resv=0}
+/* ---------- 장부 · 외상(진행 중인 일의 부품은 미리 잡아 둔다) ---------- */
+function eauCanPay(p){try{const A=engAvail();const need=engS().labor[engDay()]?0:1;return A.parts-EAU.resv>=p&&A.cash>=need}catch(e){return false}}
+function eauTargets(){const L=[];try{if(typeof zwD!=='function'||!zwD()||typeof DFS==='undefined')return L;for(const s of DFS.st){if(s.fxa||s.engW)continue;if(!s.brk&&s.hp>=s.max)continue;L.push(s)}}catch(e){eauErr(e)}L.sort((a,b)=>(a.brk?-1:a.hp/a.max)-(b.brk?-1:b.hp/b.max));return L}
+function eauLeadSay(t){const now=performance.now();if(now-EAU.sayT<1500)return;EAU.sayT=now;try{const L=ENG.men[0];if(L)bubSay(L.h,t,2.2,'ok')}catch(e){}}
+function eauApproach(s,m){const P=s.g.position;const dx=m.x-P.x,dz=m.z-P.z;const d=Math.max(.5,Math.hypot(dx,dz));const r=(s.k==='bk'?2.6:s.k==='tur'?2.0:1.6)+.8;return {x:P.x+dx/d*r,z:P.z+dz/d*r,y:0}}
+function eauAssign(m,s){const p=engCost(s);m.job=s;m.cost=p;s.engW=1+m.i;EAU.resv+=p;const ap=eauApproach(s,m);m.path=engPath(m.x,m.z,ap.x,ap.z);m.pi=0;m.st2='go';m.shoot=false;EAU.n.disp++;ENG.why=''}
+function eauRelease(m){if(m.job){if(m.job.engW===1+m.i)m.job.engW=0;EAU.resv=Math.max(0,EAU.resv-(m.cost||0))}m.job=null;m.fix=null;m.cost=0}
+function eauHome(m){const sp=EAU.spots[m.i];if(!sp){m.st2='rest';return}m.path=engPath(m.x,m.z,sp.x,sp.z);m.pi=0;m.st2='back';m.shoot=false}
+/* 수리를 마치면: 가장 가까운 다음 고장 → 없으면 가까운 좀비 → 없으면 휴게실 */
+function eauAfter(m){const T0=eauTargets();if(T0.length){T0.sort((a,b)=>Math.hypot(a.g.position.x-m.x,a.g.position.z-m.z)-Math.hypot(b.g.position.x-m.x,b.g.position.z-m.z));const s=T0[0];if(eauCanPay(engCost(s))){eauAssign(m,s);EAU.n.self++;const K=DFS_K[s.k]||{n:'설비'};try{bubSay(m.h,`다음 — ${K.n}!`,1.6,'ok')}catch(e){}return}}
+  if(eauFoe(m,EAU_GR)){m.st2='guard';m.calmT=0;EAU.n.guard++;return}eauHome(m)}
+/* ---------- 좀비 겨누기 · 쏘기(점사 둘 · 1.3~1.9초) ---------- */
+function eauFoe(m,R){let best=null,bs=1e9;try{for(const a of zbLive()){const q=a.h.root.position;const d=Math.hypot(q.x-m.x,q.z-m.z);if(d>R)continue;const sc=d-(a.over?12:0);if(sc<bs){bs=sc;best=a}}}catch(e){}return best}
+function eauShoot(m,a,dt){const q=a.h.root.position;m.yaw=Math.atan2(q.x-m.x,q.z-m.z);m.wp='aim';eauGunShow(m,true);m.fT=(m.fT==null?.4:m.fT)-dt;if(m.rn>0){m.rT-=dt;if(m.rT<=0){m.rn--;m.rT=.12;eauRound(m,a)}return}if(m.fT<=0){m.fT=1.5+Math.random()*.7;m.rn=2;m.rT=0}}
+function eauRound(m,a){if(a.dead)return;try{const R0=ANX.W.R.position;const from=new T.Vector3(m.x+Math.sin(m.yaw)*.55+R0.x,m.y+1.38+R0.y,m.z+Math.cos(m.yaw)*.55+R0.z);const q=a.h.root.position;const d=Math.hypot(q.x-m.x,q.z-m.z);const p=clamp(1.05-d/EAU_GR,.15,.72)*.65;try{tfFlash(from)}catch(e){}zbFire(from,a,p,'al',m);EAU.n.shot++}catch(e){eauErr(e)}}
+function eauGun(h){try{let g=makeGun('k2',{});g.traverse(o=>{if(o.isMesh)o.castShadow=false});if(typeof taMerge==='function')g=taMerge(g);const H=new T.Group();H.position.set(.09,0,0);g.position.set(0,.04,-.1);H.add(g);h.b.handR.add(H);H.visible=false;return H}catch(e){return null}}
+function eauGunShow(m,on){try{if(m.gun&&m.gun.visible!==on)m.gun.visible=on;if(m.tool&&m.tool.visible===on)m.tool.visible=!on}catch(e){}}
+(function(){const b=window.engMan;if(typeof b!=='function')return;window.engMan=function(){const m=b.apply(this,arguments);try{if(m&&m.h){m.gun=eauGun(m.h);const hr=m.h.b&&m.h.b.handR;m.tool=hr?hr.children.find(o=>o.isMesh&&ENG.am&&o.material===ENG.am.tool):null}}catch(e){eauErr(e)}return m}})();
+/* ---------- 한 사람씩 걷기(길 점 따라) ---------- */
+function eauMove(m,dt,sp){const P=m.path;if(!P||m.pi>=P.length)return true;let mv=sp*dt;
+  while(mv>1e-5&&m.pi<P.length){const q=P[m.pi];const dx=q.x-m.x,dz=q.z-m.z;const d=Math.hypot(dx,dz);const ty=q.y==null?m.y:q.y;if(d<1e-3){m.y=ty;m.pi++;continue}const stair=Math.abs(ty-m.y)>.5;const m2=stair?mv*.7:mv;const st=Math.min(d,m2);const f=st/d;m.x+=dx*f;m.z+=dz*f;m.y+=(ty-m.y)*f;m.yaw=Math.atan2(dx,dz);mv-=stair?st/.7:st;if(st>=d-1e-6){m.y=ty;m.pi++}}
+  return m.pi>=P.length}
+function eauDown(m){m.mode='eau';m.out=true;const sp=EAU.spots[m.i]||engExit();const ex=engExit();m.path=engStairDown().concat(engPath(ex.x,ex.z,sp.x,sp.z));m.pi=0;m.st2='down';EAU.n.down++}
+/* ---------- 한 사람의 하루 ---------- */
+function eauFixStart(m){const s=m.job;const rev=!!s.brk;const f0=rev?0:Math.round(s.hp/s.max*100);const dur=rev?6:1.2+2.8*(1-s.hp/s.max);m.fix={s,p:m.cost,rev,f0,t:0,dur,spT:0};m.st2='fix';const P=s.g.position;m.yaw=Math.atan2(P.x-m.x,P.z-m.z);m.wp='kneel'}
+function eauFixStep(m,dt){const J=m.fix;const s=J.s;if(!DFS.st.includes(s)){eauRelease(m);eauAfter(m);return}
+  const a=eauFoe(m,EAU_NEAR);if(a){m.shoot=true;eauShoot(m,a,dt);return}m.shoot=false;eauGunShow(m,false);m.wp='kneel';const P=s.g.position;m.yaw=Math.atan2(P.x-m.x,P.z-m.z);J.t+=dt;J.spT-=dt;
+  if(J.spT<=0){J.spT=.2;try{zwSpark(P.x+(Math.random()-.5)*1.1,s.k==='tur'?1.3:s.k==='bk'?1.0:.9,P.z+(Math.random()-.5)*1.1,2);ENG.n.spark++}catch(e){}if(Math.random()<.3)try{SND.tone(1400+Math.random()*800,.03,'square',.012)}catch(e){}}
+  if(J.t>=J.dur){try{if(s.brk){zwRevive(s);ZW.n.rev++;ENG.n.rev++;EAU.n.rev++}else{ZW.n.fix++;ENG.n.fix++}s.hp=s.max;DFS.n.fix++}catch(e){eauErr(e)}if(s.engW===1+m.i)s.engW=0;EAU.resv=Math.max(0,EAU.resv-J.p);try{engBook(J)}catch(e){eauErr(e)}ENG.n.job++;EAU.n.fix++;
+    try{zwSpark(P.x,1.1,P.z,6);SND.tone(660,.07,'square',.04);SND.tone(880,.1,'square',.04,.08)}catch(e){}m.job=null;m.fix=null;m.cost=0;eauAfter(m)}}
+function eauManTick(m,dt){
+  if(m.st2==='down'||m.st2==='back'){eauGunShow(m,false);m.wp='idle';if(m.st2==='back'){const a=eauFoe(m,EAU_NEAR);if(a){eauShoot(m,a,dt);return}}if(eauMove(m,dt,EAU_RUN)){const sp=EAU.spots[m.i];m.st2='rest';if(sp&&sp.face)m.yaw=Math.atan2(sp.face.x-m.x,sp.face.z-m.z);m.wp=sp?sp.pose:'idle'}return}
+  if(m.st2==='go'){const s=m.job;if(!s||!DFS.st.includes(s)||(!s.brk&&s.hp>=s.max)){eauRelease(m);eauAfter(m);return}const a=eauFoe(m,EAU_NEAR*.6);if(a){m.shoot=true;eauShoot(m,a,dt);return}m.shoot=false;eauGunShow(m,false);m.wp='idle';if(eauMove(m,dt,EAU_RUN))eauFixStart(m);return}
+  if(m.st2==='fix'){eauFixStep(m,dt);return}
+  if(m.st2==='guard'){m.thT=(m.thT||0)-dt;if(m.thT<=0){m.thT=.3;m.foe=eauFoe(m,EAU_GR)}const a=m.foe&&!m.foe.dead?m.foe:null;if(a){m.calmT=0;eauShoot(m,a,dt);return}m.calmT=(m.calmT||0)+dt;eauGunShow(m,false);m.wp='idle';if(m.calmT>2.5){const sp=EAU.spots[m.i];if(sp&&Math.hypot(sp.x-m.x,sp.z-m.z)<.6){m.st2='rest';m.wp=sp.pose;if(sp.face)m.yaw=Math.atan2(sp.face.x-m.x,sp.face.z-m.z)}else eauHome(m)}return}
+  if(m.st2==='rest'){m.thT=(m.thT||0)-dt;if(m.thT<=0){m.thT=.5;const a=eauFoe(m,EAU_GR);if(a){m.foe=a;m.st2='guard';m.calmT=0;EAU.n.guard++;if(Math.random()<.5)try{bubSay(m.h,['사격 개시!','좀비 접근 — 쏜다!','공병도 싸운다!'][(Math.random()*3)|0],1.4,'ok')}catch(e){}return}}eauGunShow(m,false);const sp=EAU.spots[m.i];m.wp=sp?sp.pose:'idle';return}
+  m.st2='rest'}
+/* 소대장: 휴게실 앞에서 지휘(고장 하나에 한 명 · 방벽은 로봇) · 좀비가 오면 그 자리에서 쏜다 */
+function eauLead(dt){EAU.dispT-=dt;if(EAU.dispT>0)return;EAU.dispT=.5;
+  const T0=eauTargets();if(T0.length){const W0=ENG.men.filter(m=>m.i>0&&m.mode==='eau'&&(m.st2==='rest'||m.st2==='guard'||m.st2==='back'));let n=0;
+    for(const s of T0){if(!W0.length||n>=2)break;const p=engCost(s);if(!eauCanPay(p)){if(ENG.why!=='credit'){ENG.why='credit';EAU.n.credit++;engSay('보유 부품 · 현금이 바닥났다 — 결재 · 보충 전까지 외상 작업은 없다.',3)}break}
+      const P=s.g.position;W0.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));const m=W0.shift();eauAssign(m,s);n++;const K=DFS_K[s.k]||{n:'설비'};eauLeadSay(`${m.rk} ${m.nm} — ${K.n} ${s.brk?'복구':'정비'}!`)}}
+  else if(ENG.why==='credit'&&eauCanPay(1))ENG.why='';
+  /* 🤖 방벽 */try{const need=eauWallNeed();for(const w of need){if(EAU.bots.some(b=>b.side===w.i&&(b.st==='go'||b.st==='fix')))continue;const free=EAU.bots.filter(b=>b.st==='dock'||b.st==='back');if(!free.length)break;if(!eauCanPay(EAU_WALL_P)){if(ENG.why!=='credit'){ENG.why='credit';EAU.n.credit++}break}
+    const sp=eauWallSpot(w.i,free[0]);if(!sp)continue;free.sort((a,b)=>Math.hypot(a.x-sp.x,a.z-sp.z)-Math.hypot(b.x-sp.x,b.z-sp.z));const b=free[0];const sp2=eauWallSpot(w.i,b)||sp;b.side=w.i;b.spot=sp2;b.path=engPath(b.x,b.z,sp2.x,sp2.z);b.pi=0;b.st='go';b.t=0;EAU.n.bot++;eauLeadSay(`방벽 로봇 ${b.i+1}호 — ${w.nm}쪽 방벽 ${w.brk?'복구':'수리'}!`)}}catch(e){eauErr(e)}}
+function eauLeadTick(L,dt){if(L.st2==='down'){eauManTick(L,dt);return}const sp=EAU.spots[0];L.thT=(L.thT||0)-dt;if(L.thT<=0){L.thT=.3;L.foe=eauFoe(L,EAU_GR*.8)}const a=L.foe&&!L.foe.dead?L.foe:null;if(a){eauShoot(L,a,dt);return}eauGunShow(L,false);
+  if(sp&&Math.hypot(sp.x-L.x,sp.z-L.z)>.4){if(L.st2!=='back'){L.path=engPath(L.x,L.z,sp.x,sp.z);L.pi=0;L.st2='back'}if(eauMove(L,dt,EAU_RUN)){L.st2='rest'}L.wp='idle';return}L.st2='rest';if(sp&&sp.face)L.yaw=Math.atan2(sp.face.x-L.x,sp.face.z-L.z);L.wp=ENG.men.some(m=>m.st2==='go'||m.st2==='fix')?'talk':'idle'}
+/* ---------- 🤖 방벽 수리 로봇 ---------- */
+function eauWallNeed(){const L=[];try{if(typeof mwfSides!=='function'||!mwfD())return L;for(const s of mwfSides()){if(s.brk||s.hp<s.max*.9)L.push(s)}}catch(e){}L.sort((a,b)=>(a.brk?-1:a.hp/a.max)-(b.brk?-1:b.hp/b.max));return L}
+function eauWallFrame(i){try{if(!i){const D=mwfD();return D&&D.L}const s=WL4.sides&&WL4.sides[i];return s&&s.F}catch(e){return null}}
+function eauWallSpot(i,from){const F=eauWallFrame(i);if(!F)return null;const q=zdLoc(F,from.x,from.z);const o=clamp(q.o,-F.half*.6,F.half*.6);const u=-2.4;return {x:F.x+F.tx*u+F.nx*o,z:F.z+F.tz*u+F.nz*o,fx:F.x+F.nx*o,fz:F.z+F.nz*o}}
+function eauBotMove(b,dt){const P=b.path;if(!P||b.pi>=P.length)return true;let mv=EAU_BOT_SP*dt;while(mv>1e-5&&b.pi<P.length){const q=P[b.pi];const dx=q.x-b.x,dz=q.z-b.z;const d=Math.hypot(dx,dz);if(d<1e-3){b.pi++;continue}const st=Math.min(d,mv);b.x+=dx/d*st;b.z+=dz/d*st;const want=Math.atan2(dx,dz);let dy=want-b.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;b.yaw+=dy*Math.min(1,dt*6);mv-=st;if(st>=d-1e-6)b.pi++}return b.pi>=P.length}
+function eauBotStep(b,dt){b.t+=dt;
+  if(b.st==='go'||b.st==='back'){if(eauBotMove(b,dt)){if(b.st==='go'){b.st='fix';b.t=0;const sp=b.spot;if(sp)b.yaw=Math.atan2(sp.fx-b.x,sp.fz-b.z)}else{b.st='dock';const d=EAU.dock[b.i];if(d)b.yaw=d.yaw||b.yaw}}}
+  else if(b.st==='fix'){const sp=b.spot;b.arm.rotation.x=-.25+Math.sin(b.t*7)*.25;b.spT-=dt;if(b.spT<=0&&sp){b.spT=.14;try{zwSpark(sp.fx+(Math.random()-.5)*1.4,.6+Math.random()*.7,sp.fz+(Math.random()-.5)*1.4,2)}catch(e){}if(Math.random()<.3)try{SND.tone(1600+Math.random()*700,.03,'square',.01)}catch(e){}}
+    if(b.t>=EAU_BOT_T){b.t=0;let s=null;try{s=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s||!mwfNeed(s)){eauBotHome(b)}else if(!eauCanPay(EAU_WALL_P)){ENG.why='credit';eauBotHome(b)}else{const was=!!s.brk;const f0=Math.round(s.hp/s.max*100);try{mwfApply(b.side)}catch(e){eauErr(e)}try{engBook({s:{k:'방벽(로봇)'},rev:was,f0,p:EAU_WALL_P})}catch(e){eauErr(e)}EAU.n.botFix++;let s2=null;try{s2=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s2||!mwfNeed(s2))eauBotHome(b)}}}
+  else if(b.st==='dock'){b.arm.rotation.x+=(0-b.arm.rotation.x)*Math.min(1,dt*4)}
+  b.g.position.set(b.x,0,b.z);b.g.rotation.y=b.yaw;try{b.bc.material.emissiveIntensity=(b.st==='dock')?.5:(Math.sin(b.t*9)>0?2.2:.4)}catch(e){}}
+function eauBotHome(b){const d=EAU.dock[b.i];b.side=-1;b.spot=null;if(!d){b.st='dock';return}b.path=engPath(b.x,b.z,d.x,d.z);b.pi=0;b.st='back';b.t=0}
+/* ---------- 소대 걸음(300 engSquadStep · engMenStep 대신) ---------- */
+function eauSquad(dt){if(!EAU.rest||EAU.W!==ANX.W)eauSetup();if(ENG.st==='alight'&&ENG.men.length&&ENG.men.every(m=>m.out))ENG.st='eau';const L=ENG.men[0];if(L&&L.mode==='eau'&&L.st2!=='down')eauLead(dt);for(const b of EAU.bots){try{eauBotStep(b,dt)}catch(e){eauErr(e)}}}
+function eauMenStep(dt){const cam=SV3.cam.position;const R0=ANX.W.R.position;
+  for(const m of ENG.men){if(m.delay>0){m.delay-=dt;if(m.delay<=0)m.h.root.visible=true;continue}const x0=m.x,z0=m.z;
+    if(m.mode==='alight'){if(m.ap.length){if(engSeek(m,m.ap[0],2.6,dt))m.ap.shift()}else eauDown(m)}
+    else if(m.mode!=='eau')eauDown(m);
+    else if(m.i===0)eauLeadTick(m,dt);else eauManTick(m,dt);
+    const mv=Math.hypot(m.x-x0,m.z-z0)/Math.max(dt,1e-4);m.v=mv;const want=mv>2.3?'run':mv>.25?'walk':(m.wp||'idle');const h=m.h;if(h.pose!==want)try{h.setPose(want)}catch(e){}
+    let dy=m.yaw-m.ry;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;m.ry+=dy*Math.min(1,dt*10);h.root.position.set(m.x,m.y,m.z);h.root.rotation.y=m.ry;
+    const d=Math.hypot(m.x-cam.x,(m.y+R0.y)-cam.y,m.z-cam.z);if(d<140)try{h.update(dt*(mv>2.3?1.3:1))}catch(e){}}}
+(function(){const b=window.engSquadStep;if(typeof b!=='function')return;window.engSquadStep=function(dt){if(!eauOn())return b.apply(this,arguments);try{eauSquad(dt)}catch(e){eauErr(e)}}})();
+(function(){const b=window.engMenStep;if(typeof b!=='function')return;window.engMenStep=function(dt){if(!eauOn())return b.apply(this,arguments);try{eauMenStep(dt)}catch(e){eauErr(e)}}})();
+(function(){const b=window.engSetup;if(typeof b!=='function')return;window.engSetup=function(){const r=b.apply(this,arguments);try{if(eauOn())eauSetup()}catch(e){eauErr(e)}return r}})();
+(function(){const b=window.engTeardown;if(typeof b!=='function')return;window.engTeardown=function(){try{for(const m of ENG.men)if(m.job)eauRelease(m);eauTeardown()}catch(e){eauErr(e)}return b.apply(this,arguments)}})();
+/* 띠 · 단추 글: 정비 n명 · 사격 n명 · 🤖 */
+(function(){const b=window.engLabel;if(typeof b!=='function')return;window.engLabel=function(){const r=b.apply(this,arguments);try{if(!eauOn()||!ENG.men.length||!r)return r;const M=ENG.men;const fx=M.filter(m=>(m.st2==='go'||m.st2==='fix')&&!m.shoot).length,gd=M.filter(m=>m.st2==='guard'||m.shoot).length,dn=M.filter(m=>m.st2==='down'||m.mode==='alight').length,bt=EAU.bots.filter(q=>q.st==='go'||q.st==='fix').length;
+  let t=dn?'🛠 1층 휴게실로':fx?`🛠 공병 정비 ${fx}명`:gd?`🛠 공병 사격 ${gd}명`:ENG.why==='credit'?'🛠 외상 불가':'🛠 1층 휴게실 대기';if(bt)t+=` · 🤖${bt}`;r.t=t}catch(e){eauErr(e)}return r}})();
+/* 설정 */(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="engAuto"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('engAuto','공병 자동 정비(v21.49)','1층 휴게실 · 1인 1설비 동시 정비 · 방벽 수리 로봇 · 할 일 없으면 사격 — 끄면 예전 방식(2층 대기 · 소대가 한 대씩)',[[1,'켬'],[0,'끔']],store.get('sg.engAuto',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){eauErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='engAuto')return;try{store.set('sg.engAuto',b.dataset.v==='1');toast(b.dataset.v==='1'?'공병 자동 정비 켬 — 다음에 탕정역에 들어갈 때부터':'공병 자동 정비 끔 — 다음에 탕정역에 들어갈 때부터',2200)}catch(x){eauErr(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🛠 공병 자동 정비 · 🤖 방벽 로봇(v21.49)','공병소대는 열차에서 내리면 1층 공병 휴게실로 내려가 기다린다. 설비가 부서지면 소대장이 한 대에 한 명씩 보내고, 다 고친 공병은 스스로 다음 고장으로 뛰어간다. 방벽이 상하면 공병부대 소유 방벽 수리 로봇이 가서 용접한다. 고칠 것이 없으면 공병은 총을 들고 30m 안 좀비를 쏜다. 장부 · 결재 · 외상 차단은 그대로.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
