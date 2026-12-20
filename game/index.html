@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.64';
+const APP_VER='21.65';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -62284,6 +62284,118 @@ function rkuFlush(){const q=RKU.q||[];RKU.q=[];q.forEach((x,i)=>setTimeout(()=>{
   const add=s4Seg('rku','🪖 계급별 부대 편성 · 임관식(v21.64)','국군 정보장교 길 — 내 계급에 맞춰 부대원 계급 구성 · 가슴 · 견장 · 철모 계급장 · 고르면 바로 임관식',[[1,'켬'],[0,'끔']],store.get('sg.rku',true)!==false?1:0);const e=h.indexOf('<div class="s4-sec">교육용 모드</div>');return e>=0?h.slice(0,e)+add+h.slice(e):h+add}catch(e){rkuErr(e);return h}}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rku')return;try{store.set('sg.rku',b.dataset.v==='1');toast(b.dataset.v==='1'?'🪖 계급별 부대 편성 켬':'🪖 계급별 부대 편성 끔(예전 부하 셋)',1800)}catch(x){rkuErr(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🪖 계급별 부대 편성 · 임관식(v21.64)','국군 정보장교로 임관하면 그 자리에서 임관식이 열린다(사령관 · 병력 · 동기 · 육사 출신 라이벌 · 선서 · 부대원 신고 · 경례 — 건너뛰기 가능). 부대원은 내 계급에 맞춰 편성된다 — 중위: 하사 · 일병 / 대위: 중사 · 상병 · 일병 / 소령: 중위 · 상사 · 하사 · 상병 / 중령: 대위 · 원사 · 상사 · 중사 · 병장 / 대령: 소령 · 대위 · 준위 · 상사 · 중사 / 준장: 중령 · 대위 · 준위 · 원사 · 상사 / 소장: 대령 · 소령 · 준위 · 원사 둘 / 중장: 준장 · 대령 · 준위 둘 / 대장: 준장 · 대령 · 준위 셋. 진급하면 그 자리에서 개편되고, 전사한 자리는 다음 턴에 같은 계급으로 보충된다. 계급이 높은 부대원일수록 잘 맞히고 탄약이 많다. 부대원의 가슴 · 견장 · 철모에 계급장이 붙는다. 🤝 동기 서도윤은 같은 날 임관한 학군 출신, 🦊 차무겸은 육사 수석 졸업 엘리트 — 공을 가로채고 먼저 진급하려 한다.']);
+
+/* ===================== 408 · v21.65 🚁 헬기 구역 넘어 날기 — 큰 지도 목적지 알약 · 날아가다 경계에서 구역을 바꾸고 같은 속도 · 높이로 이어서 난다 =====================
+   사용자 요청(2026-12-20 21:27): "그리고 탕정시내에서 헬기타고 탕정역 가기 전까지 이동 시 헬기에서 내려서 불편하게 또 탕정역 부근까지 걸어서 이동해야되는데 이 과정도 보완해 주세요"
+   원인: 395 헬기는 지금 구역 안에서만 난다 — 큰 지도도 지금 구역만 보이고, 내릴 곳은 구역 가장자리 70m 안쪽으로 묶이고(helCall), 비행 중엔 구역 경계를 보지 않는다(znEdge 끔).
+     그래서 집 구역(탕정 시내)에서 탕정역(동쪽 구역)으로 가려면 집 구역 동쪽 끝에 내려 → 걸어서 경계를 넘고 → 다시 탕정역까지 걸어야 했다
+   ■ 큰 지도 '🚁 헬기' 모드 아래 줄: 목적지 알약 — 🚉 탕정역 · 🚉 아산역 · 🚄 천안아산역(동쪽 구역) · 불당동(북쪽 구역 — 국군 길이면 국군 경계 초소, 새벽별 길이면 새벽별 전초,
+     아니면 자경단 본부 앞) · 🏠 집 구역(대피소 입구) · 지금 구역 안이면 그 자리를 지도에서 고른 것과 같다(보통 비행)
+     · 다른 구역이면 '구역을 넘어 날아간다 · 거리 · 비행 약 N초 · (시간제면 분) · 팀 N명' → 출발 · 지도엔 내 자리에서 경계까지 점선 + '→ 목적지'
+   ■ 비행: 목적지 쪽 직선이 지금 구역을 벗어나는 곳(90m 안쪽)까지 날다가 — 감속하기 전에 구역을 바꾼다(🚁 상공 · 1~3초 화면 덮개)
+     → 같은 직선이 새 구역에 들어오는 곳 상공에서 같은 속도 · 같은 높이로 이어서 날아 목적지 빈터에 내린다
+     · 팀원 사수 · 무장(403) · 시점 · ⏩는 그대로 · 매복조는 두 구간 각각 · 시간제 외출이면 전체 거리로 한 번만 시간이 든다
+     · 구역을 바꿀 수 없으면(다른 장면 · 구역 꺼짐) 경계 근처 빈터에 내린다 · 새 구역에서 이어 날지 못하면 그 자리(경계)에 내려 준다
+   지킨 선: 395 지킨 선 그대로 · 지도 데이터 © OpenStreetMap 기여자 · 우리 단지 자리는 그대로 가상 · 자동 점검(webdriver)은 __helTest + __znTest(북쪽은 __nzTest) */
+const HLZ={err:0,sel:null,n:{call:0,sw:0,res:0,fail:0,lost:0,same:0,chip:0,ask:0}};
+function hlzErr(e){HLZ.err++;if(HLZ.err<6)try{console.error('[408]',e)}catch(x){}}
+function hlzOn(){try{return typeof helOn==='function'&&helOn()&&typeof znGo==='function'&&typeof znOn==='function'&&znOn()}catch(e){return false}}
+function hlzKm(d){return d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}
+/* 구역 상자(구역 좌표): 집 · 동쪽은 가운데 ±R, 북쪽은 봉쇄선(cord) ~ 남쪽 전환선(trans) */
+function hlzZ(k){try{if(k==='home'){const H=ZN.k==='home'?TJ_DATA:ZN.H;return {k,CE:[0,0],R:(H&&H.R)||1200}}const D=znZD(k);if(!D)return null;return {k,CE:D.CE,R:D.R,NX:D.NX||null}}catch(e){return null}}
+function hlzIn(Z,lx,lz,m){if(!Z)return false;if(Math.abs(lx)>Z.R-m||Math.abs(lz)>Z.R-m)return false;if(Z.k==='north'&&Z.NX){if(lz<Z.NX.cord+m||lz>Z.NX.trans-Math.min(m,40))return false}return true}
+function hlzZoneOk(k){try{if(k==='home')return true;if(!znOn())return false;if(k==='north')return typeof znNOn==='function'&&znNOn();return true}catch(e){return false}}
+/* 목적지 */
+function hlzDests(){const L=[];try{const E=typeof TJ_EAST!=='undefined'?TJ_EAST:null;const lbl=(D,nm)=>{const a=D&&D.LBL&&D.LBL.find(l=>l[0]===nm&&l[4]==='stn');return a?{x:a[1],z:a[2]}:null};
+    if(E&&hlzZoneOk('east'))for(const [k,nm,ic] of [['tj','탕정역','🚉'],['as','아산역','🚉'],['ca','천안아산역','🚄']]){const p=lbl(E,nm);if(p)L.push({k,zone:'east',x:p.x,z:p.z,nm,ic})}
+    if(hlzZoneOk('north')){const rok=typeof rokP==='function'&&rokP();let dawn=false;try{dawn=typeof orgIn==='function'&&orgIn()}catch(e){}const P=typeof BDZ_POST!=='undefined'?BDZ_POST:[];const pk=rok?'rok':dawn?'dawn':'vig';const q=P.find(p=>p.k===pk)||{x:720,z:60};
+      L.push({k:'bd',zone:'north',x:q.x,z:q.z,nm:rok?'불당 국군 초소':dawn?'불당 새벽별 전초':'불당동 자경단 앞',ic:rok?'🪖':dawn?'🌟':'🏙'})}
+    const Hd=ZN.k==='home'?TJ_DATA:ZN.H;const g=Hd&&Hd.POI&&Hd.POI.gateIn;if(g)L.push({k:'home',zone:'home',x:g[0],z:g[1],nm:'집 구역 · 대피소 입구',ic:'🏠'})}catch(e){hlzErr(e)}return L}
+function hlzDest(k){return hlzDests().find(d=>d.k===k)||null}
+/* 경로: 지금 자리(월드) → 목적지(월드) 직선 · 지금 구역을 벗어나는 곳(tE) · 새 구역에 들어오는 곳(tI) */
+function hlzPlan(D){const Zc=hlzZ(ZN.k),Zt=hlzZ(D.zone);if(!Zc||!Zt)return null;const W0={x:FP3.pos.x+Zc.CE[0],z:FP3.pos.z+Zc.CE[1]},W1={x:D.x+Zt.CE[0],z:D.z+Zt.CE[1]};
+  const dx=W1.x-W0.x,dz=W1.z-W0.z,L=Math.hypot(dx,dz);if(L<1)return null;const ux=dx/L,uz=dz/L;let tE=0;for(let t=0;t<=L;t+=10){if(!hlzIn(Zc,W0.x+ux*t-Zc.CE[0],W0.z+uz*t-Zc.CE[1],90))break;tE=t}
+  let tI=-1;for(let t=tE;t<=L;t+=10){if(hlzIn(Zt,W0.x+ux*t-Zt.CE[0],W0.z+uz*t-Zt.CE[1],90)){tI=t;break}}if(tI<0)tI=L;tI=Math.min(L,tI+30);
+  const ex={x:W0.x+ux*tE-Zc.CE[0],z:W0.z+uz*tE-Zc.CE[1]};const enW={x:W0.x+ux*tI,z:W0.z+uz*tI};const d2=Math.max(0,L-tI);return {Zc,Zt,W0,W1,L,ux,uz,tE,tI,ex,enW,d2,fly:tE+d2}}
+/* 첫 구간 끝(구역을 바꿀 자리): 경계 쪽 점 — 너무 가까우면(150m 안) 안쪽으로 160m 돌아 나가는 점 */
+function hlzExitPt(pl){const P=FP3.pos;let ex=pl.ex;if(Math.hypot(ex.x-P.x,ex.z-P.z)>=150)return ex;const Zc=pl.Zc;let best=null,bs=-9;for(let k=0;k<16;k++){const a=k/16*6.2832;const x=P.x+Math.sin(a)*170,z=P.z+Math.cos(a)*170;if(!hlzIn(Zc,x,z,80))continue;const s=Math.sin(a)*pl.ux+Math.cos(a)*pl.uz;if(s>bs){bs=s;best={x,z}}}return best||ex}
+/* ---------- 부르기 ---------- */
+function hlzCall(D){try{if(!D)return false;if(!hlzOn()&&D.zone!==ZN.k){try{toast('🚁 다른 구역은 지금 갈 수 없다',2000)}catch(e){}return false}
+    if(D.zone===ZN.k){HLZ.n.same++;return helCall(D.x,D.z)}
+    if(!hlzZoneOk(D.zone)){try{toast('🚁 그 구역은 지금 갈 수 없다',2000)}catch(e){}return false}
+    const why=helWhy();if(why){try{toast('🚁 '+why,2200)}catch(e){}return false}
+    const pl=hlzPlan(D);if(!pl){try{toast('🚁 길을 잡지 못했다',1800)}catch(e){}return false}
+    const ex=hlzExitPt(pl);if(!helCall(ex.x,ex.z))return false;const H=HEL;
+    H.xz={to:D.zone,k:D.k,nm:D.nm,ic:D.ic,dest:{x:D.x,z:D.z},exL:{x:H.land.x,z:H.land.z},enW:pl.enW,dir:{x:pl.ux,z:pl.uz},leg:1,d2:pl.d2,fly:Math.round(H.dist+pl.d2)};
+    if(OUT.timed)H.cost=helCost(H.dist+pl.d2);H.n.xz=(H.n.xz|0)+1;HLZ.n.call++;
+    try{outNote(`<b>🚁 헬기를 불렀다 — ${D.ic} ${D.nm}</b><div>구역을 넘어 날아간다 · 약 ${hlzKm(H.xz.fly)} · 가까운 빈터에 내리면 팀과 함께 탄다.</div>`,3600)}catch(e){}return true}catch(e){hlzErr(e);return false}}
+/* ---------- 비행 중: 첫 구간 끝 가까이(감속 전) → 구역 바꾸기 ---------- */
+function hlzCanSwitch(to){try{return typeof ZN!=='undefined'&&!ZN.busy&&to!==ZN.k&&hlzZoneOk(to)}catch(e){return false}}
+function hlzSwitch(){const H=HEL,X=H.xz;if(!X||X.leg!==1||!H.g)return false;
+  if(!hlzCanSwitch(X.to)){/* 넘을 수 없으면 경계 근처 빈터에 내린다 */X.leg=0;H.xz=null;HLZ.n.fail++;try{H.land=helSpot(X.exL.x,X.exL.z,90)}catch(e){}try{toast('🚁 구역을 넘을 수 없다 — 경계 근처에 내린다',2400)}catch(e){}return false}
+  let armed=false;try{armed=typeof helgArmed==='function'&&helgArmed()}catch(e){}const sv={v:Math.max(30,H.v||0),y:Math.max(72,H.g.position.y),cam:H.cam,fast:H.fast,armed};X.leg=1.5;X.sv=sv;X.t0=performance.now();HLZ.n.sw++;H.n.xsw=(H.n.xsw|0)+1;
+  /* 이 장면의 헬기 · 사수 · 나 · 매복조 · 궤적을 치운다(새 구역에서 다시 만든다) */
+  try{for(const G0 of H.gun)helRigOff(G0.h)}catch(e){}H.gun=[];try{helRigOff(H.meH)}catch(e){}H.meH=null;try{helFoeClear()}catch(e){}
+  for(const t of H.trc)try{t.m.removeFromParent()}catch(e){}H.trc=[];for(const f of H.fx)try{f.removeFromParent()}catch(e){}H.fx=[];try{if(H.g)H.g.removeFromParent()}catch(e){}H.g=null;H.boarded=false;H.tmVis=null;H.meVis=null;try{helHudOff()}catch(e){}
+  let ok=false;try{ok=znGo(X.to,X.enW.x,X.enW.z,Math.atan2(-X.dir.x,-X.dir.z),'heli')}catch(e){hlzErr(e)}
+  if(!ok){X.leg=0;hlzLost('go');return true}
+  try{const o=document.getElementById('znOv');if(o)o.innerHTML=`<div><b>🚁 ${ZN_NM[X.to]||'다음 구역'} 상공으로 — ${X.ic} ${X.nm}</b><small>지도 데이터 © OpenStreetMap 기여자 · 한 번에 한 구역만 불러온다</small></div>`}catch(e){}return true}
+/* 새 구역이 다 서면: 경계 상공에서 이어서 난다 */
+function hlzResume(){const H=HEL,X=H.xz;if(!X||X.leg!==1.5)return;X.leg=2;
+  try{if(!(typeof OUT!=='undefined'&&OUT.on&&OUT.scene&&TJ.ok)||ZN.k!==X.to){hlzLost('scene');return}const Zt=hlzZ(ZN.k);const en={x:X.enW.x-Zt.CE[0],z:X.enW.z-Zt.CE[1]};const R=TJ_DATA.R;en.x=helCl(en.x,-R+60,R-60);en.z=helCl(en.z,-R+60,R-60);
+    const land=helSpot(X.dest.x,X.dest.z,90);const yaw=Math.atan2(land.x-en.x,land.z-en.z);const g=helMesh();g.rotation.order='YXZ';g.position.set(en.x,X.sv.y,en.z);g.rotation.set(-.08,yaw,0);OUT.scene.add(g);
+    Object.assign(H,{g,scene:OUT.scene,ph:'fly',t:0,yaw,v:X.sv.v,vy:0,pick:{x:en.x,z:en.z},land,dist:Math.max(60,Math.hypot(land.x-en.x,land.z-en.z)),pitch:-.08,roll:0,cp:null,fast:X.sv.fast,cam:X.sv.cam,err0:H.err});
+    if(SV3.step!==helStepWrap){H.step0=SV3.step;SV3.step=helStepWrap}OUT.busy=true;FP3.noWalk=true;FP3.mv.x=FP3.mv.y=0;FP3.pos.set(en.x,0,en.z);
+    window.helBoard();if(X.sv.armed){try{if(typeof GUN!=='undefined'&&!GUN.on&&typeof acArm==='function')acArm()}catch(e){hlzErr(e)}}
+    try{helHud()}catch(e){}try{helSnd(true,1)}catch(e){}HLZ.n.res++;X.dt=performance.now()-X.t0;
+    try{outNote(`<b>🚁 ${ZN_NM[ZN.k]||'새 구역'} 상공 — ${X.ic} ${X.nm}까지 ${hlzKm(H.dist)}</b><div>그대로 날아가 목적지 빈터에 내린다 · 오른쪽 단추(시점 · 빨리 · 사격 · 여기 내림) 그대로.</div>`,3800)}catch(e){}}catch(e){hlzErr(e);hlzLost('err')}}
+/* 이어 날지 못하면: 지금 자리(새 구역 경계)에 내려 준다 */
+function hlzLost(why){const H=HEL,X=H.xz;HLZ.n.lost++;try{if(why==='go'&&X&&X.exL){const q=helSpot(X.exL.x,X.exL.z,90,.6);FP3.pos.set(q.x,0,q.z);try{if(OUT.me)OUT.me.root.position.set(q.x,0,q.z)}catch(e){}}}catch(e){hlzErr(e)}
+  try{H.xz=null;if(H.on)helAbort('xz-'+why)}catch(e){hlzErr(e)}try{toast(why==='go'?'🚁 구역을 넘지 못했다 — 경계 근처에 내렸다':'🚁 구역 경계에 내렸다 — 여기서부터 걸어가자',2400)}catch(e){}}
+(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(dt){try{const H=HEL,X=H.xz;if(X&&X.leg===1&&H.on&&H.g&&H.boarded&&(H.ph==='fly'||H.ph==='up')){const P=H.g.position;const d=Math.hypot(X.exL.x-P.x,X.exL.z-P.z);const need=Math.max(70,H.v*H.v/(2*HEL_A)+45);const R=TJ_DATA.R;
+      if((H.ph==='fly'&&d<need)||(H.ph==='up'&&d<40)||Math.abs(P.x)>R-45||Math.abs(P.z)>R-45){if(hlzSwitch())return}}}catch(e){hlzErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.znAfter;if(typeof b!=='function')return;window.znAfter=function(){const r=b.apply(this,arguments);try{if(typeof HEL!=='undefined'&&HEL.xz&&HEL.xz.leg===1.5)hlzResume()}catch(e){hlzErr(e)}return r}})();
+/* 끝나면 정리 */(function(){const b=window.helRemove;if(typeof b!=='function')return;window.helRemove=function(){try{const X=HEL.xz;if(X&&X.leg!==1.5)HEL.xz=null}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 큰 지도: 목적지 알약 줄 ---------- */
+function hlzRow(){const big=document.getElementById('tjBig');if(!big)return;const on=!!(typeof TJB!=='undefined'&&TJB.heli);big.classList.toggle('helz-on',on);let row=document.getElementById('helzRow');
+  if(!on){if(row)row.remove();HLZ.sel=null;return}const L=hlzDests();if(!L.length){if(row)row.remove();return}
+  if(!row){row=document.createElement('div');row.id='helzRow';row.className='helz-row';big.appendChild(row)}
+  const h=`<span class="helz-t">목적지</span>`+L.map(d=>`<button type="button" class="helz-c${d.zone!==ZN.k?' x':''}${HLZ.sel===d.k?' on':''}" data-helz="pick" data-k="${d.k}">${d.ic} ${d.nm}<small>${d.zone===ZN.k?'이 구역':ZN_NM[d.zone]||''}</small></button>`).join('');if(row.innerHTML!==h)row.innerHTML=h}
+function hlzAsk(D){const ask=document.getElementById('tjAsk');if(!ask||!D)return;HLZ.n.ask++;ask.classList.add('helz-ask');const n=(typeof tmLive==='function'?tmLive().length:0);
+  if(D.zone===ZN.k){HLZ.sel=null;TJB.helPt={x:D.x,z:D.z};TJB.cx=D.x;TJB.cz=D.z;try{tjBigDraw()}catch(e){}const d=Math.hypot(D.x-FP3.pos.x,D.z-FP3.pos.z);const sec=Math.round(d/HEL_V+18);const cost=OUT.timed?helCost(d):0;ask.hidden=false;
+    ask.innerHTML=d<60?`<span>🚁 너무 가깝다 — 걸어서 가자</span><button class="btn" data-hel="cancel">닫기</button>`:`<b>🚁 ${D.ic} ${D.nm}</b><span>${hlzKm(d)} · 비행 약 ${sec}초${cost?` · ${Math.round(cost*60)}분`:''}${n?` · 팀 ${n}명 함께`:''}</span><button class="btn pri" data-hel="go" data-x="${Math.round(D.x)}" data-z="${Math.round(D.z)}">출발</button><button class="btn" data-hel="cancel">취소</button>`;return}
+  const pl=hlzPlan(D);if(!pl){ask.hidden=false;ask.innerHTML=`<span>🚁 길을 잡지 못했다</span><button class="btn" data-hel="cancel">닫기</button>`;return}HLZ.sel=D.k;TJB.helPt=null;try{const S=tjBigSize();if(S){const P=FP3.pos;const dd=Math.hypot(pl.ex.x-P.x,pl.ex.z-P.z);TJB.cx=(P.x+pl.ex.x)/2;TJB.cz=(P.z+pl.ex.z)/2;TJB.mpp=Math.max(TJB.mpp,Math.min(9,dd/Math.max(110,Math.min(S.w-200,S.h-200)*.9)));TJB.cz+=Math.min(S.h*.22,80)*TJB.mpp}}catch(e){}
+  const fly=pl.fly+40;const sec=Math.round(fly/HEL_V+26);const cost=OUT.timed?helCost(fly):0;ask.hidden=false;
+  ask.innerHTML=`<b>🚁 ${D.ic} ${D.nm}</b><span>${ZN_NM[D.zone]||''} · 구역을 넘어 날아간다 · 약 ${hlzKm(fly)} · 비행 약 ${sec}초${cost?` · ${Math.round(cost*60)}분`:''}${n?` · 팀 ${n}명 함께`:''}</span><button class="btn pri" data-helz="go" data-k="${D.k}">출발</button><button class="btn" data-hel="cancel">취소</button>`;try{tjBigDraw()}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-helz]');if(!t)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.k;
+    if(t.dataset.helz==='pick'){HLZ.n.chip++;hlzAsk(hlzDest(k));hlzRow()}
+    else if(t.dataset.helz==='go'){const D=hlzDest(k);try{tjBigClose()}catch(x){}TJB.heli=false;TJB.helPt=null;HLZ.sel=null;hlzCall(D)}}catch(x){hlzErr(x)}},true);
+/* '취소'(395)면 고른 목적지도 지운다 — 395가 같은 단계(capture)에서 전파를 멈추므로 여기도 capture */document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-hel="cancel"]');if(t){HLZ.sel=null;try{hlzRow();tjBigDraw()}catch(x){}}},true);
+(function(){const b=window.helPickMode;if(typeof b!=='function')return;window.helPickMode=function(on){const r=b.apply(this,arguments);try{HLZ.sel=null;hlzRow();if(typeof TJB!=='undefined'&&TJB.heli){const sub=document.querySelector('#tjBig .tjb-sub');if(sub&&hlzOn())sub.textContent='🚁 헬기 — 내릴 곳을 누르거나 아래 목적지(다른 구역도 바로)'}}catch(e){hlzErr(e)}return r}})();
+(function(){const b=window.tjBigClose;if(typeof b!=='function')return;window.tjBigClose=function(){HLZ.sel=null;return b.apply(this,arguments)}})();
+/* 지도에서 땅을 누르면 고른 목적지 알약은 꺼진다 */(function(){const b=window.tjBigTap;if(typeof b!=='function')return;window.tjBigTap=function(){try{const a=document.getElementById('tjAsk');if(a)a.classList.remove('helz-ask')}catch(e){}if(typeof TJB!=='undefined'&&TJB.heli&&HLZ.sel){HLZ.sel=null;try{hlzRow()}catch(e){}}return b.apply(this,arguments)}})();
+/* 다른 구역 목적지: 내 자리 → 경계까지 점선 + '→ 목적지'(경계가 화면 밖이면 보이는 가장자리에서 화살표) */
+function hlzClip(a,c,B){let t1=1;const dx=c.x-a.x,dy=c.y-a.y;const lim=(p,d,lo,hi)=>{if(Math.abs(d)<1e-6)return;const tlo=(lo-p)/d,thi=(hi-p)/d;const tm=Math.max(tlo,thi);if(tm<t1)t1=Math.max(0,tm)};lim(a.x,dx,B.x0,B.x1);lim(a.y,dy,B.y0,B.y1);return {x:a.x+dx*t1,y:a.y+dy*t1,cut:t1<1}}
+(function(){const b=window.tjBigDraw;if(typeof b!=='function')return;window.tjBigDraw=function(){const r=b.apply(this,arguments);try{if(!(typeof TJB!=='undefined'&&TJB.heli&&HLZ.sel))return r;const D=hlzDest(HLZ.sel);if(!D||D.zone===ZN.k)return r;const pl=hlzPlan(D);const S=tjBigSize();if(!pl||!S)return r;
+    const x=S.cv.getContext('2d');const sp=(p)=>({x:(p.x-TJB.cx)/TJB.mpp+S.w/2,y:(p.z-TJB.cz)/TJB.mpp+S.h/2});const askOn=(()=>{const q=document.getElementById('tjAsk');return !!(q&&!q.hidden)})();const B={x0:24,y0:24,x1:S.w-150,y1:S.h-(askOn?178:96)};const a=sp(FP3.pos);const c0=sp(pl.ex);const c=hlzClip(a,c0,B);
+    x.save();x.strokeStyle='#7fd8ff';x.lineWidth=2.5;x.setLineDash([7,5]);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke();x.setLineDash([]);const ang=Math.atan2(c0.y-a.y,c0.x-a.x);x.fillStyle='#7fd8ff';x.beginPath();x.moveTo(c.x+Math.cos(ang)*13,c.y+Math.sin(ang)*13);x.lineTo(c.x+Math.cos(ang+2.5)*11,c.y+Math.sin(ang+2.5)*11);x.lineTo(c.x+Math.cos(ang-2.5)*11,c.y+Math.sin(ang-2.5)*11);x.closePath();x.fill();
+    const lab=`🚁 → ${D.nm}${c.cut?' (경계 너머)':''}`;x.font='700 13px system-ui,sans-serif';const w=x.measureText(lab).width+14;const lx=Math.max(B.x0,Math.min(B.x1-w,c.x-w/2)),ly=Math.max(B.y0,Math.min(B.y1-22,c.y+(Math.sin(ang)>0?-34:14)));x.fillStyle='rgba(10,14,18,.9)';x.fillRect(lx,ly,w,22);x.fillStyle='#dff3ff';x.textBaseline='middle';x.fillText(lab,lx+7,ly+11);x.restore()}catch(e){hlzErr(e)}return r}})();
+/* 집 구역에 헬기로 들어오면 돌아갈 곳(위쪽 띠)은 경계가 아니라 원래 대피소 쪽 — 다른 구역은 걸어 넘을 때처럼 경계 */
+(function(){const b=window.tjStartPt;if(typeof b!=='function')return;window.tjStartPt=function(){const r=b.apply(this,arguments);try{if(typeof HEL!=='undefined'&&HEL.xz&&HEL.xz.leg===1.5&&ZN.k==='home'&&ZN.start&&r){const s0=ZN.start;ZN.start=null;let d=null;try{d=b.apply(this,arguments)}finally{ZN.start=s0}if(d&&d.bx!=null){r.bx=d.bx;r.bz=d.bz;r.n=d.n;HLZ.n.back=(HLZ.n.back|0)+1}}}catch(e){hlzErr(e)}return r}})();
+try{const st=document.createElement('style');st.id='hlzCss';st.textContent=`
+.helz-row{position:absolute;left:12px;right:150px;bottom:26px;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;z-index:1;padding:2px 0}
+.helz-row::-webkit-scrollbar{display:none}
+.helz-t{flex:none;font:800 11px system-ui,sans-serif;color:#9fc6dc;margin-right:2px}
+.helz-c{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:4px 9px;border-radius:10px;border:1px solid rgba(127,216,255,.55);background:rgba(12,16,22,.92);color:#e9f6ff;font:800 12px/1.2 system-ui,sans-serif;white-space:nowrap;touch-action:manipulation}
+.helz-c small{font:600 10px system-ui,sans-serif;color:#8fb3c7}
+.helz-c.x{border-color:rgba(255,210,74,.7)}.helz-c.x small{color:#e6c46a}
+.helz-c.on{background:#7fd8ff;color:#0b1116;border-color:#7fd8ff}.helz-c.on small{color:#20343f}
+#tjBig.helz-on .tjb-leg{display:none}
+#tjBig.helz-on .tjb-ask{bottom:72px}
+#tjAsk.helz-ask{max-width:min(560px,72%);padding:7px 10px;gap:6px}
+#tjAsk.helz-ask b{font-size:14px}
+#tjAsk.helz-ask .btn{width:auto;flex:1 1 110px;min-height:34px;padding:6px 10px;margin:0;font-size:14px}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 — 다른 구역으로 바로(v21.65)','큰 지도의 \'🚁 헬기\' 모드 아래 줄에서 목적지를 고르면(🚉 탕정역 · 🚉 아산역 · 🚄 천안아산역 · 불당동 · 🏠 집 구역 대피소 입구) 지금 구역 경계까지 날다가 멈추지 않고 구역을 바꿔, 새 구역 상공에서 같은 속도로 이어서 날아 목적지 빈터에 내려 준다. 팀원 사수 · 무장 · 시점 · 빨리는 그대로, 매복조는 두 구간에서 각각 나온다. 시간제 외출이면 전체 거리로 한 번만 시간이 든다. 같은 구역 목적지는 지도에서 그 자리를 고른 것과 같다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
