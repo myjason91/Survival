@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.61';
+const APP_VER='21.62';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -53840,9 +53840,9 @@ function c30PplOff(){try{for(const o of C30.pHid||[])o.visible=true;if(C30.pHid)
 /* 범례: 처음엔 '범례' 한 칩으로 접혀 있고, 누르면 펼친다 */
 (function(){const b=window.tjBigOpen;if(typeof b!=='function')return;window.tjBigOpen=function(){const r=b.apply(this,arguments);try{if(c30On()){const lg=document.querySelector('#tjBig .tjb-leg');if(lg&&!lg.__c30){lg.__c30=1;if(!C30.legOpen){lg.classList.add('c30-min');try{tjBigDraw()}catch(e){}}lg.setAttribute('role','button');lg.addEventListener('click',ev=>{ev.stopPropagation();lg.classList.toggle('c30-min');C30.legOpen=!lg.classList.contains('c30-min');try{tjBigDraw()}catch(e){}})}}}catch(e){c30Err(e)}return r}})();
 /* ---------- 밤 손전등: 1인칭이면 내 몸(OUT.me)이 숨어 있어 그 아래 단 손전등도 꺼져 있었다 → 카메라에 단다 (C30-31) ---------- */
-function c30Torch(){try{if(typeof OUT==='undefined'||!OUT.on||!OUT.torch||!SV3.cam||!OUT.scene)return;const tl=OUT.torch;const cam=SV3.cam;const meVis=!!(OUT.me&&OUT.me.root&&OUT.me.root.visible);
+function c30Torch(){try{if(typeof OUT==='undefined'||!OUT.on||!OUT.torch||!SV3.cam||!OUT.scene)return;/* v21.62(405): 바깥 장면을 그대로 그릴 때만 카메라를 바깥 장면에 넣는다 — 창밖 실경(바깥 장면이 실내 장면 안으로 옮겨짐) · 다른 장면이면 넣지 않는다(카메라가 같이 끌려가 시점이 지도 가운데 골목으로 가던 원인) */if(SV3.scene!==OUT.scene||OUT.scene.parent)return;const tl=OUT.torch;const cam=SV3.cam;const meVis=!!(OUT.me&&OUT.me.root&&OUT.me.root.visible);
   /* v21.27(C40-07): 1인칭에선 카메라에 · 3인칭으로 돌아가면 몸으로 되돌림 · 하얗게 타지 않게 세기 3~4 · 감쇠 1 · 24m · 가장자리 0.6 */const ud=tl.userData;if(!ud.c30o){ud.c30o={par:tl.parent,pos:tl.position.clone(),int:tl.intensity,ang:tl.angle,pen:tl.penumbra,dist:tl.distance,dec:tl.decay,tpar:tl.target&&tl.target.parent,tpos:tl.target&&tl.target.position.clone(),fl:(OUT.me&&OUT.me.root)?OUT.me.root.children.find(o=>o.isPointLight):null}}const o=ud.c30o;if(o.fl&&!o.flPos)o.flPos=o.fl.position.clone();
-  if(!meVis&&tl.parent!==cam){if(!cam.parent)OUT.scene.add(cam);cam.add(tl);tl.position.set(.18,-.3,.05);tl.intensity=Math.min(4,o.int*.065);tl.decay=1;tl.angle=Math.min(o.ang,.6);tl.penumbra=.6;tl.distance=24;if(tl.target){cam.add(tl.target);tl.target.position.set(0,-.8,-10)}if(o.fl){cam.add(o.fl);o.fl.position.set(0,.4,.6)}C30.n.torch=(C30.n.torch|0)+1}
+  if(!meVis&&tl.parent!==cam){if(cam.parent!==OUT.scene){/* v21.62: 구역이 바뀌어 바깥 장면이 새로 생겼으면 새 장면으로 옮긴다 · 예전 장면의 빛(지난 구역 손전등 · 계단 손전등)은 카메라에서 뗀다 */for(const ch of cam.children.slice())if(ch.isLight&&ch!==tl&&ch!==o.fl)cam.remove(ch);OUT.scene.add(cam)}cam.add(tl);tl.position.set(.18,-.3,.05);tl.intensity=Math.min(4,o.int*.065);tl.decay=1;tl.angle=Math.min(o.ang,.6);tl.penumbra=.6;tl.distance=24;if(tl.target){cam.add(tl.target);tl.target.position.set(0,-.8,-10)}if(o.fl){cam.add(o.fl);o.fl.position.set(0,.4,.6)}C30.n.torch=(C30.n.torch|0)+1}
   else if(meVis&&tl.parent===cam&&o.par){o.par.add(tl);tl.position.copy(o.pos);tl.intensity=o.int;tl.decay=o.dec;tl.angle=o.ang;tl.penumbra=o.pen;tl.distance=o.dist;if(tl.target&&o.tpar){o.tpar.add(tl.target);tl.target.position.copy(o.tpos)}if(o.fl&&o.par){o.par.add(o.fl);o.fl.position.copy(o.flPos)}}}catch(e){c30Err(e)}}
 /* ---------- 지난 싸움 기록 쪽지: 운전 · 탈것 · 다른 장면에서는 안 띄움 ---------- */
 (function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h){try{if(c30On()&&typeof h==='string'&&/격투 기록|최고 콤보/.test(h)){const busy=(typeof OUT!=='undefined'&&(OUT.drv||OUT.ride))||UI.screen!=='outside'||(typeof IS!=='undefined'&&IS.on);if(busy){C30.n.note++;return}}}catch(e){}return b.apply(this,arguments)}})();
@@ -61866,6 +61866,158 @@ function helgSync(){const host=SV3.el;if(!host)return;const fly=helgFly();const 
 .helg-mk{position:absolute;inset:0;pointer-events:none;z-index:24}
 .helg-mk span{position:absolute;pointer-events:none;background:linear-gradient(#ff4a3d,#ff4a3d) top left/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top left/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top right/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top right/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom left/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom left/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom right/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom right/2px 9px no-repeat;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}`;document.head.appendChild(st)}catch(e){}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 사수(v21.61)','총을 든 채 헬기를 부르면 비행 내내 총을 든다(헬기 단추 🔫 무장으로 다시 들 수도 있다). 1인칭에서는 화면이나 사격 단추를 끌어 문밖을 겨누고 🔥사격 — 탄은 평소처럼 줄고, 조준(경)으로 확대된다. 3인칭에서는 내 캐릭터가 왼쪽 문가에서 가장 가까운 적을 쏜다. 매복조는 붉은 꺾쇠로 보이고, 그 위를 지날 때는 헬기가 잠깐 속도를 줄인다. 양쪽 문의 사수는 그 팀원 모습 그대로, 가방에 든 총으로 쏜다.'])}catch(e){}
+
+/* ===================== 404 · v21.62 🧟 불당동 — 감염 지역 · 불당 자경단 · 새벽별 전초 거점 · 국군 경계 초소 =====================
+   사용자 요청(2026-12-20 20:40): "세계관에서 불당동은 좀비에 먹힌 곳이고 아산역 정도의 밀도는 아니지만 길가에 좀비들이 건너건너 있는 컨셉으로 구성해 주세요.
+     불당동에도 새벽별부대ㅡ국군부대를 넣어주세요ㅡ 그리고 불당동 자체 자경단을 만들어 주시고 해당 자경단은 부유한 사람들의 금전적 지원을 통해 자생하는 조직인데
+     중립적인 역할이나 필요 시 새벽별 또는 국군과 협력하도록 해 주시되 …(뒷이야기는 직접 플레이로 알게)"
+   ■ 감염 지역: 북쪽 구역의 불당동 권역(구역 좌표 x 120~1330 · z −660~1030)에서만 · 길(지도 데이터 © OpenStreetMap 기여자의 도로) 위에 감염체가 드문드문 —
+     내 둘레 200m 안 낮 9 · 밤 13 · 내게서 60~160m 떨어진 길에서 생기고 230m 넘게 멀어지면 사라진다(아산역 권역의 밭과 달리 길가에 건너건너)
+     · 서성이다가 20m 안에 들어오거나 맞으면 쫓아온다(대부분 절뚝 1.1~1.6m/s · 열에 하나는 달린다) · 붙으면 물어뜯는다(난이도 배수) · 총 판정 · 처치는 192 감염체 그대로(머리 ×3)
+     · 팀원은 30m 안의 쫓아오는 감염체를 끊어 쏜다 · 세 거점 40m 안에는 생기지 않고, 거점 28m 안으로 들어온 감염체는 경비가 쏜다
+   ■ 불당 자경단(가상 · 중립): 단지 사람들이 모은 돈으로 돌아가는 동네 조직 — 본부(모래주머니 · 천막 · 주황 완장의 대원 넷 · 자경단장) · 대화 · 의뢰 '길 정리'(본부 둘레 감염체 8마리) · 후원자 명판
+   ■ 🌟 새벽별 전초 거점(검은 정장의 연락관과 요원 셋) · 🪖 국군 경계 초소(천안아산역 쪽 보급로 — 초소장 중사와 병사 셋) — 대화로 서로의 관계를 알려 준다
+   ■ 지도: 세 거점 이름(초록) · 처음 불당동 권역에 들어서면 한 번 안내
+   설정 '🧟 불당동 감염 지역'(켬 · 끔) · 자동 점검(webdriver)은 __bdgTest */
+const BDZ={err:0,z:[],posts:null,pts:null,spT:0,tmT:0,note:0,job:null,n:{spawn:0,gone:0,kill:0,tm:0,guard:0,bite:0,talk:0,job:0,done:0}};
+function bdzErr(e){if(BDZ.err<6){BDZ.err++;try{console.error('[404]',e)}catch(x){}}}
+function bdzOn(){try{if(navigator.webdriver&&!window.__bdgTest)return false;return store.get('sg.bdg',true)!==false&&typeof nzIn==='function'&&typeof RBX!=='undefined'&&RBX.ok}catch(e){return false}}
+function bdzIn(){try{return bdzOn()&&nzIn()&&typeof OUT!=='undefined'&&OUT.on&&!!OUT.scene&&UI.screen==='outside'&&!!TJ.world}catch(e){return false}}
+const BDZ_BOX={x0:120,x1:1330,z0:-660,z1:1030};
+function bdzArea(x,z){return x>BDZ_BOX.x0&&x<BDZ_BOX.x1&&z>BDZ_BOX.z0&&z<BDZ_BOX.z1}
+function bdzS(){if(!G)return null;let S=G.bdg;if(!S||typeof S!=='object'||S.v!==1)S=G.bdg={v:1,seen:0,talk:{},jobs:0,kills:0};return S}
+function bdzFree(x,z,r){try{return !FP3.blocked(x,z,r||.4)}catch(e){return true}}
+function bdzSpot(x,z,r,maxR){r=r||6;if(bdzFree(x,z,r))return {x,z};for(let d=4;d<=(maxR||120);d+=4){for(let k=0;k<16;k++){const a=k/16*6.283;const X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(bdzArea(X,Z)&&bdzFree(X,Z,r))return {x:X,z:Z}}}return {x,z}}
+/* ---------- 거점 ---------- */
+const BDZ_POST=[{k:'vig',x:720,z:60,n:'불당 자경단 본부',col:'#f07f2a'},{k:'dawn',x:430,z:-330,n:'새벽별 전초 거점',col:'#ffd34d'},{k:'rok',x:905,z:880,n:'국군 경계 초소',col:'#8fbf6a'}];
+const BDZ_SAFE=40;
+function bdzNearPost(x,z,r){for(const P of BDZ.posts||[])if(Math.hypot(P.x-x,P.z-z)<(r||BDZ_SAFE))return P;return null}
+const BDZ_M={};
+function bdzMats(){if(BDZ_M.ok)return BDZ_M;const S=(c,r)=>new T.MeshStandardMaterial({color:c,roughness:r==null?.9:r,metalness:0});
+  BDZ_M.bag=S('#a08f6a');BDZ_M.bag2=S('#8f7f5c');BDZ_M.pole=S('#3d4247',.6);BDZ_M.tent=S('#55614a');BDZ_M.tentV=S('#8a5a2c');BDZ_M.tentD=S('#2b2f36');BDZ_M.drum=S('#5c4630',.7);BDZ_M.box=S('#6d6150');BDZ_M.arm=new T.MeshStandardMaterial({color:'#ff8a1e',roughness:.6,emissive:'#5a2200',emissiveIntensity:.25});BDZ_M.ok=1;return BDZ_M}
+function bdzBanner(txt,col){const c=cvs(512,128),x=c.getContext('2d');x.fillStyle='#14181d';x.fillRect(0,0,512,128);x.fillStyle=col;x.fillRect(0,0,512,10);x.fillRect(0,118,512,10);x.fillStyle='#ffffff';x.font='900 52px system-ui,"Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,66);
+  const m=new T.MeshStandardMaterial({map:mkTex(c),roughness:.8,side:T.DoubleSide});return m}
+function bdzBuild(g,P){const M=bdzMats();const root=new T.Group();root.position.set(P.x,0,P.z);root.rotation.y=P.ry||0;g.add(root);
+  /* 모래주머니 반원(앞쪽 열림) */for(let i=0;i<11;i++){const a=-Math.PI*.15+i/10*Math.PI*1.3;const r=6.2;for(let l=0;l<2;l++)MM(GG.box(1.1,.34,.55,.12),l?M.bag2:M.bag,Math.cos(a)*r,.18+l*.33,Math.sin(a)*r,{p:root,ry:-a+Math.PI/2,cast:false})}
+  /* 천막 */const tc=P.k==='vig'?M.tentV:P.k==='dawn'?M.tentD:M.tent;for(const [x,z] of [[-2.2,-1.6],[2.2,-1.6],[-2.2,1.6],[2.2,1.6]])MM(GG.box(.1,2.4,.1),M.pole,x,1.2,z,{p:root,cast:false});MM(GG.box(4.8,.12,3.6),tc,0,2.45,0,{p:root,cast:false});
+  MM(GG.box(1.2,.8,.8),M.box,-1.2,.4,.6,{p:root});MM(GG.cyl?GG.cyl(.3,.3,.9,10):GG.box(.6,.9,.6),M.drum,1.4,.45,.9,{p:root});
+  /* 현수막 */const bm=bdzBanner(P.n,P.col);const ban=MM(GG.box(3.6,.9,.04),bm,0,2.0,-1.75,{p:root,cast:false});ban.userData.bdzBan=1;
+  return root}
+function bdzGunTo(h,id){try{let g=makeGun(id||'k2',{});g.traverse(o=>{if(o.isMesh)o.castShadow=false});if(typeof taMerge==='function')g=taMerge(g);const H=new T.Group();H.position.set(.09,0,0);g.position.set(0,.04,-.1);H.add(g);if(h.b&&h.b.handR)h.b.handR.add(H);return H}catch(e){return null}}
+const BDZ_BAD_LOOK=/^(m_10|m_12|f_5|mc_1|fc_1|m_3|f_14|m_8|military_m_2|business_m_1)$/;
+function bdzCivKey(i){const L=(typeof RBX_LOOK!=='undefined'&&Array.isArray(RBX_LOOK.civ)?RBX_LOOK.civ:[]).filter(k=>!BDZ_BAD_LOOK.test(k)&&typeof RBX_DATA!=='undefined'&&RBX_DATA.avatars[k]);return L.length?L[i%L.length]:null}
+function bdzMan(P,i,role){let h=null;try{if(P.k==='rok')h=civHuman(600+i*13,'idle','rok');else{const k=bdzCivKey(P.k==='vig'?i*3+1:i*5+2);if(k)h=makeHumanRBX(k,{pose:'idle',seed:700+i*7+(P.k==='dawn'?50:0)})}}catch(e){h=null}if(!h)return null;h.kind='civ';h.lookKeep=true;
+  if(P.k==='dawn')try{if(typeof agwSuit==='function')agwSuit(h)}catch(e){}
+  if(P.k==='vig'){try{const bn=h.bone&&(h.bone['Bip01 L UpperArm']||h.bone['Bip01_L_UpperArm']);if(bn){const a=MM(GG.cyl?GG.cyl(.058,.058,.085,10):GG.box(.12,.085,.12),bdzMats().arm,.15,0,0,{rz:Math.PI/2,cast:false});bn.add(a)}}catch(e){}}
+  if(role!=='lead')bdzGunTo(h,P.k==='rok'?'k2c1':P.k==='dawn'?'k1a':'k2');return h}
+function bdzPosts(g){const out=[];for(const D of BDZ_POST){const s=bdzSpot(D.x,D.z,6.5,140);const P={k:D.k,n:D.n,col:D.col,x:s.x,z:s.z,ry:0,men:[]};const root=bdzBuild(g,P);P.root=root;
+    const n=P.k==='vig'?5:4;for(let i=0;i<n;i++){const lead=i===0;const a=lead?0:(i/(n-1)-.5)*Math.PI*1.1;const r=lead?1.2:4.6;const h=bdzMan(P,i,lead?'lead':'guard');if(!h)continue;h.root.position.set(Math.sin(a)*r,0,Math.cos(a)*r+(lead?-.4:0));h.root.rotation.y=lead?Math.PI:a;root.add(h.root);try{h.setPose(lead?'idle':'aim',true)}catch(e){}P.men.push({h,fT:1+Math.random()*1.5,lead})}
+    out.push(P)}return out}
+function bdzLbl(){try{const L=TJ_DATA.LBL;if(!Array.isArray(L))return;for(const P of BDZ.posts||[]){if(L.some(l=>l[0]===P.n))continue;L.push([P.n,+P.x.toFixed(1),+(P.z-9).toFixed(1),1,'poi'])}}catch(e){bdzErr(e)}}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&TJ.world&&bdzOn()&&nzIn()){bdzClear();const g=new T.Group();g.name='bdzProps';BDZ.posts=bdzPosts(g);TJ.world.add(g);BDZ.pts=null;bdzLbl()}}catch(e){bdzErr(e)}return r}})();
+/* ---------- 감염체 ---------- */
+function bdzRoadPts(){if(BDZ.pts)return BDZ.pts;const out=[];try{for(const R of TJ_DATA.roads||[]){const p=R[2];if(!p||p.length<4)continue;for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=p[i+1],bx=p[i+2],bz=p[i+3];const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.floor(L/12));for(let k=0;k<n;k++){const u=(k+.5)/n;const x=ax+(bx-ax)*u,z=az+(bz-az)*u;if(bdzArea(x,z))out.push([x,z,R[1]||5])}}}}catch(e){bdzErr(e)}BDZ.pts=out;return out}
+function bdzLive(){return BDZ.z.filter(a=>!a.dead&&!a.gone)}
+function bdzZMake(x,z){if(typeof zbMake!=='function')return null;const type=Math.random()<.16?'sol':'civ';const h=zbMake(type,(BDZ.n.spawn*11+((Math.random()*97)|0))%997);if(!h)return null;const run=Math.random()<.1;
+  h.root.position.set(x,0,z);h.root.rotation.y=Math.random()*6.28;OUT.scene.add(h.root);try{h.setPose(run?'run':'limp',true)}catch(e){}
+  const a={h,kind:'en',side:'en',zb:1,bdg:1,type,run,hp:type==='sol'?4:3,max:type==='sol'?4:3,sp:run?3.1+Math.random()*.6:1.1+Math.random()*.5,dmg:run?9:7,st:'idle',atkT:.6,stag:0,aggro:0,nm:'감염체',tagL:'',owKill:1,wx:x,wz:z,wT:Math.random()*4,t:0,deadT:0};
+  OUT.npcs.push(a);BDZ.z.push(a);BDZ.n.spawn++;try{GUN.hits=[]}catch(e){}return a}
+function bdzZRemove(a){try{a.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(a.h)}catch(e){}a.gone=1;OUT.npcs=(OUT.npcs||[]).filter(x=>x!==a);BDZ.n.gone++}
+function bdzClear(){for(const a of BDZ.z)bdzZRemove(a);BDZ.z=[];try{GUN.hits=[]}catch(e){}}
+function bdzSpawn(){const p=FP3.pos;if(!bdzArea(p.x,p.z)&&!bdzArea(p.x+120*Math.sign(600-p.x),p.z))return;const night=OUT.tod==='night'||OUT.tod==='dusk';const want=night?13:9;
+  let near=0;for(const a of bdzLive()){const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)<200)near++}if(near>=want)return;const pts=bdzRoadPts();if(!pts.length)return;
+  const ring=pts.filter(q=>{const d=Math.hypot(q[0]-p.x,q[1]-p.z);return d>=60&&d<=160});if(!ring.length)return;let made=0;const want2=near<want-3?3:1;
+  for(let t=0;t<24&&made<want2;t++){const q=ring[(Math.random()*ring.length)|0];if(bdzNearPost(q[0],q[1]))continue;const o=(Math.random()-.5)*Math.min(4,q[2]*.6);const x=q[0]+o,z=q[1]-o;if(!bdzFree(x,z,.45))continue;
+    if(bdzLive().some(a=>{const r=a.h.root.position;return Math.hypot(r.x-x,r.z-z)<16}))continue;if(bdzZMake(x,z))made++}}
+function bdzHurtMe(a){const k=G&&G.diff==='train'?.7:G&&G.diff==='hard'?1.25:1;FX=[];try{hurt('me',a.dmg*k)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}BDZ.n.bite++;try{vib([40,20,40])}catch(e){}try{sv3Flash(.35)}catch(e){}try{SND.tone(120,.12,'sawtooth',.06)}catch(e){}}
+function bdzZStep(a,dt,p){const h=a.h,P=h.root.position;a.t+=dt;a.stag=Math.max(0,a.stag-dt);const dx=p.x-P.x,dz=p.z-P.z;const d=Math.hypot(dx,dz);if(!a.aggro&&d<20)a.aggro=1;
+  let tx,tz,sp;if(a.aggro&&!OUT.drv){tx=p.x;tz=p.z;sp=a.sp}else{a.wT-=dt;if(a.wT<=0||Math.hypot(a.wx-P.x,a.wz-P.z)<.8){a.wT=3+Math.random()*5;const an=Math.random()*6.28,r=2+Math.random()*6;a.wx=P.x+Math.sin(an)*r;a.wz=P.z+Math.cos(an)*r}tx=a.wx;tz=a.wz;sp=.45}
+  if(a.aggro&&d<1.15&&!OUT.drv){if(h.pose!=='angry')try{h.setPose('angry')}catch(e){}h.root.rotation.y=Math.atan2(dx,dz);a.atkT-=dt;if(a.atkT<=0){a.atkT=1.1;bdzHurtMe(a)}return}
+  if(a.stag>0)return;const ux=tx-P.x,uz=tz-P.z,L=Math.hypot(ux,uz);if(L<.3){if(h.pose!=='idle'&&!a.aggro)try{h.setPose('idle')}catch(e){}return}const s=Math.min(L,sp*dt);let nx=P.x+ux/L*s,nz=P.z+uz/L*s;
+  if(!bdzFree(nx,nz,.32)){const sx=P.x+ux/L*s;if(bdzFree(sx,P.z,.32)){nx=sx;nz=P.z}else{const sz=P.z+uz/L*s;if(bdzFree(P.x,sz,.32)){nx=P.x;nz=sz}else{nx=P.x;nz=P.z;if(!a.aggro)a.wT=0}}}
+  P.x=nx;P.z=nz;h.root.rotation.y=Math.atan2(ux,uz);const want=a.aggro?(a.run?'run':'limp'):'limp';if(h.pose!==want)try{h.setPose(want)}catch(e){}}
+function bdzShootAt(from,a,p,by){const q=a.h.root.position;const to=new T.Vector3(q.x,1.15,q.z);const hit=Math.random()<p;try{owcTracer(from,hit?to:to.clone().add(new T.Vector3((Math.random()-.5)*2.2,(Math.random()-.5)*1.4,(Math.random()-.5)*2.2)),0)}catch(e){}
+  try{SFX.shot('rifle',{d:Math.max(4,from.distanceTo(SV3.cam.position)),az:0})}catch(e){}if(!hit)return;a.hp-=1;a.aggro=1;a.stag=.25;try{owcBlood(to)}catch(e){}if(a.hp<=0)try{zbKill(a,by,false,{x:q.x-from.x,z:q.z-from.z},by)}catch(e){bdzErr(e)}}
+function bdzTeam(dt){BDZ.tmT-=dt;if(BDZ.tmT>0)return;BDZ.tmT=.6;const p=FP3.pos;const L=bdzLive().filter(a=>a.aggro&&Math.hypot(a.h.root.position.x-p.x,a.h.root.position.z-p.z)<30);if(!L.length)return;
+  for(const m of (typeof tmLive==='function'?tmLive():[])){if(!m.h||!m.h.root.visible||m.d.st==='crit')continue;if(!(m.d.gun||m.taG))continue;m.bdzT=(m.bdzT||0)-.6;if(m.bdzT>0)continue;m.bdzT=1.2+Math.random()*1.1;const w=m.h.root.position;
+    let best=null,bd=1e9;for(const a of L){const q=a.h.root.position;const d=Math.hypot(q.x-w.x,q.z-w.z);if(d<35&&d<bd){bd=d;best=a}}if(!best)continue;const from=(m.taG?m.taG.getWorldPosition(new T.Vector3()):w.clone().setY(1.35));bdzShootAt(from,best,.45,'tm');BDZ.n.tm++}}
+function bdzGuards(dt){for(const P of BDZ.posts||[]){const L=bdzLive().filter(a=>{const q=a.h.root.position;return Math.hypot(q.x-P.x,q.z-P.z)<28});if(!L.length)continue;for(const m of P.men){if(m.lead)continue;m.fT-=dt;if(m.fT>0)continue;m.fT=1.4+Math.random()*1.2;const a=L[(Math.random()*L.length)|0];const from=m.h.b&&m.h.b.handR?m.h.b.handR.getWorldPosition(new T.Vector3()):P.root.position.clone().setY(1.4);bdzShootAt(from,a,.55,'al');BDZ.n.guard++}}}
+function bdzMenStep(dt){const c=SV3.cam?SV3.cam.position:FP3.pos;for(const P of BDZ.posts||[]){const d=Math.hypot(P.x-c.x,P.z-c.z);if(d>140)continue;for(const m of P.men)try{m.h.update(dt)}catch(e){}}}
+function bdzStep(dt){if(!bdzIn()){if(BDZ.z.length&&!(typeof nzIn==='function'&&nzIn()))bdzClear();return}/* 헬기를 타고 있으면 땅의 감염체는 쉰다(내 자리 FP3.pos는 탄 곳에 남아 있다) */if(typeof HEL!=='undefined'&&HEL.on&&(HEL.boarded||HEL.ph==='in'))return;const p=FP3.pos;
+  BDZ.spT-=dt;if(BDZ.spT<=0){BDZ.spT=1;try{bdzSpawn()}catch(e){bdzErr(e)}}
+  for(const a of BDZ.z){if(a.gone)continue;const q=a.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);
+    if(a.dead){a.deadT+=dt;if(a.deadT>25||d>200)bdzZRemove(a);continue}if(d>230&&!a.aggro){bdzZRemove(a);continue}if(d>120){a.skip=((a.skip|0)+1)%3;if(a.skip)continue;bdzZStep(a,dt*3,p)}else bdzZStep(a,dt,p);try{if(d<120)a.h.update(dt)}catch(e){}}
+  if(BDZ.z.length>40)BDZ.z=BDZ.z.filter(a=>!a.gone);
+  try{bdzTeam(dt)}catch(e){bdzErr(e)}try{bdzGuards(dt)}catch(e){bdzErr(e)}try{bdzMenStep(dt)}catch(e){bdzErr(e)}
+  /* 처음 들어설 때 한 번 */const S=bdzS();if(S&&!S.seen&&bdzArea(p.x,p.z)){S.seen=1;try{outNote('<b>🧟 불당동 — 감염 지역</b><div>처음 이틀 만에 먹힌 동네. 길가에 감염체가 드문드문 서 있다. 단지마다 문을 걸어 잠갔고, 길은 <b>불당 자경단</b>이 지킨다. 새벽별 전초 거점과 국군 경계 초소도 이 동네에 있다.</div>',7000)}catch(e){}}
+  /* 의뢰: 본부 둘레 처치 수 */const J=BDZ.job;if(J&&J.on){const n=bdzS().kills-J.k0;J.got=Math.max(0,Math.min(J.need,n));if(J.got>=J.need&&!J.done){J.done=1;try{outNote('<b>🧹 길 정리 끝</b><div>본부 둘레가 조용해졌다 — 자경단장에게 돌아가 보고하자.</div>',4200)}catch(e){}}}}
+/* 감염체 처치 수(불당 권역 · 본부 의뢰용) */
+(function(){const b=window.zbKill;if(typeof b!=='function')return;window.zbKill=function(a,by,head,d,src){const was=a&&!a.dead;const r=b.apply(this,arguments);try{if(was&&a.bdg){BDZ.n.kill++;const S=bdzS();if(S){S.kills++;}const J=BDZ.job;if(J&&J.on&&J.post){const q=a.h.root.position;if(Math.hypot(q.x-J.post.x,q.z-J.post.z)>150)S.kills--}}}catch(e){bdzErr(e)}return r}})();
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{bdzStep(dt||0)}catch(e){bdzErr(e)}return r}})();
+/* ---------- 거점 대화 ---------- */
+function bdzCardOff(){const e=document.getElementById('bdzCard');if(e)e.remove();try{if(BDZ.lock){FP3.lock=false;BDZ.lock=false}}catch(e){}}
+function bdzCard(title,lines,btns){bdzCardOff();const host=SV3.el;if(!host)return;const e=document.createElement('div');e.id='bdzCard';e.className='bdg-card';const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  e.innerHTML=`<b class="bdg-t">${title}</b>${lines.map(l=>`<p>${l}</p>`).join('')}<div class="bdg-row">${btns.map(b=>`<button type="button" class="btn${b.pri?' pri':''}" data-bdg="${b.k}">${esc(b.n)}</button>`).join('')}</div>`;host.appendChild(e);try{if(!FP3.lock){FP3.lock=true;BDZ.lock=true;FP3.mv.x=FP3.mv.y=0}}catch(x){}}
+function bdzTalk(k){const S=bdzS();BDZ.n.talk++;if(S)S.talk[k]=(S.talk[k]|0)+1;const P=(BDZ.posts||[]).find(q=>q.k===k);
+  if(k==='vig'){const J=BDZ.job;const L=['<b>자경단장</b> "불당동은 처음 이틀 만에 먹혔소. 단지마다 문을 걸어 잠갔고, 길은 우리가 지키지."','"돈은 단지 사람들이 모아 준다오 — 형편 좋은 집들이 넉넉히 내지. 우리는 누구 편도 아니오. 이 동네 편이지. 새벽별이든 국군이든, 동네에 도움이 되면 손을 잡소."'];
+    const B=[];if(!J||!J.on)B.push({k:'job',n:'🧹 의뢰: 길 정리(본부 둘레 감염체 8마리)',pri:1});else if(J.done)B.push({k:'jobok',n:'🧹 길 정리 보고 — 보상 받기',pri:1});else L.push(`<i>진행 중: 길 정리 ${J.got|0}/${J.need} — 본부 둘레 150m 안</i>`);B.push({k:'x',n:'닫기'});bdzCard('🛡 불당 자경단 본부',L,B);return}
+  if(k==='dawn'){bdzCard('🌟 새벽별 전초 거점',['<b>새벽별 연락관</b> "불당은 우리가 지켜보는 구역이오. 자경단과는 서로 모른 척하는 사이 — 길을 막지 않으면 우리도 막지 않소."','"국군이 역 쪽 큰길을 잡고 있어서 우리는 단지 사이 뒷길로 다니지. 자경단이 무엇으로 저렇게 넉넉한지는… 우리도 아직 모르오."'],[{k:'x',n:'닫기'}]);return}
+  if(k==='rok'){bdzCard('🪖 국군 경계 초소',['<b>초소장(중사)</b> "천안아산역 쪽 보급로를 지키는 중입니다. 단지 안쪽은 자경단 관할이라 들어가지 않습니다."','"감염체가 큰길로 넘어오면 쏩니다. 자경단요? 탄약을 사 가는 걸 보면 돈은 많은 모양입니다 — 협조는 잘 됩니다."'],[{k:'x',n:'닫기'}]);return}
+  if(k==='donor'){bdzCard('📜 후원자 명판',['불당 상가 번영회 · 단지 입주자 대표 연합 · 불당 의료인 모임 · 개인 후원 열일곱 집','맨 위 칸 — <b>가장 큰 후원</b>: 이름 대신 저무는 해 같은 둥근 문양 하나가 새겨져 있다.'],[{k:'x',n:'닫기'}]);return}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-bdg]');if(!t)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.bdg;
+  if(k==='x'){bdzCardOff();return}
+  if(k==='job'){const P=(BDZ.posts||[]).find(q=>q.k==='vig');BDZ.job={on:1,need:8,got:0,k0:(bdzS()||{}).kills|0,post:P?{x:P.x,z:P.z}:null,done:0};BDZ.n.job++;bdzCardOff();try{outNote('<b>🧹 의뢰: 길 정리</b><div>본부 둘레 150m 안 감염체 8마리. 팀원 · 경비가 쓰러뜨린 것도 친다.</div>',3600)}catch(x){}return}
+  if(k==='jobok'){const J=BDZ.job;if(J&&J.done){BDZ.job=null;BDZ.n.done++;const S=bdzS();if(S)S.jobs++;try{if(typeof rkGain==='function')rkGain(2,'불당 자경단 의뢰 — 길 정리')}catch(x){}try{const W=typeof gunW==='function'?gunW():null;if(W&&W.am)gunAmmoAdd(W.am,60);if(typeof gunAmmoUI==='function')gunAmmoUI()}catch(x){}
+    bdzCardOff();try{outNote('<b>🛡 자경단장</b><div>"수고했소. 탄 60발 — 받아 두시오. 단지 사람들이 고마워할 거요." · 공적 +2</div>',4200)}catch(x){}}return}}catch(x){bdzErr(x)}},true);
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{if(Array.isArray(L)&&bdzIn()&&!OUT.drv&&!OUT.ride){const p=FP3.pos;for(const P of BDZ.posts||[]){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d>9)continue;
+      const G0={vig:'🛡',dawn:'🌟',rok:'🪖'}[P.k];L.push({id:'bdg'+P.k,k:'bdzTalk',bk:P.k,x:P.x,z:P.z,r:9,g:G0,n:P.n,s:P.k==='vig'?'중립 · 단지 사람들의 후원':P.k==='dawn'?'불당 감시 구역':'천안아산역 보급로 경계',h:0,nomap:1});
+      if(P.k==='vig')L.push({id:'bdzDonor',k:'bdzTalk',bk:'donor',x:P.x,z:P.z,r:9,g:'📜',n:'후원자 명판',s:'천막 기둥에 걸린 나무판',h:0,nomap:1})}}}catch(e){bdzErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='bdzTalk'&&!OUT.busy&&!OUT.enc){try{bdzTalk(c.bk)}catch(e){bdzErr(e)}return}return b.apply(this,arguments)}})();
+/* ---------- 설정 · 도움말 · 모양 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="bdg"')<0&&typeof s4Seg==='function'){const add=s4Seg('bdg','🧟 불당동 감염 지역','북쪽 구역 불당동 길가의 감염체 · 자경단 · 두 부대 거점(끄면 예전 북쪽 구역)',[[1,'켬'],[0,'끔']],store.get('sg.bdg',true)!==false?1:0);const i=h.indexOf('data-k="duo"');const j=i>=0?h.indexOf('</div></div>',i):-1;h=j>=0?h.slice(0,j+12)+add+h.slice(j+12):h+add}}catch(e){bdzErr(e)}return h}})();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-s4=opt]');if(!t||t.dataset.k!=='bdg')return;try{const on=String(t.dataset.v)==='1';store.set('sg.bdg',on);if(!on)bdzClear()}catch(x){bdzErr(x)}});
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧟 불당동(v21.62)','북쪽 구역의 불당동은 감염 지역이다 — 길가에 감염체가 드문드문 서 있고, 20m 안에 들어가거나 쏘면 쫓아온다. 단지 사이 길은 불당 자경단(주민 후원으로 돌아가는 중립 조직)이 지킨다. 본부에서 의뢰를 받을 수 있다. 새벽별 전초 거점 · 국군 경계 초소도 있다 — 다가가 이야기를 들어 보자. 설정에서 끌 수 있다.'])}catch(e){}
+try{const st=document.createElement('style');st.id='bdzCss';st.textContent=`
+.bdg-card{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:min(560px,calc(100% - 220px));box-sizing:border-box;padding:10px 14px;border-radius:14px;background:rgba(12,16,22,.95);border:1px solid rgba(240,127,42,.55);color:#eef2f6;font:13.5px/1.5 system-ui,"Noto Sans KR",sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.bdg-card .bdg-t{display:block;font-size:15px;margin-bottom:4px;color:#ffd7a8}
+.bdg-card p{margin:4px 0}
+.bdg-card .bdg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bdg-card .bdg-row .btn{min-height:40px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 405 · v21.62 아파트에 들어갔는데 엉뚱한 상가 골목이 보이던 오류 — 카메라 묶임 고침 · 구역 넘기와 겹침 막기 · 불당동 아파트 단지 이름 =====================
+   사용자 제보(2026-12-20 21:27, 캡처: 12층 화면인데 바깥 상가 골목): "아파트에 들어가니 생뚱맞게 아파트가 아닌 상권에 도착하는 버그 — 즉시 개선" · "불당동 아파트들도 내부에 들어갈 수 있게"
+   원인(재현함): 밤 · 1인칭(총을 들어 내 몸이 숨음)이면 349(C30-31)가 손전등을 카메라에 달면서 카메라를 바깥 장면(OUT.scene)의 자식으로 넣었다.
+     아파트에 들어가면 72(창밖 실경)가 바깥 장면을 실내 장면 안으로 거꾸로 옮겨 붙이는데, 카메라가 그 바깥 장면에 묶인 채라 함께 옮겨져
+     시점이 지도 한가운데(집 구역이면 마을 골목 · 바닥 높이)에 가 있었다 — 실내는 수백 m 떨어진 곳에 그려지고 있었다.
+     (가게 · 역 권역 같은 다른 실내 장면도 같은 위험: 카메라가 지금 그리지 않는 장면에 묶여 있으면 시점이 굳는다)
+   ■ 고침: ① 349: 바깥 장면을 그대로 그릴 때만 손전등을 카메라에 단다(창밖 실경 중 · 다른 장면이면 달지 않는다) · 구역을 넘어 바깥 장면이 새로 생기면 새 장면으로 옮긴다
+          ② 화면을 새로 띄울 때 · 아파트 안 걸음마다 · 0.25초마다: 카메라가 지금 그리는 장면 밖에 묶였거나(바깥 장면이 창밖 실경으로 옮겨진 경우 포함) → 손전등을 몸으로 돌려놓고 카메라를 뗀다
+   ■ 구역 넘기: 넘는 중(불러오는 1~3초)엔 아파트에 들어가지 않는다 · 아파트 안에서 구역이 바뀌는 일이 생기면 먼저 아파트에서 나온다
+   ■ 불당동(북쪽 구역) · 동쪽 구역 아파트: 현관(유리문 · 차양 · 불빛 · ⌂ 표식)은 그대로 — 층 고르는 카드와 실내 안내에 가장 가까운 단지 이름(북쪽 · 동쪽 구역만, 집 구역 단지 이름은 쓰지 않는다) */
+const APX={err:0,n:{fix:0,torch:0,zone:0,block:0,name:0}};
+function apxErr(e){if(APX.err<6){APX.err++;try{console.error('[405]',e)}catch(x){}}}
+/* 카메라가 지금 그리는 장면 밖에 묶였나 — 바깥 장면이 창밖 실경으로 다른 장면 안에 옮겨진 경우도 '밖'으로 본다 */
+function apxCamBad(){try{const cam=SV3.cam;if(!cam||!cam.parent)return false;const O=typeof OUT!=='undefined'?OUT.scene:null;let q=cam,via=false;while(q.parent){q=q.parent;if(O&&q===O&&O.parent)via=true}return q!==SV3.scene||via}catch(e){return false}}
+/* 349가 카메라에 단 손전등을 몸으로 돌려놓는다 · 다른 장면의 빛(지난 구역 손전등 · 계단 손전등)이 카메라에 남아 있으면 뗀다 */
+function apxTorchHome(){try{const cam=SV3.cam;const tl=typeof OUT!=='undefined'?OUT.torch:null;const o=tl&&tl.userData?tl.userData.c30o:null;
+  if(tl&&o&&tl.parent===cam&&o.par){o.par.add(tl);tl.position.copy(o.pos);tl.intensity=o.int;tl.decay=o.dec;tl.angle=o.ang;tl.penumbra=o.pen;tl.distance=o.dist;if(tl.target&&o.tpar){o.tpar.add(tl.target);tl.target.position.copy(o.tpos)}if(o.fl){o.par.add(o.fl);if(o.flPos)o.fl.position.copy(o.flPos)}APX.n.torch++}
+  for(const ch of cam.children.slice()){if(ch.isLight&&ch!==tl&&!(o&&ch===o.fl))cam.remove(ch)}}catch(e){apxErr(e)}}
+function apxCamFix(){if(!apxCamBad())return false;try{apxTorchHome();SV3.cam.removeFromParent();APX.n.fix++;return true}catch(e){apxErr(e);return false}}
+/* ① 화면을 새로 띄울 때(아파트 · 가게 · 역 권역 · 기지 …) */
+(function(){const b=window.sv3Mount;if(typeof b!=='function')return;window.sv3Mount=function(){const r=b.apply(this,arguments);try{apxCamFix()}catch(e){apxErr(e)}return r}})();
+/* ② 아파트 실내: 창밖 실경을 붙인 뒤 한 번 더 · 걸음마다 */
+(function(){const b=window.vApt3;if(typeof b!=='function')return;window.vApt3=function(){const r=b.apply(this,arguments);try{apxCamFix();apxNameHint()}catch(e){apxErr(e)}return r};if(typeof SV3!=='undefined'&&SV3.views)SV3.views.apt=window.vApt3})();
+(function(){const b=window.tjAptStep;if(typeof b!=='function')return;window.tjAptStep=function(dt){try{apxCamFix()}catch(e){}return b.apply(this,arguments)}})();
+/* ③ 안전망: 0.25초마다 */
+loopEvery(()=>{try{if(typeof SV3!=='undefined'&&SV3.el&&SV3.cam)apxCamFix()}catch(e){apxErr(e)}},250);
+/* ---------- 구역 넘기와 겹치지 않게 ---------- */
+(function(){const b=window.tjAptEnter;if(typeof b!=='function')return;window.tjAptEnter=function(i){try{if(i>=0&&typeof ZN!=='undefined'&&ZN.busy){APX.n.block++;const el=$('#oEnc');if(el){el.hidden=true;el.innerHTML=''}OUT.enc=null;FP3.lock=false;return}}catch(e){apxErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.znGo;if(typeof b!=='function')return;window.znGo=function(){try{if(!(typeof ZN!=='undefined'&&ZN.busy)&&typeof APT!=='undefined'&&APT.on){APX.n.zone++;tjAptLeave(true)}}catch(e){apxErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 불당동 · 동쪽 구역: 단지 이름 ---------- */
+function apxAptName(d){try{if(!d||d.own||typeof ZN==='undefined'||ZN.k==='home')return '';let best='',bd=230;for(const l of (TJ_DATA.LBL||[])){if(l[4]!=='apt')continue;const q=Math.hypot(l[1]-d.x,l[2]-d.z);if(q<bd){bd=q;best=l[0]}}return best}catch(e){return ''}}
+(function(){const b=window.tjAptAsk;if(typeof b!=='function')return;window.tjAptAsk=function(c){const r=b.apply(this,arguments);try{const d=c&&tjAptDoors()[c.apt];const nm=apxAptName(d);const ey=nm&&document.querySelector('#oEnc .eyebrow');if(ey){ey.textContent=`${nm} · 정전 — 엘리베이터 멈춤`;APX.n.name++}}catch(e){apxErr(e)}return r}})();
+function apxNameHint(){try{const A=OUT.apt;if(!A||!A.door||A.raid)return;const nm=apxAptName(A.door);if(!nm)return;A.nm=nm;const h=$('#sv3Hint');if(h&&h.textContent.indexOf(nm)<0)h.textContent=nm+' '+h.textContent}catch(e){apxErr(e)}}
+if(typeof HELP84!=='undefined')HELP84.push(['🏢 아파트 들어가기(v21.62)','집 구역 · 동쪽 구역 · 불당동(북쪽 구역) 아파트 모두 1층 유리문 현관(⌂ 표식)으로 들어간다. 북쪽 · 동쪽 구역에서는 층 고르는 카드에 단지 이름이 보인다. 밤에 총을 든 채 들어가면 시점이 바깥 골목으로 튀던 오류를 고쳤다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
