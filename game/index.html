@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.60';
+const APP_VER='21.61';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -61789,6 +61789,83 @@ body.c51b-wpk #c40Radio,body.c51b-wpk #c40RadioP,body.c51b-wpk #c41Tick{visibili
 .sv3.calm-out .fr-note.docked.c52b-col>b:first-child::after{content:'  ▸ 펼치기';font-weight:600;color:#a9c1d9;font-size:12px}
 .kyo-cap.jbl-cap.side .kyo-opts .kyo-o[disabled]{min-height:34px!important;padding-top:3px!important;padding-bottom:3px!important}`;document.head.appendChild(st)}catch(e){}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🧹 화면 정리(v21.60)','밖에서 쌓이는 쪽지는 처음 8초 동안 글 전체가 보이고, 그 뒤에는 머리 한 줄로 접힌다 — 누르면 다시 펼친다. 위쪽 방송 한 줄을 누르면 방송 목록(전체 글)이 열린다. 무기 창을 여는 동안 📻 단추는 숨는다. 운전 중 수배 표시는 오른쪽 단추 열 왼쪽에 선다.'])}catch(e){}
+
+/* ===================== 403 · v21.61 🚁 헬기 사수 모드 — 실제 팀원 모습 · 무장한 채 탑승 · 내 총으로 직접 사격 =====================
+   사용자 요청(2026-12-20 20:27, 사진 1장): "헬기탈 때 팀원들 리얼리티한 모습으로 적용해 주시고 저도 헬기에서 사격할 수 있게 플레이할 수 있도록 해 주세요 무장버튼 누른 상태로 탑승 및 사격 가능하도록"
+   원인(사진 속 네모난 팀원): 98의 '아주 먼 사람은 그리지 않는다'(레이어 1 · 팀원 · 가족 · 나는 제외)가 헬기 안에 새로 앉힌 사수(팀원과 같은 모습의 새 인물)를
+     팀원 목록 밖으로 보고 감췄다 — 화면에 따라 빈자리 · 네모난 대역으로 보임. 땅의 매복조도 같은 까닭으로 멀리서 사라져 1~2px 점으로만 보였다(평론 C52-05)
+   ① 사수 = 그 팀원과 같은 얼굴 · 옷 + 그 팀원이 가방에서 든 총(99 taBest) · 헬기 안 사람 · 매복조는 '멀리 그리기 생략'에서 뺌(lodKeep)
+   ② 무장한 채 탑승: 총을 든 채 헬기를 부르면 비행 내내 든다 · 헬기 단추 줄의 '🎯 사격'(자동 한 발)은 '🔫 무장'(직전에 든 총을 든다)으로 — 총을 들면 그 단추는 빠진다
+   ③ 1인칭: 평소 총 화면(조준점 · 탄창 · 재장전 · 조준(경) — 넣기 · 점프는 헬기 단추 줄과 겹쳐 빼고, 내린 뒤 땅에서) · 🔥사격 = 내 총 — 화면이나 사격 단추를 끌어 문밖을 겨눈다 · 맞으면 흰 ✕ · 처치 붉은 ✕ ·
+      조준(경)을 누르면 배율만큼 확대(헬기 시야각 위에)
+   ④ 3인칭: 내 캐릭터가 왼쪽 문가에 무릎 꿇고 총을 든다 · 🔥사격은 가장 가까운 적에게(도움 조준 · 퍼짐은 총 그대로)
+   ⑤ 적 표시: 매복조에 붉은 꺾쇠(화면 22px 이상) · 매복조가 320m 안이면 헬기가 조마다 최대 16초 동안 시속 72km로 줄여 쏠 시간을 준다
+   늘 켜짐(끄기 window.__helgOff) · 헬기(395)가 켜져 있을 때만 */
+const HELG={err:0,n:{keep:0,gun:0,cast:0,hit:0,kill:0,tp:0,slow:0,arm:0,mk:0,fov:0}};
+function helgErr(e){if(HELG.err<5){HELG.err++;try{console.error('[403]',e)}catch(x){}}}
+function helgOn(){return !window.__helgOff&&typeof HEL!=='undefined'}
+function helgFly(){return helgOn()&&HEL.on&&HEL.boarded&&!!HEL.g}
+function helgArmed(){try{return typeof GUN!=='undefined'&&!!GUN.on&&!!GUN.fp}catch(e){return false}}
+/* 멀리 그리기 생략(98)에서 빼고, 이미 감춰져 있으면 되돌린다 */
+function helgKeep(h){if(!h||!h.root)return;h.lodKeep=true;if(h.__lodG){h.root.traverse(m=>{if(m.isMesh&&m.userData.lodG!=null){m.layers.mask=m.userData.lodG;delete m.userData.lodG}});h.__lodG=false;h.__lodF=null}HELG.n.keep++}
+function helgGunModel(id){let g=null;try{g=makeGun(id||'k2',{})}catch(e){g=null}if(!g){try{g=makeGun('k2',{})}catch(e){g=null}}if(!g)return null;g.traverse(o=>{if(o.isMesh)o.castShadow=false});try{if(typeof taMerge==='function')g=taMerge(g)}catch(e){}
+  const W=typeof ARMS!=='undefined'?ARMS[id]:null;const pst=W&&W.cat==='pst';const H=new T.Group();H.name='helgGun';H.position.set(.09,0,0);g.position.set(0,pst?.02:.04,pst?-.02:-.1);H.add(g);return H}
+/* ---------- ① 사수 = 실제 팀원 모습 + 그 팀원의 총 ---------- */
+(function(){const b=window.helBoard;if(typeof b!=='function')return;window.helBoard=function(){const r=b.apply(this,arguments);try{if(!helgOn())return r;const H=HEL;const L=typeof tmLive==='function'?tmLive():[];
+    for(const G0 of H.gun||[]){helgKeep(G0.h);if(G0.crew)continue;const m=L.find(x=>x.d&&x.d.nm===G0.nm);if(!m)continue;G0.m=m;let id=null;try{if(typeof taBest==='function')id=taBest(m.d)}catch(e){id=null}
+      if(id&&id!=='k2'){const g=helgGunModel(id);if(g&&G0.h.b&&G0.h.b.handR){try{if(G0.gun)G0.gun.removeFromParent()}catch(e){}G0.h.b.handR.add(g);G0.gun=g;HELG.n.gun++}}}
+    if(H.meH)helgKeep(H.meH);H.helgMe=null}catch(e){helgErr(e)}return r}})();
+(function(){const b=window.helFoeMake;if(typeof b!=='function')return;window.helFoeMake=function(G0){const r=b.apply(this,arguments);try{if(helgOn()&&G0&&G0.foes)for(const f of G0.foes)if(f&&f.h&&!f.h.lodKeep)helgKeep(f.h)}catch(e){helgErr(e)}return r}})();
+/* ---------- ③ · ④ 내 총으로 쏘기: 총알 길에 매복조 · 3인칭은 도움 조준 ---------- */
+const HELG_V=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
+function helgLive(){return (HEL.foes||[]).filter(f=>f&&!f.dead&&f.h&&f.h.root&&f.h.root.parent&&f.h.root.visible!==false)}
+/* 광선 ↔ 서 있는 사람(원기둥 반지름 0.42m + 350m까지 0.9m 도움 — 흔들리는 헬기 문가 · 휴대폰 화면 · 높이 0~1.85m) — 가장 가까운 것 */
+function helgRayFoe(o,d,maxD){let best=null;for(const f of helgLive()){const q=f.h.root.position;const px=q.x-o.x,pz=q.z-o.z;const hd=Math.hypot(d.x,d.z);if(hd<1e-6)continue;
+    const t=(px*d.x+pz*d.z)/(hd*hd);if(t<=0)continue;const cx=o.x+d.x*t,cz=o.z+d.z*t;const dist=Math.hypot(q.x-cx,q.z-cz);const along=t*Math.hypot(d.x,d.y,d.z);if(along>maxD)continue;
+    const R=.42+.9*Math.min(1,along/350);if(dist>R)continue;const y=o.y+d.y*t;const lie=f.dead?.4:1.85;if(y<-.15||y>lie+.25)continue;if(!best||along<best.d)best={f,d:along,pt:new T.Vector3(cx,Math.max(.05,Math.min(lie,y)),cz),head:y>1.5}}return best}
+function helgTpAim(){const H=HEL;const me=H.meH;if(!me)return null;me.root.updateMatrixWorld(true);const g=H.helgMe&&H.helgMe.gun;const o=(g||me.b&&me.b.handR||me.root).getWorldPosition(new T.Vector3());if(!g)o.y+=1.0;
+  let best=null,bd=1e9;for(const f of helgLive()){const q=f.h.root.position;const dd=Math.hypot(q.x-o.x,q.z-o.z,o.y);if(dd>480)continue;if(dd<bd){bd=dd;best=f}}return {o,f:best,d:bd}}
+(function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(o,d,maxD){if(!helgFly())return b.apply(this,arguments);let oo=o,dd=d;
+    try{if(HEL.cam!=='fp'){const A=helgTpAim();if(A){oo=A.o;if(A.f){const q=A.f.h.root.position;dd=new T.Vector3(q.x-oo.x,1.1-oo.y,q.z-oo.z).normalize();const W=typeof gunW==='function'?gunW():null;const sp=(W?(W.sp||.02):.02)*1.6+.004;dd.x+=(Math.random()-.5)*sp;dd.y+=(Math.random()-.5)*sp;dd.z+=(Math.random()-.5)*sp;dd.normalize()}else{const yw=HEL.yaw-Math.PI/2;dd=new T.Vector3(Math.sin(yw),-.35,Math.cos(yw)).normalize()}HELG.n.tp++}}}catch(e){helgErr(e)}
+    let r=b.call(this,oo,dd,maxD);try{const f=helgRayFoe(oo,dd,r?r.d:maxD);HELG.n.cast++;if(f)r={pt:f.pt,tgt:{helgF:f.f,part:f.head?'head':'body',h:f.f.h,a:f.f},d:f.d}}catch(e){helgErr(e)}return r}})();
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){if(!t||!t.helgF)return b.apply(this,arguments);try{const f=t.helgF;if(f.dead)return;const head=t.part==='head';
+      const n=Math.max(1,Math.min(3,Math.round(((W&&W.dmg)||1)*(head?2.2:1)*1.5)));const o=HEL.g?HEL.g.position:pt;for(let i=0;i<n&&!f.dead;i++)helHit(f,o);HELG.n.hit++;
+      if(f.dead){HELG.n.kill++;try{if(typeof imKill==='function')imKill(head,d,'heli');else if(typeof imHit==='function')imHit(head)}catch(e){}}else{try{if(typeof imHit==='function')imHit(head)}catch(e){}}}catch(e){helgErr(e)}}})();
+(function(){const b=window.gunVmMuzzle;if(typeof b!=='function')return;window.gunVmMuzzle=function(){try{if(helgFly()&&HEL.cam!=='fp'){const A=helgTpAim();if(A)return A.o}}catch(e){helgErr(e)}return b.apply(this,arguments)}})();
+/* 헬기 문가에 앉아 쏘므로 '걷는 중 · 공중' 퍼짐 배수는 빼고(총 자체의 퍼짐 · 반동 퍼짐은 그대로) */
+(function(){const b=window.gunSpread;if(typeof b!=='function')return;window.gunSpread=function(W){if(!helgFly())return b.apply(this,arguments);const m=FP3.moving,a=FP3.air;try{FP3.moving=0;FP3.air=false;return b.apply(this,arguments)}finally{FP3.moving=m;FP3.air=a}}})();
+/* 조준(경) 확대: 헬기 1인칭 시야각(72°) 위에 배율 */
+(function(){const b=window.helCam;if(typeof b!=='function')return;window.helCam=function(dt){const r=b.apply(this,arguments);try{if(!helgFly())return r;const H=HEL;let z=1;if(H.cam==='fp'&&helgArmed()&&GUN.ads){z=1.6;try{if(typeof gunScoped==='function'&&gunScoped())z=Math.max(2,+gunZoom()||2)}catch(e){}}const k=Math.min(1,(dt||.016)*9);H.helgZ=(H.helgZ||1)+(z-(H.helgZ||1))*k;if(Math.abs(H.helgZ-1)>.01){const cam=SV3.cam;cam.fov=(H.cam==='fp'?72:60)/H.helgZ;cam.updateProjectionMatrix();HELG.n.fov++}}catch(e){helgErr(e)}return r}})();
+/* ---------- ④ 3인칭: 내 캐릭터 — 무장이면 왼쪽 문가에 무릎 꿇고 총 ---------- */
+function helgMe(){const H=HEL,h=H.meH;if(!h)return;const armed=helgArmed();const cur=H.helgMe;
+  if(armed){const id=GUN.eq||'k2';if(!cur||cur.id!==id){if(cur&&cur.gun)try{cur.gun.removeFromParent()}catch(e){}const g=helgGunModel(id);if(g&&h.b&&h.b.handR)h.b.handR.add(g);H.helgMe={id,gun:g};HELG.n.arm++}
+    h.root.position.set(-.78,-.93,-.15);h.root.rotation.y=-Math.PI/2;if(h.pose!=='kneel')try{h.setPose('kneel',true)}catch(e){}}
+  else if(cur){if(cur.gun)try{cur.gun.removeFromParent()}catch(e){}H.helgMe=null;h.root.position.set(0,-.93,-1.6);h.root.rotation.y=0;try{h.setPose('sit',true)}catch(e){}}}
+/* ---------- ⑤ 적 표시 꺾쇠 · 매복조 위에서 속도 줄이기 ---------- */
+function helgMarks(){const host=SV3.el;let box=document.getElementById('helgMk');if(!helgFly()||!host){if(box)box.remove();return}if(!box||box.parentNode!==host){if(box)box.remove();box=document.createElement('div');box.id='helgMk';box.className='helg-mk';host.appendChild(box)}
+  const cam=SV3.cam;cam.updateMatrixWorld(true);const W=host.clientWidth||innerWidth,Hh=host.clientHeight||innerHeight;const L=helgLive();let i=0;const v=HELG_V[0],v2=HELG_V[1];
+  for(const f of L){const q=f.h.root.position;v.set(q.x,1.0,q.z).project(cam);if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05)continue;v2.set(q.x,1.9,q.z).project(cam);const ph=Math.abs((v2.y-v.y)/2*Hh)*1.9;const s=Math.max(22,Math.min(84,ph*1.35));
+    const x=(v.x+1)/2*W,y=(1-v.y)/2*Hh;let e=box.children[i];if(!e){e=document.createElement('span');box.appendChild(e)}e.style.cssText=`left:${Math.round(x-s/2)}px;top:${Math.round(y-s/2)}px;width:${Math.round(s)}px;height:${Math.round(s)}px`;i++}
+  while(box.children.length>i)box.lastChild.remove();HELG.n.mk=i}
+(function(){const b=window.helMove;if(typeof b!=='function')return;window.helMove=function(dt,v){try{if(helgFly()&&HEL.ph==='fly'){const P=HEL.g.position;for(const G0 of HEL.plan||[]){if(!G0.mk||G0.done||G0.gone)continue;if(!(G0.foes||[]).some(f=>!f.dead&&f.h))continue;const d=Math.hypot(G0.x-P.x,G0.z-P.z);if(d>320)continue;G0.helgT=(G0.helgT||0)+(dt||0);if(G0.helgT>16)continue;
+      const vs=20;if(v>vs){v=vs;HEL.v=Math.min(HEL.v,vs);HELG.n.slow++}break}}}catch(e){helgErr(e)}return b.call(this,dt,v)}})();
+/* ---------- ② 헬기 단추: 무장 전엔 '🔫 무장' · 무장하면 빠짐 ---------- */
+function helgBtns(){const col=document.getElementById('helBtns');if(!col)return;const armed=helgArmed();let can=true;try{can=typeof acArmId!=='function'||!!acArmId()}catch(e){can=true}if(!armed&&!can){/* 들 총이 없으면 예전 '🎯 사격'(팀 집중 사격) 그대로 */const a0=col.querySelector('[data-helg=arm]');if(a0)a0.remove();col.dataset.helg='n';return}const want=armed?'a':'u';if(col.dataset.helg===want&&col._s===col.dataset.helgS)return;
+  const f=col.querySelector('[data-hel=fire]');if(f)f.remove();let a=col.querySelector('[data-helg=arm]');if(!armed){if(!a){a=document.createElement('button');a.type='button';a.className='hel-b helg-arm';a.dataset.helg='arm';a.innerHTML='<span class="g">🔫</span><b>무장</b>';const here=col.querySelector('[data-hel=here]');col.insertBefore(a,here||null)}}else if(a)a.remove();
+  col.dataset.helg=want;col.dataset.helgS=col._s||''}
+(function(){const b=window.helHud;if(typeof b!=='function')return;window.helHud=function(){const r=b.apply(this,arguments);try{if(helgFly())helgBtns()}catch(e){helgErr(e)}return r}})();
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-helg=arm]');if(!t)return;e.preventDefault();e.stopPropagation();try{let ok=false;if(typeof acArm==='function')ok=acArm();if(!ok)try{toast('🔫 들 총이 없다 — 배낭에서 총을 먼저 골라 두자',2000)}catch(x){}else HELG.n.arm++;helgSync()}catch(x){helgErr(x)}},true);
+/* ---------- 매 걸음: 화면 상태 · 내 캐릭터 · 꺾쇠 ---------- */
+function helgSync(){const host=SV3.el;if(!host)return;const fly=helgFly();const armed=fly&&helgArmed();host.classList.toggle('helg-arm',armed);host.classList.toggle('helg-tp',armed&&HEL.cam!=='fp');if(armed&&!document.getElementById('gunUI'))try{gunUI()}catch(e){}}
+(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(dt){const r=b.apply(this,arguments);try{if(helgFly()){helgSync();helgMe();helgMarks();for(const G0 of HEL.gun||[])if(G0.h&&!G0.h.lodKeep)helgKeep(G0.h)}else{const box=document.getElementById('helgMk');if(box)box.remove();if(SV3.el&&SV3.el.classList.contains('helg-arm'))SV3.el.classList.remove('helg-arm','helg-tp')}}catch(e){helgErr(e)}return r}})();
+(function(){try{const st=document.createElement('style');st.id='helgCss';st.textContent=`
+.sv3.hel-fly.helg-arm #gunUI{display:block!important}
+.sv3.hel-fly.helg-arm #gunUI [data-g3=jump],.sv3.hel-fly.helg-arm #gunUI [data-gun=holster],.sv3.hel-fly.helg-arm #gunUI .gun-help{display:none!important}
+.sv3.hel-fly.helg-tp #gunUI #gunXh,.sv3.hel-fly.helg-tp #gunUI #gunScope{display:none!important}
+.sv3.hel-fly.helg-arm .hel-btns{top:84px}
+.helg-mk{position:absolute;inset:0;pointer-events:none;z-index:24}
+.helg-mk span{position:absolute;pointer-events:none;background:linear-gradient(#ff4a3d,#ff4a3d) top left/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top left/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top right/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) top right/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom left/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom left/2px 9px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom right/9px 2px no-repeat,linear-gradient(#ff4a3d,#ff4a3d) bottom right/2px 9px no-repeat;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}`;document.head.appendChild(st)}catch(e){}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 사수(v21.61)','총을 든 채 헬기를 부르면 비행 내내 총을 든다(헬기 단추 🔫 무장으로 다시 들 수도 있다). 1인칭에서는 화면이나 사격 단추를 끌어 문밖을 겨누고 🔥사격 — 탄은 평소처럼 줄고, 조준(경)으로 확대된다. 3인칭에서는 내 캐릭터가 왼쪽 문가에서 가장 가까운 적을 쏜다. 매복조는 붉은 꺾쇠로 보이고, 그 위를 지날 때는 헬기가 잠깐 속도를 줄인다. 양쪽 문의 사수는 그 팀원 모습 그대로, 가방에 든 총으로 쏜다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
