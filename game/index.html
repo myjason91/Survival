@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.49';
+const APP_VER='21.50';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60238,9 +60238,9 @@ if(typeof HELP84!=='undefined')HELP84.push(['🔫 무기 대분류 · 🔭 배�
      공병부대도 수리가 없는 상태면 총들고 근처 좀비를 사격하게 해 주세요. 공병부대 걸음이 너무 느려서 신속하고빠르게 움직이는 모션 적용바랍니다"
    ■ 출근은 그대로(시내 → 열차 → 2층 하차) — 내리면 곧장 공병 계단으로 1층 '공병 휴게실'(계단 아래 컨테이너 · 긴 의자)로 내려가 앉는다(2층 대기 없음)
    ■ 소대장(휴게실 앞에서 지휘): 0.5초마다 설비를 살펴 고장 난 설비 하나에 공병 한 명(파괴 → 많이 부서진 순 · 가장 가까운 공병) — 여럿이 동시에
-      · 수리를 마친 공병은 시키지 않아도 가장 가까운 다음 고장으로 간다 · 뛰어간다(4.6m/s · 달리기 동작 빠르게) · 무릎 꿇고 불꽃 — 손상 1.2~4초 · 파괴 6초
+      · 수리를 마친 공병은 시키지 않아도 가장 가까운 다음 고장으로 간다 · 뛰어간다(4.6m/s · 달리기 동작 빠르게) · 무릎 꿇고 불꽃 — 손상 1~3.5초 · 파괴 4.5초(v21.50: 모든 설비 복구 5초 안)
    ■ 🤖 방벽 수리 로봇 2대(공병부대 소유): 소대장이 방벽 면(동 · 북 · 서 · 남)이 90% 밑이거나 돌파되면 가장 가까운 로봇을 보낸다
-      → 방벽 안쪽에 붙어 용접(3.2초마다 +250 · 무너진 면은 다시 세움) → 다 되면 휴게실 옆 자리로
+      → 방벽 안쪽에 붙어 용접(+250씩 · 한 면을 끝까지 4.5초 안에 · 무너진 면은 다시 세움) → 다 되면 휴게실 옆 자리로
    ■ 고칠 것이 없으면 총을 들고 30m 안 좀비를 쏜다(두 발 점사 1.5~2.2초마다 · 방벽을 넘은 놈부터) · 수리 중에도 8m 안으로 오면 먼저 쏘고 이어서 고친다 · 공병과 로봇은 물리지 않는다(예전 규칙)
    ■ 장부 · 결재 · 외상 차단 그대로: 설비 수리 한 건 = 부품(일괄 수리 값의 1/10), 로봇 방벽 +250마다 부품 4 · 일한 날 현금 봉투 1 — 진행 중인 일의 부품은 미리 잡아 두어 외상이 생기지 않는다
    끄기: 설정 '공병 자동 정비(v21.49)' — 끄면 예전 방식(2층 대기 · 소대가 한 대씩) · 자동 점검은 __engTest(+ __zwTest)
@@ -60310,7 +60310,7 @@ function eauMove(m,dt,sp){const P=m.path;if(!P||m.pi>=P.length)return true;let m
   return m.pi>=P.length}
 function eauDown(m){m.mode='eau';m.out=true;const sp=EAU.spots[m.i]||engExit();const ex=engExit();m.path=engStairDown().concat(engPath(ex.x,ex.z,sp.x,sp.z));m.pi=0;m.st2='down';EAU.n.down++}
 /* ---------- 한 사람의 하루 ---------- */
-function eauFixStart(m){const s=m.job;const rev=!!s.brk;const f0=rev?0:Math.round(s.hp/s.max*100);const dur=rev?6:1.2+2.8*(1-s.hp/s.max);m.fix={s,p:m.cost,rev,f0,t:0,dur,spT:0};m.st2='fix';const P=s.g.position;m.yaw=Math.atan2(P.x-m.x,P.z-m.z);m.wp='kneel'}
+function eauFixStart(m){const s=m.job;const rev=!!s.brk;const f0=rev?0:Math.round(s.hp/s.max*100);const dur=rev?4.5:1+2.5*(1-s.hp/s.max);m.fix={s,p:m.cost,rev,f0,t:0,dur,spT:0};m.st2='fix';const P=s.g.position;m.yaw=Math.atan2(P.x-m.x,P.z-m.z);m.wp='kneel'}
 function eauFixStep(m,dt){const J=m.fix;const s=J.s;if(!DFS.st.includes(s)){eauRelease(m);eauAfter(m);return}
   const a=eauFoe(m,EAU_NEAR);if(a){m.shoot=true;eauShoot(m,a,dt);return}m.shoot=false;eauGunShow(m,false);m.wp='kneel';const P=s.g.position;m.yaw=Math.atan2(P.x-m.x,P.z-m.z);J.t+=dt;J.spT-=dt;
   if(J.spT<=0){J.spT=.2;try{zwSpark(P.x+(Math.random()-.5)*1.1,s.k==='tur'?1.3:s.k==='bk'?1.0:.9,P.z+(Math.random()-.5)*1.1,2);ENG.n.spark++}catch(e){}if(Math.random()<.3)try{SND.tone(1400+Math.random()*800,.03,'square',.012)}catch(e){}}
@@ -60339,11 +60339,13 @@ function eauWallFrame(i){try{if(!i){const D=mwfD();return D&&D.L}const s=WL4.sid
 function eauWallSpot(i,from){const F=eauWallFrame(i);if(!F)return null;const q=zdLoc(F,from.x,from.z);const o=clamp(q.o,-F.half*.6,F.half*.6);const u=-2.4;return {x:F.x+F.tx*u+F.nx*o,z:F.z+F.tz*u+F.nz*o,fx:F.x+F.nx*o,fz:F.z+F.nz*o}}
 function eauBotMove(b,dt){const P=b.path;if(!P||b.pi>=P.length)return true;let mv=EAU_BOT_SP*dt;while(mv>1e-5&&b.pi<P.length){const q=P[b.pi];const dx=q.x-b.x,dz=q.z-b.z;const d=Math.hypot(dx,dz);if(d<1e-3){b.pi++;continue}const st=Math.min(d,mv);b.x+=dx/d*st;b.z+=dz/d*st;const want=Math.atan2(dx,dz);let dy=want-b.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;b.yaw+=dy*Math.min(1,dt*6);mv-=st;if(st>=d-1e-6)b.pi++}return b.pi>=P.length}
 function eauBotStep(b,dt){b.t+=dt;
-  if(b.st==='go'||b.st==='back'){if(eauBotMove(b,dt)){if(b.st==='go'){b.st='fix';b.t=0;const sp=b.spot;if(sp)b.yaw=Math.atan2(sp.fx-b.x,sp.fz-b.z)}else{b.st='dock';const d=EAU.dock[b.i];if(d)b.yaw=d.yaw||b.yaw}}}
+  if(b.st==='go'||b.st==='back'){if(eauBotMove(b,dt)){if(b.st==='go'){b.st='fix';b.t=0;b.T=eauBotT(b.side);const sp=b.spot;if(sp)b.yaw=Math.atan2(sp.fx-b.x,sp.fz-b.z)}else{b.st='dock';const d=EAU.dock[b.i];if(d)b.yaw=d.yaw||b.yaw}}}
   else if(b.st==='fix'){const sp=b.spot;b.arm.rotation.x=-.25+Math.sin(b.t*7)*.25;b.spT-=dt;if(b.spT<=0&&sp){b.spT=.14;try{zwSpark(sp.fx+(Math.random()-.5)*1.4,.6+Math.random()*.7,sp.fz+(Math.random()-.5)*1.4,2)}catch(e){}if(Math.random()<.3)try{SND.tone(1600+Math.random()*700,.03,'square',.01)}catch(e){}}
-    if(b.t>=EAU_BOT_T){b.t=0;let s=null;try{s=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s||!mwfNeed(s)){eauBotHome(b)}else if(!eauCanPay(EAU_WALL_P)){ENG.why='credit';eauBotHome(b)}else{const was=!!s.brk;const f0=Math.round(s.hp/s.max*100);try{mwfApply(b.side)}catch(e){eauErr(e)}try{engBook({s:{k:'방벽(로봇)'},rev:was,f0,p:EAU_WALL_P})}catch(e){eauErr(e)}EAU.n.botFix++;let s2=null;try{s2=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s2||!mwfNeed(s2))eauBotHome(b)}}}
+    if(b.t>=(b.T||EAU_BOT_T)){b.t=0;let s=null;try{s=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s||!mwfNeed(s)){eauBotHome(b)}else if(!eauCanPay(EAU_WALL_P)){ENG.why='credit';eauBotHome(b)}else{const was=!!s.brk;const f0=Math.round(s.hp/s.max*100);try{mwfApply(b.side)}catch(e){eauErr(e)}try{engBook({s:{k:'방벽(로봇)'},rev:was,f0,p:EAU_WALL_P})}catch(e){eauErr(e)}EAU.n.botFix++;let s2=null;try{s2=mwfSides().find(x=>x.i===b.side)}catch(e){}if(!s2||!mwfNeed(s2))eauBotHome(b)}}}
   else if(b.st==='dock'){b.arm.rotation.x+=(0-b.arm.rotation.x)*Math.min(1,dt*4)}
   b.g.position.set(b.x,0,b.z);b.g.rotation.y=b.yaw;try{b.bc.material.emissiveIntensity=(b.st==='dock')?.5:(Math.sin(b.t*9)>0?2.2:.4)}catch(e){}}
+/* v21.50(사용자 요청 '설비 복구 5초 안으로'): 한 면을 끝까지 4.5초 안에 — +250 한 토막 시간 = 4.5 ÷ 남은 토막 수(0.6~1.2초) */
+function eauBotT(i){try{const s=mwfSides().find(x=>x.i===i);if(!s)return 1;const hp=typeof MWF_HP!=='undefined'?MWF_HP:250;const n=Math.max(1,Math.ceil((s.max-Math.max(0,s.hp))/hp));return clamp(4.5/n,.6,1.2)}catch(e){return 1}}
 function eauBotHome(b){const d=EAU.dock[b.i];b.side=-1;b.spot=null;if(!d){b.st='dock';return}b.path=engPath(b.x,b.z,d.x,d.z);b.pi=0;b.st='back';b.t=0}
 /* ---------- 소대 걸음(300 engSquadStep · engMenStep 대신) ---------- */
 function eauSquad(dt){if(!EAU.rest||EAU.W!==ANX.W)eauSetup();if(ENG.st==='alight'&&ENG.men.length&&ENG.men.every(m=>m.out))ENG.st='eau';const L=ENG.men[0];if(L&&L.mode==='eau'&&L.st2!=='down')eauLead(dt);for(const b of EAU.bots){try{eauBotStep(b,dt)}catch(e){eauErr(e)}}}
@@ -60359,12 +60361,81 @@ function eauMenStep(dt){const cam=SV3.cam.position;const R0=ANX.W.R.position;
 (function(){const b=window.engMenStep;if(typeof b!=='function')return;window.engMenStep=function(dt){if(!eauOn())return b.apply(this,arguments);try{eauMenStep(dt)}catch(e){eauErr(e)}}})();
 (function(){const b=window.engSetup;if(typeof b!=='function')return;window.engSetup=function(){const r=b.apply(this,arguments);try{if(eauOn())eauSetup()}catch(e){eauErr(e)}return r}})();
 (function(){const b=window.engTeardown;if(typeof b!=='function')return;window.engTeardown=function(){try{for(const m of ENG.men)if(m.job)eauRelease(m);eauTeardown()}catch(e){eauErr(e)}return b.apply(this,arguments)}})();
+/* v21.50: 예전 방식(설정 끔)의 수리 시간도 5초 안 — 손상 1~3.5초 · 파괴 4.5초(예전 3~7초 · 9초) */
+(function(){const b=window.engWorkStart;if(typeof b!=='function')return;window.engWorkStart=function(){const r=b.apply(this,arguments);try{const J=ENG.job;if(J){J.dur=J.rev?4.5:1+2.5*(1-(J.f0||0)/100)}}catch(e){eauErr(e)}return r}})();
 /* 띠 · 단추 글: 정비 n명 · 사격 n명 · 🤖 */
 (function(){const b=window.engLabel;if(typeof b!=='function')return;window.engLabel=function(){const r=b.apply(this,arguments);try{if(!eauOn()||!ENG.men.length||!r)return r;const M=ENG.men;const fx=M.filter(m=>(m.st2==='go'||m.st2==='fix')&&!m.shoot).length,gd=M.filter(m=>m.st2==='guard'||m.shoot).length,dn=M.filter(m=>m.st2==='down'||m.mode==='alight').length,bt=EAU.bots.filter(q=>q.st==='go'||q.st==='fix').length;
   let t=dn?'🛠 1층 휴게실로':fx?`🛠 공병 정비 ${fx}명`:gd?`🛠 공병 사격 ${gd}명`:ENG.why==='credit'?'🛠 외상 불가':'🛠 1층 휴게실 대기';if(bt)t+=` · 🤖${bt}`;r.t=t}catch(e){eauErr(e)}return r}})();
 /* 설정 */(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="engAuto"')<0&&h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0){const add=s4Seg('engAuto','공병 자동 정비(v21.49)','1층 휴게실 · 1인 1설비 동시 정비 · 방벽 수리 로봇 · 할 일 없으면 사격 — 끄면 예전 방식(2층 대기 · 소대가 한 대씩)',[[1,'켬'],[0,'끔']],store.get('sg.engAuto',true)!==false?1:0);h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){eauErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='engAuto')return;try{store.set('sg.engAuto',b.dataset.v==='1');toast(b.dataset.v==='1'?'공병 자동 정비 켬 — 다음에 탕정역에 들어갈 때부터':'공병 자동 정비 끔 — 다음에 탕정역에 들어갈 때부터',2200)}catch(x){eauErr(x)}},true);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🛠 공병 자동 정비 · 🤖 방벽 로봇(v21.49)','공병소대는 열차에서 내리면 1층 공병 휴게실로 내려가 기다린다. 설비가 부서지면 소대장이 한 대에 한 명씩 보내고, 다 고친 공병은 스스로 다음 고장으로 뛰어간다. 방벽이 상하면 공병부대 소유 방벽 수리 로봇이 가서 용접한다. 고칠 것이 없으면 공병은 총을 들고 30m 안 좀비를 쏜다. 장부 · 결재 · 외상 차단은 그대로.'])}catch(e){}
+
+/* ===================== 387 · v21.50 🎯 사격 손맛 — 조준하면 맞는다 · 맞으면 바로 보인다 · 빠르다 · 첫 조준경 멈칫 없앰 =====================
+   사용자 요청(2026-12-20 10:10): "북한군 및 기타 타격감이 별로없네요. 좀 직관적으로 타격감이 있으면 좋겠습니다. 조준해도 제대로 안맞는것 같고..느린거같고..조준해도 사격까지 느리고.."
+   (10:14) "최초 조준경 클릭 시 오래걸리는데 이것도 속도개선해 주세요."
+   원인(실측): ① 연사하면 퍼짐이 조준 중에도 절반만 줄어 2초 만에 약 2° — 30m 앞 가슴 폭(0.42°)의 다섯 배 → 조준점이 적 위에 있어도 대부분 빗나감
+     ② 진지 교전(48)은 맞아도 적 몸이 그대로(움찔 값은 적의 조준만 늦춤 — 몸 반응은 밖 총(341)에만 있었다)
+     ③ 조이스틱을 끝까지 밀면 '달리기'가 되어 사격 단추를 눌러도 쏘지 않았다(달리기를 멈출 때까지) · 조준 전환 0.19초(조준경 0.33초) · 자동사격 0.18초 머문 뒤
+     ④ 첫 조준경: 렌즈 화면(97)을 처음 그릴 때 장면의 모든 재질이 '화면 밖 그리기'용 셰이더를 새로 만든다(휴대폰에서 수백 ms 멈칫)
+   ■ 조준하면 맞게: 조준점 둘레(조준 중 1.8° · 허리 사격 0.9°, 거리마다 최대 0.9m · 0.45m) 안의 적이면 그 적의 가슴(조준점이 머리에 훨씬 가까우면 머리)으로 겨눈 뒤 퍼짐 30~45%
+      — 적(교전 · 거리 무리 · 밖 적 병사 · 좀비)에게만. 주민 · 투항자 · 보호 대상 · 아군 · 팀원 · 군인에게는 절대 붙지 않는다(교전규칙 판정 그대로) · 산탄 · 유탄 · 로켓 · 저격 미니게임은 제외
+      · 조준 중 연사 퍼짐: 절반 → 20%만 남김
+   ■ 맞으면 바로 보이게: 진지 교전 적도 상체 · 고개가 총알 방향으로 젖혀졌다 돌아온다(341 방식) · 적중 표시는 188의 흰 ✕ + '탁'(처치는 붉은 큰 ✕ — 그대로)
+   ■ 빠르게: 사격 단추를 누르고 있으면 달리기 대신 빠른 걸음(그 자리에서 바로 쏜다) · 조준 전환 2배(90%까지 0.43초 → 0.13초) · 자동사격 0.1초
+      · 첫 조준경: 3D 장면에 들어오면(조준경 총이나 조준경을 가지고 있을 때) 렌즈용 셰이더를 미리 만들고(가능하면 병렬) 작은 화면 밖 판에 한 번 그려 둔다 — 첫 렌즈 화면 479ms → 24ms(실측)
+   ■ 위력: 적에게 주는 총 피해 ×1.5(소총수 가슴 두 발 · 기관총 사수 두 발 · 머리 한 발) — 교전 · 거리 무리 · 밖 적 병사(좀비 · 주민 쪽 판정은 그대로)
+   끄기: localStorage sg.hitAssist=false (자동 점검은 늘 켬) · 지킨 선: 교전규칙 · 아군 사격 판정 · 피 묘사는 예전 그대로 */
+const HFL={err:0,warmScene:null,noAs:false,n:{assist:0,react:0,dmg:0,warm:0,warmMs:0,async:0,sprintFire:0,mark:0}};
+const _hf=[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3(0,1,0),new T.Vector3()];
+function hfErr(e){HFL.err++;try{if(HFL.err<5)console.warn('hf',e)}catch(x){}}
+function hfOn(){try{return !window.__hfOff&&store.get('sg.hitAssist',true)!==false}catch(e){return true}}
+function hfAdsK(){try{if(typeof OWC!=='undefined'&&OWC.on)return OWC.adsK||0;if(typeof GUN!=='undefined'&&GUN.on)return GUN.adsK||0}catch(e){}return 0}
+/* 쏴도 되는 적만(교전규칙상 '적'으로 판정되는 무리) */
+function hfFoes(){const L=[];try{if(typeof OWC!=='undefined'&&OWC.on){for(const a of OWC.en)if(a&&a.h&&!a.h.dead&&a.h.root.visible&&a.side!=='al'&&!a.prot&&a.st!=='down'&&!a.surr&&a.type!=='surr')L.push(a.h);return L}}catch(e){}
+  try{if(typeof IS!=='undefined'&&IS.on)for(const a of IS.en)if(a&&a.h&&!a.dead&&!a.h.dead&&a.h.root.visible&&!a.surr)L.push(a.h)}catch(e){}
+  try{for(const a of (OUT.npcs||[]))if(a&&a.h&&!a.dead&&!a.h.dead&&a.h.root.visible&&(a.kind==='en'||a.kind==='enemy')&&!a.surr)L.push(a.h)}catch(e){}
+  try{if(typeof ZB!=='undefined'&&ZB.list&&typeof ANX!=='undefined'&&ANX.on)for(const a of ZB.list)if(a&&!a.dead&&a.h&&a.h.root.visible)L.push(a.h)}catch(e){}
+  return L}
+function hfAssist(){const cam=SV3.cam;if(!cam)return null;cam.updateMatrixWorld(true);const o=cam.getWorldPosition(_hf[0]);const f=cam.getWorldDirection(_hf[1]);const k=hfAdsK();const cone=(.9+.9*k)*DEG;const off=.45+.45*k;let best=null,bs=1e9;
+  for(const h of hfFoes()){for(const part of ['chest','head']){const b=h.b&&h.b[part];if(!b)continue;b.getWorldPosition(_hf[2]);const dx=_hf[2].x-o.x,dy=_hf[2].y-o.y,dz=_hf[2].z-o.z;const d=Math.hypot(dx,dy,dz);if(d<1.2||d>320)continue;const c=(dx*f.x+dy*f.y+dz*f.z)/d;if(c<=0)continue;
+    const ang=Math.acos(Math.min(1,c));const lim=Math.min(cone,Math.atan(off/d));if(ang>lim)continue;const sc=ang/lim+(part==='head'?.3:0);if(sc<bs){bs=sc;best={x:_hf[2].x,y:_hf[2].y,z:_hf[2].z}}}}
+  if(!best)return null;return {dir:_hf[3].set(best.x-o.x,best.y-o.y,best.z-o.z).normalize(),k}}
+/* 플레이어 총알 방향(48 owcAimDir — 교전 · 밖 총 모두 이 함수로 쏜다). 적 쏘기 판정은 따로라 여기 붙지 않는다 */
+(function(){const b=window.owcAimDir;if(typeof b!=='function')return;window.owcAimDir=function(sp){if(!(sp>0)||HFL.noAs||!hfOn())return b.apply(this,arguments);try{if(typeof SNP!=='undefined'&&SNP.on)return b.apply(this,arguments);const A=hfAssist();if(A){HFL.n.assist++;const s=sp*(.45-.15*A.k);const out=_hf[4].copy(A.dir);
+    if(s>0){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*s*DEG;_hf[6].crossVectors(out,_hf[5]).normalize();const up2=_hf[2].crossVectors(_hf[6],out);out.addScaledVector(_hf[6],Math.cos(a)*r).addScaledVector(up2,Math.sin(a)*r).normalize()}return out}}catch(e){hfErr(e)}return b.apply(this,arguments)}})();
+/* 산탄 · 유탄 · 로켓은 보정하지 않는다 */
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){let W=null;try{W=gunW()}catch(e){}HFL.noAs=!!(W&&((W.pel||1)>1||W.rocket||W.nade));try{return b.apply(this,arguments)}finally{HFL.noAs=false}}})();
+(function(){const b=window.owcShoot;if(typeof b!=='function')return;window.owcShoot=function(){HFL.noAs=(OWC_W.pel||1)>1;try{return b.apply(this,arguments)}finally{HFL.noAs=false}}})();
+/* 조준 중 연사 퍼짐: 절반 → 20% */
+(function(){const b=window.owcSpread;if(typeof b!=='function')return;window.owcSpread=function(){if(!hfOn())return b.apply(this,arguments);const bl=OWC.bloom,k=OWC.adsK||0;OWC.bloom=bl*(1-.8*k)/Math.max(.2,1-.5*k);try{return b.apply(this,arguments)}finally{OWC.bloom=bl}}})();
+(function(){const b=window.gunSpread;if(typeof b!=='function')return;window.gunSpread=function(W){if(!hfOn())return b.apply(this,arguments);const bl=GUN.bloom,k=GUN.adsK||0;GUN.bloom=bl*(1-.8*k)/Math.max(.2,1-.5*k);try{return b.apply(this,arguments)}finally{GUN.bloom=bl}}})();
+/* 조준 전환 2배(최소 18 — 90%까지 0.13초 이하) */
+for(const nm of ['owcAdsRate','gunAdsRate']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(){const r=b.apply(this,arguments);return hfOn()?Math.max(18,r*2):r}}
+/* 사격 단추를 누르고 있으면 달리지 않는다(빠른 걸음으로 그 자리에서 바로 쏜다) */
+(function(){const b=window.owcPlayer;if(typeof b!=='function')return;window.owcPlayer=function(dt){let sx=null,sy=null;try{if(hfOn()&&OWC.fire&&!OWC.dead){const mv=FP3.mv;const len=Math.hypot(mv.x,mv.y);if(len>.86){sx=mv.x;sy=mv.y;const k=.86/len;mv.x*=k;mv.y*=k;HFL.n.sprintFire++}}}catch(e){}try{return b.apply(this,arguments)}finally{if(sx!==null){FP3.mv.x=sx;FP3.mv.y=sy}}}})();
+/* 자동사격: 적 위에 0.1초 */
+(function(){const b=window.owcAim;if(typeof b!=='function')return;window.owcAim=function(dt){try{if(hfOn()&&OWC.aimOn&&OWC.aimT>0)OWC.aimT+=(dt||0)}catch(e){}return b.apply(this,arguments)}})();
+/* 진지 교전: 피해 ×1.5 · 맞은 적은 상체가 젖혀진다 · 적중 표시는 188 방식으로 */
+(function(){const b=window.owcHitPerson;if(typeof b!=='function')return;window.owcHitPerson=function(hit,pt,d){let a=null;try{a=OWC.byH.get(hit&&hit.h)}catch(e){}const foe=!!(a&&a.side!=='al'&&!a.prot&&a.st!=='down'&&hfOn());const d0=OWC_W.dmg;const hp0=a?a.hp:0;if(foe){OWC_W.dmg=(d0||1)*1.5;HFL.n.dmg++}let r;try{r=b.apply(this,arguments)}finally{if(foe)OWC_W.dmg=d0}
+  try{if(foe&&a&&a.h&&!a.h.dead&&a.st!=='down'&&a.hp<hp0&&typeof dtlReact==='function'){if(dtlReact(a.h,d||{x:0,z:1},hit&&hit.part==='head'?'head':'body',1.2))HFL.n.react++}}catch(e){hfErr(e)}return r}})();
+(function(){const b=window.owcHitMark;if(typeof b!=='function')return;window.owcHitMark=function(head){try{if(hfOn()&&typeof imOn==='function'&&imOn()&&typeof imHit==='function'){imHit(!!head);HFL.n.mark++;return}}catch(e){hfErr(e)}return b.apply(this,arguments)}})();
+/* 밖 총: 적 병사(교전규칙상 '적')에게 피해 ×1.5 — 주민 · 괴한 · 군인 쪽 판정은 그대로 */
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){try{if(hfOn()&&W&&!W.nonlethal&&t&&t.a&&!t.a.zb&&typeof gunHostile==='function'&&gunHostile(t)==='en'){HFL.n.dmg++;return b.call(this,t,pt,d,Object.assign({},W,{dmg:(W.dmg||1)*1.5}),first)}}catch(e){hfErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 첫 조준경 멈칫: 렌즈용 셰이더를 미리 만든다 ---------- */
+function hfScoped(){try{if(typeof OWC!=='undefined'&&OWC.on){const id=OWC.gunType;return !!(id&&ARMS[id]&&ARMS[id].zoom>1)}return typeof GUN!=='undefined'&&GUN.on&&GUN.fp&&typeof gunScoped==='function'&&gunScoped()}catch(e){return false}}
+/* 셰이더를 만들기만 해서는 그래픽 드라이버가 첫 그리기 때 다시 오래 걸린다(실측: 첫 렌즈 화면 479ms → 컴파일만 281ms → 작은 화면에 한 번 그려 두면 24ms)
+   → (가능하면 병렬로) 만든 뒤 32px 화면 밖 판에 네 방향을 한 번씩 그려 둔다. 장면에 들어올 때(조준경 총이나 조준경을 가지고 있으면) 한 번 — 대개 불러오기 화면 동안 */
+function hfPipRt(R,w){let hf=false;try{hf=!!(R.extensions&&(R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float')))}catch(e){}const rt=new T.WebGLRenderTarget(w,w,hf?{depthBuffer:true,type:T.HalfFloatType}:{depthBuffer:true});if(!hf)rt.texture.colorSpace=T.SRGBColorSpace;return {rt,hf}}
+function hfPipDraw(){const R=R3.r;if(!R||!SV3.scene||!SV3.cam)return;const t0=performance.now();const o=hfPipRt(R,32);const c=new T.PerspectiveCamera(100,1,.05,SV3.cam.far||1600);const mc=SV3.cam;mc.updateMatrixWorld(true);c.position.setFromMatrixPosition(mc.matrixWorld);
+  const prev=R.getRenderTarget(),sm=R.shadowMap.autoUpdate,ac=R.autoClear;try{R.shadowMap.autoUpdate=false;R.setRenderTarget(o.rt);R.autoClear=true;for(let k=0;k<4;k++){c.rotation.set(0,k*Math.PI/2,0);c.updateMatrixWorld(true);R.clear();R.render(SV3.scene,c)}}catch(e){hfErr(e)}finally{R.setRenderTarget(prev);R.shadowMap.autoUpdate=sm;R.autoClear=ac;o.rt.dispose()}HFL.n.drawMs=Math.round(performance.now()-t0)}
+function hfPipWarm(){const R=R3.r;if(!R||!SV3.scene||!SV3.cam||typeof pipEnsure!=='function'||typeof PIP==='undefined')return false;const t0=performance.now();const sc=SV3.scene;
+  try{pipEnsure();if(!PIP.rt){const o=hfPipRt(R,256);PIP.rt=o.rt;PIP.hf=o.hf}
+    const c=PIP.cam||(PIP.cam=new T.PerspectiveCamera(10,1,.05,3000));const mc=SV3.cam;mc.updateMatrixWorld(true);c.position.setFromMatrixPosition(mc.matrixWorld);c.quaternion.setFromRotationMatrix(mc.matrixWorld);c.near=mc.near;c.far=mc.far;c.fov=20;c.aspect=1;c.updateProjectionMatrix();c.updateMatrixWorld(true);
+    const prev=R.getRenderTarget();R.setRenderTarget(PIP.rt);let pr=null;try{if(typeof R.compileAsync==='function'){HFL.n.async++;pr=R.compileAsync(sc,c)}else R.compile(sc,c)}finally{R.setRenderTarget(prev)}
+    try{R.compile(PIP.sc,PIP.oc)}catch(e){}const go=()=>{try{if(SV3.scene===sc)hfPipDraw()}catch(e){hfErr(e)}};if(pr&&pr.then)pr.then(go,go);else go()}catch(e){hfErr(e);return false}HFL.warmScene=sc;HFL.n.warm++;try{HFL.n.pgW=R.info.programs.length;let n=0;sc.traverseVisible(o=>{if(o.isLight)n++});HFL.n.lightsW=n}catch(e){}HFL.n.warmMs=Math.round(performance.now()-t0);return true}
+function hfHasScope(){try{if(hfScoped())return true;for(const a of gunArms()){const W=ARMS[a.id];if(W&&W.zoom>1)return true}if(G&&G.inv)for(const k in G.inv)if(/^opt_x/.test(k)&&G.inv[k]>0)return true}catch(e){}return false}
+try{loopEvery(()=>{try{if(!hfOn()||!SV3.scene||!SV3.el||HFL.warmScene===SV3.scene||!hfHasScope())return;if(typeof pipOn==='function'&&!pipOn())return;if(typeof GUN==='undefined'&&typeof OWC==='undefined')return;hfPipWarm()}catch(e){hfErr(e)}},700)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 사격 손맛(v21.50)','조준점이 적 위나 가까이에 있으면 총알이 그 적에게 간다(적에게만 — 주민 · 투항자 · 아군에는 붙지 않는다). 조준 중 연사 퍼짐을 줄였고, 맞은 적은 몸이 젖혀진다. 사격 단추를 누르고 있으면 달리지 않고 바로 쏜다. 조준 전환이 빨라졌고, 조준경 총을 들면 렌즈 화면을 미리 준비해 첫 조준이 멈추지 않는다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
