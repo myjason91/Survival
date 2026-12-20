@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.63';
+const APP_VER='21.64';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -62108,6 +62108,182 @@ loopEvery(()=>{rcrWatch(rokP())},1000);
 /* ---------- 화염방사기 출처(무기 창): 국군 길이면 아지트 조립 대신 국군 무기고 ---------- */
 try{if(typeof ARMS_SRC!=='undefined'&&ARMS_SRC&&Object.prototype.hasOwnProperty.call(ARMS_SRC,'ftk')){const v0=ARMS_SRC.ftk;Object.defineProperty(ARMS_SRC,'ftk',{configurable:true,enumerable:true,get(){return rokP()?'탕정역 방어 지급 · 국군 무기고 보급':v0},set(v){}})}}catch(e){rcrErr(e)}
 if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 정보장교 길(v21.63)','국군 탕정 방위사령부 정보장교로 임관하면 진짜 군인의 길이다 — 계급표에 군번 · 보직(정보장교 → 정보과장 → 작전참모 → … → 탕정 방위군 총사령관)과 부하 병사가 나오고, 사령관은 \'정보장교\'로 부르며 임무를 하달한다. 생포한 간첩은 방위사령부 헌병대에 넘기고, 탕정역 설비 · 공병소대 · 부품 장부는 국군 소속이다. 새벽별부대는 함께 싸우는 다른 부대로만 나오고, 새벽별 이야기(아지트 · 친위대 · 대장실 · 내전)는 열리지 않는다.']);
+
+/* ===================== 407 · v21.64 🪖 국군 정보장교 길 Ⅱ — 고르면 바로 임관식 · 동기와 육사 출신 엘리트 라이벌 · 계급별 부대 편성 · 부대원 계급장(가슴 · 견장 · 철모) =====================
+   사용자 요청(2026-12-20 22:40): "정보장교 길을 택할 때, 1. 바로 임명식 진행해 주시고, 동기 장교 및 육사출신의 엘리트 적대 라이벌 장교 구도도 만들어 주세요.
+     2. 부대원이 좀 허접하여 다음과 같이 구성바랍니다. 중위: 하사1 · 일병1 / 대위: 중사1 · 상병1 · 일병1 / 소령: 중위1 · 상사1 · 하사1 · 상병1 / 중령: 대위1 · 원사1 · 상사1 · 중사1 · 병장1
+     / 대령: 소령1 · 대위1 · 준위1 · 상사1 · 중사1 / 준장: 중령1 · 대위1 · 준위1 · 원사1 · 상사1 / 소장: 대령1 · 소령1 · 준위1 · 원사2 / 중장: 준장1 · 대령1 · 준위2 / 대장: 준장1 · 대령1 · 준위3
+     — 이 기본 부대원입니다. 이렇게 조직개편해 주시고 부대원 가슴팍 및 견장 및 하이바에 계급도 명시해 주세요"
+   ■ 임관식(319에서 '정보장교로 임관한다'를 고르면 글 카드 대신 그 자리에서): 사회(부관 중위) · 사령관(소장 — 304 정복) · 병력 두 줄 여덟 · 새 부대원 · 동기 · 라이벌이 선다
+     → 차렷 → 임관 명령 → 계급장 수여(가슴에 중위 계급장 · 화면에 계급장) → ✋ 선서 → 사령관 한마디 → 동기 인사 → 육사 라이벌의 한마디 → 부대원 신고(경례) → 일동 경례 · '건너뛰기'로 언제든 끝
+   ■ 라이벌 구도(국군 길에서만): 🤝 동기 서도윤(223 — 같은 날 중위로 임관한 학군 출신 동기 · 협력과 경쟁) · 🦊 차무겸(224 — 육사 수석 졸업 엘리트 · 특채를 깔보는 적대 라이벌, 공을 가로채고 앞서 진급하려 한다)
+     · 임관 때 동기는 중위(공적 같은 출발) · 라이벌은 중위지만 공적이 앞선다 · 라이벌 첫마디 · 판 제목은 국군 말로
+   ■ 계급별 부대 편성(사용자 표 그대로) · 진급 · 강등하면 그 자리에서 개편(맞는 계급은 남고, 나머지는 전출 · 빈자리는 전입) · 전사한 자리는 다음 턴에 같은 계급으로 보충
+     · 부대원 이름은 지어낸 이름 · 계급이 높을수록 레벨(명중) · 탄약이 늘어난다(일병 1 · 상병 2 · 병장 3 · 하사 4 · 중사 5 · 상사 6 · 원사 · 준위 8 · 위관 6~7 · 영관 8~10 · 장성 11~12)
+   ■ 부대원 계급장: 가슴 가운데 · 양쪽 견장 · 철모 앞 — 병(가로 막대) · 부사관(갈매기 + 막대, 원사는 별) · 준위(마름모 테 + 꽃) · 위관(마름모) · 영관(꽃) · 장성(별) — 우리가 그린 모양(실제 부대 표식 아님)
+   지킨 선: 인물 · 부대 · 이름 모두 가상 · 가족 이름 · 가족 모형 미사용 · 새벽별 길은 바뀌지 않음 · 자동 점검 __rkuTest(국군 길 점검 문과 함께) */
+const RKU={err:0,cer:null,tex:{},fit:{},n:{reorg:0,inn:0,out:0,dress:0,fit:0,cer:0,cerEnd:0,skip:0}};
+function rkuErr(e){if(RKU.err<6){RKU.err++;try{console.error('[407]',e)}catch(x){}}}
+function rkuOn(){try{if(!(typeof rokP==='function'&&rokP()))return false;if(navigator.webdriver&&!window.__rkuTest)return false;return store.get('sg.rku',true)!==false}catch(e){return false}}
+/* ---------- 편성표(내 계급 → 부대원 계급) ---------- */
+const RKU_ORG={1:['하사','일병'],2:['중사','상병','일병'],3:['중위','상사','하사','상병'],4:['대위','원사','상사','중사','병장'],5:['소령','대위','준위','상사','중사'],
+  6:['중령','대위','준위','원사','상사'],7:['대령','소령','준위','원사','원사'],8:['준장','대령','준위','준위'],9:['준장','대령','준위','준위','준위']};
+const RKU_LV={이병:1,일병:1,상병:2,병장:3,하사:4,중사:5,상사:6,원사:8,준위:8,소위:6,중위:6,대위:7,소령:8,중령:9,대령:10,준장:11,소장:12,중장:12,대장:12};
+const RKU_OFF=['소위','중위','대위','소령','중령','대령','준장','소장','중장','대장'];
+const RKU_NM_M=['김민재','이도현','박준호','최우진','정해성','한지성','오세진','서동민','임재혁','장현우','신태경','권민혁','문경수','배진우','송기찬','홍성빈','조은우','하태민','유건호','남도율'];
+const RKU_NM_F=['김서연','이하은','박지우','최유진','정다은','한소율','오가은','서예린'];
+function rkuMyR(){try{const R=rkS();return Math.max(1,Math.min(9,R?R.r|0:1))}catch(e){return 1}}
+function rkuWant(){return RKU_ORG[rkuMyR()].slice()}
+function rkuS(){if(!G)return null;if(!G.rku||typeof G.rku!=='object')G.rku={v:1,r:-1,seq:0,cer:0};return G.rku}
+/* 역할: 맨 위 계급 = 사격 · 부사관 하나는 응급 · 그다음 정찰 · 나머지 사격/체력 */
+function rkuRole(i,rk){if(i===0)return '사격';if(/하사|중사|상사/.test(rk)&&i===1)return '응급';if(i===2)return '정찰';return i%2?'체력':'사격'}
+function rkuBag(rk){const lv=RKU_LV[rk]||1;const k={k2c1:1,'ammo:556':lv>=8?240:lv>=5?180:lv>=3?150:120};if(lv>=6)k.firstaid=1;return {k}}
+function rkuMk(rk,i){const S=rkuS();const seq=(S.seq=(S.seq|0)+1);let li=8200+((seq*37+i*131+(G.turn|0)*7)%700);let fem=false;try{fem=typeof rkwFem==='function'&&rkwFem(li)}catch(e){}
+  const pool=fem?RKU_NM_F:RKU_NM_M;const used=new Set(tmData().map(d=>d&&d.nm));let nm='';for(let k=0;k<pool.length;k++){const c=rk+' '+pool[(seq*7+k*3+i)%pool.length];if(!used.has(c)){nm=c;break}}if(!nm)nm=rk+' '+pool[seq%pool.length];
+  return {id:'rku'+seq+'_'+(G.turn|0),nm,g:fem?'f':'m',li,lk:'rok',job:'방위사령부 정보과 · 부대원',role:rkuRole(i,rk),age:/위$|령$|장$/.test(rk)?27+((seq*5)%12):20+((seq*3)%9),hp:100,st:'ok',since:G.turn|0,kills:0,aid:-1,rokSub:1,rk,lv:RKU_LV[rk]||1,bag:rkuBag(rk)}}
+function rkuRemove(d){try{const L=tmData();const i=L.indexOf(d);if(i>=0)L.splice(i,1);if(typeof TEAM!=='undefined'){for(const m of TEAM.list.slice()){if(m.d===d){try{m.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(m.h)}catch(e){}TEAM.list=TEAM.list.filter(x=>x!==m);if(typeof OUT!=='undefined'&&OUT.npcs)OUT.npcs=OUT.npcs.filter(x=>x!==m)}}}}catch(e){rkuErr(e)}}
+/* 개편: 맞는 계급은 남기고 · 나머지 전출 · 빈자리 전입(why='kia'면 부르지 않는다 — 전사한 자리는 다음 턴) */
+function rkuReorg(why){try{if(!rkuOn()||!G)return null;const S=rkuS();const want=rkuWant();const L=tmData();const live=L.filter(d=>d&&d.rokSub&&d.st!=='kia'&&d.st!=='away');const pool=want.slice();const keep=[];
+    for(const d of live){const i=d.rk?pool.indexOf(d.rk):-1;if(i>=0){pool.splice(i,1);keep.push(d)}}
+    const out=live.filter(d=>keep.indexOf(d)<0);for(const d of out)rkuRemove(d);
+    /* 전사 기록(전사한 부대원 데이터)은 그대로 두되 빈자리는 새 사람으로 */const inn=[];const mx=typeof TEAM!=='undefined'?TEAM.max:5;
+    for(const rk of pool){const all=L.filter(d=>d&&d.st!=='kia'&&d.st!=='away').length;if(all>=mx)break;const d=rkuMk(rk,want.indexOf(rk));L.push(d);inn.push(d);try{if(typeof sctSpawn==='function'){const a=sctSpawn(d);if(a&&a.h)rkuDress(a.h,d.rk)}}catch(e){rkuErr(e)}}
+    /* 순서: 편성표 순서대로(맨 앞이 지휘 계급) */try{const order=d=>{const w=want.indexOf(d.rk);return d.rokSub?(w<0?99:w):-1};L.sort((a,b)=>order(a)-order(b))}catch(e){}
+    S.r=rkuMyR();RKU.n.reorg++;RKU.n.inn+=inn.length;RKU.n.out+=out.length;try{if(typeof tmUI==='function')tmUI()}catch(e){}try{save()}catch(e){}
+    if((inn.length||out.length)&&why!=='init'&&why!=='cer'){const rn=typeof rkName==='function'?rkName():'';try{outNote(`<b>🪖 부대 개편${why==='promo'?` — ${rn} 진급`:why==='turn'?' — 보충':''}</b><div>${want.join(' · ')}${inn.length?` · 전입 ${inn.map(d=>d.nm).join(', ')}`:''}${out.length?` · 전출 ${out.length}명`:''}</div>`,4600)}catch(e){}}
+    return {want,inn:inn.length,out:out.length}}catch(e){rkuErr(e);return null}}
+/* 319의 보충 규칙을 편성표에 맞춘다(한 턴에 한 명씩이던 것도 편성표의 빈 계급으로) */
+(function(){const b=window.sctSubMax;if(typeof b!=='function')return;window.sctSubMax=function(){if(rkuOn())return rkuWant().length;return b.apply(this,arguments)}})();
+(function(){const b=window.sctSubMk;if(typeof b!=='function')return;window.sctSubMk=function(i){try{if(rkuOn()){const want=rkuWant();const live=tmData().filter(d=>d&&d.rokSub&&d.st!=='kia'&&d.st!=='away').map(d=>d.rk);const pool=want.slice();for(const r of live){const j=pool.indexOf(r);if(j>=0)pool.splice(j,1)}const rk=pool[0]||want[want.length-1];return rkuMk(rk,want.indexOf(rk))}}catch(e){rkuErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{if(rkuOn())rkuReorg('turn')}catch(e){rkuErr(e)}return r}})();
+/* 진급 · 강등 · 불러온 판(예전 부하 셋) — 1초마다 계급을 보고 맞춘다 */
+loopEvery(()=>{try{if(!rkuOn()||!G||RKU.cer)return;const S=rkuS();if(!S.riv)rkuRivals();const r=rkuMyR();if(S.r!==r){const first=S.r<0;rkuReorg(first?'init':r>S.r?'promo':'demote')}
+    /* 못 본 임관식: 조용한 3초 */if(!S.cer&&typeof rkuCerStart==='function'){if(rkuQuiet()){RKU.qT=(RKU.qT|0)+1;if(RKU.qT>=3){RKU.qT=0;RKU.n.late=(RKU.n.late|0)+1;if(RKU.n.late>3)S.cer=1;else rkuCerStart()}}else RKU.qT=0}}catch(e){rkuErr(e)}},1000);
+/* ---------- 계급장 그림 ---------- */
+function rkuStar(x,cx,cy,R){x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.42:R;x[k?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();x.fill()}
+function rkuInsTex(rk){const k='i_'+rk;if(RKU.tex[k])return RKU.tex[k];const oi=RKU_OFF.indexOf(rk);if(oi>=0&&typeof agwRankTex==='function'){try{return RKU.tex[k]=agwRankTex(oi)}catch(e){}}
+  const c=document.createElement('canvas');c.width=128;c.height=88;const x=c.getContext('2d');x.fillStyle='#2e3328';x.fillRect(0,0,128,88);x.strokeStyle='#4f5644';x.lineWidth=5;x.strokeRect(2.5,2.5,123,83);
+  const L=x.createLinearGradient(0,10,0,80);L.addColorStop(0,'#f1ecd2');L.addColorStop(1,'#bdb48e');x.fillStyle=L;x.strokeStyle=L;
+  const bars=(n,y0,h,g)=>{for(let i=0;i<n;i++)x.fillRect(28,y0+i*(h+g),72,h)};
+  if(/^(이병|일병|상병|병장)$/.test(rk)){const n={이병:1,일병:2,상병:3,병장:4}[rk];const h=11,g=6,tot=n*h+(n-1)*g;bars(n,44-tot/2,h,g)}
+  /* 부사관: 꺾쇠(∧) 하사 1 · 중사 2 · 상사 3 · 원사 3 + 별 — 아래 무궁화 잎(호) · 금색 (군인복제령 별도 4의 도형 수) */
+  else if(/^(하사|중사|상사|원사)$/.test(rk)){const n={하사:1,중사:2,상사:3,원사:3}[rk];const st=rk==='원사';const Gd=x.createLinearGradient(0,6,0,84);Gd.addColorStop(0,'#f6dd8a');Gd.addColorStop(1,'#b48b2c');x.fillStyle=Gd;x.strokeStyle=Gd;
+    const ch=15,gap=11,tot=(st?17:0)+ch+(n-1)*gap+14;let y=(88-tot)/2+(st?17:0);if(st)rkuStar(x,64,y-9,8);x.lineWidth=7;x.lineJoin='miter';x.lineCap='butt';
+    for(let i=0;i<n;i++){x.beginPath();x.moveTo(31,y+ch+i*gap);x.lineTo(64,y+i*gap);x.lineTo(97,y+ch+i*gap);x.stroke()}
+    const ay=y+ch+(n-1)*gap+4;x.lineWidth=4;x.beginPath();x.arc(64,ay-22,30,Math.PI*.22,Math.PI*.78);x.stroke();for(let i=0;i<6;i++){const a=Math.PI*(.26+i*.096);const lx=64+Math.cos(a)*30,ly=ay-22+Math.sin(a)*30;x.beginPath();x.ellipse(lx,ly-2.5,4.2,2.2,a+Math.PI/2,0,7);x.fill()}}
+  /* 준위: 금색 마름모 하나(소위와 같은 도형) + 무궁화 무늬 */
+  else if(rk==='준위'){const Gd=x.createLinearGradient(0,14,0,74);Gd.addColorStop(0,'#f6dc84');Gd.addColorStop(1,'#b8902e');x.fillStyle=Gd;x.beginPath();x.moveTo(64,13);x.lineTo(93,44);x.lineTo(64,75);x.lineTo(35,44);x.closePath();x.fill();x.strokeStyle='#7a5c18';x.lineWidth=2;x.stroke();
+    x.fillStyle='#e2c264';for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;x.beginPath();x.arc(64+Math.cos(a)*7,44+Math.sin(a)*7,5,0,7);x.fill()}x.fillStyle='#8a6a20';x.beginPath();x.arc(64,44,3.5,0,7);x.fill()}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return RKU.tex[k]=t}
+function rkuMats(rk){const k='m_'+rk;if(RKU.tex[k])return RKU.tex[k];const t=rkuInsTex(rk);return RKU.tex[k]=new T.MeshStandardMaterial({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.26,roughness:.78,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
+/* ---------- 부대원에게 계급장: 가슴 · 견장(양쪽) · 철모 앞 ----------
+   조끼 · 철모 겉면을 광선으로 한 번 찾아(몸 틀마다 한 번 — 뼈 기준 자리로 기억) 그 위에 붙인다. 총 · 말풍선은 재지 않는다. */
+function rkuHitList(h){const L=[];try{h.root.traverse(o=>{if(o.isSkinnedMesh&&o.visible!==false)L.push(o)});if(h.rkwHelm)h.rkwHelm.traverse(o=>{if(o.isMesh)L.push(o)})}catch(e){}return L}
+function rkuHit(L,o,d,far){try{const R=RKU.ray||(RKU.ray=new T.Raycaster());R.set(o,d);R.near=0;R.far=far;const hs=R.intersectObjects(L,false);return hs[0]||null}catch(e){return null}}
+function rkuHitN(x){try{if(!x||!x.face)return null;return x.face.normal.clone().transformDirection(x.object.matrixWorld).normalize()}catch(e){return null}}
+/* 뼈 기준 자리(위치 · 방향) 기억 */function rkuLocal(bone,g){return {b:bone.name||'',p:g.position.clone(),q:g.quaternion.clone()}}
+function rkuFitKey(h){let gu='';try{gu=h.mesh&&h.mesh.geometry?h.mesh.geometry.uuid:''}catch(e){}return (h.key||'?')+'|'+(h.rkwHelm?'H':'')+'|'+gu}
+function rkuFit(h){const k=rkuFitKey(h);if(RKU.fit[k])return RKU.fit[k];const F={};h.root.updateMatrixWorld(true);const L=rkuHitList(h);const up=new T.Vector3(0,1,0);RKU.n.fit++;
+  /* 가슴: 몸 축(옆 x · 위 y · 앞 z) — 앞에서 뒤로 광선 */if(h.b.chest&&typeof agwFrame==='function'){const C=agwFrame(h,h.b.chest);const fr=C(0,.075,0);fr.updateMatrixWorld(true);const p0=new T.Vector3().setFromMatrixPosition(fr.matrixWorld);const q=new T.Quaternion();fr.getWorldQuaternion(q);fr.removeFromParent();
+    const fw=new T.Vector3(0,0,1).applyQuaternion(q),sx=new T.Vector3(1,0,0).applyQuaternion(q),uy=new T.Vector3(0,1,0).applyQuaternion(q);const x=rkuHit(L,p0.clone().addScaledVector(fw,.55),fw.clone().negate(),.66);const z=x?Math.min(.34,Math.max(.1,.55-x.distance)):.19;
+    const g=new T.Group();rkwAttach(h.b.chest,g,p0.clone().addScaledVector(fw,z+.007),sx,uy);F.chest=rkuLocal(h.b.chest,g);F.chestHit=!!x;g.removeFromParent()}
+  /* 견장: 쇄골 → 위팔 60% 지점, 위에서 아래로 광선 */if(typeof rkwBone==='function'){for(const sd of ['L','R']){const cl=rkwBone(h,`Bip01_${sd}_Clavicle`),ua=rkwBone(h,`Bip01_${sd}_UpperArm`);if(!cl||!ua)continue;const pc=new T.Vector3(),pu=new T.Vector3();cl.getWorldPosition(pc);ua.getWorldPosition(pu);const xw=pu.clone().sub(pc);xw.y=0;if(xw.lengthSq()<1e-6)continue;xw.normalize();
+      const m=pc.clone().lerp(pu,.6);const x=rkuHit(L,m.clone().add(new T.Vector3(0,.5,0)),new T.Vector3(0,-1,0),.62);const y=x?Math.max(.03,Math.min(.16,x.point.y-m.y)):.068;const g=new T.Group();rkwAttach(cl,g,m.clone().add(new T.Vector3(0,y+.006,0)),xw,up);F[sd]=rkuLocal(cl,g);F[sd+'Hit']=!!x;g.removeFromParent()}}
+  /* 철모 앞: 고글 띠 위 껍데기 — 위에서부터 내려오며 '위·앞을 보는 겉면'(껍데기)을 찾고, 앞만 보는 띠(고글)가 나오기 직전 가장 낮은 곳 */if(typeof rkwHeadFrame==='function'){const H=rkwHeadFrame(h);if(H){const fw=H.fw.clone();fw.y=0;if(fw.lengthSq()<1e-6)fw.set(0,0,1);fw.normalize();let shell=null,front=null,seen=false;
+      for(let u=.27;u>=.095;u-=.0125){const o=H.p.clone().add(up.clone().multiplyScalar(u)).addScaledVector(fw,.5);const x=rkuHit(L,o,fw.clone().negate(),.6);if(!x){if(seen)break;continue}seen=true;const n=rkuHitN(x);if(!n)continue;const nf=n.dot(fw);
+        if(n.y>.55&&nf>.28)shell={x,n,u};else if(nf>.5&&n.y<.45){if(shell)break;if(!front)front={x,n,u}}}
+      const best=shell||front;const fem=!!h.rkwHelm;let w,tilt=-.32;if(best){const n=best.n;w=best.x.point.clone().addScaledVector(n,.011);tilt=-Math.max(0,Math.min(1.15,Math.asin(Math.max(-1,Math.min(1,n.y)))))}else w=H.p.clone().add(up.clone().multiplyScalar(fem?.118:.112)).addScaledVector(fw,fem?.158:.142);
+      const xw=new T.Vector3().crossVectors(up,fw).normalize();const g=new T.Group();rkwAttach(H.hd,g,w,xw,up);F.helm=rkuLocal(H.hd,g);F.tilt=tilt;F.helmHit=best?(shell?'shell':'front'):'';g.removeFromParent()}}
+  return RKU.fit[k]=F}
+function rkuPut(bone,L){const g=new T.Group();g.position.copy(L.p);g.quaternion.copy(L.q);bone.add(g);return g}
+function rkuDress(h,rk){try{if(!h||!rk||h.rkuRk===rk||!h.b)return false;if(h.rkuG){for(const g of h.rkuG)try{g.removeFromParent()}catch(e){}}h.rkuG=[];const M=rkuMats(rk);const F=rkuFit(h);
+    /* 가슴 */if(F.chest&&h.b.chest){const g=rkuPut(h.b.chest,F.chest);MM(GG.pl(.086,.059),M,0,0,0,{p:g,cast:false});h.rkuG.push(g)}
+    /* 견장(양쪽): 판 + 계급장 */for(const sd of ['L','R']){const cl=typeof rkwBone==='function'?rkwBone(h,`Bip01_${sd}_Clavicle`):null;if(!cl||!F[sd])continue;const g=rkuPut(cl,F[sd]);MM(new T.BoxGeometry(.104,.01,.054),rkuBoardMat(),0,0,0,{p:g,cast:false});const pl=MM(GG.pl(.08,.05),M,0,.0062,0,{p:g,cast:false});pl.rotation.x=-Math.PI/2;if(sd==='L')pl.rotation.z=Math.PI;h.rkuG.push(g)}
+    /* 철모 앞 */if(F.helm&&h.b.head){const g=rkuPut(h.b.head,F.helm);const pl=MM(GG.pl(.056,.039),M,0,0,0,{p:g,cast:false});pl.rotation.x=F.tilt;h.rkuG.push(g)}
+    h.rkuRk=rk;RKU.n.dress++;return true}catch(e){rkuErr(e);return false}}
+function rkuBoardMat(){return RKU.tex.board||(RKU.tex.board=new T.MeshStandardMaterial({color:'#3a4430',roughness:.9}))}
+/* 부대원이 장면에 설 때마다 */
+function rkuDressTeam(){try{if(!rkuOn()||typeof TEAM==='undefined')return;for(const m of TEAM.list)if(m&&m.d&&m.d.rokSub&&m.d.rk&&m.h&&m.h.rkuRk!==m.d.rk)rkuDress(m.h,m.d.rk)}catch(e){rkuErr(e)}}
+(function(){const b=window.tmSpawn;if(typeof b!=='function')return;window.tmSpawn=function(){const r=b.apply(this,arguments);try{rkuDressTeam()}catch(e){rkuErr(e)}return r}})();
+(function(){const b=window.sctSpawn;if(typeof b!=='function')return;window.sctSpawn=function(d){const a=b.apply(this,arguments);try{if(a&&a.h&&d&&d.rk&&rkuOn())rkuDress(a.h,d.rk)}catch(e){rkuErr(e)}return a}})();
+loopEvery(()=>{rkuDressTeam()},1500);
+/* ---------- 라이벌 구도(국군 길) ---------- */
+function rkuRivals(){try{if(!rkuOn())return;const S=rkuS();if(S.riv)return;S.riv=1;const x4=typeof rkXpAt==='function'?rkXpAt(4):65,x6=typeof rkXpAt==='function'?rkXpAt(6):120;
+    const P=typeof q15S==='function'?q15S():null;if(P&&P.st){P.st.xp=Math.max(P.st.xp|0,x4);if(typeof q15Lv==='function')q15Lv(P.st);P.st.r=Math.max(P.st.r|0,1)}
+    const V=typeof q16S==='function'?q16S():null;if(V&&V.st){V.st.xp=Math.max(V.st.xp|0,x6);if(typeof q16Lv==='function')q16Lv(V.st)}}catch(e){rkuErr(e)}}
+/* 라이벌 첫마디 · 판 제목 */
+(function(){if(typeof Q16_L==='undefined')return;const f0=Q16_L.first&&Q16_L.first.s?Q16_L.first.s.slice():null;const ROKF=['차무겸 중위다. 육사 수석 졸업. 특채 출신 {rk} 주제에… 전쟁이 끝나면 그 계급장, 누가 지켜 주나 보자.'];
+  try{Object.defineProperty(Q16_L,'first',{configurable:true,enumerable:true,get(){return (typeof rokP==='function'&&rokP())?{s:ROKF}:{s:f0}},set(v){}})}catch(e){rkuErr(e)}})();
+(function(){const b=window.q16Render;if(typeof b!=='function')return;window.q16Render=function(){const r=b.apply(this,arguments);try{if(typeof rokP==='function'&&rokP()){const sm=document.querySelector('#q16Panel .mis-head small');if(sm)sm.textContent='육사 수석 졸업 엘리트 · 적대 라이벌 · 국군 정보과 · 가상'}}catch(e){rkuErr(e)}return r}})();
+(function(){const b=window.q15Render;if(typeof b!=='function')return;window.q15Render=function(){const r=b.apply(this,arguments);try{if(typeof rokP==='function'&&rokP()){const sm=document.querySelector('#q15Panel .mis-head small');if(sm)sm.textContent='같은 날 임관한 학군 출신 동기 · 정보과 옆자리 · 가상'}}catch(e){rkuErr(e)}return r}})();
+/* ---------- 임관식 ---------- */
+const RKU_CER=[
+  {who:'사회 — 부관(중위)',sp:'aide',t:'지금부터 전시 특별 임관식을 거행하겠습니다. 일동 — 차렷!',shot:'wide'},
+  {who:'사령관(소장)',sp:'cmdr',t:'귀관을 국군 탕정 방위사령부 정보장교 — 육군 {rk}에 임한다.',shot:'cmdr'},
+  {who:'계급장 수여',sp:'cmdr',t:'사령관이 가슴에 {rk} 계급장을 달아 준다. 견장과 철모에도 같은 계급장.',shot:'me',ins:1},
+  {who:'나 — 선서',sp:'me',t:'나는 국민의 생명과 재산을 지키고, 명령에 따라 맡은 임무를 다할 것을 엄숙히 선서합니다.',shot:'me',oath:1},
+  {who:'사령관(소장)',sp:'cmdr',t:'정확한 정보가 병사를 살린다. 오늘부터 자네 눈이 우리 사령부의 눈이네.',shot:'cmdr'},
+  {who:'🤝 동기 — 서도윤 {peer}(학군 출신)',sp:'peer',t:'같은 날 임관한 동기다. 정보과 옆자리 — 서로 밀어 주고, 서로 이기자.',shot:'peer'},
+  {who:'🦊 육사 출신 — 차무겸 {rival}',sp:'rival',t:'육사 수석 졸업, 차무겸이다. 특채 출신 정보장교라… 첫 보고서부터 지켜보지. 공은 먼저 집는 사람 거다.',shot:'rival'},
+  {who:'부대원 신고',sp:'subs',t:'',shot:'subs',subs:1},
+  {who:'사회 — 부관(중위)',sp:'aide',t:'임관을 축하합니다. 일동 — 경례! (충성!)',shot:'wide',sal:1}];
+/* 계급 이름 채우기: 나 · 동기 · 라이벌 — 이미 국군 길을 걷던 저장(대위 이상)도 맞는 계급으로 */
+function rkuFill(t,C){const nm=(S)=>{try{return RK_R[Math.max(0,Math.min(RK_R.length-1,S.st.r|0))].n}catch(e){return '중위'}};let pr='중위',rv='중위';try{if(typeof q15S==='function')pr=nm(q15S())}catch(e){}try{if(typeof q16S==='function')rv=nm(q16S())}catch(e){}return String(t||'').replace(/\{rk\}/g,(C&&C.rk)||'중위').replace(/\{peer\}/g,pr).replace(/\{rival\}/g,rv)}
+/* 아직 임관식을 못 본 국군 길(밖이 아닌 곳에서 골랐거나 v21.63 이전 저장): 밖에서 조용한 순간 3초가 이어지면 연다 */
+function rkuQuiet(){try{if(!OUT.on||UI.screen!=='outside'||!OUT.scene||OUT.enc||OUT.busy||OUT.drv||OUT.ride)return false;if(typeof APT!=='undefined'&&APT.on)return false;if(typeof SNP!=='undefined'&&SNP.on)return false;if(typeof HEL!=='undefined'&&HEL.on)return false;if(typeof TRN!=='undefined'&&TRN.ride)return false;if(typeof IS!=='undefined'&&IS.on)return false;if(typeof OWC!=='undefined'&&OWC.on)return false;if(typeof DFR!=='undefined'&&DFR.B&&DFR.B.on)return false;if(typeof ZN!=='undefined'&&ZN.busy)return false;if(typeof DUO!=='undefined'&&DUO.sc)return false;if(typeof SEC!=='undefined'&&SEC.cer)return false;
+    if(document.querySelector('#orgOv,.tdo-card,.modal.on,#rkuCap'))return false;const P=FP3.pos;for(const a of OUT.npcs||[]){if(!a||a.dead||!a.h||a.h.dead)continue;if(a.side==='en'||a.zb||a.kind==='en'){const q=a.h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)<45)return false}}return true}catch(e){return false}}
+function rkuFree(x,z){try{return typeof owcFree==='function'?owcFree(x,z,.6):true}catch(e){return true}}
+function rkuHuman(kind,seed){let h=null;try{if(kind==='cmdr'&&typeof rkwOfficer==='function')h=rkwOfficer('사령관(소장)',seed,'idle');else if(kind==='aide'&&typeof rkwOfficer==='function')h=rkwOfficer('부관(중위)',seed,'idle');else if(kind==='rival'&&typeof rkwOfficer==='function')h=rkwOfficer('부관(중위)',seed,'idle')}catch(e){h=null}
+  if(!h){try{h=civHuman(seed,'idle','rok')}catch(e){h=null}}return h}
+function rkuCerStart(){try{if(RKU.cer||!rkuOn()||typeof OUT==='undefined'||!OUT.on||!OUT.scene||UI.screen!=='outside')return false;const S=rkuS();
+    rkuRivals();rkuReorg('cer');const P=FP3.pos.clone();
+    /* 서는 쪽: 앞이 막혔으면 45°씩 돌려 빈 땅 */let yaw=FP3.yaw,ok=false;for(const dg of [0,45,-45,90,-90,135,-135,180]){if(ok)break;const y=FP3.yaw+dg*Math.PI/180;const fx=-Math.sin(y),fz=-Math.cos(y);if(rkuFree(P.x+fx*6,P.z+fz*6)&&rkuFree(P.x+fx*10,P.z+fz*10)){yaw=y;ok=true}}
+    const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;const at=(f,r)=>({x:P.x+fx*f+rx*r,z:P.z+fz*f+rz*r});const face=(h,q,tx,tz)=>{h.root.position.set(q.x,0,q.z);h.root.rotation.y=Math.atan2(tx-q.x,tz-q.z)};
+    const C={rk:(()=>{try{return rkName()}catch(e){return '중위'}})(),ppl:[],i:-1,P,yaw,fx,fz,rx,rz,meVis:OUT.me?OUT.me.root.visible:null,tm:[],gun:!!(typeof GUN!=='undefined'&&GUN.on),lock0:FP3.lock,t:0,shot:'wide'};
+    const add=(h,q,tx,tz)=>{if(!h)return null;face(h,q,tx,tz);OUT.scene.add(h.root);try{h.update(0,true)}catch(e){}C.ppl.push(h);return h};
+    /* 사령관 · 사회 */const cq=at(5.2,0);C.cmdr=add(rkuHuman('cmdr',905),cq,P.x,P.z);C.aide=add(rkuHuman('aide',911),at(4.6,-2.6),P.x,P.z);
+    /* 병력 두 줄 */C.troop=[];for(let row=0;row<2;row++)for(let i=0;i<4;i++){const q=at(8.2+row*1.5,(i-1.5)*1.3);const h=add((()=>{try{return civHuman(940+row*4+i,'idle','rok')}catch(e){return null}})(),q,P.x,P.z);if(h)C.troop.push(h)}
+    /* 새 부대원(장면용 — 진짜 팀원은 잠시 숨김) */C.subs=[];const subs=tmData().filter(d=>d&&d.rokSub&&d.st!=='kia');subs.forEach((d,i)=>{const q=at(2.4,1.9+i*1.05);const h=add((()=>{try{return civHuman(d.li,'idle','rok')}catch(e){return null}})(),q,cq.x,cq.z);if(h){rkuDress(h,d.rk);C.subs.push({h,d})}});
+    /* 동기(전투복 + 중위 계급장) · 라이벌(정복) */C.peer=add((()=>{try{return civHuman(963,'idle','rok')}catch(e){return null}})(),at(.2,-1.5),cq.x,cq.z);if(C.peer)rkuDress(C.peer,'중위');C.rival=add(rkuHuman('rival',977),at(1.8,-3.6),P.x,P.z);
+    try{for(const m of (typeof TEAM!=='undefined'?TEAM.list:[]))if(m.h){C.tm.push([m.h,m.h.root.visible]);m.h.root.visible=false}}catch(e){}/* 가족은 군 의식에 나오지 않는다 — 잠시 숨김(이름표도 같이 숨는다) */try{if(typeof famLive==='function')for(const a of famLive())if(a&&a.h){C.tm.push([a.h,a.h.root.visible]);a.h.root.visible=false}}catch(e){}
+    try{if(C.gun&&typeof gunHolster==='function')gunHolster(true)}catch(e){}try{if(OUT.me){OUT.me.root.visible=true;OUT.me.root.rotation.y=Math.atan2(cq.x-P.x,cq.z-P.z)}}catch(e){}
+    try{const n=document.getElementById('oNote');if(n)n.hidden=true}catch(e){}FP3.lock=true;FP3.mv.x=FP3.mv.y=0;FP3.yaw=yaw;RKU.cer=C;S.cer=1;RKU.n.cer++;rkuCerNext();return true}catch(e){rkuErr(e);rkuCerEnd(true);return false}}
+function rkuCap(html){let cap=document.getElementById('rkuCap');if(!cap){cap=document.createElement('div');cap.id='rkuCap';cap.className='sec-cap rku-cap';(SV3.el||document.body).appendChild(cap)}cap.innerHTML=html}
+function rkuCerNext(){const C=RKU.cer;if(!C)return;C.i++;const L=RKU_CER[C.i];if(!L){rkuCerEnd(false);return}C.shot=L.shot;C.t=0;
+  const sp=L.sp==='cmdr'?C.cmdr:L.sp==='aide'?C.aide:L.sp==='peer'?C.peer:L.sp==='rival'?C.rival:null;for(const h of C.ppl)try{if(h.pose==='talk')h.setPose('idle')}catch(e){}try{if(sp&&sp.setPose)sp.setPose('talk')}catch(e){}
+  let t=rkuFill(L.t,C);if(L.subs){const n=C.subs.length;const top=C.subs[0];t=top?`${top.d.nm}${n>1?` 외 ${n-1}명`:''}, 오늘부로 ${C.rk}님 지휘를 받습니다. 충성!`:'충성!';for(const s of C.subs)try{s.h.salT=s.h.salD=2.6}catch(e){}}
+  if(L.sal){for(const h of [...C.troop,C.aide,C.peer,...C.subs.map(s=>s.h)])try{if(h){h.salT=h.salD=2.8}}catch(e){}try{if(SND&&SND.ok)SND.ok()}catch(e){}}
+  if(L.ins){try{SND.tone&&SND.tone(880,.12,'triangle',.04)}catch(e){}}
+  if(sp&&t)try{bubSay(sp,t.length>40?t.slice(0,38)+'…':t,3.2,'ok')}catch(e){}
+  const ins=L.ins?`<div class="rku-ins"><img alt="" src="${rkuInsUrl(C.rk)}"><span>${C.rk} 계급장</span></div>`:'';
+  const btn=L.oath?'<button class="btn pri" data-rku="next">✋ 선서합니다</button>':`<button class="btn pri" data-rku="next">${C.i+1<RKU_CER.length?'다음 ▶':'마치기'}</button>`;
+  rkuCap(`<div class="sec-cap-who">🎖 임관식 · ${rkuFill(L.who,C)} <small>${C.i+1}/${RKU_CER.length}</small></div>${ins}<div class="sec-cap-t">${L.oath?'':'"'}${t}${L.oath?'':'"'}</div><div class="sec-cap-b"><button class="btn" data-rku="skip">건너뛰기</button>${btn}</div>`)}
+function rkuInsUrl(rk){try{const t=rkuInsTex(rk);const img=t&&t.image;return img&&img.toDataURL?img.toDataURL():''}catch(e){return ''}}
+function rkuCerEnd(skip){const C=RKU.cer;RKU.cer=null;if(skip)RKU.n.skip++;RKU.n.cerEnd++;const cap=document.getElementById('rkuCap');if(cap)cap.remove();if(!C)return;
+  for(const h of C.ppl){try{h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(h)}catch(e){}}for(const [h,v] of C.tm)try{h.root.visible=v!==false}catch(e){}
+  try{if(OUT.me&&C.meVis!=null)OUT.me.root.visible=C.meVis!==false}catch(e){}FP3.lock=false;try{if(C.gun&&typeof acArm==='function')acArm()}catch(e){}try{rkuDressTeam()}catch(e){}
+  try{rkuFlush()}catch(e){}
+  const subs=tmData().filter(d=>d&&d.rokSub&&d.st!=='kia').map(d=>d.nm);try{outNote(`<b>🪖 임관 — 국군 탕정 방위사령부 정보장교(${C.rk})</b><div>부대원 ${subs.length}명: ${subs.join(' · ')} · 🤝 동기 서도윤 · 🦊 육사 출신 라이벌 차무겸 — 🪖 상황판 · 계급표에서 본다</div>`,6400)}catch(e){}try{save()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rku]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(b.dataset.rku==='next')rkuCerNext();else if(b.dataset.rku==='skip')rkuCerEnd(true)}catch(x){rkuErr(x)}},true);
+/* 임관식 카메라: 바깥 걸음이 카메라를 놓은 뒤 덮어쓴다 */
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{const C=RKU.cer;if(C&&SV3.cam){C.t+=dt||0;const P=C.P,cam=SV3.cam;const at=(f,r2,y)=>new T.Vector3(P.x+C.fx*f+C.rx*r2,y,P.z+C.fz*f+C.rz*r2);let pos,look;
+    const hp=h=>{if(!h)return at(5,0,1.6);const v=new T.Vector3();h.root.getWorldPosition(v);v.y+=1.55;return v};
+    if(C.shot==='cmdr'){pos=at(-1.4,.9,1.85);look=hp(C.cmdr)}else if(C.shot==='me'){pos=at(3.4,1.3,1.75);look=new T.Vector3(P.x,1.4,P.z)}else if(C.shot==='peer'){pos=at(2.4,-.6,1.7);look=hp(C.peer)}else if(C.shot==='rival'){pos=at(-.6,-1.2,1.75);look=hp(C.rival)}else if(C.shot==='subs'){pos=at(4.2,.4,1.8);look=at(2.4,2.4,1.4)}else{const s=Math.sin(C.t*.12)*.8;pos=at(-4.2,6.2+s,3.6);look=at(5,0,1.2)}
+    cam.position.lerp(pos,C.t<.05?1:Math.min(1,(dt||0)*3.2));cam.lookAt(look);cam.updateMatrixWorld(true)}}catch(e){rkuErr(e)}return r}})();
+/* 319: '정보장교로 임관한다' 다음 글 카드 대신 임관식 */
+(function(){const b=window.sctCard;if(typeof b!=='function')return;window.sctCard=function(k){try{if(k==='done'&&rkuOn()&&!RKU.cer){const S=rkuS();if(S&&!S.cer){const o=document.getElementById('orgOv');if(o)o.remove();if(typeof SCT!=='undefined')SCT.card=null;setTimeout(()=>{try{if(!rkuCerStart())b.call(window,'done')}catch(e){rkuErr(e)}},350);return}}}catch(e){rkuErr(e)}return b.apply(this,arguments)}})();
+/* 계급표: 부대원 구성(편성표) · 이름 */
+(function(){const b=window.rkRokLore;if(typeof b!=='function')return;window.rkRokLore=function(S){let h=b.apply(this,arguments);try{if(rkuOn()){const want=rkuWant();h=h.replace('부하 병사 셋과 함께 작전에 나간다',`부대원 ${want.length}명(${want.join(' · ')})과 함께 작전에 나간다`)}}catch(e){rkuErr(e)}return h}})();
+/* 임관식 동안 아래쪽 알림(무전 · 안내)은 잠시 보류 — 자막과 겹치지 않게, 끝나면 최근 둘만 차례로 */
+(function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h,ms){try{if(RKU.cer){(RKU.q||(RKU.q=[])).push([h,ms]);if(RKU.q.length>2)RKU.q.shift();RKU.n.held=(RKU.n.held|0)+1;return}}catch(e){}return b.apply(this,arguments)}})();
+function rkuFlush(){const q=RKU.q||[];RKU.q=[];q.forEach((x,i)=>setTimeout(()=>{try{if(!RKU.cer)outNote(x[0],x[1])}catch(e){}},6800+i*4200))}
+/* 화면: 임관식 계급장 한 장 */
+(function(){try{const st=document.createElement('style');st.textContent=`.rku-cap{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:6px 10px;width:min(94%,720px)}.rku-cap>*{grid-column:1}.rku-cap .sec-cap-t{font-size:14px;line-height:1.4;margin:2px 0 0}.rku-cap .sec-cap-b{grid-column:2;grid-row:1 / span 3;flex-direction:column;gap:5px}.rku-cap .sec-cap-b .btn{min-height:32px;padding:3px 12px;font-size:13px}.rku-cap .sec-cap-b .btn.pri{order:-1}.rku-cap .rku-ins{display:flex;align-items:center;gap:8px;margin:4px 0 0}.rku-cap .rku-ins img{width:58px;height:40px;border-radius:5px;border:1px solid #6b7458;image-rendering:auto}.rku-cap .rku-ins span{font-size:12px;color:#d6dcc0}`;document.head.appendChild(st)}catch(e){}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4==='undefined'||S4.view!=='main'||S4.conf||typeof s4Seg!=='function'||h.indexOf('data-k="rku"')>=0)return h;if(!(typeof rokP==='function'&&rokP()))return h;
+  const add=s4Seg('rku','🪖 계급별 부대 편성 · 임관식(v21.64)','국군 정보장교 길 — 내 계급에 맞춰 부대원 계급 구성 · 가슴 · 견장 · 철모 계급장 · 고르면 바로 임관식',[[1,'켬'],[0,'끔']],store.get('sg.rku',true)!==false?1:0);const e=h.indexOf('<div class="s4-sec">교육용 모드</div>');return e>=0?h.slice(0,e)+add+h.slice(e):h+add}catch(e){rkuErr(e);return h}}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='rku')return;try{store.set('sg.rku',b.dataset.v==='1');toast(b.dataset.v==='1'?'🪖 계급별 부대 편성 켬':'🪖 계급별 부대 편성 끔(예전 부하 셋)',1800)}catch(x){rkuErr(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🪖 계급별 부대 편성 · 임관식(v21.64)','국군 정보장교로 임관하면 그 자리에서 임관식이 열린다(사령관 · 병력 · 동기 · 육사 출신 라이벌 · 선서 · 부대원 신고 · 경례 — 건너뛰기 가능). 부대원은 내 계급에 맞춰 편성된다 — 중위: 하사 · 일병 / 대위: 중사 · 상병 · 일병 / 소령: 중위 · 상사 · 하사 · 상병 / 중령: 대위 · 원사 · 상사 · 중사 · 병장 / 대령: 소령 · 대위 · 준위 · 상사 · 중사 / 준장: 중령 · 대위 · 준위 · 원사 · 상사 / 소장: 대령 · 소령 · 준위 · 원사 둘 / 중장: 준장 · 대령 · 준위 둘 / 대장: 준장 · 대령 · 준위 셋. 진급하면 그 자리에서 개편되고, 전사한 자리는 다음 턴에 같은 계급으로 보충된다. 계급이 높은 부대원일수록 잘 맞히고 탄약이 많다. 부대원의 가슴 · 견장 · 철모에 계급장이 붙는다. 🤝 동기 서도윤은 같은 날 임관한 학군 출신, 🦊 차무겸은 육사 수석 졸업 엘리트 — 공을 가로채고 먼저 진급하려 한다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
