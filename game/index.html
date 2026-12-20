@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.57';
+const APP_VER='21.58';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -61636,6 +61636,44 @@ function c51bLab(el){const t=(el.textContent||'').trim();if(/[가-힣]|[A-Za-z]{
     p.querySelectorAll('[data-gdp]').forEach(bt=>{if(bt.dataset.c51b)return;const el=F[+bt.dataset.gdp];if(!el)return;const l=c51bLab(el);bt.dataset.c51b='1';if(l){const s=document.createElement('small');s.className='c51b-lab';s.textContent=l;bt.appendChild(s)}})}catch(e){c51bErr(e)}return r}})();
 (function(){try{const st=document.createElement('style');st.textContent=`#gdPanel .gdp-b .c51b-lab{display:block;font-size:12px;font-weight:600;opacity:.82;margin-top:2px;line-height:1.1}`;document.head.appendChild(st)}catch(e){}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏪 상가 간판(v21.57)','집 구역 지중해마을 골목 상권과 북쪽 구역 불당동 상권의 간판은 공개 자료(지도 · 여행 · 지역 소개 글)에 나온 실제 동네 가게 이름이다 — 자료 시점 기준이라 지금은 문을 닫았거나 바뀌었을 수 있다. 대형 프랜차이즈 상표는 넣지 않았고 간판 색은 게임에서 정한 것이다. 나머지 거리의 상호는 지어낸 이름(24곳)이고, 건물마다 다른 줄을 써서 같은 간판이 줄지어 반복되지 않는다.'])}catch(e){}
+
+/* ===================== 400 · v21.58 지중해마을 한가운데 채우기 — 지도 데이터에 건물 윤곽이 빠진 마을 골목에 하얀 벽 마을 건물 · 그 빈 땅에 서 있던 국군 기지는 다른 빈 땅으로 =====================
+   까닭: 집 구역 지도 데이터(지도 데이터 © OpenStreetMap 기여자)에는 마을 한가운데 세 골목(z −27 · 8 · 34)만 있고 건물 윤곽이 없다 → 277(국군 기지)이 '빈 땅'으로 보고 그 자리에 기지를 지었다
+   ■ 마을 건물: 세 골목 양쪽(골목 가운데에서 4.2m 물러나) 폭 11~14m · 깊이 9~12m · 틈 2.5m · 3~4층 빌라(1층 가게 간판 · 위층 아치 창 — 25의 빌라 양식) — 길 · 다른 건물과 겹치면 짓지 않는다
+     · 서쪽 절반은 붉은 기와 지붕(프로방스) · 동쪽 절반은 파란 돔 지붕(산토리니) 몇 채 — 지붕 장식은 한 덩어리로 묶어 그린다
+   ■ 국군 기지: 저장된 자리가 새 마을 건물과 겹치면 자리를 지우고 다시 고른다(277의 규칙 그대로 — 근처의 다른 빈 땅) · 겹치지 않으면 그대로
+   ■ 설정 '🏛 지중해마을 한가운데 채우기'(기본 켬 — 끄면 다음 외출부터 예전처럼) · 자동 점검은 __vlcTest */
+const VLC={n:{b:0,dome:0,tile:0,site:0},boxes:[],made:false};
+function vlcOn(){try{if(navigator.webdriver&&!window.__vlcTest)return false;return store.get('sg.vilCore',true)!==false}catch(e){return false}}
+/* 길 띠 · 건물과 겹치는가 */
+function vlcHitRoad(x,z,pad){for(const [t,w,p] of TJ_DATA.roads||[]){const r=(+w||6)/2+pad;for(let k=0;k+3<p.length;k+=2){const ax=p[k],az=p[k+1],bx=p[k+2],bz=p[k+3];const vx=bx-ax,vz=bz-az;const L2=vx*vx+vz*vz||1;let u=((x-ax)*vx+(z-az)*vz)/L2;u=Math.max(0,Math.min(1,u));if(Math.hypot(x-ax-vx*u,z-az-vz*u)<r)return true}}return false}
+function vlcInPoly(x,z,p){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const xi=p[i],zi=p[i+1],xj=p[j],zj=p[j+1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/((zj-zi)||1e-9)+xi))c=!c}return c}
+function vlcLot(x0,x1,z0,z1,B0){const S=[];for(let i=0;i<=4;i++)for(let j=0;j<=3;j++)S.push([x0+(x1-x0)*i/4,z0+(z1-z0)*j/3]);for(const [x,z] of S)if(vlcHitRoad(x,z,.8))return false;
+  for(const b of B0){const p=b[4];let mx=0,mz=0;const n=p.length/2;for(let i=0;i<n;i++){mx+=p[2*i];mz+=p[2*i+1]}mx/=n;mz/=n;if(Math.abs(mx-(x0+x1)/2)>40||Math.abs(mz-(z0+z1)/2)>40)continue;if(mx>x0-1&&mx<x1+1&&mz>z0-1&&mz<z1+1)return false;for(const [x,z] of S)if(vlcInPoly(x,z,p))return false}return true}
+/* 마을 한가운데 세 골목 — [골목 z, x 시작, x 끝] (지도 데이터의 골목 점) */
+const VLC_ST=[[-27,-122,42],[8,-122,29],[36,-122,30]];
+function vlcMake(){const D=TJ_DATA;if(!D||D.R!==1200||!Array.isArray(D.B))return 0;const B0=D.B.slice();const add=[];let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(const [sz,xa,xb] of VLC_ST)for(const side of [-1,1]){let x=xa+2;while(x<xb-8){const w=11+rnd()*3,d=9+rnd()*3;const x0=x,x1=Math.min(xb,x+w);if(x1-x0<8)break;const z0=side<0?sz-4.2-d:sz+4.2,z1=side<0?sz-4.2:sz+4.2+d;
+      if(vlcLot(x0,x1,z0,z1,B0.concat(add))){const fl=rnd()<.55?3:4;const h=fl===3?10.8:14.1;const pts=[x0,z0,x1,z0,x1,z1,x0,z1];add.push([1,h,fl,(add.length*5+2)%6,pts]);VLC.boxes.push({x0,x1,z0,z1,h,w:(x0+x1)/2>-40?'dome':'tile'})}x=x1+2.5}}
+  for(const b of add)D.B.push(b);VLC.n.b=add.length;VLC.made=true;return add.length}
+try{if(vlcOn())vlcMake()}catch(e){try{console.error('[400]',e)}catch(x){}}
+/* 지붕 장식(파란 돔 · 붉은 기와) — 세계를 지은 뒤 한 번, 두 덩어리로 */
+function vlcRoofs(root){if(!VLC.boxes.length||typeof T==='undefined')return;const G={dome:[],tile:[]};let k=0;
+  for(const q of VLC.boxes){k++;const cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2,w=q.x1-q.x0,d=q.z1-q.z0;
+    if(q.w==='dome'){if(k%2)continue;const r=Math.min(w,d)*.22;const g=new T.SphereGeometry(r,14,8,0,Math.PI*2,0,Math.PI/2);g.translate(cx,q.h+.15,cz);G.dome.push(g);const c=new T.CylinderGeometry(r*1.02,r*1.02,.5,14);c.translate(cx,q.h+.25,cz);G.dome.push(c);VLC.n.dome++}
+    else{const g=new T.CylinderGeometry(.01,Math.hypot(w,d)*.5,2.2,4,1);g.rotateY(Math.PI/4);g.scale(w/Math.hypot(w,d)*1.41,1,d/Math.hypot(w,d)*1.41);g.translate(cx,q.h+1.1,cz);G.tile.push(g);VLC.n.tile++}}
+  const merge=(L,col)=>{if(!L.length)return;let g=null;try{g=typeof T.mergeGeometries==='function'?T.mergeGeometries(L.map(x=>x.toNonIndexed()),false):null}catch(e){g=null}if(!g){for(const x of L){const m=new T.Mesh(x,new T.MeshStandardMaterial({color:col,roughness:.7}));m.userData.keep=1;root.add(m)}return}const m=new T.Mesh(g,new T.MeshStandardMaterial({color:col,roughness:.7}));m.castShadow=true;m.receiveShadow=true;m.userData.keep=1;m.name='vlcRoof';root.add(m)};
+  merge(G.dome,'#2f6fb5');merge(G.tile,'#b5533a')}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&VLC.made&&TJ_DATA.R===1200)vlcRoofs(r)}catch(e){try{console.error('[400]',e)}catch(x){}}return r}})();
+/* 국군 기지 자리: 새 마을 건물과 겹치면 다시 고른다 */
+(function(){const b=window.rkbSite;if(typeof b!=='function')return;window.rkbSite=function(){try{if(VLC.made){const c=store.get('sg.rkbSite3',null);if(c&&c.v===1&&isFinite(c.x)){const hx=(Math.abs(Math.sin(c.yaw||0))>.5?RKB_D:RKB_W)/2+6,hz=(Math.abs(Math.sin(c.yaw||0))>.5?RKB_W:RKB_D)/2+6;if(VLC.boxes.some(q=>q.x1>c.x-hx&&q.x0<c.x+hx&&q.z1>c.z-hz&&q.z0<c.z+hz)){store.set('sg.rkbSite3',null);VLC.n.site++}}}}catch(e){}return b.apply(this,arguments)}})();
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4==='undefined'||S4.view!=='main'||S4.conf||typeof s4Seg!=='function'||h.indexOf('data-k="vilCore"')>=0)return h;
+  const add=s4Seg('vilCore','🏛 지중해마을 한가운데','지도 데이터에 빠진 마을 한가운데 골목 건물을 채운다(국군 기지는 다른 빈 땅) — 바꾸면 다음 실행부터',[[1,'채움'],[0,'예전대로']],(function(){try{return store.get('sg.vilCore',true)!==false?1:0}catch(e){return 1}})());
+  if(h.indexOf('c30-grp')>=0){const tp=document.createElement('div');tp.innerHTML=h;const g=[...tp.querySelectorAll('details.c30-grp')].find(d=>/밖 · 지도/.test(d.dataset.g||''));const box=g&&g.querySelector('.c30-grpbox');if(box){box.insertAdjacentHTML('beforeend',add);const c=g.querySelector('.c30-n');if(c)c.textContent=` ${g.querySelectorAll('.seg').length}개`;return tp.innerHTML}}
+  return h+add}catch(e){return h}}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='vilCore')return;try{const was=store.get('sg.vilCore',true)!==false;store.set('sg.vilCore',b.dataset.v==='1');if(was!==(b.dataset.v==='1'))store.set('sg.rkbSite3',null);toast(b.dataset.v==='1'?'🏛 지중해마을 한가운데: 채움 — 다음 실행부터':'🏛 지중해마을 한가운데: 예전대로 — 다음 실행부터',2400)}catch(x){}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏛 지중해마을 한가운데(v21.58)','지도 데이터에는 지중해마을 한가운데 세 골목의 건물 윤곽이 빠져 있어, 예전에는 그 빈 땅에 국군 기지가 서 있었다. 이제는 골목 양쪽에 하얀 벽 마을 건물(서쪽 붉은 기와 · 동쪽 파란 돔 · 1층 실제 상호 간판)을 채우고, 국군 기지는 같은 규칙으로 근처 다른 빈 땅에 선다. 설정 \'🏛 지중해마을 한가운데\'로 예전대로 돌릴 수 있다(다음 실행부터).'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
