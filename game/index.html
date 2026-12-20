@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.47';
+const APP_VER='21.48';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60125,6 +60125,111 @@ try{const st=document.createElement('style');st.id='stuCss';st.textContent=`.stu
 .stu-go{display:grid!important;gap:1px;text-align:left;border-color:rgba(120,200,255,.6)!important;background:linear-gradient(90deg,rgba(80,170,255,.16),rgba(80,170,255,.04))!important}.stu-go b{color:#9fd4ff;font-size:15px}.stu-go span{font-size:11.5px;font-weight:600;opacity:.85}
 .stu-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.stu-bar .mis-btn{min-height:40px;flex-shrink:0}.stu-bar .stu-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;font:700 12.5px/1.2 var(--sans,system-ui);color:#e8eef2}.stu-bar .stu-t b{color:#9fd4ff}
 .stu-btns .btn{min-height:56px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 384 · v21.48 🎓 교육장 칠판을 교화실만큼 크게 · 칠판 글씨 키우기(줄이지 않고 판을 나눠 쓴다) =====================
+   사용자 요청(2026-12-20 09:40): "새벽별부대.국군부대도 교화소 처럼 크게 칠판보이게 좀 해 주세요 글씨 폰트 좀 키워주시구요^^"
+   ■ 간부교육실 두 곳(국군 본관 4층 · 새벽별 아지트)의 칠판 3.4 × 1.36m → 교화실과 같은 3.8 × 2.0m(가운데 높이 1.52m) · 설명 단계 시야도 교화실 값
+   ■ 글씨(교화실 · 간부교육실 · 공부방 모두): 칠판 글자는 가장 작은 조각도 논리 32px(앞줄 자리에서 휴대폰 약 11px) 이상
+      · 한 판에 크게(배율 1.35 이상) 다 들어가면 예전처럼 한 판
+      · 아니면 구절 단위로 판을 나눠 쓴다(예: 제목 + 1구절 → 2구절 → 3구절 + 오늘의 한 줄) — 다음 판으로 넘어가면 칠판을 지우고 새로 쓴다
+      · 나눈 판은 모든 판이 같은 크기(가장 작은 판에 맞춘 배율 — 최대 1.6)
+   지킨 선: 강의 내용 · 순서 · 확인 문제 · 기억 · 보상은 그대로 · 강사 · 학생 모습 규칙 그대로 */
+const KBG={err:0,n:{room:0,single:0,paged:0,clear:0,draw:0}};
+function kbgErr(e){KBG.err++;try{if(KBG.err<5)console.warn('kbg',e)}catch(x){}}
+/* ---------- 1) 간부교육실 두 곳: 교화실 크기 칠판 ---------- */
+(function(){const b=window.kyoRoom;if(typeof b!=='function')return;window.kyoRoom=function(o){try{if(o&&(o.id==='rok'||o.id==='dsb')&&!o.bw){o=Object.assign({},o,{bw:3.8,bh:2.0,C:Object.assign({},o.C,{y:1.52}),side:(typeof KYO_SIDE_PRZ!=='undefined'?KYO_SIDE_PRZ:o.side)});KBG.n.room++}}catch(e){kbgErr(e)}return b.call(this,o)}})();
+/* ---------- 2) 판 나누기 배치 ---------- */
+const KBG_MIN=32,KBG_ONE=1.35,KBG_MAX=1.6,KBG_PG=1.2;
+function kbgItems(L,B){const it=[];it.push({st:0,segs:[{t:`${B.hz}  ${B.t}`,c:'#ffe27a',w:800,s:54}],g:0});it.push({st:0,segs:[{t:`— ${kyoNo(L)}강 · ${L.t}`,c:'#e6ecef',w:600,s:35}],g:0});
+  L.P.forEach((p,i)=>{it.push({st:i+1,segs:[{t:`${i+1}. ${p[0]}`,c:'#ffffff',w:700,s:p[1]?46:40},...(p[1]?[{t:`  ${p[1]}`,c:'#c9d4d9',w:600,s:34}]:[])],g:i?9:13});it.push({st:i+1,segs:[{t:`→ ${p[2]}`,c:'#9fdcff',w:600,s:37},...(p[4]?[{t:`  〈${p[4]}〉`,c:'#8fa59a',w:500,s:28}]:[])],g:0,ind:62})});
+  it.push({st:4,segs:[{t:`오늘의 한 줄 — ${L.s}`,c:'#ffb36b',w:700,s:37}],ul:1,g:11,ind:40});return it}
+/* kyoLay(354)와 같은 낱말 단위 줄 바꿈 — 다른 점: 가장 작은 글자 KBG_MIN(32) */
+function kbgLay(it,S,mc,LH,last){const maxW=1200,out=[];let y=10,pv=0;
+  for(const I of it){const segs=I.segs.map(g=>Object.assign({},g,{s:Math.max(KBG_MIN,Math.round(g.s*S))}));const ind=I.ind||0;const rows=[];let row=[],rw=0;
+    const av=()=>maxW-(rows.length?ind:0);const put=(g,t,w)=>{const q=row[row.length-1];if(q&&q.src===g)q.t+=t;else row.push({src:g,t});rw+=w};const brk=()=>{rows.push(row);row=[];rw=0};
+    for(const g of segs){for(let t of g.t.split(/(?= )/)){if(!t)continue;let w=kyoW(mc,{t,w:g.w,s:g.s},1);
+        if(row.length&&rw+w>av()){brk();t=t.replace(/^ +/,'');if(!t)continue;w=kyoW(mc,{t,w:g.w,s:g.s},1)}
+        while(w>av()-rw&&t.length>1){let k=t.length-1;while(k>1&&kyoW(mc,{t:t.slice(0,k),w:g.w,s:g.s},1)>av()-rw)k--;put(g,t.slice(0,k),0);brk();t=t.slice(k);w=kyoW(mc,{t,w:g.w,s:g.s},1)}
+        put(g,t,w)}}
+    if(row.length)rows.push(row);
+    rows.forEach((r,k)=>{const sg=r.map(q=>Object.assign({},q.src,{t:k===rows.length-1?q.t:q.t.replace(/ +$/,'')}));const sz=Math.max(...sg.map(g=>g.s));y+=k?sz*1.1:(pv?pv*.3+sz*.88:sz*.95)+(I.g||0)*S;pv=sz;out.push({st:I.st,y:Math.round(y),segs:sg,x:k?40+ind:40,ul:I.ul&&k===rows.length-1?1:0,fit:1})})}
+  if(y>LH-16&&!last)return null;return out}
+function kbgFit(blocks,S,mc,LH){return kbgLay([].concat(...blocks),S,mc,LH)}
+function kbgBest(blocks,mc,LH,hi,lo){for(let S=hi;S>=lo-1e-9;S-=.04){if(kbgFit(blocks,S,mc,LH))return +S.toFixed(2)}return 0}
+function kbgLines(L,B,rm){const LH=kyoLH(rm);const it=kbgItems(L,B);const mc=kyoMC();
+  /* 한 판에 크게 들어가면 한 판 */const one=kbgBest([it],mc,LH,1.52,KBG_ONE);if(one){KBG.n.single++;return kbgLay(it,one,mc,LH).map(l=>Object.assign(l,{pg:0}))}
+  /* 구절 단위(st 0~4)로 앞에서부터 채운다 — 배율 KBG_PG 이상으로 들어가는 만큼 */const blocks=[0,1,2,3,4].map(st=>it.filter(I=>I.st===st)).filter(b=>b.length);let pages=[];let cur=[];
+  for(const b of blocks){if(!cur.length){cur=[b];continue}if(kbgFit(cur.concat([b]),KBG_PG,mc,LH))cur.push(b);else{pages.push(cur);cur=[b]}}if(cur.length)pages.push(cur);
+  const com=P=>{let S=KBG_MAX;for(const pg of P)S=Math.min(S,kbgBest(pg,mc,LH,KBG_MAX,.7)||.7);return S};let S=com(pages);
+  /* '오늘의 한 줄'만 홀로 남으면 앞 판에 붙여 본다(글자가 많이 작아지지 않으면) */if(pages.length>1&&pages[pages.length-1].length===1&&pages[pages.length-1][0][0].st===4){const alt=pages.slice(0,-2).concat([pages[pages.length-2].concat(pages[pages.length-1])]);const S2=com(alt);if(S2>=Math.min(S,1.1)-1e-9){pages=alt;S=S2}}
+  const out=[];pages.forEach((pg,i)=>{const o=kbgLay([].concat(...pg),S,mc,LH)||kbgLay([].concat(...pg),.7,mc,LH,true);for(const l of o){l.pg=i;out.push(l)}});KBG.n.paged++;return out}
+(function(){if(typeof kyoLines!=='function')return;window.kyoLines=function(L,B,rm){try{return kbgLines(L,B,rm)}catch(e){kbgErr(e);return kyoLinesTall(L,B,kyoLH(rm))}}})();
+/* ---------- 3) 그리기: 지금 판만 ---------- */
+function kbgPg(C){if(!C||!C.lines)return 0;let pg=0;for(const ln of C.lines){if(ln.st>C.step)break;pg=ln.pg|0}return pg}
+(function(){const b=window.kyoDraw;if(typeof b!=='function')return;window.kyoDraw=function(force){const C=KYO.lec;const rm=C&&C.rm;const c=rm&&rm.cv;if(!C||!c)return;if(!C.lines.some(l=>l.pg>0))return b.apply(this,arguments);
+  try{const x=c.getContext('2d');kyoBoardClear(rm,true);const LH=c.height/(c.width/1280);const P=kbgPg(C);let left=C.shown;let pos=null;KBG.n.draw++;
+    for(const ln of C.lines){if(ln.st>C.step)break;if((ln.pg|0)<P){for(const s of ln.segs)left-=s.t.length;continue}if(left<=0)break;let px=ln.x||40;
+      for(const s of ln.segs){if(left<=0)break;const n=Math.min(s.t.length,left);left-=n;const t=s.t.slice(0,n);const sz=s.s;x.font=`${s.w} ${sz}px "Noto Sans KR",system-ui,sans-serif`;
+        x.lineJoin='round';x.lineWidth=Math.max(2,sz*.06);x.strokeStyle='rgba(6,22,15,.6)';x.strokeText(t,px,ln.y);x.fillStyle=s.c;x.globalAlpha=1;x.fillText(t,px,ln.y);const w=x.measureText(t).width;pos={u:(px+w)/1280,v:(ln.y-sz*.35)/LH};px+=w;if(n<s.t.length)break}
+      if(ln.ul&&C.step>=ln.st&&C.shown>=C.total){x.strokeStyle='#ffb36b';x.globalAlpha=.85;x.lineWidth=3.4;x.beginPath();x.moveTo(ln.x||40,ln.y+10);x.lineTo(Math.min(1240,(ln.x||40)+ln.segs.reduce((a,s)=>{x.font=`${s.w} ${s.s}px "Noto Sans KR",system-ui,sans-serif`;return a+x.measureText(s.t).width},0)),ln.y+12);x.stroke();x.globalAlpha=1}}
+    let sd=((rm.seed|0)+3)*104729%233280;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};x.globalAlpha=.06;x.fillStyle='#ffffff';for(let i=0;i<140;i++)x.fillRect(rn()*1280,rn()*LH,1.4,1.4);x.globalAlpha=1;C.pos=pos;kyoUp(rm,force)}catch(e){kbgErr(e);return b.apply(this,arguments)}}})();
+/* 다음 구절이 새 판이면 강사가 걸어가는 동안 칠판을 지워 둔다 */
+(function(){const b=window.kyoNext;if(typeof b!=='function')return;window.kyoNext=function(){const C=KYO.lec;const p0=C?kbgPg(C):0;const r=b.apply(this,arguments);try{if(C&&KYO.lec===C&&C.phase==='write'&&kbgPg(C)!==p0){const sp=C.pos;kyoDraw(true);C.pos=sp;KBG.n.clear++}}catch(e){kbgErr(e)}return r}})();
+/* ---------- 4) 강의 동안에는 총 화면(조준점 · 사격 단추 · '사격 금지 구역' 글 · 1인칭 총)을 걷는다 — 칠판을 가리지 않게(건물 안 무장 307) ---------- */
+try{const st=document.createElement('style');st.id='kbgCss';st.textContent=`.sv3.kyo-on #gunUI,.sv3.kyo-on #wpk,.sv3.kyo-on .wpk{display:none!important}`;document.head.appendChild(st)}catch(e){}
+/* 아지트처럼 총을 든 건물에서는 총의 카메라(눈높이 1.6 · 시야 70°)가 강의 카메라(앉은 눈높이 · 시야 50~58°)를 덮어써 칠판이 작아졌다 → 강의 동안 총 걸음을 쉰다(1인칭 총도 그리지 않음) */
+(function(){const b=window.gunStep;if(typeof b!=='function')return;window.gunStep=function(){if(typeof KYO!=='undefined'&&KYO.lec){KBG.n.gunSkip=(KBG.n.gunSkip|0)+1;return}return b.apply(this,arguments)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🎓 큰 칠판 · 큰 글씨(v21.48)','간부교육실(국군 본관 4층 · 새벽별 아지트)의 칠판도 교화실처럼 3.8 × 2.0m. 칠판 글씨는 줄이지 않는다 — 한 판에 크게 다 들어가지 않는 강의는 구절마다 칠판을 지우고 새로 쓴다.']);
+
+/* ===================== 385 · v21.48 🔫 무기 바꾸기 — 대분류 탭 · 🔭 조준경 배율 단추 =====================
+   사용자 요청(2026-12-20 09:40): "무기 누르고 너무 많아서 찾기 힘든데 무기 누르고 소총.권총.유탄 등 대분류 카테고리를 만들어 주시고 조준경 배율버튼도 만들어주세요"
+   ■ 무기 바꾸기 창(탄약 표시 '🔁 무기 바꾸기' · 아파트 전투 '🔫 무기' · PC Z키) 맨 위에 대분류 탭(가진 것만 · 개수):
+      소총 · 기관단총 · 산탄총 · 저격 · 기관총 · 권총 · 유탄(40mm 유탄발사기 · 아파트 전투 💣 유탄) · 발사기(대전차) · 특수
+      · 처음 열면 지금 든 총의 분류 · 고른 탭은 이 기기에 기억 · 목록은 두 칸 · 숫자 1~9는 보이는 목록에서(예전 규칙 그대로)
+      · 무기가 8개 이하이거나 한 분류뿐이면 탭 없이 예전 목록
+   ■ 🔭 조준경 배율 줄(지금 든 총): 가늠자/기본 · 도트 1× · 2× · 4× · 6× · 8× 가운데 그 총에 달 수 있는 것만 — 누르면 바로 단다(97 조준경 규칙 그대로:
+      가진 조준경 · 다른 총에 달린 것은 옮겨 단다) · 없는 배율은 흐리게 '없음'
+   지킨 선: 총 성능 · 조준경 장착 범위 · 탄 규칙 그대로 · 단추 높이 40px 이상 */
+const WCT={err:0,cat:null,n:{tab:0,opt:0,html:0}};
+const WCT_TABS=[['ar','소총'],['smg','기관단총'],['sg','산탄총'],['sr','저격'],['lmg','기관총'],['pst','권총'],['gl','유탄'],['lch','발사기'],['spc','특수']];
+function wctErr(e){WCT.err++;try{if(WCT.err<5)console.warn('wct',e)}catch(x){}}
+function wctEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function wctCatOf(id){if(id==='gl')return 'gl';const W=typeof ARMS!=='undefined'?ARMS[id]:null;if(!W)return 'spc';if(id==='gl40'||/유탄/.test(W.n||''))return 'gl';return WCT_TABS.some(t=>t[0]===W.cat)?W.cat:'spc'}
+function wctItems(){const it=[];try{if(wpkAw()&&!AW.raid)it.push({id:'gl',cat:'gl'})}catch(e){}for(const a of wpkList())it.push({id:a.id,cat:wctCatOf(a.id)});return it}
+function wctCurId(){try{if(wpkAw()&&AW.gl)return 'gl'}catch(e){}return wpkCur()}
+/* 🔭 조준경 배율 줄 */
+function wctOpt(id){try{if(!id||id==='gl'||typeof ARMS==='undefined'||!ARMS[id]||typeof optFitL!=='function')return '';const L=optFitL(id);if(!L.length)return '';const cur=optOn(id);const bz=optBuiltZ(id);
+  let h=`<div class="wct-opt"><b>🔭 배율</b><button class="wct-o${!cur?' on':''}" data-optb="${id}" data-o="">${OPT_BUILT[id]?'기본 도트':bz>1?`기본 ${bz}×`:'가늠자'}</button>`;
+  for(const k of L){const O=OPT[k];const loose=(G.inv&&G.inv['opt_'+k])||0;const other=(G.arms||[]).find(a=>a.opt===k&&a.id!==id);const on=cur===k;const can=on||loose>0||!!other;
+    h+=`<button class="wct-o${on?' on':''}${can?'':' no'}" data-optb="${id}" data-o="${k}"${can?'':' disabled'} title="${wctEsc(O.n)}">${k==='dot'?'도트 1×':O.z+'×'}${!on&&!can?'<small>없음</small>':''}</button>`}
+  return h+'</div>'}catch(e){wctErr(e);return ''}}
+function wctRow(it,i){if(it.id==='gl'){const n=wpkGl();return `<button class="wpk-r${AW.gl?' on':''}" data-g3="wpkp" data-id="gl"${n>0?'':' disabled'}><em>${i<=9?i:''}</em><b>💣 유탄</b><small>포물선 · 창밖 무리에</small><span class="num">${n}발</span>${AW.gl?'<i>✓</i>':''}</button>`}
+  const W=ARMS[it.id];const A=wpkAm(it.id);const cur=wpkCur()===it.id&&!(wpkAw()&&AW.gl);const empty=(W.mag&&A.mag+A.res<=0)||(wpkOwc()&&typeof is2OwcOk==='function'&&!is2OwcOk(it.id));
+  return `<button class="wpk-r${cur?' on':''}" data-g3="wpkp" data-id="${it.id}"${empty?' disabled':''}><em>${i<=9?i:''}</em><b>${W.n}</b><small>${WPK_CAT[W.cat]||''}${W.zoom>1?` · ${W.zoom}배율`:''}${W.quiet?' · 소음':''}</small><span class="num">${W.mag?`${A.mag}/${A.res}`:'—'}</span>${cur?'<i>✓</i>':''}</button>`}
+function wctHtml(){WCT.n.html++;const items=wctItems();const cnt={};for(const it of items)cnt[it.cat]=(cnt[it.cat]||0)+1;const tabs=WCT_TABS.filter(t=>cnt[t[0]]);const use=items.length>=9&&tabs.length>1;
+  const curId=wctCurId();let cat=WCT.cat;if(cat==null){try{cat=store.get('sg.wctCat',null)}catch(e){}}if(!WCT.open1&&curId&&cnt[wctCatOf(curId)])cat=wctCatOf(curId);if(!cat||!cnt[cat])cat=tabs.length?tabs[0][0]:null;WCT.cat=cat;WCT.open1=true;
+  let h='<div class="wpk-h"><b>무기 바꾸기</b><button class="btn sm" data-g3="wpkx">닫기</button></div>';
+  if(use)h+='<div class="wct-tabs">'+tabs.map(([k,n])=>`<button class="wct-t${k===cat?' on':''}" data-wct="${k}">${n}<small>${cnt[k]}</small></button>`).join('')+'</div>';
+  h+=wctOpt(curId);h+=`<div class="wpk-l${use?' wct-l':''}">`;let i=0;for(const it of items){if(use&&it.cat!==cat)continue;i++;h+=wctRow(it,i)}
+  return h+'</div><p class="wpk-n">PC: Z 열기 · 숫자로 고르기</p>'}
+(function(){const b=window.wpkHtml;if(typeof b!=='function')return;window.wpkHtml=function(){try{return wctHtml()}catch(e){wctErr(e);return b.apply(this,arguments)}}})();
+/* 열 때마다 '지금 든 총의 분류'에서 시작 · 창 모양(탭이 있으면 넓게) */
+(function(){const b=window.wpkOpen;if(typeof b!=='function')return;window.wpkOpen=function(on){if(on&&!WPK.open)WCT.open1=false;const r=b.apply(this,arguments);try{const p=document.getElementById('wpk');if(p)p.classList.toggle('wct',!!p.querySelector('.wct-tabs'))}catch(e){wctErr(e)}return r}})();
+document.addEventListener('click',e=>{try{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const tb=t.closest('#wpk [data-wct]');if(tb){e.preventDefault();e.stopPropagation();WCT.cat=tb.dataset.wct;WCT.n.tab++;try{store.set('sg.wctCat',WCT.cat)}catch(x){}wpkOpen(true);const l2=document.querySelector('#wpk .wpk-l');if(l2)l2.scrollTop=0;return}
+  const ob=t.closest('#wpk [data-optb]');if(ob){WCT.n.opt++;setTimeout(()=>{try{if(WPK.open)wpkOpen(true)}catch(x){wctErr(x)}},30)}}catch(x){wctErr(x)}},true);
+try{const st=document.createElement('style');st.id='wctCss';st.textContent=`
+.wpk.wct{width:min(520px,calc(100% - 300px));min-width:300px}
+.wct-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.wct-t{flex:1 1 auto;min-width:56px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eef1f4;font:800 12.5px/1 var(--sans,system-ui);display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.wct-t small{font:700 10.5px/1 var(--mono,monospace);color:#ffd27a}.wct-t.on{border-color:#ffd27a;background:rgba(255,210,122,.18);color:#fff}
+.wct-opt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 6px;padding:4px 6px;border-radius:10px;background:rgba(120,190,255,.08);border:1px solid rgba(120,190,255,.2)}
+.wct-opt>b{font-size:12px;color:#bfe0ff;margin-right:2px;white-space:nowrap}
+.wct-o{min-width:44px;min-height:40px;padding:0 7px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#eef1f4;font:800 12px/1.05 var(--sans,system-ui);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.wct-o small{font:600 9.5px/1 var(--sans,system-ui);color:#a9a79e;margin-top:2px}.wct-o.on{border-color:#5be38c;background:rgba(91,227,140,.16)}.wct-o.no{opacity:.45}
+.wpk-l.wct-l{grid-template-columns:1fr 1fr}
+.wpk.wct .wpk-r{min-height:40px}
+`;document.head.appendChild(st)}catch(e){}
+if(typeof HELP84!=='undefined')HELP84.push(['🔫 무기 대분류 · 🔭 배율(v21.48)','무기 바꾸기 창 위쪽 탭으로 소총 · 기관단총 · 산탄총 · 저격 · 기관총 · 권총 · 유탄 · 발사기 · 특수를 골라 본다. 그 아래 🔭 배율 줄에서 지금 든 총의 조준경을 바로 바꿔 단다(가진 조준경만).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
