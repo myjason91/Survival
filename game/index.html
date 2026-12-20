@@ -15071,7 +15071,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.54';
+const APP_VER='21.55';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -60973,6 +60973,387 @@ try{const st=document.createElement('style');st.id='rspCss';st.textContent=`
 #rspPanel .rsp-star[aria-pressed=true]{border-color:#ffd24a;color:#ffd24a}
 .tjb-tools .rsp-open{white-space:nowrap}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['📍 리셋 장소(v21.54)','큰 지도 \'📍 리셋\'(또는 설정 \'리셋 장소\')에서 탕정역 · 하얀 벽 마을 · 아산역 · 천안아산역 · 불당동 · 우리 단지 가운데 고른다. 골라 두면 외출을 그곳에서 시작하고, 길거리 교전에서 쓰러지면 그곳에서 눈을 뜬다. \'가기\'를 누르면 언제든 그곳으로 간다(시간제 외출이면 15분 · 교전 · 카드 중에는 안 됨). 기본은 예전처럼 아지트 · 대피소.'])}catch(e){}
+
+/* ===================== 393 · v21.55 ✋ 교육 · 시험 '그만하기' — 모든 교육 · 시험 화면에 같은 자리 · 같은 이름 =====================
+   사용자 요청(2026-12-20 12:49): "교육 또는 시험 중에 그만하기 버튼도 다 만들어주세요."
+   그동안: 진급 시험 · 안보실장 1부 · 모의 시험에만 '그만두기'(머리말 작은 단추)가 있었고, 교도소 직무 교육 · 기초 교재 · 출소 시험 · 간부교육실 직무 교육 ·
+     공부방 직무 공부 · 오답 노트 다시 풀기 · 강의의 확인 문제 · 공장 학습판 예상문제에는 없거나(끝까지 풀어야 나감) '닫기' · '그만 듣기'처럼 이름이 제각각이었다
+   ■ 문제 화면(340 문제 판을 쓰는 모든 교육 · 시험): 머리말 줄 끝에 '그만하기'(44px) — 없던 곳엔 새로, 있던 곳은 이름만 '그만하기'로(하는 일은 그대로)
+      · 두 번 눌러야 그만둔다(350의 '정말 그만두기?' 확인을 그대로 탄다 — 잘못 눌러 푼 것을 잃지 않게)
+      · 그만두면: 교도소 교육(직무 · 기초) — 이수로 치지 않고 시간 칸도 쓰지 않는다(출석은 들어간 것으로) · 출소 시험 — 응시 1회로 친다
+        간부교육실 · 공부방 직무 교육 — 이수로 치지 않고 교육실 메뉴로 돌아간다 · 그 밖의 문제 풀이 — 그냥 닫힌다 · 틀린 문제의 오답 노트 기록은 남는다
+   ■ 강의(354 칠판 강의): 쓰는 동안 · 설명 동안의 '그만 듣기' → '그만하기' · 확인 문제 단계에도 '그만하기'(전에는 문제 셋을 다 풀어야 나갔다)
+   ■ 안보실장 2부 면접 '그만두기' → '그만하기' · 공장 학습판 · 직무 시험의 문제 판 '닫기' → '그만하기'(푼 데까지 공적은 그대로)
+   지킨 선: 각 시험 규칙(응시 횟수 · 합격선 · 보상)은 바꾸지 않는다 · 자동 점검(webdriver)은 __qxTest */
+const QX={err:0,n:{add:0,lab:0,quit:0,kyo:0,iv:0,fab:0}};
+function qxErr(e){QX.err++;try{if(QX.err<5)console.warn('qx',e)}catch(x){}}
+function qxOn(){try{return !(navigator.webdriver&&!window.__qxTest)}catch(e){return false}}
+/* 문제 판 머리말에 '그만하기' */
+function qxDeck(){const Q=typeof PZX!=='undefined'&&PZX.q;if(!Q||Q.jbl)return;const o=document.getElementById('orgOv');if(!o)return;const sm=o.querySelector('.org-h small');if(!sm)return;
+  const ex=o.querySelector('.oke-quit');if(ex){if(ex.dataset.c44arm!=='1'&&ex.textContent!=='그만하기'){ex.textContent='그만하기';QX.n.lab++}return}
+  sm.insertAdjacentHTML('beforeend',' <button type="button" class="oke-quit qx-quit" data-qx="quit">그만하기</button>');QX.n.add++}
+(function(){const b=window.pzxQRender;if(typeof b!=='function')return;window.pzxQRender=function(){const r=b.apply(this,arguments);try{if(qxOn())qxDeck()}catch(e){qxErr(e)}return r}})();
+/* 그만두기: 문제 판 종류마다 */
+function qxQuitQ(Q,from){if(!Q)return;const k=Q.kind;QX.n.quit++;if(typeof PZX!=='undefined'&&PZX.q===Q)PZX.q=null;try{przClose()}catch(e){}
+  const n=Math.min(Q.L.length,(Q.i|0)+(Q.ans>=0?1:0));const tag=`${n}/${Q.L.length}문제 · 맞힌 것 ${Q.ok|0}`;let msg='',back=null;
+  if(k==='exam')msg=`📝 출소 시험을 그만뒀다 — 응시 1회로 친다 (${tag})`;
+  else if(k==='job'||k==='study')msg=`📗 교육을 그만뒀다 — 이수로 치지 않는다 · 시간은 쓰지 않았다 (${tag})`;
+  else if(k==='okj'){msg=`📗 직무 교육을 그만뒀다 — 이수로 치지 않는다 (${tag})`;back=()=>{if(typeof STU!=='undefined'&&STU.on&&typeof stuMenu==='function')stuMenu();else if(typeof KYO!=='undefined'&&KYO.rm&&typeof okeMenu==='function')okeMenu(KYO.rm.id)}}
+  else msg=`✋ 그만뒀다 (${tag})`;
+  try{toast(msg,2600)}catch(e){}try{save()}catch(e){}if(back)setTimeout(()=>{try{back()}catch(e){qxErr(e)}},80)}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-qx]');if(!t)return;e.preventDefault();e.stopPropagation();try{if(t.dataset.qx==='quit')qxQuitQ(typeof PZX!=='undefined'?PZX.q:null,'deck')}catch(x){qxErr(x)}},true);
+/* 강의: '그만 듣기' → '그만하기' · 확인 문제 단계에도 */
+(function(){const b=window.kyoCap;if(typeof b!=='function')return;window.kyoCap=function(){const r=b.apply(this,arguments);try{if(!qxOn())return r;const C=typeof KYO!=='undefined'&&KYO.lec;if(!C||C.job)return r;const e=document.getElementById('kyoCap');if(!e)return r;
+    const q=e.querySelector('[data-kyo=quit]');if(q){if(q.textContent!=='그만하기'&&q.dataset.c44arm!=='1')q.textContent='그만하기'}else if(C.phase==='quiz'){const sm=e.querySelector('small');if(sm){sm.insertAdjacentHTML('beforeend',' <button type="button" class="oke-quit kyo-quit" data-kyo="quit">그만하기</button>');QX.n.kyo++}}}catch(x){qxErr(x)}return r}})();
+/* 안보실장 2부 면접 */
+(function(){const b=window.secIvRender;if(typeof b!=='function')return;window.secIvRender=function(){const r=b.apply(this,arguments);try{if(qxOn()){const x=document.querySelector('#orgOv [data-sec=xclose]');if(x&&x.textContent!=='그만하기'){x.textContent='그만하기';QX.n.iv++}}}catch(e){qxErr(e)}return r}})();
+/* 공장 학습판 · 직무 시험 문제 판: '닫기' → '그만하기'(누르면 하는 일은 같다 — 푼 데까지 공적) */
+(function(){const b=window.fhbXqHtml;if(typeof b!=='function')return;window.fhbXqHtml=function(){let h=b.apply(this,arguments);try{if(qxOn()&&typeof h==='string'&&h.indexOf('data-fab="x">닫기</button>')>=0){h=h.replace('data-fab="x">닫기</button>','data-fab="x">그만하기</button>');QX.n.fab++}}catch(e){qxErr(e)}return h}})();
+try{const st=document.createElement('style');st.id='qxCss';st.textContent=`.kyo-cap small .kyo-quit{margin-left:auto}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['✋ 교육 · 시험 그만하기(v21.55)','모든 교육 · 시험 화면(직무 교육 · 기초 교재 · 출소 시험 · 진급 시험 · 모의 시험 · 안보실장 심사 · 강의 · 공장 학습판)에 같은 이름 \'그만하기\'가 있다 — 두 번 눌러야 그만둔다. 교육은 이수로 치지 않고, 시험은 각 시험의 응시 규칙을 따른다. 틀린 문제의 오답 노트 기록은 남는다.'])}catch(e){}
+
+/* ===================== 394 · v21.55 📗 칠판 직무 강의 — 직무 교육도 강사가 칠판에 문제를 쓰고, 풀이를 판서하며 설명한다 =====================
+   사용자 요청(2026-12-20 12:49): "칠판에 강의하는 것과 같이 직무교육도 칠판 및 선생님이 강의해 주면 너무 좋겠습니다."
+   그동안 직무 교육(교도소 📗 직무 교육 · 간부교육실 📗 직무 교육 · 공부방 📗 직무 공부)은 화면 가운데 문제 카드였다 — 강의실 · 칠판 · 강사가 있는데도
+   ■ 강의실이 있는 곳이면(교도소는 3D로 걸어 다닐 때 교화실 · 간부교육실 두 곳 · 공부방) 직무 교육을 그 강의실에서 한다
+     ① 내 자리(앞줄 통로 쪽)에 앉는다 → 강사가 칠판에 '직무 강의 3/8 · 직무 이름 · 문제 · 보기 ①~④'를 판서한다(큰 글씨 — 384와 같은 가장 작은 글자 32)
+     ② 오른쪽 판(가로 화면) 또는 아래 판에서 보기를 고른다 → 강사가 칠판을 지우고 '정답 · 맞았는지 · 풀이'를 쓰고 말로 풀어 준다
+     ③ 다음 판에 '외우기 요령'(틀렸으면 '고른 답이 틀린 이유'까지) → 다음 문제 ▶ … 여덟 문제가 끝나면 일어나서 원래 결과 카드
+   ■ 기록 · 보상은 원래 직무 교육 그대로(같은 문제 판 340을 칠판에 그릴 뿐 — 오답 노트 · 공장 학습판 진도 · 이수 · 공적 · 출석)
+   ■ '그만하기'는 칠판 강의 어느 단계에서나(두 번 눌러 확인) — 393과 같은 규칙(이수로 치지 않음)
+   ■ 설정 '📗 직무 교육은 칠판 강의로'(켬 · 끔 — 끄면 예전 문제 카드) · 강의실이 없는 곳(교도소 카드 화면 등)은 예전 문제 카드
+   지킨 선: 문제 · 보기 · 풀이 글은 그대로(새로 짓지 않음) · 강사 · 학생 모습 규칙 그대로(354) · 자동 점검(webdriver)은 __jblTest */
+const JBL={err:0,n:{start:0,q:0,a:0,end:0,quit:0,fast:0,next:0,page:0,split:0}};
+function jblErr(e){JBL.err++;try{if(JBL.err<5)console.warn('jbl',e)}catch(x){}}
+function jblOn(){try{if(navigator.webdriver&&!window.__jblTest)return false;return store.get('sg.jbl',true)!==false&&typeof kyoStep==='function'&&typeof kbgLay==='function'&&typeof KYO!=='undefined'}catch(e){return false}}
+const JBL_K={job:1,okj:1};
+const JBL_N='①②③④';
+function jblEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function jblDept(k){try{const C=FAB_CAT[k];return C?`${C.g} ${C.n}`:''}catch(e){return ''}}
+/* 이 문제 판을 칠판 강의로 할 강의실(지금 장면 안에 있는 것만) */
+function jblInScene(rm){try{if(!rm.sc||typeof SV3==='undefined'||!SV3.scene)return false;let o=rm.sc;while(o.parent)o=o.parent;return o===SV3.scene}catch(e){return false}}
+function jblRoom(Q){try{let rm=null;if(Q.kind==='job'){if(typeof UI!=='undefined'&&UI.screen==='prz'&&typeof PRZ!=='undefined'&&PRZ.walk)rm=KYO.rooms&&KYO.rooms.prz}else if(Q.kind==='okj')rm=KYO.rm;
+    if(!rm||!rm.cv||!rm.tex||!(rm.seats||[]).some(s=>s.me)||!jblInScene(rm)||KYO.lec)return null;return rm}catch(e){jblErr(e);return null}}
+/* ---------- 칠판 판서 배치(384 kbgLay — 가장 작은 글자 32) ---------- */
+function jblLH(rm){return typeof kyoLH==='function'?kyoLH(rm):512}
+function jblFits(items,S,LH){return !!kbgLay(items,S,kyoMC(),LH)}
+function jblBestS(items,LH,hi,lo){for(let S=hi;S>=lo-1e-9;S-=.04)if(jblFits(items,S,LH))return +S.toFixed(2);return 0}
+/* 단계(st)마다 한 무리 — 한 판에 다 들어가면 한 판, 아니면 단계마다 판을 나눈다(같은 배율) */
+function jblPack(steps,LH){const all=steps.map((its,si)=>its.map(I=>Object.assign({},I,{st:si})));const flat=[].concat(...all);const mc=kyoMC();
+  const S1=jblBestS(flat,LH,1.35,1.0);if(S1)return kbgLay(flat,S1,mc,LH).map(l=>Object.assign(l,{pg:0}));
+  let S=1.35;for(const its of all)S=Math.min(S,jblBestS(its,LH,1.35,.7)||.7);JBL.n.page++;const out=[];all.forEach((its,i)=>{const o=kbgLay(its,S,mc,LH)||kbgLay(its,.7,mc,LH,true);for(const l of o){l.pg=i;out.push(l)}});return out}
+/* 너무 긴 풀이는 문장으로 나눠 여러 판에 */
+function jblSplit(I,LH){if(jblFits([I],.7,LH))return [I];const t=I.segs[0].t;const S=t.split(/(?<=[.?!다요])\s+/);const out=[];let cur='';
+  for(const s of S){const tr=cur?cur+' '+s:s;if(cur&&!jblFits([Object.assign({},I,{segs:[Object.assign({},I.segs[0],{t:tr})]})],.8,LH)){out.push(cur);cur=s}else cur=tr}if(cur)out.push(cur);JBL.n.split++;
+  return out.map((x,k)=>Object.assign({},I,{segs:[Object.assign({},I.segs[0],{t:k?x:x})],g:k?0:I.g}))}
+function jblQLines(Q,rm){const it=Q.L[Q.i];const LH=jblLH(rm);let dept='';try{const C0=FAB_CAT[it.dept];dept=C0?String(C0.n||''):''}catch(e){}
+  const head={segs:[{t:`직무 강의 ${Q.i+1}/${Q.L.length}`,c:'#ffe27a',w:800,s:44},...(dept?[{t:`   ${dept}`,c:'#c9d4d9',w:600,s:32}]:[])],g:0};
+  const q={segs:[{t:it.q,c:'#ffffff',w:700,s:40}],g:12};const opts=it.o.map((t,k)=>({segs:[{t:`${JBL_N[k]} ${t}`,c:'#cfe8ff',w:600,s:35}],g:k?3:14,ind:44}));
+  const full=[head,q,...opts].map(I=>Object.assign(I,{st:0}));const mc=kyoMC();let S=jblBestS(full,LH,1.35,.8);if(S)return kbgLay(full,S,mc,LH);
+  /* 보기까지 다 안 들어가면 문제만(보기는 판의 단추에 있다) */const two=[head,q].map(I=>Object.assign(I,{st:0}));S=jblBestS(two,LH,1.35,.7);return S?kbgLay(two,S,mc,LH):kbgLay(two,.7,mc,LH,true)}
+function jblALines(Q,rm){const it=Q.L[Q.i];const LH=jblLH(rm);const ok=Q.ans===it.a;const A=[{segs:[{t:`정답  ${JBL_N[it.a]} ${it.o[it.a]}`,c:'#ffe27a',w:800,s:42}],g:0},{segs:[{t:ok?'맞았어요':`아쉬워요 — 고른 답 ${JBL_N[Q.ans]}`,c:ok?'#8fe3a0':'#ff9c8a',w:700,s:32}],g:4}];
+  const X=it.x?jblSplit({segs:[{t:`풀이 — ${it.x}`,c:'#9fdcff',w:600,s:36}],g:12,ind:40},LH):[];
+  const B=[];if(!ok&&it.why&&it.why[Q.ans])B.push({segs:[{t:`고른 ${JBL_N[Q.ans]}이 틀린 이유 — ${it.why[Q.ans]}`,c:'#ffc0b0',w:600,s:34}],g:0,ind:40});if(it.tip)B.push({segs:[{t:`외우기 — ${it.tip}`,c:'#ffb36b',w:700,s:36}],g:B.length?12:0,ind:40,ul:1});
+  const steps=[A.concat(X.slice(0,1))];for(const x of X.slice(1))steps.push([x]);if(B.length)steps.push(B);return jblPack(steps,LH)}
+/* 강사의 말(판 오른쪽 · 아래 판) */
+function jblSay(Q,st,step){const it=Q.L[Q.i];if(st==='q')return ['자, 이 문제 — 답은 몇 번일까요? 칠판을 보고 하나 골라 보세요.'];
+  const ok=Q.ans===it.a;const C=KYO.lec;const nst=C?C.maxSt:0;const P=s=>typeof kyoPages==='function'?kyoPages(s):[s];
+  if(step===0)return P(`${ok?'맞았어요!':'아쉬워요.'} 정답은 ${JBL_N[it.a]}번이에요. ${it.x||''}`.trim());
+  const last=step===nst;if(!last)return ['풀이를 이어서 쓸게요 — 칠판을 보세요.'];
+  const L=[];if(!ok&&it.why&&it.why[Q.ans])L.push(...P(`고른 ${JBL_N[Q.ans]}번이 틀린 이유 — ${it.why[Q.ans]}`));if(it.tip)L.push(...P(`외우는 요령 — ${it.tip}`));return L.length?L:['정리할게요.']}
+/* ---------- 강의 시작(354 kyoStart와 같은 자리 · 시점) ---------- */
+function jblBegin(Q,rm){if(KYO.lec)return false;const seat=(rm.seats||[]).find(s=>s.me);if(!seat)return false;
+  try{przClose()}catch(e){}KYO.card=null;KYO.rm=rm;try{kyoPeople(rm)}catch(e){jblErr(e)}JBL.n.start++;
+  const C={job:Q,L:null,B:null,rm,step:0,page:0,shown:0,lines:[],phase:'write',t:0,wt:0,snd:0,quiz:null,qi:0,okn:0,maxSt:0,jq:-1,jst:'',save:{pos:FP3.pos.clone(),eye:FP3.eye,yaw:FP3.yaw,pitch:FP3.pitch,lock:FP3.lock,fov:SV3.cam?SV3.cam.fov:62},arm:0,tw:null,pages:[''],total:0,pos:{u:.04,v:.1}};KYO.lec=C;
+  try{const h=rm.tch;if(h){const tp=kyoRel(rm,.5,(.04-.5)*rm.bw-.34);h.root.position.set(tp.x,0,tp.z);h.root.rotation.y=kyoFace({x:-rm.N.x,z:-rm.N.z});h.setPose('idle')}}catch(e){jblErr(e)}if(rm.id==='prz')PRZ.card={k:'kyo'};
+  FP3.lock=true;FP3.mv.x=FP3.mv.y=0;const sp=kyoRel(rm,seat.dn+.05,seat.dt+(seat.dt<0?.25:-.25));FP3.pos.set(sp.x,0,sp.z);FP3.eye=1.12;const dx=rm.C.x-FP3.pos.x,dz=rm.C.z-FP3.pos.z;FP3.yaw=Math.atan2(-dx,-dz);FP3.pitch=Math.atan2(1.62-1.12,Math.hypot(dx,dz))*.8;
+  try{if(SV3.el)SV3.el.classList.add('kyo-on')}catch(e){}try{if(rm.act)rm.act()}catch(e){}kyoBoardClear(rm);return true}
+/* 문제 판의 지금 상태를 칠판에(새 문제 · 답한 뒤) */
+function jblShow(Q){const C=KYO.lec;if(!C||!C.job||C.job!==Q)return;const st=Q.ans>=0?'a':'q';
+  if(C.jq!==Q.i||C.jst!==st){C.jq=Q.i;C.jst=st;const rm=C.rm;C.lines=st==='q'?jblQLines(Q,rm):jblALines(Q,rm);C.maxSt=C.lines.reduce((m,l)=>Math.max(m,l.st|0),0);C.step=0;C.shown=0;C.total=kyoUpto(C,C.maxSt);C.phase='write';C.wt=0;C.page=0;C.tpL=null;
+    if(st==='q')JBL.n.q++;else JBL.n.a++;kyoDraw(true);const ln=C.lines[0];C.pos=ln?{u:(ln.x||40)/1280,v:(ln.y-14)/(rm.LH||512)}:{u:.04,v:.1};C.pages=jblSay(Q,st,0)}
+  kyoCap()}
+/* 판 단추 · 강사의 말 */
+function jblCap(C){if(!SV3.el)return;let e=document.getElementById('kyoCap');if(!e){e=document.createElement('div');e.id='kyoCap';SV3.el.appendChild(e)}const Q=C.job;const it=Q.L[Q.i];if(!it)return;
+  const dept=it.dept!=null?jblDept(it.dept):'';const need=Q.kind==='job'&&typeof PZX_OK==='number'?PZX_OK:5;const quit=`<button type="button" class="btn sm jbl-quit" data-jbl="quit">그만하기</button>`;
+  if(C.phase==='write'){const say=C.jst==='q'?`(강사가 칠판에 ${Q.i+1}번 문제를 쓴다)`:C.step===0?'(강사가 칠판을 지우고 정답과 풀이를 쓴다)':'(강사가 이어서 쓴다)';
+    e.className='kyo-cap w jbl-cap';e.innerHTML=`<p>${say}</p><div class="duo-row"><button type="button" class="btn sm" data-jbl="fast">✍ 빨리 쓰기</button>${quit}</div>`;return}
+  const side=innerWidth>=700;const head=`<small><i class="duo-dot"></i>📗 직무 강의${dept?' · '+jblEsc(dept):''} · ${Q.i+1}/${Q.L.length} · 맞힌 것 ${Q.ok|0}</small>`;
+  const ans=Q.ans;const opts=it.o.map((t,k)=>{let c='btn sm kyo-o';if(ans>=0){if(k===it.a)c+=' ok';else if(k===ans)c+=' ng'}return `<button type="button" class="${c}" data-jbl="o${k}"${ans>=0?' disabled':''}>${JBL_N[k]} ${jblEsc(t)}</button>`}).join('');
+  const say=C.pages[C.page]||'';const more=C.page+1<C.pages.length;
+  let nb='';if(C.jst==='a'){nb=more?'<button type="button" class="btn sm pri" data-jbl="next">계속 ▶</button>':C.step<C.maxSt?'<button type="button" class="btn sm pri" data-jbl="next">이어서 ▶</button>':`<button type="button" class="btn sm pri" data-jbl="next">${Q.i+1<Q.L.length?'다음 문제 ▶':'끝 — 결과 보기'}</button>`}
+  else if(more)nb='<button type="button" class="btn sm pri" data-jbl="next">계속 ▶</button>';
+  const pg=C.pages.length>1?` · ${C.page+1}/${C.pages.length}`:'';
+  e.className='kyo-cap q jbl-cap'+(side?' side':'');e.innerHTML=`${head}<p>"${jblEsc(say)}"${pg?`<em class="jbl-pg">${pg}</em>`:''}</p>${C.jst==='q'||C.step===0?`<div class="kyo-opts">${opts}</div>`:''}<div class="duo-row"><span>${Q.ok|0}/${Q.L.length} · ${need}개면 이수</span>${quit}${nb}</div>`}
+/* 직무 강의 판서는 조금 빠르게(초당 약 26자 — 고전 강의 16자) */(function(){const b=window.kyoStep;if(typeof b!=='function')return;window.kyoStep=function(dt){try{const C=KYO.lec;if(C&&C.job&&C.phase==='write')C.wt+=(dt||0)*.6}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.kyoCap;if(typeof b!=='function')return;window.kyoCap=function(){const C=typeof KYO!=='undefined'&&KYO.lec;if(C&&C.job){try{jblCap(C)}catch(e){jblErr(e)}return}return b.apply(this,arguments)}})();
+function jblFast(){const C=KYO.lec;if(!C||!C.job||C.phase!=='write')return;JBL.n.fast++;C.shown=kyoTarget(C);kyoDraw(true);C.phase='talk';C.page=0;try{kyoDot(null)}catch(e){}kyoCap()}
+function jblAnswer(k){const C=KYO.lec;const Q=C&&C.job;if(!Q||Q.ans>=0||C.jst!=='q')return;if(C.phase==='write')jblFast();try{pzxAnswer(k)}catch(e){jblErr(e)}}
+function jblEnd(){try{if(KYO.lec&&KYO.lec.job){kyoEnd();JBL.n.end++}}catch(e){jblErr(e)}}
+function jblNext(){const C=KYO.lec;if(!C||!C.job)return;const Q=C.job;JBL.n.next++;if(C.phase==='write'){jblFast();return}
+  if(C.page+1<C.pages.length){C.page++;kyoCap();return}if(C.jst!=='a')return;
+  if(C.step<C.maxSt){const p0=typeof kbgPg==='function'?kbgPg(C):0;C.step++;C.phase='write';C.wt=0;C.page=0;C.pages=jblSay(Q,'a',C.step);const ln=C.lines.find(l=>l.st===C.step);if(ln)C.pos={u:(ln.x||40)/1280,v:(ln.y-14)/(C.rm.LH||512)};
+    if(typeof kbgPg==='function'&&kbgPg(C)!==p0){const sp=C.pos;kyoDraw(true);C.pos=sp}kyoCap();return}
+  if(Q.i+1<Q.L.length){try{pzxNext()}catch(e){jblErr(e)}return}jblEnd();try{pzxNext()}catch(e){jblErr(e)}}
+function jblQuit(){const C=KYO.lec;const Q=C&&C.job;if(!Q)return;JBL.n.quit++;jblEnd();if(typeof qxQuitQ==='function')qxQuitQ(Q,'jbl');else{if(PZX.q===Q)PZX.q=null;try{przClose()}catch(e){}try{toast('📗 직무 강의를 그만뒀다 — 이수로 치지 않는다',2400)}catch(e){}}}
+/* 두 번 눌러 그만하기(쓰는 중에도 같은 자리) */
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-jbl]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.jbl;
+  try{if(k==='quit'){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='정말 그만?';t.classList.add('c44-arm');setTimeout(()=>{try{if(t.isConnected){delete t.dataset.arm;t.textContent='그만하기';t.classList.remove('c44-arm')}}catch(x){}},3000);return}jblQuit()}
+    else if(k==='fast')jblFast();else if(k==='next')jblNext();else if(/^o\d$/.test(k))jblAnswer(+k.slice(1))}catch(x){jblErr(x)}},true);
+/* 문제 판(340)을 그리는 자리 — 칠판 강의면 카드 대신 칠판 */
+(function(){const b=window.pzxQRender;if(typeof b!=='function')return;window.pzxQRender=function(){const Q=typeof PZX!=='undefined'&&PZX.q;
+  try{if(Q&&JBL_K[Q.kind]&&jblOn()){if(Q.jbl===undefined){const rm=jblRoom(Q);Q.jbl=null;if(rm&&jblBegin(Q,rm))Q.jbl={rm:rm.id}}if(Q.jbl){if(KYO.lec&&KYO.lec.job===Q){jblShow(Q);return}Q.jbl=null}}}catch(e){jblErr(e)}
+  return b.apply(this,arguments)}})();
+/* 설정: 교육 묶음 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(navigator.webdriver&&!window.__jblTest)return h;if(typeof S4==='undefined'||S4.view!=='main'||S4.conf||typeof s4Seg!=='function'||h.indexOf('data-k="jbl"')>=0)return h;
+  const add=s4Seg('jbl','📗 직무 교육은 칠판 강의로','강의실에서 강사가 문제를 칠판에 쓰고 풀이를 판서하며 설명한다(끄면 예전 문제 카드)',[[1,'켬'],[0,'끔']],store.get('sg.jbl',true)!==false?1:0);
+  if(h.indexOf('c30-grp')>=0){const tp=document.createElement('div');tp.innerHTML=h;const g=[...tp.querySelectorAll('details.c30-grp')].find(d=>/교육|공부/.test(d.dataset.g||''));const box=g&&g.querySelector('.c30-grpbox');if(box){box.insertAdjacentHTML('beforeend',add);const c=g.querySelector('.c30-n');if(c)c.textContent=` ${g.querySelectorAll('.seg').length}개`;return tp.innerHTML}}
+  const e=h.indexOf('<div class="s4-sec">교육용 모드</div>');if(e>=0)return h.slice(0,e)+add+h.slice(e);return h+add}catch(e){jblErr(e);return h}}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='jbl')return;try{store.set('sg.jbl',b.dataset.v==='1');toast(b.dataset.v==='1'?'📗 직무 교육: 칠판 강의':'📗 직무 교육: 예전 문제 카드',2000)}catch(x){jblErr(x)}},true);
+try{const st=document.createElement('style');st.id='jblCss';st.textContent=`.jbl-cap .jbl-pg{font-style:normal;font-size:12px;color:#8fa89a;margin-left:6px}
+.jbl-cap .jbl-quit.c44-arm{border-color:#ff8a70!important;color:#ffd0c4!important}.kyo-cap.jbl-cap.side .kyo-opts{display:grid;gap:5px}
+.kyo-cap.jbl-cap:not(.side) .kyo-opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['📗 칠판 직무 강의(v21.55)','강의실이 있는 곳(교도소 교화실 · 간부교육실 · 공부방)에서 직무 교육을 시작하면 자리에 앉아 강사의 칠판 강의로 푼다 — 강사가 문제와 보기를 판서 → 보기를 고르면 칠판을 지우고 정답 · 풀이를 쓰며 설명 → 외우기 요령(틀렸으면 틀린 이유까지). 기록 · 이수 · 보상은 예전 직무 교육과 같다. 설정 \'📗 직무 교육은 칠판 강의로\'로 끄면 예전 문제 카드.'])}catch(e){}
+
+/* ===================== 395 · v21.55 🚁 헬기 이동 — 호출 → 큰 지도에서 내릴 곳 → 실제 지도 상공을 날아서 · 1인칭 · 3인칭 · 팀원 문 쪽 공중 사격 =====================
+   사용자 요청(2026-12-20 12:49): "헬리콥터 모드도 만들어 주시요. 이동거리가 너무 멀 경우 헬리콥터 호출누르고 원하는 곳을 미니맵에 클릭하면 실제 미니맵 상공위를 날면서
+     이동하는 것으로 모션 구현해 주세요. 당연 이 또한 1인칭.3인칭으로 카메라각도 구현 필요하고 특히 팀원들이 공중에서 공중사격 하는 기능도 넣어주세요."
+   ■ 부르기: 미니맵 오른쪽 아래 '🚁'(누르면 큰 지도가 '헬기 — 내릴 곳' 모드로 열린다) 또는 큰 지도의 '🚁 헬기' → 지도에서 내릴 곳을 누른다 → 거리 · 비행 시간 확인 → 출발
+   ■ 비행: 헬기가 날아와 가까운 빈터에 내린다(약 7초) → 나와 팀원이 탄다 → 고도 90~120m로 올라 실제 지도(같은 구역 4km) 위를 곧게 난다 → 내릴 곳 빈터에 내려 준다 → 헬기는 떠난다
+     · 3인칭(뒤에서 따라가는 시점) · 1인칭(왼쪽 문 자리 — 밖과 아래가 보인다) 단추로 바꾼다 · 화면을 끌면 둘러본다 · ⏩ 빨리(2배) · ⏬ 여기서 내리기
+     · 미니맵과 큰 지도의 내 표시도 헬기를 따라간다
+   ■ 공중 사격: 팀원(최대 3명)이 양쪽 문에 무릎 쏴 자세로 — 길 600m 넘게 날면 지나는 길 옆 땅에 적 매복조(3~5명씩 1~3조)가 나타나 헬기를 향해 쏜다(헬기는 다치지 않는다)
+     · 팀원이 알아서 겨눠 짧게 끊어 쏜다(예광탄 · 총구 불꽃) · 맞으면 쓰러진다(잔혹 표현 설정을 따름) · 한 조를 다 쓰러뜨리면 공적 +2
+     · 🎯 사격: 1인칭이면 내가 조준점 방향으로 쏘고, 3인칭이면 가장 가까운 적에게 팀 집중 사격 · 팀원이 없으면 승무원 사수 한 명이 오른쪽 문을 맡는다
+   ■ 못 부르는 때: 교전 · 카드 · 행동 · 구역을 넘는 중 · 역 권역 · 건물 안 · 함께 가는 사람이 있을 때 · 착륙 뒤 40초(정비) — 알림으로 이유를 말한다
+     · 차 · 탈것을 타고 있으면 내려서 탄다 · 시간제 외출이면 거리만큼 시간이 든다(15분~30분)
+   지킨 선: 헬기는 상표 · 국기 · 휘장 없는 일반 수송 헬기(게임용 모양) · 적은 '적'(군복 색만) · 주민 · 아이 · 가족은 표적이 되지 않는다 · 교육용 모드면 매복조 없음
+     · 빛(조명)을 새로 넣지 않는다(셰이더 다시 만들기 없음 — 항법등 · 탐조등은 빛나는 그림) · 자동 점검(webdriver)은 __helTest */
+const HEL={on:false,ph:'',t:0,err:0,cam:'tp',fast:false,coolT:-1e9,n:{call:0,board:0,fly:0,land:0,leave:0,abort:0,kill:0,shot:0,hit:0,group:0,foe:0,cam:0,fast:0,me:0,focus:0,eshot:0},g:null,gun:[],foes:[],trc:[],fx:[]};
+const HEL_ALT=105,HEL_V=72,HEL_A=11;
+try{for(const A of [typeof DOCK_SEL!=='undefined'?DOCK_SEL:null,typeof CALM_DOCK!=='undefined'?CALM_DOCK:null]){if(!A||A.indexOf('#helHud')>=0)continue;const i=A.indexOf('#adHud');A.splice(i>=0?i+1:A.length,0,'#helHud')}}catch(e){}
+function helErr(e){HEL.err++;try{if(HEL.err<6)console.warn('heli',e)}catch(x){}if(HEL.err>40&&HEL.on)helAbort('err')}
+function helOn(){try{if(navigator.webdriver&&!window.__helTest)return false;return store.get('sg.heli',true)!==false}catch(e){return false}}
+function helFoeOn(){try{return store.get('sg.heliFoe',true)!==false&&!(typeof eduOn==='function'&&eduOn())}catch(e){return false}}
+function helCl(v,a,b){return Math.max(a,Math.min(b,v))}
+/* ---------- 부를 수 있나 ---------- */
+function helWhy(){try{if(!helOn())return '꺼짐';if(HEL.on)return '이미 헬기가 오고 있다';if(!(typeof OUT!=='undefined'&&OUT.on)||UI.screen!=='outside')return '시내에서만 부를 수 있다';if(!TJ.ok||!TJ.world)return '지도를 불러오는 중';
+    if(typeof ANX!=='undefined'&&ANX.on)return '역 권역 안';if(typeof DSB!=='undefined'&&DSB.on)return '아지트 안';if(typeof APT!=='undefined'&&APT.on)return '건물 안';
+    if((typeof IS!=='undefined'&&IS.on)||(typeof OWC!=='undefined'&&OWC.on)||(typeof AW!=='undefined'&&AW.on))return '교전 중';if(typeof ZB!=='undefined'&&ZB.D&&ZB.D.on)return '방어 중';
+    if(OUT.enc||OUT.busy||OUT.ending)return '카드 · 행동 중';if(typeof ZN!=='undefined'&&ZN.busy)return '구역을 넘는 중';if(OUT.follow&&OUT.follow.length)return '함께 가는 사람이 있다';
+    if(typeof D2!=='undefined'&&D2.on&&!D2.end)return '드론 조종 중';const cd=(HEL.coolT-performance.now())/1000;if(cd>0)return `헬기 정비 중 — ${Math.ceil(cd)}초 뒤`;}catch(e){helErr(e);return '지금은 안 된다'}return ''}
+/* 빈터 찾기: 둘레 r m가 비어 있는 땅(건물 · 담장 · 물 없음) */
+function helFree(x,z,r){try{const R=TJ_DATA.R;if(Math.abs(x)>R-40||Math.abs(z)>R-40)return false;return !FP3.blocked(x,z,r)}catch(e){return true}}
+function helSpot(x,z,maxR,r){r=r||7.5;if(helFree(x,z,r))return {x,z};for(let d=6;d<=maxR;d+=6){const n=Math.max(8,Math.round(d*.9));for(let k=0;k<n;k++){const a=k/n*6.2832;const cx=x+Math.cos(a)*d,cz=z+Math.sin(a)*d;if(helFree(cx,cz,r))return {x:cx,z:cz}}}
+  for(const rr of [5,3.5])for(let d=0;d<=maxR;d+=5){const n=Math.max(6,Math.round(d*.8));for(let k=0;k<n;k++){const a=k/n*6.2832;const cx=x+Math.cos(a)*d,cz=z+Math.sin(a)*d;if(helFree(cx,cz,rr))return {x:cx,z:cz}}}return {x,z}}
+function helPickSpot(p){const a0=FP3.yaw;for(const d of [16,22,28,34,42,50])for(let k=0;k<12;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.52;const x=p.x-Math.sin(a)*d,z=p.z-Math.cos(a)*d;if(helFree(x,z,7))return {x,z}}return helSpot(p.x+8,p.z+8,48)}
+/* 내려올 방향: 낮게 들어오는 길에 건물이 가장 적은 쪽(같으면 지나온 쪽) — 땅에서 보는 내가 헬기를 볼 수 있게 */
+function helApproach(pick,bx,bz){let best={x:bx,z:bz},bs=1e9;const b0=Math.atan2(bx,bz);for(let k=0;k<12;k++){const a=b0+k*Math.PI/6;const dx=Math.sin(a),dz=Math.cos(a);let n=0;for(let r=18;r<=150;r+=12){if(!helFree(pick.x+dx*r,pick.z+dz*r,.6))n+=r<70?2:1}const sc=n+Math.min(k,12-k)*.35;if(sc<bs){bs=sc;best={x:dx,z:dz}}}return best}
+function helCost(d){return Math.min(.5,Math.max(.25,Math.round(d/4000*.5*4)/4))}
+/* ---------- 헬기 모양(일반 수송 헬기 · 상표 없음) ---------- */
+const HEL_M={};
+function helMats(){if(HEL_M.ol)return HEL_M;HEL_M.ol=mat('#4a5538',{r:.72,m:.12});HEL_M.dk=mat('#2b3125',{r:.78,m:.1});HEL_M.bk=mat('#121416',{r:.55,m:.25});HEL_M.gl=mat('#16222a',{r:.12,m:.55});HEL_M.in=mat('#383d33',{r:.9});HEL_M.st=mat('#5d6258',{r:.6,m:.35});
+  HEL_M.blur=new T.MeshBasicMaterial({color:'#15181a',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide});HEL_M.red=new T.MeshBasicMaterial({color:'#ff3b30',fog:false});HEL_M.grn=new T.MeshBasicMaterial({color:'#3cff6a',fog:false});
+  HEL_M.wht=new T.MeshBasicMaterial({color:'#fff6da',fog:false});HEL_M.beam=new T.MeshBasicMaterial({color:'#fff3c4',transparent:true,opacity:.075,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false});return HEL_M}
+function helMesh(){const M=helMats();const root=new T.Group();const st=new T.Group();root.add(st);const B=(w,h,d,m,x,y,z,o)=>MM(GG.box(w,h,d,o&&o.r?o.r:0),m,x,y,z,Object.assign({p:st,cast:true,recv:false},o||{}));
+  /* 객실: 바닥 · 지붕 · 앞뒤 벽 · 문틀(양쪽 문은 열려 있다) */
+  B(2.36,.14,4.5,M.dk,0,-1.0,0);B(2.24,.18,4.4,M.ol,0,1.02,0,{r:.06});B(2.36,2.06,.12,M.ol,0,0,2.22);B(2.36,2.06,.14,M.ol,0,0,-2.22);
+  for(const s of [-1,1]){B(.12,2.0,.46,M.ol,s*1.12,0,1.98);B(.12,2.0,.56,M.ol,s*1.12,0,-1.95);B(.14,.32,4.5,M.ol,s*1.13,-.86,0);B(.14,.26,4.5,M.ol,s*1.13,.9,0);
+    /* 밀려 열린 문짝 · 문 손잡이 레일 */B(.07,1.5,1.45,M.ol,s*1.24,.02,-2.85);B(.05,.05,3.9,M.bk,s*1.2,.82,-.6);
+    /* 객실 안쪽 벽 색 · 창 */B(.03,1.4,1.4,M.gl,s*1.19,.15,-2.85);}
+  B(2.0,.46,.5,M.in,0,-.66,-1.85);B(2.0,.75,.12,M.in,0,-.1,-2.08);B(2.2,.04,4.2,M.in,0,-.92,0);
+  /* 조종석 · 코 */B(2.18,1.78,2.1,M.ol,0,-.04,3.26,{r:.12});MM(GG.sph(1,18),M.ol,0,-.22,4.3,{p:st,sx:1.08,sy:.86,sz:1.25,recv:false});
+  B(1.94,.86,.06,M.gl,0,.48,4.02,{rx:-.62});for(const s of [-1,1])B(.06,.74,1.3,M.gl,s*1.1,.36,3.3);B(1.7,.5,.06,M.gl,0,-.48,4.92,{rx:.7});
+  /* 뒤 동체 · 꼬리 기둥 · 꼬리 날개 */B(2.1,1.66,2.2,M.ol,0,.12,-3.35,{r:.1});MM(GG.cyl(.56,.3,6.6,12),M.ol,0,.46,-7.4,{p:st,rx:Math.PI/2,recv:false});
+  B(.16,2.3,1.25,M.ol,0,1.46,-10.45,{rx:.22});B(2.7,.09,.72,M.ol,0,.42,-10.1);B(.2,.4,.4,M.bk,0,2.6,-10.75);
+  /* 엔진 덮개 · 배기구 · 주 회전축 */B(1.36,.74,3.1,M.ol,0,1.45,-.45,{r:.1});for(const s of [-1,1])MM(GG.cyl(.19,.22,.5,10),M.bk,s*.58,1.5,-2.05,{p:st,rx:Math.PI/2});MM(GG.cyl(.12,.15,.66,10),M.st,0,2.06,-.2,{p:st});
+  /* 착륙 썰매 */for(const s of [-1,1]){MM(GG.cyl(.075,.075,4.7,8),M.bk,s*1.06,-1.56,.2,{p:st,rx:Math.PI/2});for(const z of [-1.2,1.3])B(.09,.62,.09,M.bk,s*.98,-1.26,z,{rz:s*-.28})}
+  /* 정적인 것은 재질별로 합친다(그리기 횟수 줄임) */let S=st;try{if(typeof rideMerge==='function'&&T.mergeGeometries){S=rideMerge(st);root.remove(st);root.add(S)}}catch(e){helErr(e)}
+  /* 주 회전 날개(4) + 흐림 원판 · 꼬리 회전 날개 */const rot=new T.Group();rot.position.set(0,2.42,-.2);root.add(rot);MM(GG.cyl(.3,.3,.2,10),M.bk,0,0,0,{p:rot,cast:false});for(let k=0;k<4;k++){const b=MM(GG.box(7.1,.05,.42),M.bk,0,0,0,{p:rot,cast:true,recv:false});b.geometry=b.geometry;b.position.set(Math.cos(k*Math.PI/2)*3.65,0,Math.sin(k*Math.PI/2)*3.65);b.rotation.y=-k*Math.PI/2}
+  const disc=new T.Mesh(new T.CircleGeometry(7.35,40),M.blur);disc.rotation.x=-Math.PI/2;disc.position.y=.04;rot.add(disc);
+  const tr=new T.Group();tr.position.set(.32,1.42,-10.55);root.add(tr);for(let k=0;k<4;k++){const b=MM(GG.box(.05,1.5,.18),M.bk,0,0,0,{p:tr,cast:false});b.rotation.x=k*Math.PI/4}
+  /* 항법등(빛나는 그림) · 꼬리 깜빡이 · 탐조등 빛줄기 */const nl=[];for(const [s,m] of [[1,M.red],[-1,M.grn]]){const l=MM(GG.sph(.09,8),m,s*1.2,.95,1.55,{p:root,cast:false,recv:false});nl.push(l)}const bc=MM(GG.sph(.12,8),M.red,0,2.82,-10.75,{p:root,cast:false,recv:false});
+  const beam=new T.Mesh(new T.ConeGeometry(9,48,20,1,true),M.beam);beam.position.set(0,-24.6,8.6);beam.rotation.x=-.36;beam.visible=false;root.add(beam);const lamp=MM(GG.sph(.16,10),M.wht,0,-.9,4.6,{p:root,cast:false,recv:false});lamp.visible=false;
+  root.userData={rot,tr,disc,bc,beam,lamp,nl};return root}
+/* ---------- 소리: 회전 날개(잡음 + 날개 박자) ---------- */
+function helSnd(on,vol){try{if(!on){const S=HEL.snd;HEL.snd=null;if(S){S.g.gain.setTargetAtTime(0,S.c.currentTime,.4);setTimeout(()=>{try{S.src.stop();S.lfo.stop()}catch(e){}},1400)}return}
+    if(!HEL.snd){if(!SND.on||typeof SND.ac!=='function')return;const c=SND.ac();if(!c||typeof SND.noise!=='function')return;const src=c.createBufferSource();src.buffer=SND.noise();src.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=320;
+      const g=c.createGain();g.gain.value=0;const lfo=c.createOscillator();lfo.type='sawtooth';lfo.frequency.value=17;const lg=c.createGain();lg.gain.value=0;lfo.connect(lg);lg.connect(g.gain);src.connect(f);f.connect(g);g.connect(c.destination);src.start();lfo.start();HEL.snd={c,src,lfo,lg,g,f}}
+    const S=HEL.snd;const v=helCl(vol||0,0,1);S.g.gain.setTargetAtTime(.05+.13*v,S.c.currentTime,.25);S.lg.gain.setTargetAtTime(.04+.08*v,S.c.currentTime,.25);S.f.frequency.setTargetAtTime(240+260*v,S.c.currentTime,.3)}catch(e){helErr(e)}}
+/* ---------- 부르기 ---------- */
+function helCall(tx,tz){const why=helWhy();if(why){try{toast('🚁 '+why,2200)}catch(e){}return false}
+  try{const R=TJ_DATA.R;tx=helCl(tx,-R+70,R-70);tz=helCl(tz,-R+70,R-70);const p=FP3.pos;const pick=helPickSpot(p);const land=helSpot(tx,tz,70);const d=Math.hypot(land.x-pick.x,land.z-pick.z);if(d<60){try{toast('🚁 너무 가깝다 — 걸어서 가자',2000)}catch(e){}return false}
+    const ux=(land.x-pick.x)/d,uz=(land.z-pick.z)/d;const g=helMesh();const ad=helApproach(pick,-ux,-uz);const from={x:pick.x+ad.x*230,z:pick.z+ad.z*230};g.position.set(from.x,90,from.z);const yaw=Math.atan2(pick.x-from.x,pick.z-from.z);g.rotation.order='YXZ';g.rotation.set(0,yaw,0);OUT.scene.add(g);
+    Object.assign(HEL,{on:true,ph:'in',t:0,g,pick,land,from,dist:d,yaw,v:0,vy:0,pitch:0,roll:0,cam:helCamPref(),fast:false,lookY:0,lookP:0,fy:FP3.yaw,fp:FP3.pitch,cp:null,foes:[],gun:[],trc:[],fx:[],kills:0,groups:0,flyT:0,busy0:!!OUT.busy,cost:OUT.timed?helCost(d):0,
+      sv:{lock:FP3.lock,noWalk:!!FP3.noWalk,eye:FP3.eye,yaw:FP3.yaw,pitch:FP3.pitch},step0:SV3.step,scene:OUT.scene,meVis:null,tmVis:null,err0:HEL.err});
+    OUT.busy=true;FP3.noWalk=true;FP3.mv.x=FP3.mv.y=0;try{if(typeof ADRV!=='undefined'&&ADRV.on)adStop()}catch(e){}try{if(typeof ARUN!=='undefined'&&ARUN.on)arStop()}catch(e){}
+    /* 오는 쪽을 본다 */FP3.yaw=Math.atan2(-(from.x-p.x),-(from.z-p.z));FP3.pitch=.16;HEL.fy=FP3.yaw;HEL.fp=FP3.pitch;
+    SV3.step=helStepWrap;HEL.n.call++;helHud();helSnd(true,.3);try{outNote(`<b>🚁 헬기를 불렀다</b><div>가까운 빈터에 내리면 팀과 함께 탄다 — 내릴 곳까지 ${d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}.</div>`,3200)}catch(e){}return true}catch(e){helErr(e);helAbort('call');return false}}
+function helCamPref(){try{const v=store.get('sg.heliCam','tp');return v==='fp'?'fp':'tp'}catch(e){return 'tp'}}
+/* ---------- 걸음: 바깥 장면 걸음(원래 것) 뒤에 헬기 · 시점 ---------- */
+function helStepWrap(dt){const s0=HEL.step0;try{if(s0)s0.call(this,dt)}catch(e){console.error(e)}try{helPost(dt||0)}catch(e){helErr(e)}}
+function helGP(){const P=HEL.g?HEL.g.position:null;return P?{x:P.x,z:P.z}:{x:FP3.pos.x,z:FP3.pos.z}}
+function helPost(dt){const H=HEL;if(!H.on||!H.g)return;if(!H.g.parent||SV3.scene!==H.scene||!OUT.on){helAbort('scene');return}
+  const k=H.fast&&(H.ph==='fly')?2:1;H.t+=dt;const g=H.g,P=g.position,U=g.userData;
+  /* 회전 날개 */try{U.rot.rotation.y+=dt*(H.ph==='gone'?18:30);U.tr.rotation.x+=dt*52;U.bc.visible=Math.sin(H.t*7)>.55;const night=OUT.tod==='night'||OUT.tod==='dusk';U.beam.visible=night&&H.ph!=='fly';U.lamp.visible=night}catch(e){}
+  if(H.ph==='in'){/* 미끄러지듯 내려와 빈터 위 → 수직 착륙 */const T0=7;const u=Math.min(1,H.t/T0);const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const A=H.from,Bp=H.pick;const hx=A.x+(Bp.x-A.x)*e,hz=A.z+(Bp.z-A.z)*e;
+    const alt=u<.82?90-(90-22)*Math.min(1,u/.82):22-(22-1.62)*((u-.82)/.18);P.set(hx,Math.max(1.62,alt),hz);H.pitch=u<.7?-.08:.16*(1-u);H.roll=0;g.rotation.set(H.pitch,H.yaw,H.roll);helSnd(true,.35+.4*u);
+    helCamIn(dt);
+    if(u>=1){H.ph='board';H.t=0;helBoard()}}
+  else if(H.ph==='board'){P.y=1.62;if(H.t>1.1){H.ph='up';H.t=0;try{outNote('<b>🚁 이륙</b><div>화면을 끌면 둘러본다 · 오른쪽 단추: 시점 · 빨리 · 사격 · 여기서 내리기</div>',3000)}catch(e){}}}
+  else if(H.ph==='up'){const u=Math.min(1,H.t/3.2);P.y=1.62+28*u*u;H.pitch=-.1*u;if(u>.35){const want=Math.atan2(H.land.x-P.x,H.land.z-P.z);let dy=want-H.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));H.yaw+=helCl(dy,-.9*dt,.9*dt);H.v=Math.min(H.v+HEL_A*.5*dt,16);helMove(dt,H.v)}helSnd(true,.85);if(u>=1){H.ph='fly';H.t=0}}
+  else if(H.ph==='fly'){H.flyT+=dt;const L=H.land;const dx=L.x-P.x,dz=L.z-P.z;const d=Math.hypot(dx,dz);const vmax=HEL_V*k;const brake=H.v*H.v/(2*HEL_A)+18;
+    if(d<brake)H.v=Math.max(Math.min(6,d*.4),H.v-HEL_A*1.15*dt);else H.v=Math.min(vmax,H.v+HEL_A*dt*(k>1?1.6:1));
+    const want=Math.atan2(dx,dz);let dy=want-H.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const tr=helCl(dy,-.9*dt,.9*dt);H.yaw+=tr;H.roll+=((-tr/Math.max(dt,1e-3))*.32-H.roll)*Math.min(1,dt*2.5);H.roll=helCl(H.roll,-.32,.32);
+    const altT=d<60?Math.max(34,HEL_ALT*(d/60)):helCl(H.dist*.05+80,90,122);P.y+=helCl(altT-P.y,-9*dt,9*dt);H.pitch+=((-.05-.11*H.v/HEL_V)-H.pitch)*Math.min(1,dt*2);
+    helMove(dt,H.v);helSnd(true,1);if(d<6&&H.v<7){H.ph='down';H.t=0;H.dy0=P.y}}
+  else if(H.ph==='down'){const L=H.land;P.x+=(L.x-P.x)*Math.min(1,dt*2);P.z+=(L.z-P.z)*Math.min(1,dt*2);const vy=P.y>12?9:Math.max(1.4,P.y*.55);P.y=Math.max(1.62,P.y-vy*dt);H.pitch+=(.06-H.pitch)*Math.min(1,dt*2);H.roll*=Math.max(0,1-dt*3);H.v=0;helSnd(true,.7);
+    if(P.y<=1.63){H.ph='out';H.t=0;helOut()}}
+  else if(H.ph==='out'){P.y=1.62;if(H.t>1.6){H.ph='gone';H.t=0;H.yaw0=H.yaw}}
+  else if(H.ph==='gone'){const u=H.t;P.y=1.62+Math.min(120,u*u*3.2);if(u>1.2){H.v=Math.min(HEL_V,H.v+HEL_A*dt);helMove(dt,H.v)}H.pitch=-.12;helSnd(true,Math.max(0,.9-u*.12));if(u>8){helRemove();return}}
+  if(H.ph!=='in'&&H.ph!=='out'&&H.ph!=='gone')g.rotation.set(H.pitch,H.yaw,H.roll);else if(H.ph==='gone')g.rotation.set(H.pitch,H.yaw,0);
+  if(H.boarded){helGunStep(dt);helFoeStep(dt);helCam(dt);helHide()}helTrcStep(dt);if(H.ph!=='gone')helHud()}
+function helMove(dt,v){const H=HEL,P=H.g.position;P.x+=Math.sin(H.yaw)*v*dt;P.z+=Math.cos(H.yaw)*v*dt;const R=TJ_DATA.R-30;P.x=helCl(P.x,-R,R);P.z=helCl(P.z,-R,R)}
+/* ---------- 타기 · 내리기 ---------- */
+function helBoard(){const H=HEL;try{if(OUT.drv&&typeof tjDriveEnd==='function')tjDriveEnd()}catch(e){}try{if(OUT.ride&&typeof rideEnd==='function')rideEnd()}catch(e){}
+  H.boarded=true;H.n.board++;H.meVis=OUT.me?OUT.me.root.visible:null;H.tmVis=[...(typeof TEAM!=='undefined'?TEAM.list:[]),...(typeof FAM!=='undefined'?FAM.list:[])].map(m=>[m,m.h&&m.h.root.visible]);
+  const g=H.g;/* 사수: 팀원(같은 얼굴) · 팀원이 없으면 승무원 한 명 */const slots=[{s:1,z:.75},{s:-1,z:.75},{s:1,z:-.85}];const L=(typeof tmLive==='function'?tmLive():[]).filter(m=>m.d&&m.d.st!=='crit').slice(0,3);
+  const mk=(li,lk,slot,nm)=>{let h=null;try{h=civHuman(li,'kneel',lk)}catch(e){h=null}if(!h)return null;h.root.position.set(slot.s*.78,-.93,slot.z);h.root.rotation.y=slot.s*Math.PI/2;g.add(h.root);try{h.setPose('kneel',true);h.update(0,true)}catch(e){}
+    let gun=null;try{let gg=makeGun('k2',{});gg.traverse(o=>{if(o.isMesh)o.castShadow=false});if(typeof taMerge==='function')gg=taMerge(gg);gun=new T.Group();gun.position.set(.09,0,0);gg.position.set(0,.04,-.1);gun.add(gg);h.b.handR.add(gun)}catch(e){}
+    return {h,gun,s:slot.s,z:slot.z,nm,fT:1+Math.random(),burst:0,bT:0,tgt:null,ry:slot.s*Math.PI/2}};
+  L.forEach((m,i)=>{const G0=mk(m.d.li,m.d.lk||'civ',slots[i],m.d.nm);if(G0)H.gun.push(G0)});if(H.gun.length<2){const G0=mk(17,'rok',slots[H.gun.length===0?1:1],'승무원 사수');if(G0){G0.crew=1;H.gun.push(G0)}}
+  /* 나(3인칭에서 보이게 왼쪽 문 앞자리) */try{const h=civHuman(0,'sit','me');h.root.position.set(0,-.93,-1.6);h.root.rotation.y=0;g.add(h.root);try{h.setPose('sit',true);h.update(0,true)}catch(e){}H.meH=h}catch(e){H.meH=null}
+  helFoePlan();helHide();H.cp=null;H.fy=FP3.yaw;H.fp=FP3.pitch;H.lookY=0;H.lookP=0;FP3.mv.x=FP3.mv.y=0;H.n.fly++;try{SND.tone(520,.08,'triangle',.03)}catch(e){}}
+function helHide(){try{if(OUT.me)OUT.me.root.visible=false;for(const m of [...(typeof TEAM!=='undefined'?TEAM.list:[]),...(typeof FAM!=='undefined'?FAM.list:[])])if(m.h)m.h.root.visible=false;if(HEL.meH)HEL.meH.root.visible=HEL.cam!=='fp'}catch(e){}}
+function helUnhide(){const H=HEL;try{if(OUT.me&&H.meVis!=null)OUT.me.root.visible=H.meVis!==false;for(const [m,v] of (H.tmVis||[]))if(m.h)m.h.root.visible=v!==false}catch(e){}}
+function helFamPlace(q){try{(typeof FAM!=='undefined'?FAM.list:[]).forEach((a,i)=>{if(!a.h)return;const ang=FP3.yaw+Math.PI+(i?.5:-.5);let x=q.x+Math.sin(ang)*1.6,z=q.z+Math.cos(ang)*1.6;if(!helFree(x,z,.35)){x=q.x;z=q.z}a.h.root.position.set(x,0,z);a.h.root.visible=true;a.v=0;a.stuck=0})}catch(e){helErr(e)}}
+function helRigOff(h){try{if(!h)return;h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(h)}catch(e){}}
+function helOut(){const H=HEL;H.boarded=false;H.n.land++;for(const G0 of H.gun)helRigOff(G0.h);H.gun=[];helRigOff(H.meH);H.meH=null;helFoeClear();
+  const P=H.g.position;const lx=Math.cos(H.yaw),lz=-Math.sin(H.yaw);/* 헬기 왼쪽(문 쪽) 4.5m */let q={x:P.x+lx*4.6,z:P.z+lz*4.6};if(!helFree(q.x,q.z,.5))q=helSpot(q.x,q.z,14,.6);
+  FP3.pos.set(q.x,0,q.z);FP3.yaw=Math.atan2(-Math.sin(H.yaw),-Math.cos(H.yaw));FP3.pitch=-.04;FP3.lock=!!H.sv.lock;FP3.noWalk=!!H.sv.noWalk;FP3.eye=H.sv.eye||FP3.eye;FP3.mv.x=FP3.mv.y=0;
+  try{if(OUT.me){OUT.me.root.position.set(q.x,0,q.z);OUT.me.root.rotation.y=FP3.yaw+Math.PI}}catch(e){}helUnhide();try{if(typeof tmRegroup==='function')tmRegroup()}catch(e){}helFamPlace(q);
+  try{const c=SV3.cam;if(c&&H.fov0){c.fov=H.fov0;c.updateProjectionMatrix()}}catch(e){}
+  if(H.cost&&OUT.timed){OUT.h=Math.max(0,OUT.h-H.cost)}if(!H.busy0)OUT.busy=false;OUT.sig='';
+  try{outNote(`<b>🚁 도착 — 내렸다</b><div>${H.kills?`공중 사격 처치 ${H.kills}${H.groups?` · 매복조 ${H.groups}조 소탕`:''} · `:''}${H.cost?`${Math.round(H.cost*60)}분 걸렸다 · `:''}헬기는 돌아간다.</div>`,4200)}catch(e){}helHudOff();HEL.coolT=performance.now()+40000}
+function helRemove(){const H=HEL;try{if(H.g)H.g.removeFromParent()}catch(e){}H.g=null;H.on=false;H.ph='';helSnd(false);for(const t of H.trc)try{t.m.removeFromParent()}catch(e){}H.trc=[];for(const f of H.fx)try{f.removeFromParent()}catch(e){}H.fx=[];
+  if(SV3.step===helStepWrap)SV3.step=H.step0;H.step0=null;H.n.leave++;helHudOff()}
+/* 어떤 길로든 끝내야 할 때(장면이 바뀜 · 대피소로 · 오류) — 원래 상태로 돌린다 */
+function helAbort(why){const H=HEL;if(!H.on)return;H.n.abort++;try{if(H.boarded){const P=H.g?H.g.position:FP3.pos;const q=helSpot(P.x,P.z,40,.6);H.boarded=false;for(const G0 of H.gun)helRigOff(G0.h);H.gun=[];helRigOff(H.meH);H.meH=null;helFoeClear();FP3.pos.set(q.x,0,q.z);try{if(OUT.me)OUT.me.root.position.set(q.x,0,q.z)}catch(e){}helUnhide();try{tmRegroup()}catch(e){}helFamPlace(q)}}catch(e){}
+  try{FP3.lock=!!(H.sv&&H.sv.lock);FP3.noWalk=!!(H.sv&&H.sv.noWalk);if(H.sv&&H.sv.eye)FP3.eye=H.sv.eye}catch(e){}try{if(!H.busy0)OUT.busy=false}catch(e){}
+  try{const c=SV3.cam;if(c&&H.fov0){c.fov=H.fov0;c.updateProjectionMatrix()}}catch(e){}H.fov0=0;try{if(SV3.step===helStepWrap)SV3.step=H.step0}catch(e){}helRemove()}
+/* ---------- 시점: 3인칭(뒤에서) · 1인칭(왼쪽 문 자리) ---------- */
+function helCam(dt){const H=HEL,cam=SV3.cam,g=H.g,P=g.position;if(!cam)return;
+  /* 화면 끌기 → 둘러보기(바깥 조작이 FP3.yaw · pitch를 바꾼다) */let dY=FP3.yaw-H.fy,dP=FP3.pitch-H.fp;dY=Math.atan2(Math.sin(dY),Math.cos(dY));H.fy=FP3.yaw;H.fp=FP3.pitch;H.lookY+=dY;H.lookP=helCl(H.lookP+dP,-.95,.55);
+  if(!H.fov0)H.fov0=cam.fov||62;const fov=H.cam==='fp'?72:60;if(Math.abs(cam.fov-fov)>.1){cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
+  cam.rotation.order='YXZ';
+  if(H.cam==='fp'){H.lookY=helCl(H.lookY,-2.3,1.4);const eye=new T.Vector3(.3,.5,-.05);g.localToWorld(eye);cam.position.copy(eye);const a=Math.PI/2*.86+H.lookY;cam.rotation.set(-.3+H.lookP+H.pitch*.6,a+H.yaw+Math.PI,H.roll*.55);H.cp=null}
+  else{const oy=H.yaw+Math.PI+H.lookY;const dist=21,ht=7-H.lookP*12;/* 헬기에 대한 상대 위치만 부드럽게(빨리 날아도 뒤처지지 않게) */const ox=Math.sin(oy)*dist,oz=Math.cos(oy)*dist;if(!H.cp)H.cp=new T.Vector3(ox,ht,oz);else H.cp.lerp(_helV.set(ox,ht,oz),1-Math.exp(-dt*5));cam.position.set(P.x+H.cp.x,Math.max(3,P.y+H.cp.y),P.z+H.cp.z);
+    cam.lookAt(P.x+Math.sin(H.yaw)*9,P.y-2.5,P.z+Math.cos(H.yaw)*9)}
+  const sh=SV3.shake||0;if(sh>.01){cam.rotation.z+=sh*Math.sin(SV3.t*41)*.02;cam.rotation.x+=sh*Math.sin(SV3.t*47)*.015}}
+const _helV=new T.Vector3(),_helW=new T.Vector3(),_helQ=new T.Vector3();
+/* 오는 동안: 내 등 뒤 어깨 너머에서 내려앉는 헬기를 본다(7초 연출 — 끝나면 헬기 시점) */
+function helCamIn(dt){const H=HEL,cam=SV3.cam,P=H.g.position;if(!cam)return;const me=FP3.pos;let dx=me.x-P.x,dz=me.z-P.z;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;if(!H.fov0)H.fov0=cam.fov||62;if(Math.abs(cam.fov-58)>.1){cam.fov+=(58-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}
+  const tx=me.x+dx*5.2-dz*1.6,tz=me.z+dz*5.2+dx*1.6,ty=2.1;if(!H.cpi)H.cpi=new T.Vector3(tx,ty,tz);else H.cpi.lerp(_helV.set(tx,ty,tz),1-Math.exp(-dt*4));cam.position.copy(H.cpi);
+  const lk=_helW.set(P.x*.8+me.x*.2,Math.max(1.2,P.y*.85),P.z*.8+me.z*.2);if(!H.lki)H.lki=lk.clone();else H.lki.lerp(lk,1-Math.exp(-dt*5));cam.lookAt(H.lki)}
+/* ---------- 적 매복조: 지나는 길 옆 땅에 ---------- */
+function helFoePlan(){const H=HEL;H.plan=[];if(!helFoeOn())return;const d=H.dist;const nG=d<600?0:d<1100?1:d<2000?2:3;if(!nG)return;const A=H.pick,B=H.land;const ux=(B.x-A.x)/d,uz=(B.z-A.z)/d;
+  const fr=nG===1?[.55]:nG===2?[.4,.72]:[.32,.58,.82];fr.forEach((f,i)=>{const side=i%2?-1:1;const off=side*(32+Math.random()*34);let cx=A.x+(B.x-A.x)*f-uz*off,cz=A.z+(B.z-A.z)*f+ux*off;const s=helSpot(cx,cz,50,3);H.plan.push({x:s.x,z:s.z,n:3+Math.floor(Math.random()*3),mk:false,done:false,foes:[]})})}
+function helFoeMake(G0){const n=G0.n;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random();const r=2+Math.random()*4.5;let x=G0.x+Math.cos(a)*r,z=G0.z+Math.sin(a)*r;if(!helFree(x,z,.45)){x=G0.x+(Math.random()-.5)*2;z=G0.z+(Math.random()-.5)*2}
+    let h=null;try{h=civHuman(30+i*7+Math.floor(Math.random()*9),'aim','kpa')}catch(e){h=null}if(!h)continue;h.root.position.set(x,0,z);OUT.scene.add(h.root);try{h.setPose(Math.random()<.5?'aim':'kneel',true);h.update(0,true)}catch(e){}
+    try{let gg=makeGun('k2',{});gg.traverse(o=>{if(o.isMesh)o.castShadow=false});if(typeof taMerge==='function')gg=taMerge(gg);const gr=new T.Group();gr.position.set(.09,0,0);gg.position.set(0,.04,-.1);gr.add(gg);h.b.handR.add(gr)}catch(e){}
+    const f={h,g:G0,hp:3,dead:false,fT:1+Math.random()*2.2,kind:'en'};try{const mk=new T.Sprite(helMarkMat());mk.scale.set(.03,.03,1);mk.position.set(0,2.6,0);mk.renderOrder=4;h.root.add(mk);f.mk=mk}catch(e){}G0.foes.push(f);HEL.foes.push(f);HEL.n.foe++}G0.mk=true}
+function helFoeClear(){for(const f of HEL.foes)helRigOff(f.h);HEL.foes=[];for(const G0 of HEL.plan||[]){G0.foes=[]}HEL.plan=[]}
+function helFoeStep(dt){const H=HEL,P=H.g.position;for(const G0 of H.plan||[]){const d=Math.hypot(G0.x-P.x,G0.z-P.z);if(!G0.mk&&d<720){helFoeMake(G0);break}}
+  for(const f of H.foes){const h=f.h;if(!h||!h.root.parent)continue;const q=h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);const vis=d<900;h.root.visible=vis;if(!vis)continue;
+    if(!f.dead){h.root.rotation.y=Math.atan2(P.x-q.x,P.z-q.z);f.fT-=dt;if(f.fT<=0&&d<480){f.fT=1.3+Math.random()*1.9;helEShot(f)}}try{h.update(dt)}catch(e){}}
+  /* 지나간 조는 치운다 */for(const G0 of H.plan||[]){if(!G0.mk||G0.gone)continue;const d=Math.hypot(G0.x-P.x,G0.z-P.z);const ahead=(G0.x-P.x)*Math.sin(H.yaw)+(G0.z-P.z)*Math.cos(H.yaw);if(ahead<-650&&d>700){G0.gone=true;for(const f of G0.foes){helRigOff(f.h);f.h=null}}}}
+/* 적이 헬기를 향해 쏜다(헬기는 다치지 않는다 — 가끔 흔들림) */
+function helEShot(f){const H=HEL;const h=f.h;h.root.updateMatrixWorld(true);const m=(h.b&&h.b.handR)?h.b.handR.getWorldPosition(new T.Vector3()):h.root.position.clone().setY(1.4);const P=H.g.position;const to=new T.Vector3(P.x+(Math.random()-.5)*9,P.y+(Math.random()-.5)*5,P.z+(Math.random()-.5)*9);
+  helTrc(m,to,'#ff9a52',.22);helFlash(m,.5);H.n.eshot++;if(Math.random()<.14&&H.boarded){SV3.shake=Math.min(1,(SV3.shake||0)+.22);try{SND.tone(1400+Math.random()*500,.05,'square',.02)}catch(e){}}}
+/* ---------- 문 쪽 사수 ---------- */
+function helGunStep(dt){const H=HEL,g=H.g;g.updateMatrixWorld(true);const live=H.foes.filter(f=>!f.dead&&f.h&&f.h.root.parent);
+  for(const G0 of H.gun){const h=G0.h;try{h.update(dt)}catch(e){}if(!live.length){G0.tgt=null;continue}
+    /* 내 쪽(문 방향 ±115°) 가장 가까운 적 · 집중 사격이면 그 적 */let best=null,bd=1e9;const wp=h.root.getWorldPosition(_helW);
+    for(const f of live){const q=f.h.root.position;const d=Math.hypot(q.x-wp.x,q.z-wp.z,wp.y);if(d>420)continue;const lc=g.worldToLocal(_helQ.copy(q));const ang=Math.atan2(lc.x*G0.s,lc.z);/* 문 쪽이면 lc.x*s>0 */const side=Math.abs(Math.atan2(lc.z,lc.x*G0.s));if(side>2.0)continue;
+      const w=H.focus===f?d*.2:d;if(w<bd){bd=w;best=f}}
+    G0.tgt=best;if(!best)continue;const q=best.h.root.position;const lc=g.worldToLocal(_helQ.copy(q));const want=Math.atan2(lc.x,lc.z);h.root.rotation.y+=(Math.atan2(Math.sin(want-h.root.rotation.y),Math.cos(want-h.root.rotation.y)))*Math.min(1,dt*6);
+    G0.fT-=dt;if(G0.burst>0){G0.bT-=dt;if(G0.bT<=0){G0.bT=.085;G0.burst--;helShot(G0,best)}}else if(G0.fT<=0){G0.fT=(H.focus?.45:.85)+Math.random()*.7;G0.burst=3+Math.floor(Math.random()*3)}}}
+function helMuzzle(G0){try{const h=G0.h;const gn=G0.gun;const o=gn?gn.getWorldPosition(new T.Vector3()):h.b.handR.getWorldPosition(new T.Vector3());return o}catch(e){return HEL.g.position.clone()}}
+function helShot(G0,f){const H=HEL;H.n.shot++;const m=helMuzzle(G0);const q=f.h.root.position;const ch=new T.Vector3(q.x,1.15,q.z);const d=m.distanceTo(ch);const p=helCl(.62-d/850,.2,.55)*(H.focus===f?1.25:1);
+  const hit=Math.random()<p;const to=hit?ch.clone().add(new T.Vector3((Math.random()-.5)*.3,(Math.random()-.5)*.4,(Math.random()-.5)*.3)):ch.clone().add(new T.Vector3((Math.random()-.5)*5,-1.1,(Math.random()-.5)*5)).setY(.05);
+  helTrc(m,to,'#ffd35a',.12);helFlash(m,.35);try{SND.tone(160+Math.random()*40,.03,'square',.018)}catch(e){}if(hit)helHit(f,m);else helDust(to)}
+function helHit(f,from){const H=HEL;H.n.hit++;f.hp--;const q=f.h.root.position;const dir={x:q.x-from.x,z:q.z-from.z};try{if(typeof gorSpray==='function'&&typeof gorOn==='function'&&gorOn())gorSpray(new T.Vector3(q.x,1.2,q.z),dir,14,.8,0,true)}catch(e){}
+  if(f.hp<=0&&!f.dead){f.dead=true;try{if(f.mk){f.mk.removeFromParent();f.mk=null}}catch(e){}H.kills++;H.n.kill++;try{f.h.setPose('dead')}catch(e){}try{if(typeof gorKill==='function')gorKill(f.h,f,dir,'heli')}catch(e){}if(H.focus===f)H.focus=null;
+    const G0=f.g;if(G0&&!G0.done&&G0.foes.every(x=>x.dead)){G0.done=true;H.groups++;H.n.group++;try{if(typeof rkGain==='function')rkGain(2,'헬기 공중 사격 — 매복조 소탕')}catch(e){}try{outNote(`<b>🎯 매복조 소탕</b><div>${G0.foes.length}명 · 공적 +2</div>`,2400)}catch(e){}}}}
+/* 🎯 사격 단추: 1인칭 — 내가 조준점 방향으로 · 3인칭 — 가장 가까운 적에게 집중 */
+function helFire(){const H=HEL;if(!H.boarded)return;const live=H.foes.filter(f=>!f.dead&&f.h&&f.h.root.parent);if(H.cam==='fp'){H.n.me++;const cam=SV3.cam;const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);const o=cam.position.clone().add(new T.Vector3(0,-.25,0));
+    let best=null,ba=.045;for(const f of live){const q=f.h.root.position;const v=new T.Vector3(q.x-o.x,1.1-o.y,q.z-o.z);const d=v.length();const a=fw.angleTo(v.normalize());const tol=Math.max(.02,ba*(1+120/Math.max(60,d)));if(a<tol&&(!best||a<best.a)){best={f,a}}}
+    const to=best?new T.Vector3(best.f.h.root.position.x,1.15,best.f.h.root.position.z):o.clone().add(fw.clone().multiplyScalar(300));for(let i=0;i<4;i++)setTimeout(()=>{try{helTrc(o,to.clone().add(new T.Vector3((Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.6)),'#ffe07a',.12);helFlash(o.clone().add(fw.clone().multiplyScalar(1.2)),.4);SND.tone(190,.035,'square',.025)}catch(e){}},i*90);
+    if(best){setTimeout(()=>{try{if(Math.random()<.85)helHit(best.f,o);if(Math.random()<.6)helHit(best.f,o)}catch(e){}},200)}else if(to.y<2)helDust(to);return}
+  if(!live.length){try{toast('🎯 보이는 적이 없다',1400)}catch(e){}return}const P=H.g.position;let best=null,bd=1e9;for(const f of live){const q=f.h.root.position;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd){bd=d;best=f}}H.focus=best;H.n.focus++;for(const G0 of H.gun){G0.fT=0;G0.burst=0}try{toast('🎯 가장 가까운 적에게 집중 사격',1400)}catch(e){}}
+/* ---------- 예광탄 · 총구 불꽃 · 먼지 ---------- */
+const HEL_TM={};
+function helMarkMat(){if(HEL_TM.mk)return HEL_TM.mk;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(255,60,48,.95)';x.strokeStyle='rgba(20,0,0,.85)';x.lineWidth=5;x.beginPath();x.moveTo(8,10);x.lineTo(56,10);x.lineTo(32,52);x.closePath();x.stroke();x.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return HEL_TM.mk=new T.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,depthWrite:false,transparent:true,fog:false})}
+function helTrc(a,b,col,life){try{const k=col;const m=HEL_TM[k]||(HEL_TM[k]=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,fog:false}));const d=a.distanceTo(b);if(d<.5)return;
+    const geo=HEL_TM.geo||(HEL_TM.geo=new T.CylinderGeometry(.045,.045,1,5,1,true).rotateX(Math.PI/2));const mesh=new T.Mesh(geo,m);const len=Math.min(d,26);mesh.scale.set(1,1,len);mesh.position.copy(a);mesh.lookAt(b);mesh.renderOrder=3;OUT.scene.add(mesh);
+    HEL.trc.push({m:mesh,a:a.clone(),b:b.clone(),d,len,t:0,life:Math.max(life,d/900)});if(HEL.trc.length>90){const o=HEL.trc.shift();try{o.m.removeFromParent()}catch(e){}}}catch(e){helErr(e)}}
+function helTrcStep(dt){const L=HEL.trc;for(let i=L.length-1;i>=0;i--){const o=L[i];o.t+=dt;const u=o.t/o.life;if(u>=1){try{o.m.removeFromParent()}catch(e){}L.splice(i,1);continue}const s=Math.min(1,u)*(o.d-o.len*.5);_helV.copy(o.b).sub(o.a).normalize();o.m.position.copy(o.a).addScaledVector(_helV,Math.max(o.len*.5,s));try{const cd=o.m.position.distanceTo(SV3.cam.position);const w=helCl(cd*.0026,.9,9);o.m.scale.x=o.m.scale.y=w}catch(e){}}
+  const F=HEL.fx;for(let i=F.length-1;i>=0;i--){const f=F[i];f.userData.t+=dt;const u=f.userData.t/f.userData.life;if(u>=1){try{f.removeFromParent()}catch(e){}F.splice(i,1);continue}f.material.opacity=(1-u)*(f.userData.op||.9);if(f.userData.grow)f.scale.multiplyScalar(1+dt*f.userData.grow)}}
+function helPool(kind,col,op,n,blend){const K='pool_'+kind;let L=HEL_TM[K];if(!L){L=HEL_TM[K]=[];for(let i=0;i<n;i++){const m=new T.SpriteMaterial({color:col,transparent:true,opacity:op,depthWrite:false,fog:kind!=='fl',blending:blend?T.AdditiveBlending:T.NormalBlending});const sp=new T.Sprite(m);sp.userData={t:1,life:1,op};L.push(sp)}L.i=0}const sp=L[L.i++%L.length];return sp}
+function helFlash(p,s){try{const sp=helPool('fl','#ffcf6a',.95,14,true);sp.position.copy(p);let k2=1;try{k2=helCl(p.distanceTo(SV3.cam.position)/45,1,7)}catch(e){}sp.scale.setScalar((s||.4)*k2);Object.assign(sp.userData,{t:0,life:.07,op:.95,grow:0});sp.material.opacity=.95;if(sp.parent!==OUT.scene)OUT.scene.add(sp);if(HEL.fx.indexOf(sp)<0)HEL.fx.push(sp)}catch(e){}}
+function helDust(p){try{const sp=helPool('du','#b9ab8e',.55,10,false);sp.position.set(p.x,.6,p.z);sp.scale.setScalar(1.2);Object.assign(sp.userData,{t:0,life:.6,op:.55,grow:1.6});sp.material.opacity=.55;if(sp.parent!==OUT.scene)OUT.scene.add(sp);if(HEL.fx.indexOf(sp)<0)HEL.fx.push(sp)}catch(e){}}
+/* ---------- 화면: 6시 정보 줄 · 오른쪽 단추 열 ---------- */
+function helHud(){const host=SV3.el;if(!host)return;const H=HEL;if(H.ph==='out'||H.ph==='gone'||!H.on){helHudOff();return}let e=document.getElementById('helHud');if(!e){e=document.createElement('div');e.id='helHud';e.className='hel-hud mis-hud';host.appendChild(e)}
+  const P=H.g?H.g.position:null;let txt='';if(H.ph==='in')txt='🚁 헬기가 오는 중 — 빈터에 내리면 탄다';else if(H.ph==='board')txt='🚁 탑승 — 팀원들이 문 쪽에 자리를 잡는다';
+  else if(P){const d=Math.hypot(H.land.x-P.x,H.land.z-P.z);const s=H.v>1?Math.round(d/Math.max(H.v,8)):0;txt=`🚁 ${d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}${s?` · ${s}초`:''} · ${Math.round(H.v*3.6)}km/h · 고도 ${Math.round(P.y)}m${H.kills?` · 처치 ${H.kills}`:''}${H.ph==='down'?' · 내리는 중':''}`}
+  if(e._t!==txt){e._t=txt;e.textContent=txt}
+  host.classList.toggle('hel-fly',!!H.boarded);let col=document.getElementById('helBtns');if(!H.boarded){if(col)col.remove();return}
+  if(!col){col=document.createElement('div');col.id='helBtns';col.className='hel-btns';host.appendChild(col)}const sig=H.cam+'|'+H.fast+'|'+(H.ph==='down');if(col._s===sig)return;col._s=sig;
+  col.innerHTML=`<button type="button" class="hel-b" data-hel="cam"><span class="g">🎥</span><b>${H.cam==='fp'?'3인칭':'1인칭'}</b></button><button type="button" class="hel-b${H.fast?' on':''}" data-hel="fast"><span class="g">⏩</span><b>${H.fast?'보통':'빨리'}</b></button><button type="button" class="hel-b fire" data-hel="fire"><span class="g">🎯</span><b>사격</b></button><button type="button" class="hel-b" data-hel="here"${H.ph==='down'?' disabled':''}><span class="g">⏬</span><b>여기 내림</b></button>`}
+function helHudOff(){for(const id of ['helHud','helBtns'])try{const e=document.getElementById(id);if(e)e.remove()}catch(e){}try{if(SV3.el)SV3.el.classList.remove('hel-fly')}catch(e){}}
+/* 여기서 내리기: 아래 가까운 빈터로 */
+function helHere(){const H=HEL;if(!H.boarded||H.ph==='down'||H.ph==='out')return;const P=H.g.position;const s=helSpot(P.x+Math.sin(H.yaw)*Math.min(80,H.v*1.6),P.z+Math.cos(H.yaw)*Math.min(80,H.v*1.6),90);H.land=s;H.n.here=(H.n.here|0)+1;try{toast('⏬ 아래 빈터에 내린다',1600)}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-hel]');if(!t)return;e.preventDefault();e.stopPropagation();const k=t.dataset.hel;
+  try{if(k==='cam'){HEL.cam=HEL.cam==='fp'?'tp':'fp';HEL.n.cam++;HEL.cp=null;try{store.set('sg.heliCam',HEL.cam)}catch(x){}helHud()}
+    else if(k==='fast'){HEL.fast=!HEL.fast;HEL.n.fast++;helHud()}else if(k==='fire')helFire();else if(k==='here')helHere();
+    else if(k==='bar'||k==='map')helPickMode(k==='bar'?true:!(typeof TJB!=='undefined'&&TJB.heli));
+    else if(k==='go'){const x=+t.dataset.x,z=+t.dataset.z;try{tjBigClose()}catch(x){}TJB.heli=false;TJB.helPt=null;helCall(x,z)}else if(k==='cancel'){TJB.helPt=null;const a=document.getElementById('tjAsk');if(a)a.hidden=true;try{tjBigDraw()}catch(x){}}}catch(x){helErr(x)}},true);
+/* ---------- 큰 지도: 내릴 곳 고르기 ---------- */
+function helPickMode(on){const why=on?helWhy():'';if(why){try{toast('🚁 '+why,2200)}catch(e){}return}if(on&&!(typeof TJB!=='undefined'&&TJB.on)){try{tjBigOpen()}catch(e){helErr(e);return}}TJB.heli=!!on;if(on)TJB.move=false;TJB.helPt=null;
+  const sub=document.querySelector('#tjBig .tjb-sub');if(sub)sub.textContent=on?'🚁 헬기 — 내릴 곳을 누르세요(같은 구역 안)':'탕정면 일대 · 내 위치 ▲ · 대피소 입구 ●';const b=document.querySelector('#tjBig [data-hel=map]');if(b)b.classList.toggle('on',!!on);const mv=document.getElementById('tjMoveB');if(mv&&on)mv.classList.remove('on')}
+(function(){const b=window.tjBigOpen;if(typeof b!=='function')return;window.tjBigOpen=function(){const r=b.apply(this,arguments);try{if(!helOn())return r;TJB.heli=false;TJB.helPt=null;const tools=document.querySelector('#tjBig .tjb-tools');if(tools&&!tools.querySelector('[data-hel=map]')){const bt=document.createElement('button');bt.type='button';bt.dataset.hel='map';bt.className='hel-map';bt.textContent='🚁 헬기';tools.insertBefore(bt,tools.firstChild)}}catch(e){helErr(e)}return r}})();
+(function(){const b=window.tjBigTap;if(typeof b!=='function')return;window.tjBigTap=function(e){if(!(typeof TJB!=='undefined'&&TJB.heli)||TJB.pin)return b.apply(this,arguments);try{const S=tjBigSize();if(!S)return;const rc=S.cv.getBoundingClientRect();const lx=SV3.rot?(e.clientY-rc.top):(e.clientX-rc.left),ly=SV3.rot?(rc.right-e.clientX):(e.clientY-rc.top);
+    const R=TJ_DATA.R;const wx=helCl(TJB.cx+(lx-S.w/2)*TJB.mpp,-R+70,R-70),wz=helCl(TJB.cz+(ly-S.h/2)*TJB.mpp,-R+70,R-70);TJB.helPt={x:wx,z:wz};const d=Math.hypot(wx-FP3.pos.x,wz-FP3.pos.z);const ask=document.getElementById('tjAsk');if(!ask)return;tjBigDraw();
+    const sec=Math.round(d/HEL_V+18);const n=(typeof tmLive==='function'?tmLive().length:0);const cost=OUT.timed?helCost(d):0;ask.hidden=false;
+    ask.innerHTML=d<60?`<span>🚁 너무 가깝다 — 걸어서 가자</span><button class="btn" data-hel="cancel">닫기</button>`:`<b>🚁 여기로</b><span>${d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'} · 비행 약 ${sec}초${cost?` · ${Math.round(cost*60)}분`:''}${n?` · 팀 ${n}명 함께`:''}</span><button class="btn pri" data-hel="go" data-x="${Math.round(wx)}" data-z="${Math.round(wz)}">출발</button><button class="btn" data-hel="cancel">취소</button>`}catch(x){helErr(x)}}})();
+(function(){const b=window.tjBigDraw;if(typeof b!=='function')return;window.tjBigDraw=function(){const r=b.apply(this,arguments);try{const P=typeof TJB!=='undefined'&&TJB.helPt;const S=P&&tjBigSize();if(S){const x=S.cv.getContext('2d');const sx=(P.x-TJB.cx)/TJB.mpp+S.w/2,sy=(P.z-TJB.cz)/TJB.mpp+S.h/2;x.save();x.strokeStyle='#7fd8ff';x.lineWidth=2.5;x.setLineDash([5,4]);x.beginPath();x.arc(sx,sy,16,0,6.3);x.stroke();x.setLineDash([]);x.font='18px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🚁',sx,sy);x.restore()}}catch(e){}return r}})();
+/* ---------- 미니맵 오른쪽 아래 '🚁'(헬기 호출 → 큰 지도에서 내릴 곳) ---------- */
+function helMiniBtn(){try{const host=typeof SV3!=='undefined'&&SV3.el;const m=host&&host.querySelector('.tj-mini');const on=!!(m&&helOn()&&typeof OUT!=='undefined'&&OUT.on&&UI.screen==='outside'&&!HEL.on&&!(typeof ANX!=='undefined'&&ANX.on)&&!(typeof DSB!=='undefined'&&DSB.on)&&!OUT.mapOpen);let b=document.getElementById('helMini');
+    if(!on){if(b)b.remove();return}const r=m.getBoundingClientRect(),hr=host.getBoundingClientRect();if(r.width<40){if(b)b.remove();return}
+    if(!b||b.parentNode!==host){if(b)b.remove();b=document.createElement('button');b.id='helMini';b.type='button';b.className='hel-mini';b.dataset.hel='bar';b.innerHTML='<span>🚁</span>';b.setAttribute('aria-label','헬기 호출 — 지도에서 내릴 곳 고르기');host.appendChild(b)}
+    const L=Math.round(r.right-hr.left-24)+'px',T=Math.round(r.bottom-hr.top-34)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T}catch(x){helErr(x)}}
+try{loopEvery(()=>{try{helMiniBtn()}catch(e){}},400)}catch(e){}
+/* ---------- 비행 중: 미니맵 · 나무 정리는 헬기 자리로 · 대피소로 돌아가면 먼저 내린다 · 구역 경계는 보지 않는다 ---------- */
+(function(){const b=window.tjMini;if(typeof b!=='function')return;window.tjMini=function(dt){if(!(HEL.on&&HEL.boarded&&HEL.g))return b.apply(this,arguments);const s=FP3.pos.clone(),y=FP3.yaw;try{const P=HEL.g.position;FP3.pos.set(P.x,0,P.z);FP3.yaw=HEL.yaw+Math.PI;return b.apply(this,arguments)}finally{FP3.pos.copy(s);FP3.yaw=y}}})();
+(function(){const b=window.tjCull;if(typeof b!=='function')return;window.tjCull=function(pos){if(HEL.on&&HEL.boarded&&HEL.g){const P=HEL.g.position;return b.call(this,{x:P.x,y:0,z:P.z})}return b.apply(this,arguments)}})();
+(function(){const b=window.znEdge;if(typeof b!=='function')return;window.znEdge=function(){if(HEL.on)return;return b.apply(this,arguments)}})();
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{if(HEL.on)helAbort('return')}catch(e){helErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(){const r=b.apply(this,arguments);try{if(HEL.on&&HEL.boarded&&HEL.err-HEL.err0>30)helAbort('err')}catch(e){}return r}})();
+/* 설정: 🗺 밖 · 지도 · 작전 묶음 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(navigator.webdriver&&!window.__helTest)return h;if(typeof S4==='undefined'||S4.view!=='main'||S4.conf||typeof s4Seg!=='function'||h.indexOf('data-k="heli"')>=0)return h;
+  const add=s4Seg('heli','🚁 헬기 이동','미니맵 옆 🚁 · 큰 지도의 🚁 → 내릴 곳을 누르면 헬기로 날아간다',[[1,'켬'],[0,'끔']],store.get('sg.heli',true)!==false?1:0)+s4Seg('heliFoe','🎯 헬기 공중 사격','먼 비행 길 옆에 적 매복조 — 팀원이 문 쪽에서 쏜다(교육용 모드면 없음)',[[1,'켬'],[0,'끔']],store.get('sg.heliFoe',true)!==false?1:0);
+  if(h.indexOf('c30-grp')>=0){const tp=document.createElement('div');tp.innerHTML=h;const g=[...tp.querySelectorAll('details.c30-grp')].find(d=>/밖 · 지도/.test(d.dataset.g||''));const box=g&&g.querySelector('.c30-grpbox');if(box){box.insertAdjacentHTML('beforeend',add);const c=g.querySelector('.c30-n');if(c)c.textContent=` ${g.querySelectorAll('.seg').length}개`;return tp.innerHTML}}
+  const e=h.indexOf('<div class="s4-sec">교육용 모드</div>');if(e>=0)return h.slice(0,e)+add+h.slice(e);return h+add}catch(e){helErr(e);return h}}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||(b.dataset.k!=='heli'&&b.dataset.k!=='heliFoe'))return;try{store.set(b.dataset.k==='heli'?'sg.heli':'sg.heliFoe',b.dataset.v==='1');toast(b.dataset.k==='heli'?(b.dataset.v==='1'?'🚁 헬기 이동 켬':'🚁 헬기 이동 끔'):(b.dataset.v==='1'?'🎯 공중 사격 켬':'🎯 공중 사격 끔'),1800)}catch(x){helErr(x)}},true);
+try{const st=document.createElement('style');st.id='helCss';st.textContent=`
+.hel-hud{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;max-width:min(560px,calc(100% - 200px));padding:6px 14px;border-radius:18px;background:rgba(10,14,18,.82);border:1px solid rgba(127,216,255,.45);color:#e9f6ff;font:700 13px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.hel-btns{position:absolute;right:14px;top:98px;z-index:31;display:flex;flex-direction:column;gap:8px}
+.hel-b{width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;background:rgba(14,18,24,.84);border:2px solid rgba(127,216,255,.7);color:#dff3ff;font:700 10px system-ui,sans-serif;touch-action:manipulation}
+.hel-b .g{font-size:17px;line-height:1}.hel-b.on{border-color:#ffd24a;color:#ffe9a8}.hel-b.fire{border-color:#ff8a5c;color:#ffd9c8}.hel-b[disabled]{opacity:.45}
+.sv3.hel-fly #oActs,.sv3.hel-fly #sv3Joy,.sv3.hel-fly #sv3Punch,.sv3.hel-fly .sv3-punch,.sv3.hel-fly .sv3-jump,.sv3.hel-fly #sv3Jump,.sv3.hel-fly .fr-act,.sv3.hel-fly #cxfExit,.sv3.hel-fly #gunUI,.sv3.hel-fly .wpk,.sv3.hel-fly #wpk{display:none!important}
+.tjb-tools .hel-map.on{border-color:#7fd8ff;color:#bfeaff}
+.hel-mini{position:absolute;z-index:26;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(14,18,24,.88);border:2px solid rgba(127,216,255,.75);box-shadow:0 3px 10px rgba(0,0,0,.45);font-size:19px;line-height:1;touch-action:manipulation}`;document.head.appendChild(st)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 이동(v21.55)','미니맵 오른쪽 아래 \'🚁\' 또는 큰 지도의 \'🚁 헬기\'를 누르고 지도에서 내릴 곳을 누른다 → 출발. 헬기가 가까운 빈터에 내려 팀과 함께 태우고, 실제 지도 위 90~120m 높이로 날아 내릴 곳 빈터에 내려 준다. 오른쪽 단추: 🎥 1인칭(왼쪽 문 자리) · 3인칭(뒤에서) · ⏩ 빨리 · 🎯 사격 · ⏬ 여기 내림. 먼 길이면 길 옆 땅에 적 매복조가 나타나 헬기를 향해 쏘고, 팀원이 문 쪽에서 공중 사격으로 맞선다(한 조 소탕마다 공적 +2). 착륙 뒤 40초는 정비.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
