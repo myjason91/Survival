@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.78';
+const APP_VER='21.79';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -64291,6 +64291,49 @@ function c56tTick(){try{for(const s of C56T.pool){s.userData.used=0}if(!c56tOn()
     for(const s of C56T.pool)if(!s.userData.used)s.visible=false}catch(e){c56tErr(e)}}
 loopEvery(c56tTick,100);
 try{if(typeof HELP84!=='undefined')HELP84.push(['🔻 나를 겨누는 적(v21.78)','교전 중 나를 겨누는 적 머리 위에 붉은 ▼가 뜬다(가까운 셋). 노출!일 때는 깜박인다 — 앉거나 엄폐하면 표적을 바꾼다.'])}catch(e){}
+
+/* ===================== 430 · v21.79 간부교육 · 국군 길 마감 (평론 51 · 56차 남은 몫) =====================
+   C51-12 공훈 사다리가 상황판 906px 아래(1,720px · 두 번 반 밀어야 보임) → 상황판 맨 위(머리 바로 아래)에 '🎖 다음 특권 — 이름 · 공훈 n/m(또는 작전 일지 n/m장) ▸' 한 줄 · 누르면 사다리로 바로 이동
+   사다리 밑글 11~11.5px → 12.5px · '열림/공훈 n' 12px
+   진급 시험 · 공부방 메뉴 단추 설명(.oke-btns small) 11px → 12.5px · 카드 머리 작은 줄(.org-h small) 11px → 12px
+   국군 지휘 병력 배치 지도 알약(#rkhRow .helz-c) 높이 39 → 44 · 밑글 12px(헬기 알약과 같은 규칙) */
+const C56D={n:{next:0,jump:0},err:0};
+function c56dErr(e){C56D.err++;try{if(C56D.err<5)console.warn('[430]',e)}catch(x){}}
+function c56dNextHtml(){try{const S=sctS();if(!S||typeof RKP_P==='undefined')return '';const L=RKP_P;const open=L.filter(P=>rkpHas(P.id)).length;const P=L.find(q=>!rkpHas(q.id));
+    if(!P)return `<button type="button" class="rkp-next" data-rkpnext="1"><b>🎖 특권 ${open}/${L.length} — 모두 열림</b><small>사다리 보기 ▸</small></button>`;
+    const need=P.ch?`작전 일지 ${S.ch|0}/${P.ch}장`:`공훈 ${S.merit|0}/${P.m}`;return `<button type="button" class="rkp-next" data-rkpnext="1"><b>🎖 다음 특권 — ${P.ico} ${P.n}</b><small>${need} · ${open}/${L.length} 열림 · 사다리 보기 ▸</small></button>`}catch(e){c56dErr(e);return ''}}
+(function(){const b=window.sctBoard;if(typeof b!=='function')return;window.sctBoard=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('orgOv');const sh=o&&o.firstElementChild;if(sh&&sh.querySelector('.rkp-lad')&&!sh.querySelector('.rkp-next')){const h=c56dNextHtml();if(h){const hd=sh.querySelector('.org-h');if(hd)hd.insertAdjacentHTML('afterend',h);else sh.insertAdjacentHTML('afterbegin',h);C56D.n.next++}}}catch(e){c56dErr(e)}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rkpnext]');if(!b)return;e.preventDefault();e.stopPropagation();try{const sh=b.closest('.sheet')||document;const L=sh.querySelector('.rkp-lad');const sec=L&&L.previousElementSibling&&L.previousElementSibling.classList.contains('sct-sec')?L.previousElementSibling:L;if(sec){sec.scrollIntoView({block:'start'});C56D.n.jump++}}catch(x){c56dErr(x)}},true);
+(function(){try{const st=document.createElement('style');st.textContent=`.rkp-next{display:grid;gap:2px;width:100%;text-align:left;margin:2px 0 6px;padding:8px 12px;min-height:44px;border-radius:12px;border:1px solid rgba(127,191,77,.45);background:rgba(127,191,77,.12);color:#eef4ee;cursor:pointer}
+.rkp-next b{font:800 13px/1.25 var(--sans,system-ui)}.rkp-next small{font:600 12px/1.25 var(--sans,system-ui);color:#bfe3b0}
+.rkp-pk small{font-size:12.5px!important}.rkp-pk em{font-size:12px!important}
+.oke-btns .btn small{font-size:12.5px!important;line-height:1.25}
+.org-h small{font-size:12px}
+#rkhRow .helz-c{min-height:44px;justify-content:center;box-sizing:border-box}#rkhRow .helz-c small{font-size:12px!important;line-height:1.25}.rkh-on .tjb-ask{bottom:80px!important}/* 알약 줄이 44px로 높아진 만큼 위 묻는 판을 올린다(409의 72px) */`;document.head.appendChild(st)}catch(e){}})();
+
+/* ===================== 431 · v21.79 내전/드론 — 하천이 '물'로 보이게 (평론 52~56차 '물가 위 1m 비행에서 물이 물로 안 보임') =====================
+   378 C50W 물 면(드론이 떠 있는 동안 하천 칸만 덮는 얇은 면)에 하늘 비침을 더한다:
+   ■ 하늘 그러데이션(위 짙은 하늘색 → 지평선 옅은 하늘 → 아래 어두운 청록)을 비침 지도로 — 매끈한 물(거칠기 0.08)이 하늘을 비춘다 · 색 #2a5470 → #356b8e · 불투명 0.96 · 잔물결 노멀 0.55 → 0.8
+   ■ 시간대: 낮 0.85 · 해질녘 · 새벽 0.55 · 밤 0.22 — 비침 지도는 한 번 만든다
+   (빗나간 탄이 드론 곁을 지나는 '예광탄'은 2026-12-14 사용자 요청으로 뺀 것이라 다시 넣지 않는다) */
+const C56W={tex:null,n:{dress:0},err:0,tod:null};
+function c56wErr(e){C56W.err++;try{if(C56W.err<5)console.warn('[431]',e)}catch(x){}}
+function c56wSky(){if(C56W.tex)return C56W.tex;const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#3f7fc4');g.addColorStop(.42,'#8fc3ea');g.addColorStop(.5,'#d8ecf7');g.addColorStop(.56,'#6f98ad');g.addColorStop(1,'#1d3644');x.fillStyle=g;x.fillRect(0,0,256,128);
+  x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<7;i++){x.beginPath();x.ellipse(20+i*37,24+(i%3)*9,22,5,0,0,7);x.fill()}const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping!==undefined?T.EquirectangularReflectionMapping:303;/* 이 three 묶음은 상수 이름을 내보내지 않는다 — 값 303 */try{t.colorSpace=T.SRGBColorSpace}catch(e){}return C56W.tex=t}
+function c56wDress(m){try{if(!m||m.userData.c56w)return;const M=m.material;M.color.set('#356b8e');M.roughness=.08;M.metalness=.18;M.opacity=.96;M.envMap=c56wSky();M.envMapIntensity=.85;M.emissive=M.emissive||new T.Color();M.emissive.set('#163c55');M.emissiveIntensity=.35;/* 비침이 약한 화면에서도 물빛 */if(M.normalScale)M.normalScale.set(.8,.8);M.needsUpdate=true;m.userData.c56w=1;C56W.n.dress++;C56W.tod=null}catch(e){c56wErr(e)}}
+function c56wTod(m,tod){try{const M=m.material;M.envMapIntensity=tod==='night'?.22:(tod==='dusk'||tod==='dawn')?.55:.85;M.color.set(tod==='night'?'#1d3a52':(tod==='dusk'||tod==='dawn')?'#4a6a86':'#356b8e');M.emissiveIntensity=tod==='night'?.12:.35}catch(e){c56wErr(e)}}
+(function(){const b=window.c50WatBuild;if(typeof b!=='function')return;window.c50WatBuild=function(){const m=b.apply(this,arguments);try{if(m)c56wDress(m)}catch(e){c56wErr(e)}return m}})();
+(function(){const b=window.c50WatTick;if(typeof b!=='function')return;window.c50WatTick=function(){const r=b.apply(this,arguments);try{const m=typeof C50W!=='undefined'?C50W.m:null;if(m){if(!m.userData.c56w)c56wDress(m);const tod=(typeof OUT!=='undefined'&&OUT.tod)||'day';if(tod!==C56W.tod){C56W.tod=tod;c56wTod(m,tod)}}}catch(e){c56wErr(e)}return r}})();
+
+/* ===================== 432 · v21.79 안보실장 — 화상회의 글자 12px (평론 44 · 56차 n40~n45: 화상 화면 12px 미만 44~87% · 9px 신호 막대) =====================
+   칸 이름표 · 시계 · 녹화 · 잠금 · 카드 밑글 · 자막 머리 · 원어 줄 · 통역 표 · 보기 밑글 · 안내 · 연결 확인 · 대기 글 → 12px(원어 줄은 우리말 줄보다 작게 — 옆 기둥 자막의 우리말 13px)
+   9px 신호 막대 글자(▂▄▆█)는 숨김 · 옆 기둥 보기 단추 밑글(.sec-hlo small 10.5px)도 12px · 다자 화상 칸 이름표 둘째 줄도 12px(넘치면 말줄임) */
+(function(){try{const st=document.createElement('style');st.textContent=`#vcxOv .vc-lock,#vcxOv .vc-clk,#vcxOv .vc-rec,#vcxOv .vc-lab,#vcxOv .vc-card small,#vcxOv .vc-sub b,#vcxOv .vc-sub-t p,#vcxOv .vc-sub-t span,#vcxOv .vc-sub p.vc-or,#vcxOv .vc-tr,#vcxOv .vc-int,#vcxOv .vc-c3,#vcxOv .vc-sub-side p,#vcxOv .vc-sub-side p.vc-or,#vcxOv .vc-opt small,#vcxOv .vc-note,#vcxOv .vc-chk,#vcxOv .vc-wave small{font-size:12px!important}
+#vcxOv .vc-self::after{font-size:12px!important}
+#vcxOv .vc-l2,#vcxOv .vc-grid .vc-l2{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vcxOv .vc-sub-side span,#vcxOv .vc-sub-side span.vc-ko{font-size:13px!important}
+#vcxOv .vc-sig{display:none!important}
+#vcxOv .btn small{font-size:12px!important;line-height:1.25}`;document.head.appendChild(st)}catch(e){}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
