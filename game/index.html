@@ -10569,7 +10569,7 @@ function makeHumanRBX(k,o){o=o||{};const I=RBX.make(k,o.variant,o.tint);if(!I)re
   if(o.scale&&o.scale!==1)I.mesh.scale.setScalar(o.scale);
   /* 피격 부위(전투): 머리·몸통·다리 */
   const hv=(geo,bone,x,y,z,tag)=>{const m=new T.Mesh(geo,RBX.hitM||(RBX.hitM=new T.MeshBasicMaterial({visible:false})));m.position.set(x,y,z);m.userData.hit=tag;bone.add(m);h.hits.push(m);return m};
-  hv(GG.sph(.13,8),h.b.head,.1,0,0,'head');hv(GG.box(.5,.36,.3),h.b.chest,.12,0,0,'body');hv(GG.box(.42,.3,.34),h.b.pelvis,-.05,0,0,'body');hv(GG.box(.5,.22,.36),h.b.pelvis,-.45,0,0,'legs');
+  hv(GG.sph(.13,8),h.b.head,.1,0,0,'head');hv(GG.box(.5,.36,.3),h.b.chest,.12,0,0,'body');hv(GG.box(.62,.3,.34),h.b.pelvis,.03,0,0,'body');/* v21.86(평론 C59-02): 허리 빈틈 없이 가슴 상자와 겹치게(.42 → .62 · 중심 −.05 → +.03) — 몸 한가운데(1.1~1.2m)를 쏜 총알이 가슴 · 골반 상자 사이로 빠져 뒤 벽에 맞던 것 */hv(GG.box(.5,.22,.36),h.b.pelvis,-.45,0,0,'legs');
   h.setPose=(name,snap,opt)=>rbxSetPose(h,name,snap,opt);h.update=(dt,snap)=>rbxUpdate(h,dt,snap);
   h.setPose(o.pose||'idle',true);return h}
 function rbxPick(h,name){const P=RBX_POSE[name]||RBX_POSE.idle;const arr=P[h.g]||P.m;const list=arr.filter(n=>RBX_DATA.anims[n]);if(!list.length)return null;return list[(h.seed+name.length)%list.length]}
@@ -13730,7 +13730,7 @@ function outUI(){const p=FP3.pos;const acts=$('#oActs');if(!acts)return;outBar()
   /* 표식 */const sc=OUT.scene;const seen=new Set();L.forEach(c=>{if(c.d>40||c.d<2.2||c.k==='back')return;seen.add(c.id);let s=OUT.mk.get(c.id);if(s&&s.parent!==sc){/* v20.21: 지난 외출 마을에 붙은 표식 — 새 마을엔 안 보이고 옛 마을을 통째로 붙잡아 둔다 */try{s.removeFromParent();s.material.dispose()}catch(e){}OUT.mk.delete(c.id);s=null}if(!s){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,c.warn),transparent:true,depthWrite:false,fog:false}));s.scale.set(.42,.42,1);s.renderOrder=5;sc.add(s);OUT.mk.set(c.id,s)}s.position.set(c.x,c.a?1.3:1.6,c.z);s.visible=true});OUT.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});
   if(OUT.enc||OUT.busy||OUT.ending){if(acts.innerHTML)acts.innerHTML='';OUT.sig='';return}
   const near=L.filter(c=>c.d<c.r).sort((a,b)=>a.d-b.d).slice(0,3);OUT.near=near;const sig=near.map(c=>c.id+c.s).join('|');if(sig===OUT.sig)return;OUT.sig=sig;
-  acts.innerHTML=near.map((c,i)=>`<button class="fr-act${c.warn?' warn':''}${c.k==='exitcar'?' fr-exit':''}" data-g3="oact" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('')}
+  acts.innerHTML=near.map((c,i)=>`<button class="fr-act${c.warn?' warn':''}${c.k==='exitcar'||c.k==='unride'?' fr-exit':''}" data-g3="oact" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('')}
 function outBar(){const b=$('#oBar');if(!b)return;const d=Math.round(Math.hypot(FP3.pos.x-OUT.back.bx,FP3.pos.z-OUT.back.bz));const H=Math.max(0,OUT.h);
   const html=`<span class="fr-h${H<=1?' low':''}">⏱ ${OUT.timed?'남은 시간':'행동 시간'} <b>${(Math.floor(H*2)/2).toFixed(1)}h</b>${OUT.timed?'':'<small> · 걷기 무제한</small>'}</span><span>${OUT.back.n} <b class="num">${d}m</b></span>${OUT.follow.length?`<span>동행 ${OUT.follow.length}</span>`:''}<button data-g3="oback">↩ 대피소로</button>`;if(b._h!==html){b._h=html;b.innerHTML=html}}
 function outStat(){const s=$('#oStat');if(s)s.innerHTML=`${famStrip()}${resGrid()}`}
@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.85';
+const APP_VER='21.86';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -27539,7 +27539,7 @@ function anxUI(){const acts=$('#oActs');if(!acts)return;const p=FP3.pos;const W=
   ANX.spots.forEach(c=>{c.d=c.lv===ANX.lvl?Math.hypot(c.x-p.x,c.z-p.z):1e9;if(c.taken||c.d>40)return;seen.add(c.id);let s=ANX.mk.get(c.id);if(!s){s=new T.Sprite(new T.SpriteMaterial({map:frGlyph(c.g,false),transparent:true,depthWrite:false,fog:false}));s.scale.set(.9,.9,1);s.renderOrder=5;W.R.add(s);ANX.mk.set(c.id,s)}s.position.set(c.x,(c.lv==='p'?ANX_LV:0)+2.1,c.z);s.visible=true});
   ANX.mk.forEach((s,id)=>{if(!seen.has(id))s.visible=false});
   if(OUT.enc||OUT.busy){if(acts.innerHTML)acts.innerHTML='';ANX.sig='';return}const near=ANX.spots.filter(c=>!c.taken&&c.d<c.r).sort((a,b)=>a.d-b.d).slice(0,2);ANX.near=near;const sig=near.map(c=>c.id).join('|');if(sig===ANX.sig)return;ANX.sig=sig;
-  acts.innerHTML=near.map((c,i)=>`<button class="fr-act" data-g3="xact" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('')}
+  acts.innerHTML=near.map((c,i)=>`<button class="fr-act${c.k==='wl4unride'?' fr-exit':''}" data-g3="xact" data-i="${i}"><span class="g">${c.g}</span><span class="t"><b>${c.n}</b><small>${c.s}</small></span></button>`).join('')}
 function anxMini(){const cv=$('#anxMini');if(!cv||!ANX.mapC)return;const x=cv.getContext('2d');const W=cv.width;const Z=anxZ();const [x0,z0]=Z.box;const span=230;const p=FP3.pos;const k=.5;
   x.clearRect(0,0,W,W);x.save();x.beginPath();x.arc(W/2,W/2,W/2-1.5,0,7);x.clip();x.fillStyle='#2a2f2b';x.fillRect(0,0,W,W);/* v21.26(C30-22): 권역 밖 = 검정이 아니라 바닥색 + 20m 눈금 */{const s0=W/230;x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=1;x.beginPath();for(let g=Math.floor((p.x-115)/20)*20;g<p.x+115;g+=20){const a=(g-p.x)*s0+W/2;x.moveTo(a,0);x.lineTo(a,W)}for(let g=Math.floor((p.z-115)/20)*20;g<p.z+115;g+=20){const a=(g-p.z)*s0+W/2;x.moveTo(0,a);x.lineTo(W,a)}x.stroke()}x.drawImage(ANX.mapC,(p.x-x0-span/2)*k,(p.z-z0-span/2)*k,span*k,span*k,0,0,W,W);const s=W/span;const toS=(lx,lz)=>[(lx-p.x)*s+W/2,(lz-p.z)*s+W/2];const q=W/116;
   /* 철길 */x.strokeStyle='rgba(60,64,70,.95)';x.lineWidth=5*q;x.beginPath();anxC().forEach((c,i)=>{const [a,b]=toS(c.x,c.z);if(i)x.lineTo(a,b);else x.moveTo(a,b)});x.stroke();x.strokeStyle='rgba(230,230,230,.7)';x.lineWidth=1*q;x.setLineDash([3*q,3*q]);x.stroke();x.setLineDash([]);
@@ -65072,6 +65072,156 @@ loopEvery(ambOutSync,1000);
 try{const st=document.createElement('style');st.textContent=`.sv3 .hl-btn{right:140px!important;top:84px!important;bottom:auto!important;left:auto!important;width:46px!important;height:46px!important}
 .sv3.calm-out .hl-btn{right:140px!important;top:84px!important;bottom:auto!important}
 .sv3 .hl-btn b{font-size:17px!important;margin-top:4px!important}.sv3 .hl-btn small{font-size:9.5px!important;margin-bottom:5px!important}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 443 v21.86 — 체포 카드 작게(무기 한 줄 요약) · 치안대 추격 뒤 테이저 · 탈것 '내리기' 단추 (사용자 요청 2026-12-21)
+   ① "사람 공격하고 민간인 죽일 때 첨부의 창이 너무 커서 치안대 추격 및 테이져에 맞아서 쓰러지는 모션을 체험할 수가 없어요"
+      원인: 308 체포 카드가 가진 무기를 전부 이름으로 늘어놓아(수십~90종) 카드가 화면 전체를 덮고 단추가 화면 밖으로 밀렸다 · 440 테이저 장면은 걷는 중에만 · 추격은 없었다
+      → 무기 줄은 '압수: 무기 87종 — K2 소총 · K5 권총 · RPG-7 외 84종'(이름 최대 3) · 카드는 폰 높이 안에서 단추 줄을 아래에 붙여 둔다
+      → 테이저 장면 앞에 추격: 치안대원 둘이 18~24m 뒤 · 옆에서 달려온다(자막 "멈춰! 무기 내려!" → "테이저 준비!" · 호루라기 · 사이렌) · 조작은 그대로 · 7m 안이거나 7초가 되면 440 테이저 장면 → 원래 체포 카드
+      → 자전거 · 오토바이 · 차를 타고 있으면 먼저 내린다(164 anxrDismount) · 실내 · 갤러리아 등 장면이 안 되면 예전처럼 바로 체포 카드
+   ② "자전거.오토바이 등 탈 때 내리기 버튼이없어서 평생타야함" — 원인: 378 '운전 중엔 .fr-act:not(.fr-exit) 숨김' 규칙이 탈것(몸통 c45-drv)에도 걸리는데,
+      24 알약 줄은 '차에서 내리기'(exitcar)에만 fr-exit 표시를 달아 자전거 · 오토바이 · 킥보드 '내리기'(unride)는 display:none으로 숨었다(권역 wl4unride도 같다)
+      → unride · wl4unride에도 fr-exit(24 · 155 한 줄) · 그래도 0.5초 넘게 안 보이면 391처럼 따로 '⇲ 내리기'를 세운다 */
+const V86={on:false,t:0,ft:0,cb:null,kind:'',off:[],fx:[],hid:[],said:0,said2:0,said3:0,sirT:0,sirN:0,err:0,orig:null,wanted:false,pend:null,pendT:0,esc:0,losT:0,los:true,dis:{t:0},n:{chase:0,dis:0,skip:0,go:0,abort:0,btn:0,btnUse:0,cmp:0,shot:0,hit:0,miss:0,esc:0,stuck:0,stand:0}};
+function v86Err(e){V86.err++;try{if(V86.err<5)console.warn('[443]',e)}catch(x){}}
+function v86On(){try{return !(navigator.webdriver&&!window.__chTest)}catch(e){return true}}
+/* ---------- ① 무기 줄 한 줄 요약 ---------- */
+function v86Compact(t){try{if(typeof t!=='string'||t.indexOf('가진 무기(')<0)return t;
+  return t.replace(/가진 무기\(([^]*?)\)(?:는 압수됐다|를 압수당했다|를 모두 빼앗겼다)/,(m,list)=>{const L=list.split(', ').map(x=>x.trim()).filter(Boolean);if(!L.length||(L.length===1&&L[0]==='없음'))return m;V86.n.cmp++;
+    const head=L.slice(0,3).join(' · ');return `압수: 무기 ${L.length}종 — ${head}${L.length>3?` 외 ${L.length-3}종`:''}`})}catch(e){v86Err(e);return t}}
+(function(){const b=window.shtOvl;if(typeof b!=='function')return;window.shtOvl=function(html,cls){return b.call(this,v86Compact(html),cls)}})();
+(function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){try{if(E&&typeof E.text==='string'&&E.text.indexOf('가진 무기(')>=0)E.text=v86Compact(E.text)}catch(e){v86Err(e)}return b.apply(this,arguments)}})();
+/* ---------- ② 추격 모드 ---------- */
+function v86Hide(){try{for(const L of [(typeof FAM!=='undefined'&&FAM.list)||[],(typeof TEAM!=='undefined'&&TEAM.list)||[]])for(const m of L){const r=m&&m.h&&m.h.root;if(r&&r.visible){r.visible=false;V86.hid.push(r)}}}catch(e){v86Err(e)}}
+function v86Show(){try{for(const r of V86.hid)r.visible=true}catch(e){}V86.hid=[]}
+function v86Dismount(){try{if(!OUT.ride&&!OUT.drv)return true;V86.n.dis++;if(typeof anxrDismount==='function')anxrDismount();else{if(OUT.ride)rideEnd();if(OUT.drv)tjDriveEnd()}FP3.mv.x=FP3.mv.y=0;return !OUT.ride&&!OUT.drv}catch(e){v86Err(e);return false}}
+function v86Clear(x0,z0,x1,z1){try{const d=Math.hypot(x1-x0,z1-z0);const n=Math.max(2,Math.ceil(d/2.5));for(let i=1;i<n;i++){const k=i/n;if(!tzFree(x0+(x1-x0)*k,z0+(z1-z0)*k))return false}return tzFree(x1,z1)}catch(e){return true}}
+/* 풀린 땅 위 자리: 플레이어 뒤 · 옆. 먼저 사이 길이 트인 곳 · 없으면 그 자리만 비어 있는 곳 */
+function v86Spot(P,yaw,angs,dists,not){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);for(const strict of [true,false])for(const d of dists)for(const a of angs){const c=Math.cos(a),s=Math.sin(a);const dx=fx*c-fz*s,dz=fx*s+fz*c;const x=P.x+dx*d,z=P.z+dz*d;if(not&&Math.hypot(x-not.x,z-not.z)<6)continue;if(strict?v86Clear(P.x,P.z,x,z):tzFree(x,z))return {x,z}}return null}
+function v86Spawn(kind,P,k){const R=Math.PI/180;const sg=k%2?-1:1;const A=v86Spot(P,FP3.yaw,[sg*150*R,sg*120*R,sg*180*R,-sg*150*R,-sg*120*R,sg*100*R,-sg*100*R,sg*60*R,-sg*60*R],[30,33,27,25,35],V86.off.length?{x:V86.off[V86.off.length-1].h.root.position.x,z:V86.off[V86.off.length-1].h.root.position.z}:null);if(!A)return null;
+  const o=tzMan(kind,k,A.x,A.z);if(!o)return null;o.h.root.rotation.y=Math.atan2(P.x-A.x,P.z-A.z);try{o.h.setPose('run')}catch(e){}o.cd=1+Math.random()*1.4;o.st='run';o.at=0;o.sx=A.x;o.sz=A.z;o.stT=0;o.steerT=0;o.steerA=0;V86.off.push(o);return o}
+function v86Start(kind,cb){try{if(!v86On())return false;if(V86.on)return true;const P=FP3.pos.clone();V86.off=[];V86.kindN=kind;
+  const a=v86Spawn(kind,P,0),b=a?v86Spawn(kind,P,1):null;if(!a){V86.n.skip++;return false}
+  V86.on=true;V86.t=0;V86.ft=0;V86.cb=cb;V86.kind=kind;V86.said=0;V86.said2=0;V86.said3=0;V86.sirT=0;V86.sirN=0;V86.esc=0;V86.losT=0;V86.los=true;V86.third=false;V86.lp=null;V86.fx=[];V86.shots=0;V86.n.chase++;V86.wanted=true;V86.pend=null;v86Hide();try{document.body.classList.add('v86-chase')}catch(e){}v86Chip(true);
+  tzSay('치안대원','멈춰! 치안대다!',2.6);v86Whistle();try{vib([80,50,80])}catch(e){}return true}catch(e){v86Err(e);v86Clean();return false}}
+function v86Whistle(){try{if(typeof SND==='undefined'||!SND.on)return;[0,260].forEach(ms=>setTimeout(()=>{try{SND.tone(2650,.2,'square',.035)}catch(e){}},ms))}catch(e){}}
+function v86Siren(dt){try{if(typeof SND==='undefined'||!SND.on)return;V86.sirT-=dt;if(V86.sirT>0)return;V86.sirT=.45;SND.tone(V86.sirN++%2?980:720,.4,'triangle',.03)}catch(e){}}
+/* 작은 칩(위 가운데 · 알림 줄 아래): '🚨 치안대 추격 · 18m' */
+function v86Chip(on,txt){try{let c=document.getElementById('v86Chip');if(!on){if(c)c.remove();return}const host=(typeof SV3!=='undefined'&&SV3.el)||document.body;if(!c||c.parentNode!==host){if(c)c.remove();c=document.createElement('div');c.id='v86Chip';host.appendChild(c)}const t=txt||'🚨 치안대 추격';if(c._t!==t){c._t=t;c.textContent=t}}catch(e){}}
+function v86Clean(){V86.on=false;for(const o of V86.off)try{o.h.root.removeFromParent()}catch(e){}V86.off=[];for(const f of V86.fx||[])try{f.L.removeFromParent();if(f.L.geometry)f.L.geometry.dispose()}catch(e){}V86.fx=[];v86Show();v86Chip(false);try{document.body.classList.remove('v86-chase')}catch(e){}}
+/* 따돌렸다/장면이 끊겼다: 수배는 이번 외출 동안 남고, 체포는 보류(다시 눈에 띄면 이어서) */
+function v86Escape(why){if(!V86.on)return;const cb=V86.cb,kind=V86.kind;V86.n.esc++;V86.escWhy=why;v86Clean();V86.pend={kind,cb};V86.pendT=0;try{if(OUT.on&&UI.screen==='outside')outNote('<b>치안대를 따돌렸다 — 수배 중</b><div>근처에서 치안대나 경찰을 만나면 다시 쫓긴다.</div>',3600)}catch(e){}}
+function v86Reset(){try{v86Clean()}catch(e){}try{if(V86.cvSnk&&SNK.crouch)snkCrouch(false);V86.cvSnk=false;if(V86.cvCdx&&CDX.st)CDX.st=0;V86.cvCdx=false}catch(e){}if(V86.pend){try{if(typeof SHT!=='undefined')SHT.ev=null}catch(e){}}V86.pend=null;V86.wanted=false}
+/* 테이저 맞음 → 440 장면 → 체포 카드 */
+function v86Hit(o){if(!V86.on)return;const cb=V86.cb,kind=V86.kind,P=FP3.pos;V86.n.go++;
+  if(o){const q=o.h.root.position;const dx=q.x-P.x,dz=q.z-P.z;if(Math.hypot(dx,dz)>.5)FP3.yaw=Math.atan2(-dx,-dz)}
+  v86Clean();V86.pend=null;try{if(OUT.ride||OUT.drv)v86Dismount()}catch(e){}
+  try{if(!OUT.on||UI.screen!=='outside'||!OUT.scene||SV3.scene!==OUT.scene||!SV3.cam||OUT.ride||OUT.drv){V86.n.abort++;if(cb)cb();return}const f=V86.orig||window.tzRun;f(kind,cb)}catch(e){v86Err(e);try{if(cb&&!TZ.on)cb()}catch(x){}}}
+function v86Wire(o,P,hit){try{const g=new T.BufferGeometry();const q=o.h.root.position;const fx=Math.sin(o.h.root.rotation.y),fz=Math.cos(o.h.root.rotation.y);const hx=q.x+fx*.3,hz=q.z+fz*.3;let tx=P.x,tz=P.z,ty=1.2;if(!hit){const a=Math.random()*6.28;tx+=Math.sin(a)*1.1;tz+=Math.cos(a)*1.1;ty=.05}const rx=-fz,rz=fx;
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array([hx,1.32,hz,tx+rx*.06,ty,tz+rz*.06,hx,1.3,hz,tx-rx*.06,ty-(hit?.12:0),tz-rz*.06]),3));const m=new T.LineBasicMaterial({color:0xdfe8f5,transparent:true,opacity:.95});const L=new T.LineSegments(g,m);L.frustumCulled=false;L.name='v86Wire';OUT.scene.add(L);V86.fx.push({L,t:0});
+  if(!hit){const sp=new T.Mesh(new T.SphereGeometry(.16,8,6),new T.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.9}));sp.position.set(tx,.12,tz);sp.name='v86Spark';sp.raycast=function(){};OUT.scene.add(sp);V86.fx.push({L:sp,t:0,spark:1})}
+  if(typeof SND!=='undefined'&&SND.on){SND.tone(2300,.05,'square',.035);setTimeout(()=>{try{SND.tone(160,.08,'square',.04)}catch(e){}},60)}}catch(e){v86Err(e)}}
+function v86Chance(o,P,vx,vz,d){let p=.55;try{const q=o.h.root.position;const dx=P.x-q.x,dz=P.z-q.z,L=Math.hypot(dx,dz)||1;const lat=Math.abs(vx*dz-vz*dx)/L;p-=Math.min(1,lat/6.4)*.3;if(typeof SV!=='undefined'&&(SV.cov||SV.go))p*=.45;if(OUT.drv||OUT.ride)p=Math.min(p,.25);p-=Math.max(0,d-6)*.015}catch(e){}return Math.max(.08,Math.min(.8,p))}
+function v86Move(o,P,dt,sp){const q=o.h.root.position;const dx=P.x-q.x,dz=P.z-q.z,d=Math.hypot(dx,dz);if(d<1.6)return;const s=Math.min(d-1.6,sp*dt);const base=Math.atan2(dx,dz);let moved=false;
+  const offs=o.steerT>0?[o.steerA,o.steerA*.6,0,-o.steerA*.6]:[0,.55,-.55,1.1,-1.1,1.7,-1.7,2.3];
+  for(const a of offs){const h=base+a;const nx=q.x+Math.sin(h)*s,nz=q.z+Math.cos(h)*s;if(tzFree(nx,nz)&&tzFree(q.x+Math.sin(h)*(s+.5),q.z+Math.cos(h)*(s+.5))){q.x=nx;q.z=nz;o.h.root.rotation.y=h;moved=true;break}}
+  o.stT+=dt;if(o.steerT>0)o.steerT-=dt;if(o.stT>=1){const mv=Math.hypot(q.x-o.sx,q.z-o.sz);if(mv<sp*.35&&d>4){o.steerA=(Math.random()<.5?-1:1)*(1.2+Math.random()*.8);o.steerT=.9;V86.n.stuck++}o.sx=q.x;o.sz=q.z;o.stT=0}
+  if(!moved){o.stT+=0}}
+function v86Frame(dtIn){if(!V86.on)return;const now=performance.now();const dt=Math.min(.1,dtIn!=null?dtIn:(V86.ft?(now-V86.ft)/1000:0));V86.ft=now;
+  if(!OUT.on||OUT.ending||!OUT.scene||SV3.scene!==OUT.scene){if(!OUT.on||OUT.ending){V86.n.abort++;v86Clean();V86.pend=null;return}v86Escape('indoor');return}
+  if(UI.screen!=='outside'){v86Escape('indoor');return}
+  if(OUT.enc||OUT.busy||FP3.lock){return}
+  V86.t+=dt;const P=FP3.pos;const t=V86.t;
+  if(V86.lp){V86.vx=(P.x-V86.lp.x)/Math.max(dt,.001);V86.vz=(P.z-V86.lp.z)/Math.max(dt,.001)}else{V86.vx=V86.vz=0}V86.lp={x:P.x,z:P.z};
+  if(!V86.third&&t>=12&&V86.esc<4){V86.third=true;const o=v86Spawn(V86.kindN||'police',P,2);if(o)tzSay('치안대원','지원 온다! 놓치지 마!',2)}
+  let dmin=1e9;const sp=(typeof ANX!=='undefined'&&ANX.on)?4.6:5.0;
+  for(const o of V86.off){const q=o.h.root.position;const d=Math.hypot(P.x-q.x,P.z-q.z);dmin=Math.min(dmin,d);o.cd-=dt;
+    if(o.st==='aim'){o.at-=dt;const dx=P.x-q.x,dz=P.z-q.z;o.h.root.rotation.y=Math.atan2(dx,dz);if(o.at<=0){o.st='run';o.cd=2.5;V86.shots++;const F=window.__v86Force;const hit=F==='hit'?true:F==='miss'?false:Math.random()<v86Chance(o,P,V86.vx,V86.vz,d);V86.n.shot++;v86Wire(o,P,hit);if(hit){V86.n.hit++;v86Hit(o);return}else{V86.n.miss++;tzSay('치안대원','빗나갔다!',1.3)}}
+      continue}
+    v86Move(o,P,dt,sp*(o===V86.off[0]?1:.94));if(o.h.pose!=='run'){try{o.h.setPose('run')}catch(e){}}try{o.h.update(dt)}catch(e){}
+    if(d<=10&&o.cd<=0&&V86.t>1.2&&(V86.los||d<5)){let los=true;try{los=owcLos(q.x,1.4,q.z,P.x,1.3,P.z)}catch(e){}if(los){o.st='aim';o.at=.4;try{o.h.setPose('aim')}catch(e){}}}}
+  /* 효과 줄은 0.3초 */for(let i=V86.fx.length-1;i>=0;i--){const f=V86.fx[i];f.t+=dt;if(f.t>.3){try{f.L.removeFromParent();if(f.L.geometry)f.L.geometry.dispose()}catch(e){}V86.fx.splice(i,1)}else if(f.spark){f.L.scale.setScalar(1+f.t*6);f.L.material.opacity=.9*(1-f.t/.3)}}
+  /* 시야 · 거리(0.25초마다) */V86.losT-=dt;if(V86.losT<=0){V86.losT=.25;let any=false;for(const o of V86.off){const q=o.h.root.position;const d=Math.hypot(P.x-q.x,P.z-q.z);if(d>70)continue;try{if(owcLos(q.x,1.4,q.z,P.x,1.3,P.z)){any=true;break}}catch(e){any=true;break}}V86.los=any}
+  const far=dmin>60,unseen=!V86.los;if(far||unseen)V86.esc+=dt;else V86.esc=0;
+  v86Siren(dt);
+  v86Chip(true,`🚨 치안대 추격 · ${Math.round(dmin)}m${V86.esc>2?` · 따돌리는 중 ${Math.max(0,Math.ceil(12-V86.esc))}`:''}`);
+  if(!V86.said2&&(t>3||dmin<18)){V86.said2=1;tzSay('치안대원','테이저 준비!',2)}
+  if(!V86.said3&&t>22){V86.said3=1;tzSay('치안대원','놓치지 마!',1.8)}
+  if(V86.esc>=12){v86Escape('far');return}
+  if(t>=75){v86Escape('time');return}}
+(function(){const b=window.perfHud;if(typeof b!=='function')return;window.perfHud=function(){const r=b.apply(this,arguments);try{if(V86.on)v86Frame()}catch(e){v86Err(e)}return r}})();
+/* 수배 중: 근처에서 경찰 · 헌병 · 군인을 만나면 보류된 체포가 이어진다(1초마다) */
+function v86NearLaw(){try{const P=FP3.pos;for(const a of (PED.list||[])){const h=a&&a.h;if(!h||!h.root||!h.root.visible)continue;if(!/police|military/.test(h.key||''))continue;const q=h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)<22)return true}}catch(e){}return false}
+loopEvery(()=>{try{if(V86.on&&performance.now()-V86.ft>200)v86Frame();
+  if(!V86.on&&V86.pend){V86.pendT+=.1;if(V86.pendT>=1){V86.pendT=0;if(v86NearLaw()&&typeof tzCan==='function'&&tzCan()){const q=V86.pend;V86.pend=null;if(!v86Start(q.kind,q.cb)){V86.pend=q}}}}}catch(e){v86Err(e)}},100);
+(function(){const b=window.tzCan;if(typeof b!=='function')return;window.tzCan=function(){if(V86.on)return false;if(b.apply(this,arguments))return true;try{if(!v86On()||!(OUT.ride||OUT.drv))return false;return tzOn()&&!TZ.on&&OUT.on&&UI.screen==='outside'&&!!OUT.scene&&!!SV3.cam&&SV3.scene===OUT.scene&&!(typeof GAL!=='undefined'&&GAL.on)&&!(typeof OWC!=='undefined'&&OWC.on)}catch(e){return false}}})();
+(function(){const b=window.tzRun;if(typeof b!=='function')return;V86.orig=b;window.tzRun=function(kind,cb){if(V86.on)return;try{if(v86Start(kind,cb))return}catch(e){v86Err(e)}return b.apply(this,arguments)}})();
+for(const fn of ['shtArrest','brgArrest','gunArrest'])(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){if(V86.on||TZ.on||V86.pend)return;return b.apply(this,arguments)}})();
+for(const fn of ['outReturn','startOutside'])(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){try{v86Reset()}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- ④ 달리기 막힘(걷기 고정) ---------- */
+/* 원인: 365 🛡 엄폐가 총이 없을 때 숨김 자세(SNK.crouch · 169)를 직접 켜는데, 169는 그 자세에서 막대를 0.54배로 줄여 걷기만 시키고,
+   끄는 '숙이기' 단추(snkBtn)는 잠입 임무(SNK.E) 중에만 보여서 엄폐에서 나와도 영영 걷는다(총 든 1인칭은 CDX.st 앉기가 남아 0.55배) → 엄폐가 켠 자세는 엄폐를 벗어나면 풀고, 잠입 중이 아닌 숨김 자세도 푼다
+   부상(63) 느려짐은 최대 20%로 묶는다(예전 45%) */
+(function(){const b=window.svCrouch;if(typeof b!=='function')return;window.svCrouch=function(k){let s0=false,c0=0;try{s0=!!SNK.crouch;c0=CDX.st|0}catch(e){}const r=b.apply(this,arguments);try{if(!s0&&SNK.crouch)V86.cvSnk=true;if(typeof CDX!=='undefined'&&(CDX.st|0)>c0)V86.cvCdx=true}catch(e){}return r}})();
+function v86Stand(){try{if(typeof SV!=='undefined'&&(SV.cov||SV.go))return;let did=false;if(V86.cvSnk||(SNK.crouch&&!SNK.E)){if(SNK.crouch){snkCrouch(false);did=true}V86.cvSnk=false}if(V86.cvCdx){if(CDX.st&&!CDX.slide){CDX.st=0;did=true}V86.cvCdx=false}if(did)V86.n.stand++}catch(e){v86Err(e)}}
+loopEvery(()=>{try{v86Stand()}catch(e){}},150);
+(function(){const st=FP3.step;if(typeof st!=='function')return;FP3.step=function(dt){let lv=null;try{if(typeof WND!=='undefined'&&WND.lv>.444){lv=WND.lv;WND.lv=.444}}catch(e){}try{return st.call(this,dt)}finally{if(lv!==null)WND.lv=lv}}})();
+/* ---------- ③ 탈것 '내리기' 안전 단추(391은 운전만) ---------- */
+function v86DisTick(){try{const host=typeof SV3!=='undefined'&&SV3.el;let b=document.getElementById('v86Dis');const on=!!(host&&typeof OUT!=='undefined'&&OUT.on&&OUT.ride&&!OUT.drv&&!OUT.ending&&typeof UI!=='undefined'&&UI.screen==='outside'&&!V86.on&&!TZ.on);
+  if(!on||(typeof cxfQuiet==='function'&&cxfQuiet())){if(b)b.remove();V86.dis.t=0;return}
+  const real=[...host.querySelectorAll('.fr-act.fr-exit')].find(e=>e!==b&&typeof cxfUsable==='function'&&cxfUsable(e));if(real){if(b)b.remove();V86.dis.t=0;return}
+  const now=performance.now();if(!V86.dis.t)V86.dis.t=now;if(now-V86.dis.t<500)return;
+  if(!b||b.parentNode!==host){if(b)b.remove();b=document.createElement('button');b.id='v86Dis';b.type='button';b.className='cxf-exit';b.innerHTML='<span class="g">⇲</span><b>내리기</b>';b.setAttribute('aria-label','탈것에서 내리기');host.appendChild(b);V86.n.btn++}}catch(e){v86Err(e)}}
+loopEvery(()=>{try{v86DisTick()}catch(e){}},250);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v86Dis');if(!b)return;e.preventDefault();e.stopPropagation();V86.n.btnUse++;try{if(typeof ARUN!=='undefined'&&ARUN.on)arStop()}catch(x){}try{const enc=document.getElementById('oEnc');if(OUT.enc&&!(enc&&!enc.hidden))OUT.enc=null;if(OUT.busy)OUT.busy=false;OUT.sig=''}catch(x){}try{rideEnd()}catch(x){v86Err(x)}b.remove()},true);
+try{const st=document.createElement('style');st.id='v86Css';st.textContent=`
+#v86Chip{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:30;padding:3px 12px;border-radius:14px;background:rgba(70,8,8,.82);border:1px solid rgba(255,120,100,.7);color:#ffe3dc;font:800 12.5px/18px system-ui,sans-serif;white-space:nowrap;pointer-events:none;animation:v86Pulse 1s ease-in-out infinite}
+@keyframes v86Pulse{50%{box-shadow:0 0 10px rgba(255,80,60,.65)}}
+body.v86-cov #svCovB{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 76px)!important;top:136px!important;bottom:auto!important;width:56px!important;height:56px!important}
+body.v86-cov #svCovB.exp::after,body.v86-cov #svCovB.c55-exp::after{left:auto!important;right:calc(100% + 4px)!important;top:50%!important;transform:translateY(-50%)!important}
+body.v86-chase #toast,body.v86-chase #oNote,body.v86-chase .dtl-tip,body.v86-chase #tip84{visibility:hidden!important}
+#shtOvl .sht-btns{position:sticky;bottom:0;z-index:2}
+#shtOvl.cctv .sht-btns{margin:4px -16px 0;padding:6px 16px 8px;background:linear-gradient(rgba(7,11,9,0),#070b09 30%)}
+@media (max-height:460px){body:not(.shct-on) #shtOvl{padding:6px 10px!important;align-items:center}
+body:not(.shct-on) #shtOvl .sht-card{max-height:calc(100vh - 12px)!important;padding:6px 14px 0!important;font-size:12px!important;line-height:1.3!important}
+body:not(.shct-on) #shtOvl .sht-card h2{font-size:15px!important;margin:2px 0 4px!important}
+body:not(.shct-on) #shtOvl .sht-card p{margin:3px 0!important}
+body:not(.shct-on) #shtOvl .sht-rec{font-size:11px!important}
+body:not(.shct-on) #shtOvl .sht-btns .btn{min-height:44px}}`;document.head.appendChild(st)}catch(e){}
+
+/* 엄폐 단추 새 자리는 진지 교전(OWC) 밖에서만 — 교전 중엔 377(C49)이 단추 사이 빈자리를 골라 둔다 */
+try{loopEvery(()=>{try{const on=!(typeof OWC!=='undefined'&&OWC.on);if(document.body.classList.contains('v86-cov')!==on)document.body.classList.toggle('v86-cov',on)}catch(e){}},250)}catch(e){}
+try{document.body.classList.add('v86-cov')}catch(e){}
+
+/* ===================== 444 v21.86 평론 59차 C59-02 — 총알이 적 몸을 '지나가던' 것
+   원인(직접 확인 · 7층 적대 기지 다시 찾음): 조준 자세(몸을 앞으로 숙임)의 사람은 가슴 상자 · 골반 상자가 서로 기울어
+   앞쪽에 쐐기 모양 빈틈이 생긴다. 조준 보정이 겨누는 몸 한가운데(1.1~1.2m)가 바로 그 빈틈이라, 문 앞 2m에서 쏜 300발이
+   몸을 지나 뒤 칸막이 · 벽에 맞았다(맞힌 판정 0 — 적 위치 · 맞는 상자 목록 · 행렬은 모두 정상).
+   고침: 상자 판정이 빗나갔을 때만, 적(편이 '적')의 세로 원기둥(반지름 0.26m · 발목~정수리)과 다시 견준다 — 벽 · 엄폐물보다
+   가까울 때만 맞음(벽 뒤 적은 그대로 못 맞힘 = 적도 같은 벽 판정). 아군 · 가족 · 아이 · 주민에게는 넓히지 않는다. */
+const C59F={n:{cap:0,capHead:0},err:0};
+function c59fErr(e){C59F.err++;if(C59F.err<4)try{console.warn('c59f',e)}catch(_){}}
+function c59fFoe(t){if(!t||!t.h||!t.a)return false;const a=t.a;if(t.kind==='team'||t.kind==='fam'||t.kind==='follow')return false;if(a.civ||a.kid||a.child)return false;return t.kind==='en'||a.side==='en'||a.zb===1}
+function c59fCap(o,d,lim){const M=GUN.hitMap;if(!M||!M.size)return null;const seen=new Set();let best=null,bd=lim;const a2=d.x*d.x+d.z*d.z;if(a2<1e-6)return null;const R=.26;
+  M.forEach((t,m)=>{try{const h=t&&t.h;if(!h||seen.has(h))return;seen.add(h);if(h.dead||h.pose==='dead'||!h.root||!h.root.visible||!c59fFoe(t))return;
+    const P=h.root.position;const wx=o.x-P.x,wz=o.z-P.z;let s=-(wx*d.x+wz*d.z)/a2;if(s<0||s>bd)return;const cx=wx+s*d.x,cz=wz+s*d.z;const q2=cx*cx+cz*cz;if(q2>R*R)return;
+    s=Math.max(0,s-Math.sqrt(R*R-q2)/Math.sqrt(a2));if(s>bd)return;const y=o.y+s*d.y-P.y;const low=/crouch|kneel|sit|duck|prone/.test(h.pose||'');const top=low?1.22:1.78;if(y<.12||y>top)return;
+    const part=y>top-.24?'head':y>.78?'body':'legs';bd=s;best={pt:o.clone().addScaledVector(d,s),tgt:Object.assign({},t,{part}),d:s,cap:1}}catch(e){c59fErr(e)}});return best}
+(function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(o,d,maxD){const r=b.apply(this,arguments);try{if(r&&r.tgt)return r;const lim=r&&r.d!=null?r.d:(maxD||260);const c=c59fCap(o,d,lim);if(c){C59F.n.cap++;if(c.tgt.part==='head')C59F.n.capHead++;return c}}catch(e){c59fErr(e)}return r}})();
+/* ===== C59-03 두목 방(라운지 경호원 · 7층 조직원) 1초 싸움 → 엄폐 · 고개 내밀기 차례
+   v21.82의 '첫 1.5초 쏘지 않음 · 물러나기만'이 조준 보정(사용자 요청 — 건드리지 않음)과 만나 공짜 처치 창이 됐다(0.7~1.8초 · 잃은 체력 0).
+   → 싸움이 나면 모두 소파 · 상자 뒤로 웅크림(엄폐 — 맞아도 엄폐물이 대부분 막음: 피해 0.08배 · 불꽃 · 퍽 소리) → 차례로(0.9초 간격) 고개를 내밀어
+   1.0~1.4초 쏘고 다시 숨음. 내민 동안은 보통 피해 · 보통 사격. 우두머리(6초 숨기 · 항복)와 추격조는 그대로. */
+function c59CovOn(a){if(!a||a.dead||a.galDown||!a.h||a.h.dead||a.calm)return false;if(a.role==='guard'&&a.fi===8)return typeof GAL2!=='undefined'&&!!GAL2.fight;if(a.hj===1&&a.role==='hj')return typeof HJB!=='undefined'&&!!HJB.fight&&!a.hjCalm;return false}
+function c59CovIdx(a){try{const L=GAL.en.filter(x=>x.fi===a.fi&&x.role===a.role&&!x.dead&&!x.galDown);const i=L.indexOf(a);return i<0?0:i}catch(e){return 0}}
+(function(){const b=window.galFoeStep;if(typeof b!=='function')return;window.galFoeStep=function(a,dt){try{if(c59CovOn(a)){let C=a.c59C;if(!C){C=a.c59C={ph:'cover',t:1.5+c59CovIdx(a)*.9};C59F.n.cov=(C59F.n.cov||0)+1}C.t-=dt;
+      if(C.ph==='cover'&&C.t<=0){C.ph='peek';C.t=1.1+Math.random()*.5;C.t0=C.t;a.aimP=Math.max(a.aimP||0,.5);/* 엄폐 뒤에서 미리 겨눈 채 내민다 */a.st='aim';a.seenT=Math.max(a.seenT||0,1.2);a.losT=0;C59F.n.peek=(C59F.n.peek||0)+1}else if(C.ph==='peek'&&C.t<=0){C.ph='cover';C.t=1.3+Math.random()*.9}
+      if(C.ph==='cover'){try{a.h.update(dt)}catch(e){}if(a.h.pose!=='crouch')try{a.h.setPose('crouch')}catch(e){}try{owcFace(a.h,FP3.pos.x,FP3.pos.z,dt,4)}catch(e){}a.burst=0;if(a.st!=='move')a.st='hold';a.seenT=0;return}
+      if(a.h.pose==='crouch')try{a.h.setPose('aim')}catch(e){}}else if(a&&a.c59C&&!(a.dead||a.galDown)&&!(typeof GAL2!=='undefined'&&GAL2.fight)&&!(typeof HJB!=='undefined'&&HJB.fight))a.c59C=null}catch(e){c59fErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){try{const a=t&&t.a;if(a&&a.c59C&&a.c59C.ph==='cover'&&c59CovOn(a)&&W){const now=performance.now();if(!a.c59Sp||now-a.c59Sp>140){a.c59Sp=now;try{owcImpact(pt.clone?pt.clone():pt,'#d9c9a3',null)}catch(e){}try{SND.tone(300,.03,'square',.02)}catch(e){}}C59F.n.covHit=(C59F.n.covHit||0)+1;return b.call(this,t,pt,d,Object.assign({},W,{dmg:(W.dmg||0)*.08}),first)}
+    /* 고개를 내미는 첫 0.35초는 아직 몸 반이 엄폐물 뒤(피해 0.4배) */if(a&&a.c59C&&a.c59C.ph==='peek'&&c59CovOn(a)&&W&&a.c59C.t0-a.c59C.t<.35)return b.call(this,t,pt,d,Object.assign({},W,{dmg:(W.dmg||0)*.4}),first)}catch(e){c59fErr(e)}return b.apply(this,arguments)}})();
+/* 싸움 첫 쪽지: 엄폐 차례를 알려 준다(한 번) */
+(function(){for(const nm of ['hjFight','gal2Fight']){const b=window[nm];if(typeof b!=='function')continue;window[nm]=function(){const r=b.apply(this,arguments);try{if(!C59F.covNote){C59F.covNote=1;setTimeout(()=>{try{if(GAL.on)outNote('<b>🛡 엄폐 뒤로 숨었다</b><div>엄폐물 뒤에선 총알이 막힌다 — 고개를 내밀어 쏠 때를 노려라.</div>',3200)}catch(e){}},900)}}catch(e){c59fErr(e)}return r}}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
