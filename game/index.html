@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.83';
+const APP_VER='21.84';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -64813,6 +64813,202 @@ function mrnStep(dt){if(!MRN.ev.length)return;dt=Math.min(.1,dt||0);
     if(E.st==='leave'&&E.m.every(a=>!a.mrn)){E.st='done';MRN.n.done++}}
   MRN.ev=MRN.ev.filter(E=>E.st!=='done'||E.t<1)}
 (function(){const b=window.pedStep;if(typeof b!=='function')return;window.pedStep=function(dt){const r=b.apply(this,arguments);try{mrnStep(dt)}catch(e){mrnErr(e)}return r}})();
+
+/* ===================== 440 ⚡ v21.84 체포 — 테이저에 맞아 굳은 채 쓰러지고 · 치안대가 와서 뒤로 수갑 · 일으켜 호송 + 증거 영상 기록
+   (사용자 요청 2026-12-21 20:18 "테이져건 등을 맞으면 몸이 안움직이면서 쓰러지게 … 경찰 치안대 등이 와서 수갑을 채우고, 체포되는 모션과 함께 … 증거영상")
+   · 언제: 308 shtArrest(경호 구역 공격 · 주민 살상 → 군사재판) · 285 brgArrest(국군 공격 → 영창) · 65 gunArrest(검문소 군인 사격 → 연행)
+     밖(자유 외출 화면 · 걷는 중)일 때만 — 차 · 백화점 · 진지 교전 중이면 예전처럼 바로 체포 판
+   · 흐름(약 7초 · 조작 잠금 · 밖 사건 멈춤 · 즉석 교전 · 드론 조종은 그 자리에서 끝):
+     ① 0~0.5초 치안대원(경찰 — 국군 사건은 헌병)이 "테이저!" — 전극 두 가닥이 가슴에 꽂힌다 · 파란 섬광 · 지지직
+     ② 0.5~1.7초 온몸이 굳어 떨며 옆으로 쓰러진다(1인칭 — 눈높이 1.55 → 0.28m · 기울어짐 · 떨림)
+     ③ 1.7~3.2초 바닥 시점 — 둘이 다가온다 "엎드려! 손 뒤로!"
+     ④ 3.2~5.4초 3인칭 — 엎드린 나 · 한 명이 곁에 무릎 꿇고 두 팔을 등 뒤로 모아 수갑(철컥) · 다른 한 명은 겨눈다
+     ⑤ 5.4~6.9초 일으켜 세워 양옆에서 붙잡고 걷는다 → 화면이 어두워지며 원래 체포 판(내용 그대로)
+   · 증거 영상: 내가 쏠 때마다(그 순간 · 0.25초 · 0.5초 뒤) 화면을 작게(256×118) 떠 두고(최근 12장) 308 체포 때 앞 7초 안 장면을 재판 증거로(441 법정 모니터)
+     — 그리기 직후 같은 틀 안에서 떠야 해 렌더러 그리기를 감싼다(화면에 그릴 때 · 떠야 할 때만) · 저장에는 3장만(작은 JPEG) */
+const TZ={on:false,t:0,cb:null,kind:'',off:[],dbl:null,wires:null,cuffs:null,fx:null,fade:null,prev:null,P:null,yaw:0,ft:0,said:0,click:0,err:0,n:{run:0,done:0,skip:0}};
+const ECAP={ring:[],want:0,nextT:0,n:0,err:0,last:null};
+const _tzV=new T.Vector3(),_tzV2=new T.Vector3(),_tzQ=new T.Quaternion(),_tzQ2=new T.Quaternion(),_tzE=new T.Euler(0,0,0,'YXZ'),_tzX=new T.Vector3(1,0,0);
+function tzErr(e){TZ.err++;try{if(TZ.err<5)console.warn('[440]',e)}catch(x){}}
+function tzOn(){try{if(navigator.webdriver&&!window.__tzTest)return false;return store.get('sg.tazer',true)!==false}catch(e){return false}}
+function tzCan(){try{return tzOn()&&!TZ.on&&typeof OUT!=='undefined'&&OUT.on&&UI.screen==='outside'&&!!OUT.scene&&!!SV3.cam&&SV3.scene===OUT.scene&&!OUT.drv&&!OUT.ride&&!(typeof GAL!=='undefined'&&GAL.on)&&!(typeof OWC!=='undefined'&&OWC.on)}catch(e){return false}}
+/* ---------- 증거 영상(쏠 때마다 작게 떠 두기) ---------- */
+function ecapHook(){const r=typeof R3!=='undefined'&&R3.r;if(!r||r.__ecap)return;const b=r.render;r.render=function(sc,cam){const res=b.call(this,sc,cam);try{if(ECAP.want>0&&this.getRenderTarget()===null&&(sc===SV3.scene||(SV3.comp&&sc&&!sc.isScene))&&performance.now()>=ECAP.nextT)ecapGrab(this)}catch(e){ECAP.err++}return res};r.__ecap=1}
+/* 가족 · 아이가 화면에 보이면 그 틀은 떠 두지 않는다(가족 · 아이는 사건 기록에 넣지 않는다) — 그런 때는 법정에 현장 재구성도가 나간다 */
+const _ecF=new T.Frustum(),_ecM=new T.Matrix4(),_ecP=new T.Vector3();
+function ecapClear(){try{const cam=SV3.cam;if(!cam)return true;_ecM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_ecF.setFromProjectionMatrix(_ecM);const L=[];if(typeof FAM!=='undefined'&&FAM.list)for(const a of FAM.list)if(a&&a.h)L.push([a.h,40]);if(typeof PED!=='undefined'&&PED.list)for(const a of PED.list)if(a&&a.h&&(a.mode==='kid'||a.h.kind==='kid'))L.push([a.h,30]);
+    for(const [h,R] of L){const r=h.root;if(!r||!r.visible||!r.parent)continue;r.getWorldPosition(_ecP);if(_ecP.distanceTo(cam.position)>R)continue;_ecP.y+=1;if(_ecF.containsPoint(_ecP)){ECAP.skip=(ECAP.skip|0)+1;return false}}}catch(e){}return true}
+function ecapGrab(r){if(!ecapClear()){ECAP.want--;ECAP.nextT=performance.now()+240;return}const c=document.createElement('canvas');c.width=256;c.height=118;const x=c.getContext('2d');x.drawImage(r.domElement,0,0,256,118);let gt='';try{gt=`T+${(G.turn|0)*6}h`}catch(e){}ECAP.ring.push({c,t:performance.now(),gt,kind:SV3.kind||''});while(ECAP.ring.length>12)ECAP.ring.shift();ECAP.want--;ECAP.nextT=performance.now()+240;ECAP.n++}
+function ecapShot(){ECAP.want=3;ECAP.nextT=0}
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){const r=b.apply(this,arguments);try{if(r)ecapShot()}catch(e){}return r}})();
+(function(){const b=window.owcShoot;if(typeof b!=='function')return;window.owcShoot=function(){const r=b.apply(this,arguments);try{if(r)ecapShot()}catch(e){}return r}})();
+function ecapTake(sec){const now=performance.now();return ECAP.ring.filter(f=>now-f.t<=sec*1000)}
+loopEvery(()=>{try{ecapHook()}catch(e){}},700);
+/* ---------- 체포 셋을 감싼다 ---------- */
+(function(){const b=window.shtArrest;if(typeof b!=='function')return;window.shtArrest=function(){const self=this,args=arguments;try{if(SHT.ev&&!SHT.busy){/* 증거 영상: 앞 7초 */const F=ecapTake(7);SHT.vid=F.length?F:null;if(tzCan()){tzRun(SHT.ev.kind==='civ'?'police':'police',()=>{try{b.apply(self,args);tzVidSave()}catch(e){tzErr(e)}});return}}}catch(e){tzErr(e)}const r=b.apply(this,arguments);try{tzVidSave()}catch(e){}return r}})();
+(function(){const b=window.brgArrest;if(typeof b!=='function')return;window.brgArrest=function(why){const self=this,args=arguments;try{const S=typeof brgS==='function'?brgS():null;if(S&&!BRG.arresting&&!S.jail&&tzCan()){tzRun('mp',()=>{try{b.apply(self,args)}catch(e){tzErr(e)}});return}}catch(e){tzErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.gunArrest;if(typeof b!=='function')return;window.gunArrest=function(title,text){const self=this,args=arguments;try{if(!GUN.arrested&&tzCan()){tzRun('mp',()=>{try{b.apply(self,args)}catch(e){tzErr(e)}});return}}catch(e){tzErr(e)}return b.apply(this,arguments)}})();
+/* 재판 기록에 작은 JPEG 3장(다시 열어도 법정 모니터에 나오게) */
+function tzVidSave(){try{const S=typeof shtS==='function'?shtS():null;const J=S&&S.jail;if(!J||!SHT.vid||!SHT.vid.length)return;const F=SHT.vid;const pick=F.length<=3?F:[F[0],F[Math.floor(F.length/2)],F[F.length-1]];J.vid=pick.map(f=>{const c=document.createElement('canvas');c.width=192;c.height=88;c.getContext('2d').drawImage(f.c,0,0,192,88);return {u:c.toDataURL('image/jpeg',.55),gt:f.gt}});save()}catch(e){tzErr(e)}}
+/* ---------- 테이저 체포 ---------- */
+function tzMan(kind,i,x,z){let h=null;try{h=kind==='mp'?civHuman(40+i,'walk','rok'):civHuman(40+i,'walk','police')}catch(e){tzErr(e)}if(!h)return null;OUT.scene.add(h.root);h.root.position.set(x,0,z);try{h.setPose('aim')}catch(e){}h.root.userData.lodKeep=1;return {h,tx:x,tz:z,pose:'aim'}}
+function tzFree(x,z){try{if(typeof FP3!=='undefined'&&FP3.blocked&&FP3.blocked(x,z,.3))return false}catch(e){}return true}
+function tzSpot(P,fx,fz,d,side){const rx=-fz,rz=fx;for(const k of [1,-1,.6,-.6,1.4,-1.4]){const x=P.x+fx*d+rx*side*k,z=P.z+fz*d+rz*side*k;if(tzFree(x,z))return {x,z}}return {x:P.x+fx*d,z:P.z+fz*d}}
+function tzRun(kind,cb){TZ.on=true;TZ.t=0;TZ.ft=0;TZ.cb=cb;TZ.kind=kind;TZ.said=0;TZ.click=0;TZ.n.run++;
+  TZ.prev={lock:FP3.lock,busy:OUT.busy,noWalk:FP3.noWalk,meVis:OUT.me?OUT.me.root.visible:true,hid:[]};/* 가족 · 팀원은 이 장면에서 빼 둔다(가족은 사건 장면에 넣지 않는다) */try{for(const L of [(typeof FAM!=='undefined'&&FAM.list)||[],(typeof TEAM!=='undefined'&&TEAM.list)||[]])for(const m of L){const r=m&&m.h&&m.h.root;if(r&&r.visible){r.visible=false;TZ.prev.hid.push(r)}}}catch(e){}try{document.body.classList.add('tz-cine')}catch(e){}FP3.lock=true;FP3.noWalk=true;OUT.busy=1;try{FP3.mv.x=FP3.mv.y=0}catch(e){}
+  try{gunHolster(true)}catch(e){}try{if(typeof IS!=='undefined'&&IS.on){if(typeof isAbort==='function')isAbort();else isEnd('quit',true)}}catch(e){}try{if(typeof DFR!=='undefined'&&DFR.B)dfrEnd(true)}catch(e){}try{if(typeof ADR!=='undefined'&&ADR.B)adrEnd(true)}catch(e){}
+  const P=FP3.pos.clone();TZ.P=P;TZ.yaw=FP3.yaw;TZ.pitch0=FP3.pitch||0;const fx=-Math.sin(TZ.yaw),fz=-Math.cos(TZ.yaw);
+  /* 둘: 앞쪽 7~8m 양옆 — 화면에 보이게 */const a=tzSpot(P,fx,fz,7,1.8),b=tzSpot(P,fx,fz,8.2,-2);TZ.off=[tzMan(kind,0,a.x,a.z),tzMan(kind,1,b.x,b.z)].filter(Boolean);
+  for(const o of TZ.off)o.h.root.rotation.y=Math.atan2(P.x-o.h.root.position.x,P.z-o.h.root.position.z);
+  /* 전극 줄 둘 */try{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));const m=new T.LineBasicMaterial({color:0xdfe8f5,transparent:true,opacity:.9});TZ.wires=new T.LineSegments(g,m);TZ.wires.frustumCulled=false;TZ.wires.name='tzWire';OUT.scene.add(TZ.wires)}catch(e){tzErr(e)}
+  /* 화면 효과 */try{const f=document.createElement('div');f.id='tzFx';(SV3.el||document.body).appendChild(f);TZ.fx=f}catch(e){}
+  try{const A=TZ.off[0];if(A)bubSay(A.h,'테이저!',1.4,'')}catch(e){}tzBuzz();try{vib([60,40,60,40,200])}catch(e){}}
+function tzBuzz(){try{if(typeof SND==='undefined'||!SND.on)return;for(let i=0;i<10;i++)setTimeout(()=>{try{SND.tone(90+Math.random()*60,.05,'square',.05);SND.tone(2400+Math.random()*900,.03,'square',.012)}catch(e){}},i*95)}catch(e){}}
+function tzClick(){try{if(typeof SND!=='undefined'&&SND.on){SND.tone(1900,.03,'square',.05);setTimeout(()=>{try{SND.tone(1400,.04,'square',.05)}catch(e){}},70)}}catch(e){}}
+function tzWalk(o,tx,tz,sp,dt){const P=o.h.root.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<.08)return true;const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;o.h.root.rotation.y=Math.atan2(dx,dz);if(o.h.pose!=='walk'){try{o.h.setPose('walk')}catch(e){}}return false}
+function tzAim(h,B,a,b,d,w){const A=h.b[a],C=h.b[b];if(!A||!C||w<=.002)return;_tzV.set(d[0],d[1],d[2]).normalize().applyQuaternion(B);try{prnAim(A,C,_tzV,Math.min(1,w))}catch(e){}}
+/* 등 뒤로 모은 두 팔(엎드림 · 섬) — 몸 기준 방향(왼쪽 +x · 머리 +y · 앞 +z) */function tzArms(h,B,w){tzAim(h,B,'shL','elL',[.22,-.78,-.58],w);tzAim(h,B,'elL','handL',[-.86,-.18,-.42],w);tzAim(h,B,'shR','elR',[-.22,-.78,-.58],w);tzAim(h,B,'elR','handR',[.86,-.18,-.42],w)}
+function tzCuffs(h,show){try{if(!TZ.cuffs){const m=new T.MeshStandardMaterial({color:'#b9bdc3',metalness:.85,roughness:.32});m.name='tzCuff';const g=new T.TorusGeometry(.042,.009,6,14);const a=new T.Mesh(g,m),b=new T.Mesh(g,m);const ch=new T.Mesh(new T.CylinderGeometry(.005,.005,1,5),m);const grp=new T.Group();grp.add(a,b,ch);grp.name='tzCuffs';grp.traverse(o=>{o.castShadow=false;o.userData.noMerge=1;if(o.isMesh)o.raycast=function(){}});OUT.scene.add(grp);TZ.cuffs={grp,a,b,ch}}
+    const C=TZ.cuffs;C.grp.visible=!!show;if(!show)return;const L=h.b.handL,R=h.b.handR;if(!L||!R)return;L.getWorldPosition(_tzV);R.getWorldPosition(_tzV2);C.a.position.copy(_tzV);C.b.position.copy(_tzV2);C.a.lookAt(_tzV2);C.b.lookAt(_tzV);const mid=_tzV.clone().add(_tzV2).multiplyScalar(.5);const len=_tzV.distanceTo(_tzV2);C.ch.position.copy(mid);C.ch.scale.set(1,Math.max(.02,len-.06),1);C.ch.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),_tzV2.clone().sub(_tzV).normalize())}catch(e){tzErr(e)}}
+function tzDouble(){try{const h=civHuman(0,'idle','me');if(!h)return null;OUT.scene.add(h.root);h.root.userData.lodKeep=1;h.q0=h.mesh.quaternion.clone();return h}catch(e){tzErr(e);return null}}
+/* 매 프레임: 걸음 뒤 · 그리기 앞(16 perfHud) — 카메라를 덮어쓴다 */
+function tzFrame(dtIn){if(!TZ.on)return;const now=performance.now();const dt=dtIn!=null?dtIn:(TZ.ft?Math.min(.05,(now-TZ.ft)/1000):0);TZ.ft=now;TZ.t+=dt;const t=TZ.t;const P=TZ.P;const cam=SV3.cam;
+  if(!OUT.on||!OUT.scene||SV3.scene!==OUT.scene){tzEnd(true);return}
+  const fx=-Math.sin(TZ.yaw),fz=-Math.cos(TZ.yaw),rx=-fz,rz=fx;const A=TZ.off[0],Bm=TZ.off[1];for(const o of TZ.off)try{o.h.update(dt)}catch(e){}
+  /* ① ② 전극 · 굳어 쓰러짐 */const chest=_tzV2.set(P.x+fx*.28,(t<1.7?1.15-.75*Math.min(1,Math.max(0,(t-.5)/1.2)):0.3),P.z+fz*.28);
+  if(TZ.wires){const vis=t<1.9&&A;TZ.wires.visible=!!vis;if(vis){const arr=TZ.wires.geometry.attributes.position.array;const hb=A.h.b.handR||A.h.b.handL;const H=hb?hb.getWorldPosition(new T.Vector3()):A.h.root.position.clone().setY(1.3);arr[0]=H.x;arr[1]=H.y;arr[2]=H.z;arr[3]=chest.x+rx*.06;arr[4]=chest.y;arr[5]=chest.z+rz*.06;arr[6]=H.x;arr[7]=H.y-.02;arr[8]=H.z;arr[9]=chest.x-rx*.06;arr[10]=chest.y-.12;arr[11]=chest.z-rz*.06;TZ.wires.geometry.attributes.position.needsUpdate=true}}
+  if(TZ.fx){const f=TZ.fx;if(t<1.8){const fl=(Math.sin(t*61)>.2?1:.25)*(1-t/1.8);f.style.opacity=(.15+.55*fl).toFixed(2);f.className='on'}else{f.style.opacity='0'}}
+  if(t<3.2){/* 1인칭 */const k=Math.min(1,Math.max(0,(t-.5)/1.2)),e=k*k*(3-2*k);const eye=1.55-(1.55-.28)*e;const trem=t>.2&&t<2.6?(1-Math.max(0,t-1.7)/.9)*.045:0;const roll=1.12*e+Math.sin(t*47)*trem;const pitch=TZ.pitch0*(1-e)+(-.05)*e+Math.sin(t*39)*trem*.7;const yaw=TZ.yaw+Math.sin(t*33)*trem*.6;
+    cam.position.set(P.x+Math.sin(t*53)*trem*.4,eye,P.z);_tzE.set(pitch,yaw,roll,'YXZ');cam.quaternion.setFromEuler(_tzE);
+    if(t>1.7){/* ③ 둘이 다가온다 */if(A&&tzWalk(A,P.x+rx*.62+fx*.1,P.z+rz*.62+fz*.1,1.7,dt)){if(A.h.pose!=='kneel'){try{A.h.setPose('kneel')}catch(e){}}A.h.root.rotation.y=Math.atan2(P.x-A.h.root.position.x,P.z-A.h.root.position.z)}
+      if(Bm){const bx=P.x-rx*1.7+fx*.9,bz=P.z-rz*1.7+fz*.9;if(tzWalk(Bm,bx,bz,1.6,dt)){if(Bm.h.pose!=='aim'){try{Bm.h.setPose('aim')}catch(e){}}Bm.h.root.rotation.y=Math.atan2(P.x-bx,P.z-bz)}}
+      if(!TZ.said&&t>2.05&&A){TZ.said=1;try{bubSay(A.h,'엎드려! 손 뒤로!',2,'')}catch(e){}}}}
+  else{/* ④ ⑤ 3인칭 */if(!TZ.dbl){TZ.dbl=tzDouble();try{if(OUT.me)OUT.me.root.visible=false}catch(e){}if(A){A.h.root.position.set(P.x+rx*.62+fx*.1,0,P.z+rz*.62+fz*.1);try{A.h.setPose('kneel')}catch(e){}A.h.root.rotation.y=Math.atan2(-rx,-rz)}}
+    const D=TZ.dbl;if(D){try{D.update(dt)}catch(e){}
+      if(t<5.4){/* 엎드림 */D.root.position.set(P.x,0,P.z);D.root.rotation.y=Math.atan2(fx,fz);_tzQ.setFromAxisAngle(_tzX,Math.PI/2);D.mesh.quaternion.copy(_tzQ).multiply(D.q0);D.mesh.position.set(0,.13,-.32);D.root.updateMatrixWorld(true);D.root.getWorldQuaternion(_tzQ2);_tzQ2.multiply(_tzQ);
+        const w=Math.min(1,Math.max(0,(t-3.4)/.9));tzArms(D,_tzQ2,w);if(t>4.35){if(!TZ.click){TZ.click=1;tzClick();try{bubSay(A?A.h:D,'체포합니다',1.8,'')}catch(e){}}tzCuffs(D,true)}else tzCuffs(D,false);
+        cam.position.set(P.x+rx*2.3-fx*1.1,2.05,P.z+rz*2.3-fz*1.1);cam.lookAt(P.x+fx*.55,.2,P.z+fz*.55)}
+      else{/* 일으켜 호송 */const u=t-5.4;const walk=Math.max(0,u-.35);const ox=P.x+fx*walk*.9,oz=P.z+fz*walk*.9;D.root.position.set(ox,0,oz);D.root.rotation.y=Math.atan2(fx,fz);D.mesh.quaternion.copy(D.q0);D.mesh.position.set(0,0,0);if(walk>0&&D.pose!=='walk'){try{D.setPose('walk')}catch(e){}}else if(walk<=0&&D.pose!=='idle'){try{D.setPose('idle')}catch(e){}}D.root.updateMatrixWorld(true);D.root.getWorldQuaternion(_tzQ2);tzArms(D,_tzQ2,1);tzCuffs(D,true);
+        const sides=[[1,.1],[-1,.1]];TZ.off.forEach((o,i)=>{const s=sides[i]||sides[0];o.h.root.position.set(ox+rx*.55*s[0]-fx*s[1],0,oz+rz*.55*s[0]-fz*s[1]);o.h.root.rotation.y=Math.atan2(fx,fz);const want=walk>0?'walk':'idle';if(o.h.pose!==want){try{o.h.setPose(want)}catch(e){}}});
+        cam.position.set(ox-fx*3.4+rx*1.2,2.2,oz-fz*3.4+rz*1.2);cam.lookAt(ox+fx*.6,1.05,oz+fz*.6);
+        if(u>.8){if(!TZ.fade){const d=document.createElement('div');d.id='tzFade';document.body.appendChild(d);TZ.fade=d}TZ.fade.style.opacity=Math.min(1,(u-.8)/.65).toFixed(2)}}}}
+  cam.updateMatrixWorld(true);
+  if(t>=6.9)tzEnd(false)}
+function tzEnd(abort){if(!TZ.on)return;TZ.on=false;TZ.n.done++;const cb=TZ.cb;TZ.cb=null;
+  for(const o of TZ.off)try{o.h.root.removeFromParent()}catch(e){}TZ.off=[];try{if(TZ.dbl)TZ.dbl.root.removeFromParent()}catch(e){}TZ.dbl=null;try{if(TZ.wires){TZ.wires.removeFromParent();TZ.wires.geometry.dispose()}}catch(e){}TZ.wires=null;try{if(TZ.cuffs)TZ.cuffs.grp.removeFromParent()}catch(e){}TZ.cuffs=null;try{if(TZ.fx)TZ.fx.remove()}catch(e){}TZ.fx=null;
+  const pv=TZ.prev||{};try{FP3.lock=!!pv.lock;FP3.noWalk=!!pv.noWalk;OUT.busy=pv.busy;if(OUT.me)OUT.me.root.visible=pv.meVis!==false}catch(e){}try{for(const r of pv.hid||[])r.visible=true}catch(e){}try{document.body.classList.remove('tz-cine')}catch(e){}
+  try{if(cb)cb()}catch(e){tzErr(e)}const f=TZ.fade;TZ.fade=null;if(f)setTimeout(()=>{try{f.style.transition='opacity .45s';f.style.opacity='0';setTimeout(()=>{try{f.remove()}catch(e){}},500)}catch(e){}},abort?0:250)}
+(function(){const b=window.perfHud;if(typeof b!=='function')return;window.perfHud=function(){const r=b.apply(this,arguments);try{if(TZ.on)tzFrame()}catch(e){tzErr(e)}return r}})();
+loopEvery(()=>{try{if(TZ.on&&performance.now()-TZ.ft>200)tzFrame()}catch(e){tzErr(e)}},100);
+try{const st=document.createElement('style');st.textContent=`#tzFx{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(190,220,255,.55),rgba(80,130,255,.25) 45%,rgba(0,0,30,.75) 100%);mix-blend-mode:screen}
+#tzFade{position:fixed;inset:0;background:#000;opacity:0;z-index:9400;pointer-events:none}
+body.tz-cine #sv3>:not(#sv3Wrap):not(#tzFx):not(.cw-bubs),body.tz-cine #c40Radio,body.tz-cine #c41Tick,body.tz-cine #toast,body.tz-cine .dtl-tip,body.tz-cine #tip84{visibility:hidden!important}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 441 ⚖ v21.84 법정 — 308 군사재판을 실제 법정(3D)에서: 피고인석 · 군판사 셋 · 군검사 · 변호인 · 서기 · 배심원 여섯 · 증거 영상 모니터
+   (사용자 요청 2026-12-21 20:18 "실제 법정에서 피고인석에 앉아서 군검찰 및 군판사 및 배심원들 입회 하 증거영상을 보면서 리얼리티하게 재판받는 것")
+   · 법정 이름: 전시 군사법원(가상) 제1법정 — 깃발 · 실제 기관 표식 없음(문장은 저울을 그린 우리 디자인)
+   · 흐름(판단 규칙은 308 그대로 — 공소 사실 → 증거 → 최후 진술 → 판결):
+     개정(재판장) → ① 공소 사실(군검사가 일어나 읽는다) → ② 증거(법정 모니터에 증거 영상 — 440이 체포 앞 7초에 떠 둔 장면을 CCTV처럼, 없으면 현장 재구성도)
+     → ③ 최후 진술(피고인석 시점) → 배심원 평의(배심원끼리 의논 · 대표가 일어나 평결 — 무죄 5:1 / 유죄 6:0, 양형 의견) → 의사봉 세 번 → ④ 선고(308 판결 판)
+   · 판(308)은 화면 아래(6시)로 내려 법정이 보이게 · 말은 아래 자막(말하는 사람 이름) · 카메라는 장면마다 천천히 옮겨 간다
+   · 3D가 없거나 자동 점검(__ctTest 없음)이면 예전 판 그대로 */
+const CT={W:null,on:false,t:0,shot:null,cam:{p:new T.Vector3(),q:new T.Vector3(),fp:new T.Vector3(),fq:new T.Vector3(),k:1},sub:'',subT:0,mon:{tex:null,c:null,x:null,play:false,t:0,last:-1,F:null},pend:null,jury:null,err:0,n:{enter:0,step:0,jury:0,gavel:0,mon:0}};
+const CT_SHOT={bench:[[7,2.1,10.6],[7,.95,1.6]],pros:[[5.0,1.9,7.9],[2.6,.78,5.4]],monitor:[[3.9,2.05,6.4],[1.25,1.72,4.3]],pov:[[7,1.13,7.35],[7,1.28,1.4]],jury:[[9.6,2.0,7.4],[12.9,.72,3.7]],judge:[[7,1.75,5.3],[7,1.05,1.3]]};
+function ctErr(e){CT.err++;try{if(CT.err<5)console.warn('[441]',e)}catch(x){}}
+function ctOn(){try{if(navigator.webdriver&&!window.__ctTest)return false;if(typeof HAS3D!=='undefined'&&!HAS3D)return false;return !!(R3.init()&&RBX&&RBX.ok)}catch(e){return false}}
+/* ---------- 법정 짓기 ---------- */
+function ctTex(draw,w,h){const c=cvs(w,h);const x=c.getContext('2d');draw(x,w,h);return mkTex(c)}
+function ctPlate(t){return ctTex((x,w,h)=>{x.fillStyle='#2b2016';x.fillRect(0,0,w,h);x.strokeStyle='#c9a85a';x.lineWidth=6;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#f1e2bd';x.font=`800 ${Math.round(h*.5)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)},256,72)}
+function ctEmblem(){return ctTex((x,w,h)=>{x.clearRect(0,0,w,h);const cx=w/2,cy=h*.42,R=h*.34;x.fillStyle='#3a2a1c';x.beginPath();x.arc(cx,cy,R+10,0,7);x.fill();x.strokeStyle='#d4b25e';x.lineWidth=7;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(cx,cy,R-12,0,7);x.stroke();
+    /* 저울 */x.strokeStyle='#e8cf86';x.lineWidth=6;x.beginPath();x.moveTo(cx,cy-R*.62);x.lineTo(cx,cy+R*.5);x.moveTo(cx-R*.62,cy-R*.36);x.lineTo(cx+R*.62,cy-R*.36);x.moveTo(cx-R*.3,cy+R*.52);x.lineTo(cx+R*.3,cy+R*.52);x.stroke();
+    for(const s of [-1,1]){const px=cx+s*R*.62;x.lineWidth=3;x.beginPath();x.moveTo(px,cy-R*.36);x.lineTo(px-R*.2,cy+R*.06);x.moveTo(px,cy-R*.36);x.lineTo(px+R*.2,cy+R*.06);x.stroke();x.beginPath();x.moveTo(px-R*.26,cy+R*.06);x.quadraticCurveTo(px,cy+R*.3,px+R*.26,cy+R*.06);x.closePath();x.fillStyle='#e8cf86';x.fill()}
+    x.fillStyle='#f3e3b8';x.textAlign='center';x.font=`900 ${Math.round(h*.085)}px sans-serif`;x.fillText('전시 군사법원',cx,h*.88);x.font=`700 ${Math.round(h*.05)}px sans-serif`;x.fillText('(가상) 제1법정',cx,h*.96)},512,512)}
+function ctBuild(){const sc=new T.Scene();sc.background=new T.Color('#1a1410');const W={sc,hum:{},seat:{}};
+  const M=(c,r,m,o)=>{const k=new T.MeshStandardMaterial(Object.assign({color:c,roughness:r==null?.7:r,metalness:m||0},o||{}));k.name='ctMat';return k};
+  const wood=M('#5a3d29',.55),woodD=M('#3e2a1c',.6),woodL=M('#7a573b',.5),wall=M('#d8ccb6',.9),panel=M('#6b4a33',.6),floor=M('#4c3a2c',.75),carpet=M('#5a2a26',.95),ceil=M('#ece6d8',.9),metal=M('#9aa0a6',.4,.6),black=M('#121314',.4,.2),lite=M('#fff6e0',1,0,{emissive:new T.Color('#fff2d6'),emissiveIntensity:1.1});
+  const box=(w,h,d,m,x,y,z,ry)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(ry)b.rotation.y=ry;b.receiveShadow=true;b.castShadow=false;sc.add(b);return b};
+  /* 방 14 × 12 × 5.2 */box(14,.1,12,floor,7,-.05,6);box(2.2,.02,7.5,carpet,7,.01,7.6);box(14,.1,12,ceil,7,5.25,6);box(14,5.2,.1,wall,7,2.6,-.05);box(.1,5.2,12,wall,-.05,2.6,6);box(.1,5.2,12,wall,14.05,2.6,6);box(14,5.2,.1,wall,7,2.6,12.05);
+  box(14,1.25,.06,panel,7,.62,.02);box(.06,1.25,12,panel,.02,.62,6);box(.06,1.25,12,panel,13.98,.62,6);box(14,1.25,.06,panel,7,.62,11.98);
+  for(const x of [3.5,7,10.5])for(const z of [3,6.5,10]){const l=box(1.6,.04,.8,lite,x,5.18,z)}
+  /* 판사석(높은 단) */box(7.4,.55,2.6,woodD,7,.275,1.35);box(7,1.2,.18,wood,7,.55+.6,2.55);box(7.2,.06,.9,woodL,7,1.18,2.2);box(5.6,2.7,.08,woodD,7,2.05+1.15,.12);
+  const em=new T.Mesh(new T.PlaneGeometry(1.7,1.7),new T.MeshStandardMaterial({map:ctEmblem(),transparent:true,roughness:.6}));em.position.set(7,3.55,.18);sc.add(em);
+  for(const [x,t] of [[5.55,'군판사'],[7,'재판장'],[8.45,'군판사']]){const pl=new T.Mesh(new T.PlaneGeometry(.75,.21),new T.MeshStandardMaterial({map:ctPlate(t),roughness:.6}));pl.position.set(x,1.42,2.65);sc.add(pl);box(.62,1.25,.1,black,x,.55+.62+.25,.95);box(.62,.1,.6,black,x,.55+.45,1.2)}
+  /* 서기 · 증인 */box(2.6,.82,.7,wood,7,.41,3.45);const pc=new T.Mesh(new T.PlaneGeometry(.6,.17),new T.MeshStandardMaterial({map:ctPlate('서기'),roughness:.6}));pc.position.set(7,.62,3.81);sc.add(pc);
+  /* 군검사(왼쪽) · 변호인(오른쪽) 탁자 */box(.8,.76,2.4,wood,3.15,.38,5.5);box(.8,.76,2.4,wood,10.85,.38,5.5);
+  for(const [x,t,ry] of [[3.56,'군검사',Math.PI/2],[10.44,'변호인',-Math.PI/2]]){const pl=new T.Mesh(new T.PlaneGeometry(.75,.21),new T.MeshStandardMaterial({map:ctPlate(t),roughness:.6}));pl.position.set(x,.62,5.5);pl.rotation.y=ry;sc.add(pl)}
+  /* 피고인석 */box(1.3,.78,.5,woodL,7,.39,6.75);box(.6,.45,.55,black,7,.225,7.4);box(.6,.6,.08,black,7,.75,7.66);const pd=new T.Mesh(new T.PlaneGeometry(.7,.2),new T.MeshStandardMaterial({map:ctPlate('피고인'),roughness:.6}));pd.position.set(7,.6,6.49);pd.rotation.y=Math.PI;sc.add(pd);
+  /* 배심원석(오른쪽 벽) */box(2.4,.95,3.6,woodD,12.75,.475,3.7);box(1.1,.35,3.6,woodD,13.4,.95,3.7);box(.08,1.05,3.6,wood,11.55,.52,3.7);const pj=new T.Mesh(new T.PlaneGeometry(1.1,.26),new T.MeshStandardMaterial({map:ctPlate('배심원석'),roughness:.6}));pj.position.set(11.5,.75,3.7);pj.rotation.y=-Math.PI/2;sc.add(pj);
+  /* 방청석 */for(const z of [9.6,10.6])for(const s of [-1,1])box(4.6,.45,.5,woodL,7+s*3.4,.225,z);
+  /* 증거 모니터(왼쪽 벽 · 피고인을 향해 비스듬히) */const mc=cvs(512,236);const mt=mkTex(mc);CT.mon.c=mc;CT.mon.x=mc.getContext('2d');CT.mon.tex=mt;const mon=new T.Mesh(new T.PlaneGeometry(2.56,1.18),new T.MeshBasicMaterial({map:mt,toneMapped:false}));mon.position.set(1.25,2.45,4.3);mon.rotation.y=1.0;sc.add(mon);const bz=new T.Mesh(new T.BoxGeometry(2.72,1.32,.08),black);bz.position.copy(mon.position);bz.rotation.y=1.0;bz.translateZ(-.05);sc.add(bz);ctMonIdle();
+  /* 빛 */sc.add(new T.HemisphereLight(0xfff3e2,0x3a2c22,1.05));const dl=new T.DirectionalLight(0xfff0dc,.55);dl.position.set(4,8,9);sc.add(dl);const pl2=new T.PointLight(0xffe8c8,.6,18);pl2.position.set(7,4.4,3);sc.add(pl2);
+  /* 사람 */const mk=(k,i,pose,x,y,z,ry,kind)=>{let h=null;try{h=kind?civHuman(i,pose,kind):makeHumanRBX(k,{pose,seed:300+i})}catch(e){ctErr(e)}if(!h)return null;h.root.position.set(x,y,z);h.root.rotation.y=ry;sc.add(h.root);return h};
+  const S=Math.PI;W.hum.j=[mk(null,71,'sit',5.55,.55,1.05,0,'rok'),mk(null,72,'sit',7,.55,1.05,0,'rok'),mk(null,73,'sit',8.45,.55,1.05,0,'rok')];
+  W.hum.pros=mk(null,74,'sit',2.55,0,5.5,Math.PI/2,'rok');W.hum.def=mk('m_14',5,'sit',11.45,0,5.5,-Math.PI/2);W.hum.clerk=mk('f_13',6,'sit',7,0,3.05,0);
+  W.hum.guard=[mk(null,75,'idle',6.25,0,8.15,S,'police'),mk(null,76,'idle',7.75,0,8.15,S,'police')];
+  const JK=['f_1','m_1','f_4','m_5','f_15','m_20'];W.hum.jury=JK.map((k,i)=>{const row=i<3?0:1;return mk(k,10+i,'sit',row?13.3:12.45,row?.95:0,2.6+(i%3)*1.1,-Math.PI/2)});
+  /* 피고인(나) — 3인칭 장면에만 */try{const me=civHuman(0,'sit','me');if(me){me.root.position.set(7,0,7.42);me.root.rotation.y=S;sc.add(me.root);W.hum.me=me}}catch(e){ctErr(e)}
+  W.all=[].concat(W.hum.j,[W.hum.pros,W.hum.def,W.hum.clerk],W.hum.guard,W.hum.jury,[W.hum.me]).filter(Boolean);for(const h of W.all)h.root.userData.lodKeep=1;return W}
+/* ---------- 증거 모니터 ---------- */
+function ctMonIdle(){const x=CT.mon.x;if(!x)return;x.fillStyle='#0b1013';x.fillRect(0,0,512,236);x.fillStyle='#5f7c8a';x.font='700 22px sans-serif';x.textAlign='center';x.fillText('전시 군사법원(가상) · 증거 화면',256,110);x.font='500 15px sans-serif';x.fillText('대기 중',256,138);if(CT.mon.tex)CT.mon.tex.needsUpdate=true}
+function ctFrames(){const L=[];try{if(SHT.vid&&SHT.vid.length)return SHT.vid.map(f=>({img:f.c,gt:f.gt}));const S=shtS();const J=S&&S.jail;if(J&&Array.isArray(J.vid))for(const v of J.vid){if(!v||!v.u)continue;const im=new Image();im.src=v.u;L.push({img:im,gt:v.gt})}}catch(e){ctErr(e)}return L}
+function ctMonDraw(){const M=CT.mon,x=M.x;if(!x)return;const F=M.F||[];const t=M.t;x.fillStyle='#050708';x.fillRect(0,0,512,236);
+  if(F.length){const i=Math.floor(t*2.5)%F.length;const f=F[i];try{if(f.img&&(f.img.width||f.img.naturalWidth))x.drawImage(f.img,0,0,512,236)}catch(e){}x.fillStyle='rgba(30,60,40,.18)';x.fillRect(0,0,512,236);
+    /* 탄착(가운데 조준점) */x.strokeStyle='rgba(255,70,60,.9)';x.lineWidth=3;x.beginPath();x.arc(256,118,15+3*Math.sin(t*6),0,7);x.stroke();
+    x.fillStyle='#ffffff';x.font='700 14px ui-monospace,monospace';x.textAlign='left';x.fillText((f.gt||'T+?h')+` · ${String(Math.floor(i*0.25)).padStart(2,'0')}.${(i%4)*25||'00'}s`,10,224);x.textAlign='right';x.fillText(`증거 1호 · 현장 촬영 ${i+1}/${F.length}`,502,22)}
+  else{/* 현장 재구성도 */let E={};try{E=(shtS().jail||{}).ev||{}}catch(e){}x.fillStyle='#0d1418';x.fillRect(0,0,512,236);x.strokeStyle='#2b3d47';x.lineWidth=1;for(let gx=0;gx<512;gx+=32){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,236);x.stroke()}for(let gy=0;gy<236;gy+=32){x.beginPath();x.moveTo(0,gy);x.lineTo(512,gy);x.stroke()}
+    x.fillStyle='#5aa9ff';x.beginPath();x.arc(150,140,10,0,7);x.fill();x.fillStyle='#cfe3ff';x.font='700 13px sans-serif';x.textAlign='center';x.fillText('피고인',150,166);const nv=Math.max(1,E.kind==='civ'?(E.n|0):(E.guards|0)||1);
+    for(let k=0;k<Math.min(5,nv);k++){const vx=330+k*26,vy=96+(k%2)*22;x.strokeStyle='#ff5a4a';x.lineWidth=3;x.beginPath();x.moveTo(vx-7,vy-7);x.lineTo(vx+7,vy+7);x.moveTo(vx+7,vy-7);x.lineTo(vx-7,vy+7);x.stroke()}
+    x.fillStyle='#ffb0a6';x.fillText(E.kind==='civ'?'쓰러진 주민':'다친 경호원',360,140);for(let k=0;k<Math.min(4,E.en|0);k++){x.fillStyle='#9aa5ad';x.beginPath();x.arc(420+k*18,190,6,0,7);x.fill()}if(E.en|0){x.fillStyle='#b7c0c6';x.fillText(`주변의 적 ${E.en}`,450,214)}
+    x.strokeStyle='rgba(255,90,74,.8)';x.setLineDash([6,5]);x.beginPath();x.moveTo(162,136);x.lineTo(318,104);x.stroke();x.setLineDash([]);x.fillStyle='#e6eef2';x.font='700 14px sans-serif';x.textAlign='left';x.fillText('증거 1호 · 현장 재구성도(목격자 진술 · CCTV 기록)',10,22)}
+  /* CCTV 느낌: 줄 · 잡음 · REC */x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<236;y+=3)x.fillRect(0,y,512,1);x.fillStyle='rgba(255,255,255,.05)';for(let k=0;k<60;k++)x.fillRect(Math.random()*512,Math.random()*236,2,1);
+  if(Math.floor(t*2)%2===0){x.fillStyle='#ff3b30';x.beginPath();x.arc(18,18,6,0,7);x.fill();x.fillStyle='#ffffff';x.font='800 14px ui-monospace,monospace';x.textAlign='left';x.fillText('REC',30,23)}
+  if(M.tex)M.tex.needsUpdate=true;CT.n.mon++}
+/* ---------- 자막 · 카메라 ---------- */
+function ctSay(who,txt,sec){CT.sub=`<b>${who}</b> ${txt}`;CT.subT=sec||4.2;CT.subOn=true;ctSubPlace()}
+/* 말: 판(308)이 떠 있으면 판 맨 위 한 줄로(법정을 가리지 않게) · 없으면 화면 아래 자막 */function ctSubPlace(){const el=document.getElementById('ctSub');const card=document.querySelector('#shtOvl .sht-card');let ln=card?card.querySelector('.ct-line'):null;if(card&&CT.subOn){if(!ln){ln=document.createElement('div');ln.className='ct-line';card.insertBefore(ln,card.firstChild)}if(ln.innerHTML!==CT.sub)ln.innerHTML=CT.sub;if(el)el.hidden=true}else{if(ln)ln.remove();if(el){if(CT.subOn){if(el.innerHTML!==CT.sub)el.innerHTML=CT.sub;el.hidden=false}else el.hidden=true}}}
+function ctShot(k){const S=CT_SHOT[k];if(!S)return;CT.shot=k;CT.cam.fp.copy(CT.cam.p);CT.cam.fq.copy(CT.cam.q);CT.cam.tp=new T.Vector3(...S[0]);CT.cam.tq=new T.Vector3(...S[1]);CT.cam.k=0;try{const me=CT.W&&CT.W.hum.me;if(me)me.root.visible=k!=='pov'}catch(e){}}
+function ctPose(h,p){try{if(h&&h.pose!==p)h.setPose(p)}catch(e){}}
+function ctStep(dt){if(UI.screen!=='shct'||!CT.W)return;CT.t+=dt;for(const h of CT.W.all){try{h.update(dt)}catch(e){}}
+  const C=CT.cam;if(C.tp){C.k=Math.min(1,C.k+dt/1.1);const e=C.k*C.k*(3-2*C.k);C.p.lerpVectors(C.fp,C.tp,e);C.q.lerpVectors(C.fq,C.tq,e)}const cam=SV3.cam;cam.position.copy(C.p);cam.position.y+=Math.sin(CT.t*.6)*.006;cam.lookAt(C.q);cam.updateMatrixWorld(true);
+  if(CT.mon.play){CT.mon.t+=dt;const k=Math.floor(CT.mon.t*5);if(k!==CT.mon.last){CT.mon.last=k;ctMonDraw()}}
+  if(CT.subT>0){CT.subT-=dt;if(CT.subT<=0)CT.subOn=!!document.querySelector('#shtOvl .sht-card')}try{ctSubPlace()}catch(e){}
+  if(CT.jury)ctJuryStep(dt)}
+function vShct3(){if(!CT.W)CT.W=ctBuild();const W=CT.W;SV3.scene=W.sc;CT.n.enter++;CT.t=0;
+  const html=`<div class="ct-chip">⚖ 전시 군사법원(가상) · 제1법정</div><div class="ct-sub" id="ctSub" hidden></div><div class="fr-note" id="oNote" hidden></div>`;
+  sv3Mount('shct',html);SV3.el.classList.add('sht-on','shct');try{SV3.cam.far=60;SV3.cam.near=.05;SV3.cam.fov=58;SV3.cam.updateProjectionMatrix()}catch(e){}SV3.exp=1.05;SV3.step=ctStep;
+  const S0=CT_SHOT.bench;CT.cam.p.set(...S0[0]);CT.cam.q.set(...S0[1]);CT.cam.tp=null;try{if(W.hum.me)W.hum.me.root.visible=true}catch(e){}ctMonIdle();CT.mon.play=false;
+  for(const h of W.hum.jury)ctPose(h,'sit');ctPose(W.hum.pros,'sit');document.body.classList.add('shct-on');
+  setTimeout(()=>{try{const P=CT.pend;CT.pend=null;if(P)shtCourt(P.step,P.pick)}catch(e){ctErr(e)}},650);return ''}
+SV3.screens.push('shct');SV3.views=Object.assign(SV3.views||{},{shct:vShct3});
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){const r=b.apply(this,arguments);try{if(UI.screen!=='shct')document.body.classList.remove('shct-on')}catch(e){}return r}})();
+/* ---------- 308 재판 단계를 법정에서 ---------- */
+function ctEnter(step,pick){CT.pend={step,pick};try{shtOvlOff()}catch(e){}const go=()=>{UI.screen='shct';render()};if(typeof ajtFade==='function')ajtFade(go);else go()}
+function ctVotes(R){return R.ok?{g:1,n:5,txt:'무죄 5 · 유죄 1'}:R.prison?{g:6,n:0,txt:'유죄 6 · 무죄 0 — 양형 의견: 수감'}:{g:6,n:0,txt:'유죄 6 · 무죄 0 — 양형 의견: 중형'}}
+function ctJuryRun(R,cb){CT.jury={t:0,R,cb,v:ctVotes(R),said:0};CT.n.jury++;ctShot('jury');ctSay('재판장','배심원은 평의해 주십시오.',2)}
+function ctJuryStep(dt){const J=CT.jury;J.t+=dt;const H=CT.W.hum.jury;
+  if(J.t>1.2&&J.t<3.4){H.forEach((h,i)=>{ctPose(h,(Math.floor(J.t*1.6)+i)%2?'talk':'listen');try{h.root.rotation.y=-Math.PI/2+Math.sin(J.t*2+i)*.35}catch(e){}});if(J.said<1){J.said=1;ctSay('','(배심원 평의 중…)',2.2)}}
+  if(J.t>=3.4&&J.said<2){J.said=2;H.forEach(h=>{ctPose(h,'sit');h.root.rotation.y=-Math.PI/2});const f=H[0];if(f){ctPose(f,'idle');f.root.position.y=0}ctSay('배심원 대표',`평결이 나왔습니다 — ${J.v.txt}.`,3.2)}
+  if(J.t>=5.6){const cb=J.cb;CT.jury=null;try{const f=H[0];if(f){ctPose(f,'sit');f.root.position.y=0}}catch(e){}if(cb)cb()}}
+function ctGavel(){CT.n.gavel++;try{if(typeof SND!=='undefined'&&SND.on)for(let i=0;i<3;i++)setTimeout(()=>{try{SND.tone(160,.07,'triangle',.32);SND.tone(90,.09,'sine',.25)}catch(e){}},i*260)}catch(e){}try{sv3Shake(.06)}catch(e){}}
+(function(){const b=window.shtCourt;if(typeof b!=='function')return;window.shtCourt=function(step,pick){const self=this;try{if(!ctOn())return b.apply(this,arguments);if(UI.screen!=='shct'){ctEnter(step,pick);return}
+    const S=shtS();const J=S&&S.jail;const E=(J&&J.ev)||{};CT.n.step++;const civ=E.kind==='civ';const H=CT.W.hum;
+    if(step===1){ctShot('bench');ctSay('재판장',`지금부터 ${civ?'전시 치안 특별법(가상)':'전시 경호 특별법(가상)'} 위반 사건의 재판을 시작합니다. 피고인은 앞으로.`,3.4);setTimeout(()=>{try{if(UI.screen!=='shct')return;ctShot('pros');ctPose(H.pros,'talk');H.pros.root.position.y=0;ctSay('군검사','피고인에 대한 공소 사실을 낭독하겠습니다.',3.2);b.call(self,1)}catch(e){ctErr(e)}},2600);return}
+    if(step===2){ctShot('monitor');CT.mon.F=ctFrames();CT.mon.t=0;CT.mon.last=-1;CT.mon.play=true;ctMonDraw();ctPose(H.pros,'talk');ctSay('군검사',CT.mon.F.length?'증거 1호, 현장 영상을 재생하겠습니다. 화면 가운데를 보십시오.':'증거 1호, 현장 재구성도입니다. 목격자 진술과 CCTV 기록으로 그렸습니다.',4.6);return b.apply(this,arguments)}
+    if(step===3){CT.mon.play=false;ctShot('pov');ctPose(H.pros,'sit');ctSay('재판장','피고인, 최후 진술하십시오.',3.2);return b.apply(this,arguments)}
+    if(step===4){let R={ok:false};try{R=shtJudge(E,pick)}catch(e){}try{shtOvlOff()}catch(e){}ctJuryRun(R,()=>{try{if(UI.screen!=='shct')return;ctShot('judge');ctPose(H.j[1],'talk');ctGavel();ctSay('재판장','판결을 선고합니다.',3);setTimeout(()=>{try{if(UI.screen==='shct')b.call(self,4,pick)}catch(e){ctErr(e)}},900)}catch(e){ctErr(e)}});return}
+  }catch(e){ctErr(e)}return b.apply(this,arguments)}})();
+try{const st=document.createElement('style');st.textContent=`.ct-chip{position:absolute;left:10px;top:10px;z-index:6;font:800 12.5px/1 var(--sans,system-ui);color:#f6e7c4;background:rgba(30,20,12,.78);border:1px solid rgba(214,178,94,.6);border-radius:999px;padding:7px 12px;pointer-events:none}
+.ct-sub{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9600;max-width:min(720px,calc(100vw - 24px));font:600 13px/1.4 var(--sans,system-ui);color:#fff;background:rgba(8,8,8,.74);border-radius:10px;padding:7px 14px;text-align:center;pointer-events:none;box-sizing:border-box}
+.ct-sub b{color:#ffd88a;margin-right:6px}
+body.shct-on #shtOvl{background:transparent;align-items:flex-end;padding:0 8px 8px;pointer-events:none}
+body.shct-on #shtOvl .sht-card{pointer-events:auto;max-width:720px;max-height:46vh;padding:6px 12px 8px;font-size:12.5px;line-height:1.3;opacity:.96}
+body.shct-on #shtOvl h2{font-size:15px;margin:0 0 3px}
+body.shct-on #shtOvl .sht-k{display:none}
+body.shct-on #shtOvl .sht-tbl th,body.shct-on #shtOvl .sht-tbl td{padding:1px 6px}
+body.shct-on #shtOvl .sht-ev li{padding:2px 6px}
+body.shct-on #shtOvl .btn{min-height:40px;padding:6px 12px}
+.ct-line{font:700 12.5px/1.35 var(--sans,system-ui);color:#3a2a14;border-bottom:1px dashed rgba(90,70,40,.35);padding:0 0 3px;margin:0 0 4px}
+.ct-line b{color:#8a2a12;margin-right:6px}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
