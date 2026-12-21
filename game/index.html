@@ -14022,7 +14022,7 @@ function tjBuildings(root){const D=TJ_DATA;const A={};const FB=Math.max(560,D.R+
   TJ.lobbies=[];TJ.tops=[];
   /* OSM 아파트 동을 단지(110m 이내)로 묶어 단지마다 외관 양식 5종 중 하나 — 우리 단지(흰 프레임·청회색 유리)와는 겹치지 않게 */const aptStyle={};{const L=[];D.B.forEach((b,bi)=>{if(b[0]!==0)return;const p=b[4],nn=p.length/2;let x=0,z=0;for(let i=0;i<nn;i++){x+=p[2*i];z+=p[2*i+1]}L.push([bi,x/nn,z/nn])});const par=L.map((_,i)=>i);const fr=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
     for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++)if(Math.hypot(L[a][1]-L[c][1],L[a][2]-L[c][2])<110)par[fr(a)]=fr(c);const roots=[...new Set(L.map((_,i)=>fr(i)))].sort((a,b)=>(L[a][1]+L[a][2]*.37)-(L[b][1]+L[b][2]*.37));L.forEach((q,i)=>{aptStyle[q[0]]=roots.indexOf(fr(i))%5})}
-  D.B.forEach((b,bi)=>{curB=bi;const [t,h,fl,st,pp]=b;let pts=pp.slice();const n=pts.length/2;if(n<3)return;let ar=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar+=pts[2*i]*pts[2*j+1]-pts[2*j]*pts[2*i+1]}
+  D.B.forEach((b,bi)=>{curB=bi;/* v21.75: 따로 지은 외관이 있는 건물(동쪽 구역 백화점)은 일반 건물 덩어리에서 뺀다 — 충돌 · 작은 지도는 그대로 */if(typeof window.tjSkipB==='function'){try{if(window.tjSkipB(b,bi,D))return}catch(e){}}const [t,h,fl,st,pp]=b;let pts=pp.slice();const n=pts.length/2;if(n<3)return;let ar=0;for(let i=0;i<n;i++){const j=(i+1)%n;ar+=pts[2*i]*pts[2*j+1]-pts[2*j]*pts[2*i+1]}
     if(ar<0){const q=[];for(let i=n-1;i>=0;i--)q.push(pts[2*i],pts[2*i+1]);pts=q}let cx=0,cz=0;for(let i=0;i<n;i++){cx+=pts[2*i];cz+=pts[2*i+1]}cx/=n;cz/=n;const uo=Math.floor(r()*8)/4,vo=Math.floor(r()*8)/8;
     const ang=Math.atan2(pts[3]-pts[1],pts[2]-pts[0]);
     if(t===6){/* 우리 단지(가상 배치): 흰 세로 프레임·청회색 유리 타워 + 진회색 석재 기단(1~3층) + 옥상 흰 크라운(로고 없음) */const W0=hx('#ffffff');
@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.74';
+const APP_VER='21.75';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -18439,7 +18439,7 @@ function gunStep(dt){if(!GUN.on||!OUT.on)return;const W=gunW();if(!W)return;GUN.
   GUN.bloom=Math.max(0,GUN.bloom-dt*(GUN.fire?2.2:6));GUN.kickP=Math.max(0,GUN.kickP-dt*(GUN.fire?.05:.16));GUN.kick=Math.max(0,GUN.kick-dt*9);
   if(GUN.reload>0){GUN.reload-=dt;if(GUN.reload<=0){const need=W.mag-GUN.mag;const have=gunAmmoOf(W.am);const n=Math.min(need,have);GUN.mag+=n;gunAmmoAdd(W.am,-n);gunSaveMag();gunAmmoUI()}}
   /* 숨 참기(조준경): 5초까지, 놓으면 회복 */if(GUN.hold&&GUN.adsK>.5){GUN.breath=Math.max(0,GUN.breath-dt);if(GUN.breath<=0)GUN.hold=false}else GUN.breath=Math.min(5,GUN.breath+dt*.7);
-  /* 카메라: 눈높이 1인칭 + 걷기 흔들림 + 반동 + 조준경 숨결 */const cam=SV3.cam;const eye=1.6-(typeof AW!=='undefined'&&AW.on&&!GUN.ow?.62*AW.crK:0)/* v12.0 아파트 전투: 숙이면 눈높이·총구가 함께 내려간다 */+(FP3.jy||0);const mvK=Math.min(1,FP3.moving);const bob=Math.sin(GUN.bobT)*.03*mvK*(1-GUN.adsK*.8);
+  /* 카메라: 눈높이 1인칭 + 걷기 흔들림 + 반동 + 조준경 숨결 */const cam=SV3.cam;const eye=1.6-(typeof AW!=='undefined'&&AW.on&&!GUN.ow?.62*AW.crK:0)/* v12.0 아파트 전투: 숙이면 눈높이·총구가 함께 내려간다 */+(FP3.jy||0)+(typeof GE!=='undefined'&&GE.on?(FP3.pos.y||0):0)/* v21.75: 백화점 에스컬레이터를 타는 동안 높이(쏘는 자리도 같이) */;const mvK=Math.min(1,FP3.moving);const bob=Math.sin(GUN.bobT)*.03*mvK*(1-GUN.adsK*.8);
   const sw=gunScoped()?GUN.adsK*(GUN.hold&&GUN.breath>0?.12:1)*(.0022*gunZoom()/4)*(1+mvK*3):0;const swY=Math.sin(GUN.t*1.1)*sw,swP=Math.sin(GUN.t*1.7+1)*sw*.7;
   cam.position.set(FP3.pos.x,eye+bob,FP3.pos.z);cam.rotation.order='YXZ';cam.rotation.set(FP3.pitch+GUN.kickP+swP,FP3.yaw+swY,(SV3.shake||0)*Math.sin(SV3.t*37)*.02);SV3.shake=(SV3.shake||0)*Math.exp(-dt*4);
   const fov=gunFov(GUN.adsK);if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -63830,7 +63830,7 @@ body.c55-gal .gal-card.c55-dir .gal-dir td{padding:1px 6px;line-height:19px}`;do
 /* ===================== 421 · v21.74 🏬 백화점 정문이 백화점으로 읽히게 (평론 C55-04 · C55-05 나머지) =====================
    평론(v21.72): 외벽은 창 많은 흰 덩어리에 1층 간판 줄 — 유리 정면 · 차양 · 큰 간판이 없어 백화점으로 안 읽히고, 알림의 '남쪽 정문(🏬)'을 화면에서 찾기 어렵다(85m에서 보이는 표식 없음)
      · 정전 중 층 밝기: B1 31 · 3F · 5F · 7F 26~31(1F 53)
-   ■ 동쪽 구역 남쪽 정문 자리(보기만 — 걸음 · 충돌 그대로): 유리 정면(12 × 4m · 문틀) · 차양(16 × 3.2m · 아래 불빛 줄) · 차양 위 큰 간판(지도 이름표와 같은 이름 · 밤에도 읽힘)
+   ■ 동쪽 구역 남쪽 정문 자리: (v21.75부터 외관은 423이 짓고 여기선 표식만)
      · 정문 위 8.6m(간판 바로 위)에 떠 있는 '🏬 백화점 정문' 표식(화면에서 늘 같은 크기 · 50~300m에서 보임 — 가까이선 간판으로 충분 · 들어가면 숨김)
    ■ 정전 중 밝기: B1 1.3 → 1.45배 · 2~8층 1.2배(전기를 살리면 예전처럼 더 밝아진다)
    지킨 선: 로고 · 상표 그림 없음(글자만) · 밖 장면 그리기 +5번 안팎(정문이 화면에 있을 때만) · 실제 단지 이름 없음 */
@@ -63847,9 +63847,7 @@ function c55fMats(){if(C55F.mats)return C55F.mats;const sign=c55fTex(1024,160,(x
     mark:new T.SpriteMaterial({map:mark,transparent:true,depthWrite:false,sizeAttenuation:false})};return C55F.mats}
 function c55fBuild(){const M=c55fMats();const D=GAL_SITE.door;const zW=GAL_SITE.z1;const g=new T.Group();g.name='c55GalFront';
   const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
-  /* 유리 정면 · 문틀(벽 바로 앞) — 문틀은 한 덩어리로 합친다(그리기 수) */add(new T.PlaneGeometry(12,4),M.glass,D.x,2,zW+.06);{const parts=[];for(const dx of [-6,-3,0,3,6]){const b=new T.BoxGeometry(.16,4.1,.14);b.translate(D.x+dx,2.05,zW+.08);parts.push(b)}const top=new T.BoxGeometry(12.3,.18,.16);top.translate(D.x,4.05,zW+.08);parts.push(top);let geo=null;try{geo=T.mergeGeometries?T.mergeGeometries(parts):null}catch(e){geo=null}if(geo){add(geo,M.frame,0,0,0);parts.forEach(q=>q.dispose())}else parts.forEach(q=>add(q,M.frame,0,0,0))}
-  /* 차양 · 아래 불빛 줄 */add(new T.BoxGeometry(16,.34,3.2),M.canopy,D.x,4.55,zW+1.6);add(new T.BoxGeometry(15.4,.06,.22),M.strip,D.x,4.36,zW+3.05);
-  /* 큰 간판(차양 위) */add(new T.PlaneGeometry(14,2.2),M.sign,D.x,6.35,zW+.07);
+  /* v21.75: 유리 정면 · 차양 · 간판은 423(실제 외관)이 짓는다 — 여기선 떠 있는 표식만 */
   /* 떠 있는 표식 */const s=new T.Sprite(M.mark);s.position.set(D.x,8.6,zW+2.4);/* 화면에서 늘 같은 크기(약 92 × 32px) */s.scale.set(.26,.09,1);s.name='c55GalMark';g.add(s);g.userData.mark=s;
   /* 먼 작은 물체 숨기기(364) · 정적 합치기(361)에서 빼기 — 표식은 멀리서 보여야 한다 */g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.userData.lodKeep=1;o.userData.noMerge=1});return g}
 function c55fTick(){try{const on=typeof ZN!=='undefined'&&ZN.k==='east'&&typeof OUT!=='undefined'&&OUT.on&&OUT.scene&&typeof GAL!=='undefined'&&typeof galOn==='function'&&galOn();if(!on)return;
@@ -63867,6 +63865,190 @@ loopEvery(c55fTick,1000);
 #helzRow .helz-c small{font-size:12px!important;line-height:1.25}
 #tjAsk.helz-ask .btn{min-height:44px!important}
 .helz-on .tjb-ask{bottom:78px!important}`;document.head.appendChild(st)}catch(e){}})();
+
+/* ===================== 423 · v21.75 🏬 백화점 외관 현실화 (사용자 요청 2026-12-21 13:35 '외관을 현실화' + 사진 넷) =====================
+   사진에서 살린 것: 모서리를 크게 둥글린 거대한 상자 · 은회색 세로 금속 핀 외피 · 외피 아랫단이 물결처럼 오르내리고 정문 위에서 크게 들림 → 그 아래 1층 통유리 매장 띠
+     · 위쪽의 길게 가로로 뚫린 어두운 띠 · 한쪽 면의 큰 액자형 광고판 · 정문의 얇고 넓게 휘어 나온 차양과 유리문 · 모서리 길가의 노랑 · 검정 볼라드
+   ■ 몸체는 지도(OSM) 건물 테두리 그대로(동쪽 구역 첫 건물 · 높이 45m) — 일반 건물 덩어리(흰 창문 · 1층 간판 줄)에서 이 건물만 빼고(25 tjSkipB) 새로 짓는다 · 걸음 · 충돌 · 작은 지도는 그대로
+   ■ 외피 = 테두리를 따라 한 장으로 두른 띠(모서리 반지름 9m) · 핀 무늬는 한 장의 그림을 되풀이(핀 0.6m) + 결 노멀 · 아랫단 높이 = 8m + 정문 위 들림 6m + 완만한 물결
+   ■ 정전 세계관: 1층 유리는 어둡게 비친다 · 백화점 안에서 전기를 살리면(galS().power) 저녁 · 밤에 1층 유리가 켜진다 · 광고판은 상표 광고 대신 '정전 휴점 안내'
+   ■ 필기체 로고는 상표 그림이라 그리지 않는다 — 이름은 차양 위 글자 간판(지도 이름표와 같은 이름)으로만
+   그리기: 외피 · 지붕 · 유리 띠 · 밑면 · 어두운 띠 · 광고판 · 틀 · 차양 · 문 · 간판 · 볼라드 = 11번(정문 쪽이 화면에 있을 때) — 모양 · 그림은 한 번 만들어 구역을 다시 불러와도 다시 씀
+   끄기: 설정 sg.galFront=false면 예전 일반 건물 */
+const G3F={err:0,n:{build:0,add:0,skip:0},grp:null,ok:false,lit:null,mats:null,doorP:null};
+function g3fErr(e){G3F.err++;try{if(G3F.err<5)console.warn('[423]',e)}catch(x){}}
+function g3fOn(){try{return store.get('sg.galFront',true)!==false&&typeof T!=='undefined'&&!!T.ShapeGeometry}catch(e){return false}}
+/* 동쪽 구역 데이터의 백화점 건물(첫 건물 · 높이 45 · 남서 모서리 728,-998)을 알아본다 */
+function g3fIs(b,D){try{return !!(D&&typeof TJ_EAST!=='undefined'&&(D===TJ_EAST||D.B===TJ_EAST.B)&&b&&b[1]===45&&b[4]&&b[4][0]===728&&b[4][1]===-998)}catch(e){return false}}/* 구역을 바꾸면 TJ_DATA에 동쪽 구역 칸(B 등)을 그대로 옮겨 담는다(zone 칸은 안 옮김) — 같은 B 배열인지로 알아본다 */
+window.tjSkipB=(function(prev){return function(b,bi,D){try{if(G3F.ok&&g3fOn()&&g3fIs(b,D)){G3F.n.skip++;return true}}catch(e){}return prev?prev(b,bi,D):false}})(window.tjSkipB);
+/* ---------- 테두리: 모서리 둥글리기 · 촘촘히 뽑기 ---------- */
+function g3fPoly(){let pts=null;try{const D=typeof TJ_EAST!=='undefined'?TJ_EAST:null;const b=D&&D.B&&D.B.find(q=>g3fIs(q,D));pts=b?b[4].slice():null}catch(e){}if(!pts)return null;
+  const P=[];for(let i=0;i<pts.length;i+=2)P.push({x:pts[i],z:pts[i+1]});let ar=0;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];ar+=a.x*c.z-c.x*a.z}if(ar>0)P.reverse();/* 시계 반대(x→z) 기준으로 맞춤 */return P}
+function g3fContour(P,R){const n=P.length;const out=[];for(let i=0;i<n;i++){const a=P[(i+n-1)%n],v=P[i],c=P[(i+1)%n];let ix=v.x-a.x,iz=v.z-a.z;const li=Math.hypot(ix,iz)||1;ix/=li;iz/=li;let ox=c.x-v.x,oz=c.z-v.z;const lo=Math.hypot(ox,oz)||1;ox/=lo;oz/=lo;
+    const turn=Math.acos(Math.max(-1,Math.min(1,ix*ox+iz*oz)));if(turn<.35){out.push({x:v.x,z:v.z});continue}const r=Math.min(R,li*.45,lo*.45);const p0={x:v.x-ix*r,z:v.z-iz*r},p1={x:v.x+ox*r,z:v.z+oz*r};
+    for(let k=0;k<=8;k++){const t=k/8,u=1-t;out.push({x:u*u*p0.x+2*u*t*v.x+t*t*p1.x,z:u*u*p0.z+2*u*t*v.z+t*t*p1.z})}}
+  /* 긴 변은 3m마다 점을 더해 물결이 매끈하게 */const C=[];for(let i=0;i<out.length;i++){const a=out[i],b=out[(i+1)%out.length];const L=Math.hypot(b.x-a.x,b.z-a.z);const k=Math.max(1,Math.ceil(L/3));for(let j=0;j<k;j++)C.push({x:a.x+(b.x-a.x)*j/k,z:a.z+(b.z-a.z)*j/k})}
+  let s=0;for(let i=0;i<C.length;i++){if(i)s+=Math.hypot(C[i].x-C[i-1].x,C[i].z-C[i-1].z);C[i].s=s}const last=C[C.length-1];const tot=s+Math.hypot(C[0].x-last.x,C[0].z-last.z);
+  let cx=0,cz=0;for(const q of C){cx+=q.x;cz+=q.z}cx/=C.length;cz/=C.length;
+  for(let i=0;i<C.length;i++){const a=C[(i+C.length-1)%C.length],b=C[(i+1)%C.length];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;let nx=tz,nz=-tx;if((C[i].x-cx)*nx+(C[i].z-cz)*nz<0){nx=-nx;nz=-nz}C[i].nx=nx;C[i].nz=nz;C[i].tx=tx;C[i].tz=tz}
+  return {C,tot,cx,cz}}
+/* 띠 한 장(테두리를 따라): yb(s) ~ yt · off = 바깥(+) / 안(-)으로 · uv u = s/uW · v = y/vH */
+function g3fRibbon(K,yb,yt,off,uW,vH){const C=K.C,n=C.length;const pos=[],uv=[],idx=[];for(let i=0;i<=n;i++){const q=C[i%n];const s=i<n?q.s:K.tot;const x=q.x+q.nx*off,z=q.z+q.nz*off;const y0=typeof yb==='function'?yb(s):yb;pos.push(x,y0,z,x,yt,z);uv.push(s/uW,y0/vH,s/uW,yt/vH)}
+  for(let i=0;i<n;i++){const a=i*2,b=a+1,c=a+2,d=a+3;idx.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g3fFix(g,C[0].nx,C[0].nz)}
+/* 첫 삼각형이 바깥(n)을 보도록 감는 순서를 맞춘다(한쪽 면 재질도 밖에서 보이게) */
+function g3fFix(g,nx,nz){try{const P=g.attributes.position,I=g.index.array;const v=k=>new T.Vector3(P.getX(I[k]),P.getY(I[k]),P.getZ(I[k]));const a=v(0),b=v(1),c=v(2);const n=b.clone().sub(a).cross(c.clone().sub(a));if(n.x*nx+n.z*nz<0){for(let k=0;k<I.length;k+=3){const t=I[k+1];I[k+1]=I[k+2];I[k+2]=t}g.index.needsUpdate=true;g.computeVertexNormals()}}catch(e){g3fErr(e)}return g}
+/* 테두리 위 한 구간(s0~s1)의 납작한 판(어두운 띠 · 광고판 · 문) */
+function g3fPatch(K,s0,s1,y0,y1,off){const pos=[],uv=[],idx=[];const pts=[];
+  const k=Math.max(1,Math.ceil(Math.abs(s1-s0)/2));for(let j=0;j<=k;j++){const s=s0+(s1-s0)*j/k;pts.push(g3fAt(K,s))}pts.forEach((q,j)=>{const x=q.x+q.nx*off,z=q.z+q.nz*off;pos.push(x,y0,z,x,y1,z);uv.push(j/k,0,j/k,1)});for(let j=0;j<k;j++){const a=j*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g3fFix(g,pts[0].nx,pts[0].nz)}
+/* 외피 아랫단의 밑면(외피 → 유리 사이 가로 띠 · 사진의 아랫단 두께) */
+function g3fSoffit(K,yb,o0,o1){const C=K.C,n=C.length;const pos=[],idx=[];for(let i=0;i<=n;i++){const q=C[i%n];const s=i<n?q.s:K.tot;const y=yb(s);pos.push(q.x+q.nx*o0,y,q.z+q.nz*o0,q.x+q.nx*o1,y,q.z+q.nz*o1)}for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+/* 두 모서리 사이 면의 s 구간(짧은 쪽) — [시작, 끝](끝은 tot를 넘을 수 있음) · a에서 b로 가는 방향이면 dir=1 */
+function g3fFace(K,ax,az,bx,bz){const sa=g3fNearS(K,ax,az),sb=g3fNearS(K,bx,bz);let d=sb-sa;if(d<0)d+=K.tot;if(d<=K.tot/2)return {s0:sa,s1:sa+d,L:d,dir:1};return {s0:sb,s1:sb+(K.tot-d),L:K.tot-d,dir:-1}}
+function g3fAt(K,s){const C=K.C,n=C.length;s=((s%K.tot)+K.tot)%K.tot;for(let i=0;i<n;i++){const a=C[i],b=C[(i+1)%n];const sb=i+1<n?b.s:K.tot;if(s>=a.s&&s<=sb){const t=(s-a.s)/((sb-a.s)||1);return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,nx:a.nx,nz:a.nz,tx:a.tx,tz:a.tz}}}return C[0]}
+function g3fNearS(K,x,z){let best=0,bd=1e9;for(const q of K.C){const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;best=q.s}}return best}
+/* ---------- 그림 ---------- */
+function g3fCv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new T.CanvasTexture(c);try{t.colorSpace=T.SRGBColorSpace}catch(e){}t.anisotropy=4;return t}
+function g3fMats(){if(G3F.mats)return G3F.mats;
+  /* 핀: 64px = 핀 둘(1.2m) · 밝은 은회색 판 + 가는 그늘 줄 · 위로 갈수록 하늘빛 */const fin=g3fCv(64,256,(x,w,h)=>{for(let i=0;i<w;i++){const p=(i%32)/32;const e=p<.06?.74:p<.12?.9:p<.5?1-(p-.12)*.12:p<.56?.82:.96;for(let j=0;j<h;j++){const g=.95+.07*(j/h);const v=Math.max(0,Math.min(255,Math.round(236*e*g)));x.fillStyle=`rgb(${v-4},${v},${Math.min(255,v+6)})`;x.fillRect(i,j,1,1)}}});fin.wrapS=T.RepeatWrapping;fin.wrapT=T.ClampToEdgeWrapping;
+  const finN=g3fCv(32,4,(x,w,h)=>{for(let i=0;i<w;i++){const a=Math.sin(i/w*Math.PI*2);const r=Math.round((a*.55+.5)*255);x.fillStyle=`rgb(${r},128,255)`;x.fillRect(i,0,1,h)}});finN.colorSpace=(T.NoColorSpace!==undefined?T.NoColorSpace:'');finN.wrapS=T.RepeatWrapping;
+  /* 1층 유리: 2.4m 칸 넷(9.6m) · 4.6m 가로 틀 · 어둡게 비침 · 깨진 칸 하나 */const glass=g3fCv(256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8a9eb1');g.addColorStop(.5,'#4d6070');g.addColorStop(1,'#2b3745');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='rgba(220,232,244,.16)';for(let i=0;i<4;i++){x.beginPath();x.moveTo(i*64+8,0);x.lineTo(i*64+30,0);x.lineTo(i*64+12,h);x.lineTo(i*64-10,h);x.fill()}x.fillStyle='#4a4f55';for(let i=0;i<=4;i++)x.fillRect(i*64-2,0,4,h);x.fillRect(0,Math.round(h*(1-4.6/20))-2,w,4);x.fillRect(0,Math.round(h*(1-9.4/20))-2,w,3);x.fillRect(0,Math.round(h*(1-14.2/20))-2,w,3);x.fillRect(0,h-5,w,5);
+    x.strokeStyle='rgba(230,236,240,.55)';x.lineWidth=1.2;x.beginPath();x.moveTo(150,84);x.lineTo(164,70);x.lineTo(172,92);x.moveTo(164,70);x.lineTo(184,74);x.moveTo(160,78);x.lineTo(146,100);x.stroke()});glass.wrapS=T.RepeatWrapping;
+  const lit=g3fCv(256,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const y0=Math.round(h*(1-4.6/20));for(let i=0;i<4;i++){const g=x.createLinearGradient(0,y0,0,h);g.addColorStop(0,'#ffe9c4');g.addColorStop(1,'#c7a879');x.fillStyle=g;x.fillRect(i*64+3,y0+3,58,h-y0-9);x.fillStyle='rgba(40,30,20,.55)';x.fillRect(i*64+14,y0+22,10,h-y0-32);x.fillRect(i*64+40,y0+30,8,h-y0-40)}
+    x.fillStyle='rgba(255,236,200,.35)';for(let i=0;i<4;i++)x.fillRect(i*64+3,6,58,y0-12)});lit.wrapS=T.RepeatWrapping;
+  const board=g3fCv(512,330,(x,w,h)=>{x.fillStyle='#e8742a';x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.12)';for(let i=-h;i<w;i+=46){x.beginPath();x.moveTo(i,h);x.lineTo(i+h*.6,0);x.lineTo(i+h*.6+18,0);x.lineTo(i+18,h);x.fill()}
+    x.fillStyle='#fff8ef';x.textAlign='center';x.font='900 92px system-ui,"Noto Sans KR",sans-serif';x.fillText('휴점 안내',w/2,128);x.font='700 34px system-ui,"Noto Sans KR",sans-serif';x.fillText('정전으로 당분간 문을 닫습니다',w/2,192);x.font='600 26px system-ui,"Noto Sans KR",sans-serif';x.fillText('물자 · 대피 문의는 1층 정문 자경단 초소',w/2,246);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-34,w,34);x.fillStyle='#fff8ef';x.font='700 20px system-ui,sans-serif';x.fillText('B1 ~ 9F',w/2,h-11)});
+  const door=g3fCv(256,128,(x,w,h)=>{x.fillStyle='#141b22';x.fillRect(0,0,w,h);x.fillStyle='rgba(200,220,235,.12)';x.fillRect(0,0,w,h*.45);x.fillStyle='#5b6168';for(const c of [0,64,128,192,256])x.fillRect(c-3,0,6,h);x.fillRect(0,0,w,6);x.fillRect(0,h-6,w,6);x.strokeStyle='#6b7178';x.lineWidth=4;x.beginPath();x.arc(128,h,58,Math.PI,0);x.stroke();x.fillStyle='#e9e4d8';x.font='800 15px system-ui,sans-serif';x.textAlign='center';x.fillText('입구 · ENTRANCE',128,24)});
+  const name=g3fCv(1024,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#f3efe6';x.font='800 96px system-ui,"Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('갤러리아백화점',w/2,h/2+4)});
+  const bol=g3fCv(16,64,(x,w,h)=>{for(let j=0;j<h;j+=16){x.fillStyle='#f2c230';x.fillRect(0,j,w,8);x.fillStyle='#1d1f22';x.fillRect(0,j+8,w,8)}});
+  const M=G3F.mats={skin:new T.MeshStandardMaterial({map:fin,normalMap:finN,normalScale:new T.Vector2(.55,.55),color:'#ffffff',metalness:.06,roughness:.55,side:T.DoubleSide}),roof:new T.MeshStandardMaterial({color:'#5c6167',roughness:.9}),
+    glass:new T.MeshStandardMaterial({map:glass,color:'#ffffff',metalness:.25,roughness:.2,emissive:new T.Color('#ffffff'),emissiveMap:lit,emissiveIntensity:0}),slot:new T.MeshStandardMaterial({color:'#15181c',roughness:.95,side:T.DoubleSide}),
+    board:new T.MeshStandardMaterial({map:board,roughness:.7,emissive:new T.Color('#ffffff'),emissiveMap:board,emissiveIntensity:.18,side:T.DoubleSide}),frame:new T.MeshStandardMaterial({color:'#2a2d31',metalness:.5,roughness:.45,side:T.DoubleSide}),
+    canopy:new T.MeshStandardMaterial({color:'#e6e4df',metalness:.25,roughness:.45}),soffit:new T.MeshStandardMaterial({color:'#7d838a',metalness:.3,roughness:.5,side:T.DoubleSide}),door:new T.MeshStandardMaterial({map:door,roughness:.25,metalness:.3}),name:new T.MeshStandardMaterial({map:name,transparent:true,alphaTest:.4,emissive:new T.Color('#ffffff'),emissiveMap:name,emissiveIntensity:.45,side:T.DoubleSide}),
+    bol:new T.MeshStandardMaterial({map:bol,roughness:.6})};G3F.lit=M.glass;return M}
+/* ---------- 짓기 ---------- */
+function g3fBuild(){const P=g3fPoly();if(!P)return null;const K=g3fContour(P,12);const M=g3fMats();const g=new T.Group();g.name='g3fFront';
+  const D=typeof GAL_SITE!=='undefined'?GAL_SITE.door:{x:758,z:-994.5};const sDoor=g3fNearS(K,D.x,D.z);const tot=K.tot;const ds=s=>{let d=Math.abs(s-sDoor);return Math.min(d,tot-d)};
+  const yb=s=>9.5+9*Math.exp(-Math.pow(ds(s)/17,2))+2.4*Math.sin((s-sDoor)/tot*Math.PI*2*7+.6)*(1-Math.exp(-Math.pow(ds(s)/22,2)));/* 정문 위 ≈18.5m까지 크게 들리고 나머지는 7~12m에서 물결 */
+  const add=(geo,m,o)=>{const x=new T.Mesh(geo,m);if(o)Object.assign(x,o);g.add(x);return x};
+  /* 외피 · 지붕 */const skin=add(g3fRibbon(K,yb,45,0,1.2,45),M.skin);skin.castShadow=true;M.skin.map.repeat.set(1,1);M.skin.normalMap.repeat.set(1,1);
+  {const sh=new T.Shape();K.C.forEach((q,i)=>i?sh.lineTo(q.x,-q.z):sh.moveTo(q.x,-q.z));const rg=new T.ShapeGeometry(sh);rg.rotateX(-Math.PI/2);rg.translate(0,45,0);add(rg,M.roof)}
+  /* 1층 유리 띠(외피 안쪽 1.2m · 0~20m) */add(g3fRibbon(K,0,20,-1.2,9.6,20),M.glass);
+  /* 아랫단 밑면 */add(g3fSoffit(K,yb,.02,-1.22),M.soffit);
+  /* 위쪽 어두운 가로 띠: 정문 면(남)은 길게 · 옆면(동 · 서)은 짧게 / 큰 액자 광고판: 정문 면 오른쪽 위(사진 둘처럼) */
+  const FS=g3fFace(K,728,-998,804,-1014),FE=g3fFace(K,804,-1014,790,-1096),FW=g3fFace(K,712,-1075,725,-999);
+  {const m=f=>f.s0+f.L/2;const parts=[g3fPatch(K,m(FS)-FS.L*.33,m(FS)+FS.L*.3,39.6,41.6,.14),g3fPatch(K,m(FE)-FE.L*.18,m(FE)+FE.L*.2,38.2,39.8,.14),g3fPatch(K,m(FW)-FW.L*.16,m(FW)+FW.L*.1,36.4,38,.14)];let geo=null;try{geo=T.mergeGeometries(parts)}catch(e){}if(geo){add(geo,M.slot);parts.forEach(q=>q.dispose())}else parts.forEach(q=>add(q,M.slot))}
+  {/* 남쪽 면에서 동쪽(804,-1014) 끝 쪽 */const eS=FS.dir===1?FS.s1:FS.s0,sg=FS.dir===1?-1:1;const b0=eS+sg*FS.L*.13,b1=eS+sg*FS.L*.31;const lo=Math.min(b0,b1),hi=Math.max(b0,b1);
+    add(g3fPatch(K,lo,hi,25.5,35,.5),M.board);const parts=[g3fPatch(K,lo-.4,hi+.4,25.1,25.5,.46),g3fPatch(K,lo-.4,hi+.4,35,35.4,.46)];let geo=null;try{geo=T.mergeGeometries(parts)}catch(e){}if(geo)add(geo,M.frame);else parts.forEach(q=>add(q,M.frame))}
+  /* 정문: 유리문 · 휘어 나온 얇은 차양 · 글자 간판 */const A=g3fAt(K,sDoor);add(g3fPatch(K,sDoor-6,sDoor+6,0,4.6,-1.12),M.door);
+  {const sh=new T.Shape();const W=13,N=28;sh.moveTo(-W,0);for(let i=0;i<=N;i++){const u=-W+2*W*i/N;const w=3.2+6.3*Math.pow(Math.cos(u/W*Math.PI/2),1.6);sh.lineTo(u,w)}sh.lineTo(W,0);sh.lineTo(-W,0);
+    const cg=new T.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:2});cg.rotateX(Math.PI/2);const ang=Math.atan2(-A.tz,A.tx);const cm=add(cg,M.canopy);cm.position.set(A.x-A.nx*1.1,7.2,A.z-A.nz*1.1);cm.rotation.y=ang;
+    /* 차양 방향 확인: 차양의 바깥(+w)이 건물 바깥(n)을 보게 */cm.updateMatrixWorld(true);const pv=new T.Vector3(0,0,5).applyMatrix4(cm.matrixWorld);if((pv.x-cm.position.x)*A.nx+(pv.z-cm.position.z)*A.nz<0){cm.rotation.y+=Math.PI}
+    const nm=add(new T.PlaneGeometry(13,1.6),M.name);nm.position.set(A.x-A.nx*1.0,10.6,A.z-A.nz*1.0);nm.rotation.y=Math.atan2(A.nx,A.nz);
+    G3F.doorP={x:A.x+A.nx*9.6,z:A.z+A.nz*9.6,nx:A.nx,nz:A.nz}}
+  /* 볼라드 여섯(정문 앞 보도) */{const parts=[];for(let i=-5;i<=5;i+=2){const b=new T.CylinderGeometry(.11,.13,.9,8);b.translate(A.x+A.nx*12.5+A.tx*i*1.6,.45,A.z+A.nz*12.5+A.tz*i*1.6);parts.push(b)}let geo=null;try{geo=T.mergeGeometries(parts)}catch(e){}if(geo){add(geo,M.bol);parts.forEach(q=>q.dispose())}else parts.forEach(q=>add(q,M.bol))}
+  g.traverse(o=>{o.userData.lodKeep=1;o.userData.noMerge=1;if(o.isMesh&&o!==skin){o.castShadow=false}o.receiveShadow=false});G3F.n.build++;return g}
+function g3fTick(){try{const on=g3fOn()&&typeof ZN!=='undefined'&&ZN.k==='east'&&typeof OUT!=='undefined'&&OUT.on&&OUT.scene;if(!on)return;
+  if(!G3F.grp)G3F.grp=g3fBuild();if(!G3F.grp)return;if(G3F.grp.parent!==OUT.scene){OUT.scene.add(G3F.grp);G3F.n.add++}
+  /* 1층 유리: 전기를 살렸고 저녁 · 밤이면 켜짐 */if(G3F.lit){let pw=false;try{pw=!!(typeof galS==='function'&&galS()&&galS().power)}catch(e){}const night=OUT.tod==='night'||OUT.tod==='dusk'||OUT.tod==='dawn';const k=pw?(night?.95:.18):0;if(Math.abs(G3F.lit.emissiveIntensity-k)>.01)G3F.lit.emissiveIntensity=k}
+  /* 421의 떠 있는 표식: 차양 앞 · 14.5m(들린 외피 아래 · 간판 위) */try{if(typeof C55F!=='undefined'&&C55F.grp&&G3F.doorP){const m=C55F.grp.userData.mark;if(m&&!m.userData.g3f){m.position.set(G3F.doorP.x-G3F.doorP.nx*6,14.5,G3F.doorP.z-G3F.doorP.nz*6);m.userData.g3f=1}}}catch(e){}}catch(e){g3fErr(e)}}
+loopEvery(g3fTick,500);
+G3F.ok=g3fOn();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🏬 백화점 외관(v21.75)','동쪽 구역 백화점이 실제 건물처럼 — 둥근 모서리의 은회색 세로 핀 외피, 물결처럼 들린 아랫단 아래 1층 통유리, 위쪽 가로 띠 · 광고판, 정문의 휘어 나온 차양. 안에서 전기를 살리면 밤에 1층 유리가 켜진다.'])}catch(e){}
+
+/* ===================== 424 · v21.75 🛗 에스컬레이터 타고 가기 (사용자 요청 2026-12-21 13:33) =====================
+   '에스컬레이터에 가서 서 있으면 알아서 위/아래로 움직이고, 움직이는 동안 적 · 좀비를 쏠 수 있게'
+   ■ 타기: 에스컬레이터 앞 철판(발판)에 올라서 0.3초 서 있거나(또는 에스컬레이터 쪽으로 걸어 들어가거나) '⬆/⬇ 에스컬레이터' 단추 → 발판에 붙어 저절로 움직인다(≈5.5초)
+   ■ 움직이는 동안: 걷기만 잠긴다 — 둘러보기 · 조준 · 사격 · 숙이기 · 재장전은 그대로 · 적도 나를 본다(난간은 유리)
+   ■ 머리가 층 바닥(슬래브)을 지나는 순간 그 층으로 넘어간다(오를 때 ≈68% · 내릴 때 ≈32% 지점) — 그때부터 그 층 적이 보이고 맞힐 수 있다 · 지나는 순간 잠깐 어두워진다
+   ■ 내리는 곳: 도착 층 같은 줄의 동쪽 끝(≈37.8m) · 동료는 내린 자리로 따라온다 · 시간 1/120h(예전 순간 이동과 같음)
+   ■ 계단 · 층별 안내 · 엘리베이터의 층 이동은 그대로
+   끄기: 설정 sg.galEsc=false면 예전처럼 단추 → 화면 전환 */
+const GE={chg:0,on:false,up:true,from:0,to:0,fr:0,lx:0,sw:false,pre:null,dwell:0,cool:0,lp:null,fade:null,n:{ride:0,auto:0,btn:0,sw:0,end:0,abort:0,pause:0},err:0};
+const GE_X0=27.6,GE_XA=28,GE_XB=36,GE_X1=37.8,GE_V=1.85;/* 가로 속도 1.85m/s — 27.6 → 37.8m ≈ 5.5초(경사 구간 실제 속도 ≈2.2m/s) */
+function geErr(e){GE.err++;try{if(GE.err<5)console.warn('[424]',e)}catch(x){}}
+function geOn(){try{return store.get('sg.galEsc',true)!==false}catch(e){return true}}
+function geLane(up){return up?6.5:-6.5}
+/* 출발 층 기준 높이: 28 → 36m에서 0 → ±층 높이 */
+function geY(lx,up){const t=Math.max(0,Math.min(1,(lx-GE_XA)/(GE_XB-GE_XA)));return (up?1:-1)*GAL_H*t}
+/* 이 층의 에스컬레이터 몸체(보이지 않는 막이) — 타는 동안 총알 · 시야 계산에서 뺀다 */
+function geIsEsc(B,fi){try{const x0=galX(fi,28.2),x1=galX(fi,37.2);return B.max.y>=2.5&&B.max.y<=3.2&&B.min.x>=x0&&B.max.x<=x1+.01&&B.min.x<=galX(fi,28.6)&&Math.abs(Math.abs((B.min.z+B.max.z)/2)-6.5)<.3&&(B.max.z-B.min.z)<2}catch(e){return false}}
+function geCanStart(){return typeof GAL!=='undefined'&&GAL.on&&GAL.W&&!OUT.enc&&!OUT.busy&&!GE.on&&geOn()}
+function geStart(up,how){if(!geCanStart())return false;const from=GAL.fl,to=from+(up?1:-1);if(to<0||to>9)return false;
+  GE.on=true;GE.up=up;GE.from=from;GE.to=to;GE.fr=from;GE.sw=false;GE.dwell=0;GAL.act=null;
+  const p=FP3.pos;GE.lx=Math.max(GE_X0-.6,Math.min(28.3,p.x-galX(from,0)));/* 발판 위 그 자리에서 — 뒤로 끌지 않는다 */const sx=galX(from,GE.lx),sz=geLane(up);const d=Math.hypot(p.x-sx,p.z-sz);GE.pre=d>.08?{x0:p.x,z0:p.z,t:0,dur:Math.min(.45,.12+d*.18)}:null;
+  FP3.noWalk=true;FP3.mv.x=FP3.mv.y=0;FP3.nav=null;GE.n.ride++;if(how==='auto')GE.n.auto++;else GE.n.btn++;
+  try{SND.tone(up?96:84,.5,'sine',.025)}catch(e){}try{const a=document.getElementById('oActs');if(a)a.innerHTML='';GAL.sig='~'}catch(e){}geTip();return true}
+/* 프레임 위치(출발 층 → 넘어간 뒤엔 도착 층 기준) */
+function gePlace(){const up=GE.up;const y=geY(GE.lx,up)-(GE.fr-GE.from)*GAL_H;FP3.pos.set(galX(GE.fr,GE.lx),0,geLane(up));FP3.pos.y=y}
+function geSwitch(){if(GE.sw)return;GE.sw=true;GE.fr=GE.to;GE.n.sw++;geFlash();try{galFloor(GE.to)}catch(e){geErr(e)}gePlace();try{for(const m of GAL.tm)m.h.root.visible=false}catch(e){}geTip()}
+function geFlash(){try{if(!SV3.el)return;let f=document.getElementById('geFade');if(!f){f=document.createElement('div');f.id='geFade';SV3.el.appendChild(f)}f.classList.remove('go');void f.offsetWidth;f.classList.add('go');clearTimeout(GE.fade);GE.fade=setTimeout(()=>{try{f.classList.remove('go')}catch(e){}},380)}catch(e){geErr(e)}}
+function geStep(dt){if(!GE.on)return;if(!GAL.on||!GAL.W){geEnd(true);return}
+  if(OUT.enc||OUT.busy){GE.n.pause++;gePlace();return}
+  if(GE.pre){const P=GE.pre;P.t+=dt;const k=Math.min(1,P.t/P.dur);const e=k*k*(3-2*k);FP3.pos.set(P.x0+(galX(GE.from,GE.lx)-P.x0)*e,0,P.z0+(geLane(GE.up)-P.z0)*e);FP3.pos.y=0;if(k>=1)GE.pre=null;return}
+  GE.lx=Math.min(GE_X1,GE.lx+GE_V*dt);
+  if(!GE.sw){const eye=(FP3.eye||1.55)+(FP3.jy||0);const yc=geY(GE.lx,GE.up)+eye;if(GE.up?yc>=GAL_H:yc<=0)geSwitch()}
+  gePlace();if(GE.lx>=GE_X1-1e-6)geEnd(false)}
+function geEnd(abort){if(!GE.on)return;GE.on=false;GE.pre=null;FP3.noWalk=false;FP3.pos.y=0;GE.cool=1.2;GE.dwell=0;
+  if(abort||!GAL.on||!GAL.W){GE.n.abort++;return}
+  const to=GE.to,up=GE.up;if(!GE.sw){GE.sw=true;try{galFloor(to)}catch(e){geErr(e)}}
+  let x=galX(to,GE_X1),z=geLane(up);if(!galFree(to,x,z,.3)){let got=false;for(const dx of [0,.4,.8,1.2,-.4,1.6])for(const dz of [0,.5,-.5,1,-1]){if(got)break;if(galFree(to,x+dx,z+dz,.3)){x+=dx;z+=dz;got=true}}}
+  FP3.pos.set(x,0,z);FP3.pos.y=0;FP3.mv.x=FP3.mv.y=0;
+  try{galTeamWarp();for(const m of GAL.tm)m.h.root.visible=true}catch(e){geErr(e)}
+  GE.chg=1/120;/* 시간은 galStep 이어 붙이기 끝에서 깎는다(타는 동안 되돌린 뒤) */
+  try{const F=GAL_FLOORS[to];const S=galS();const warn=to===2&&S.boss.man!==1?' · 이상하게 조용하다 — 마네킹이 많다':to===9&&S.boss.crow!==1?' · 하늘정원에 저격수가 있다':to>=2&&to<=8&&S.boss.crow!==1?' · 보이드 가장자리 조심':'';
+    outNote(`<b>🏬 ${F.k} — ${F.t}</b><div>${F.c.filter(c=>c[2]!=='garden'||c[0]==='B').map(c=>c[1]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6).join(' · ')}${warn}</div>`,3000)}catch(e){geErr(e)}
+  GE.n.end++;try{GAL.sig='~';galUI();galBar()}catch(e){}}
+function geTip(){try{const t=document.getElementById('galTip');if(!t||!GE.on)return;const F=GAL_FLOORS[GE.to];const s=`${GE.up?'⬆':'⬇'} 에스컬레이터 — ${F.k}로 · 서서 ${GE.up?'올라':'내려'}간다 · 쏠 수 있다`;if(t.textContent!==s)t.textContent=s}catch(e){}}
+/* 발판에 서면 저절로: 0.3초 서 있거나 에스컬레이터 쪽(동쪽)으로 걸어 들어가면 */
+function geAuto(dt){if(GE.cool>0){GE.cool-=dt;GE.dwell=0;GE.lp=null;return}if(!geCanStart()||GAL.act){GE.dwell=0;GE.lp=null;return}
+  const p=FP3.pos,lx=p.x-galX(GAL.fl,0);let up=null;if(lx>26.55&&lx<28.35){if(GAL.fl<9&&Math.abs(p.z-6.5)<.8)up=true;else if(GAL.fl>0&&Math.abs(p.z+6.5)<.8)up=false}
+  const lp=GE.lp;GE.lp={x:p.x,z:p.z};if(up===null){GE.dwell=0;return}
+  const dx=lp?p.x-lp.x:0,dz=lp?p.z-lp.z:0;const sp=dt>0?Math.hypot(dx,dz)/dt:0;const into=dx>0&&dx>Math.abs(dz)*1.2;
+  if(sp<.35||into)GE.dwell+=dt;else GE.dwell=0;if(GE.dwell>=.3)geStart(up,'auto')}
+/* ---------- 이어 붙이기 ---------- */
+(function(){const b=window.galStep;if(typeof b!=='function')return;window.galStep=function(dt){let h0=null;try{if(GE.on){FP3.mv.x=FP3.mv.y=0;FP3.noWalk=true;h0=OUT.h;geStep(dt)}else if(typeof GAL!=='undefined'&&GAL.on)geAuto(dt)}catch(e){geErr(e)}
+  const r=b.apply(this,arguments);try{if(GE.on&&GAL.on)gePlace();/* 타는 동안 걷는 시간은 안 깎는다 — 다 타면 1/120h(예전 순간 이동과 같음) */if(h0!=null&&OUT.timed&&OUT.h<h0)OUT.h=h0;if(GE.chg){if(OUT.timed)OUT.h=Math.max(0,OUT.h-GE.chg);GE.chg=0}}catch(e){geErr(e)}return r}})();
+/* 붙는 중(pre)엔 gePlace가 발판 자리로 덮지 않게 */
+(function(){const b=gePlace;window.gePlace=function(){if(GE.pre)return;return b.apply(this,arguments)}})();
+(function(){const b=window.galDo;if(typeof b!=='function')return;window.galDo=function(c){try{if(c&&(c.k==='escU'||c.k==='escD')){if(GE.on)return;if(geOn()&&geStart(c.k==='escU','btn'))return}}catch(e){geErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.galUI;if(typeof b!=='function')return;window.galUI=function(){const r=b.apply(this,arguments);try{if(GE.on){geTip();const a=document.getElementById('oActs');if(a&&a.innerHTML){a.innerHTML='';GAL.sig='~'}}}catch(e){}return r}})();
+/* 총알: 타는 동안엔 이 층 에스컬레이터 몸체(보이지 않는 막이)를 뺀다 */
+(function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(){if(!GE.on||typeof GAL==='undefined'||!GAL.on||!GAL.W)return b.apply(this,arguments);const W=GAL.W,fi=GAL.fl,L=W.fbx[fi];W.fbx[fi]=L.filter(B=>!geIsEsc(B,fi));try{return b.apply(this,arguments)}finally{W.fbx[fi]=L}}})();
+/* 적의 시야: 타는 동안엔 내 실제 높이(pos.y)로 · 에스컬레이터 몸체는 유리 난간이라 뺀다 */
+(function(){const b=window.galLos;if(typeof b!=='function')return;window.galLos=function(fi,ax,ay,az,bx,by,bz){if(!GE.on||typeof GAL==='undefined'||!GAL.W)return b.apply(this,arguments);const P=FP3.pos,py=P.y||0;
+  if(Math.abs(bx-P.x)<.02&&Math.abs(bz-P.z)<.02)by+=py;if(Math.abs(ax-P.x)<.02&&Math.abs(az-P.z)<.02)ay+=py;const W=GAL.W,L=W.lbx[fi];W.lbx[fi]=L.filter(B=>!geIsEsc(B,fi));try{return b.call(this,fi,ax,ay,az,bx,by,bz)}finally{W.lbx[fi]=L}}})();
+/* 어깨 시점: 내 모습 · 총구도 타는 높이로(카메라 높이는 65 gunStep이 눈높이에 더한다 — 쏘는 순간에도 같은 자리) */
+(function(){const b=window.gunStep;if(typeof b!=='function')return;window.gunStep=function(dt){const r=b.apply(this,arguments);try{if(GE.on&&typeof ASH!=='undefined'&&ASH.av&&ASH.av.root.visible)ASH.av.root.position.y+=FP3.pos.y||0}catch(e){}return r}})();
+(function(){const b=window.gunVmMuzzle;if(typeof b!=='function')return;window.gunVmMuzzle=function(){const v=b.apply(this,arguments);try{if(GE.on&&v&&typeof ASH!=='undefined'&&ASH.tpsB>.3&&ASH.tpsK>.5)v.y+=FP3.pos.y||0}catch(e){}return v}})();
+/* 넘어간 뒤 동료는 내린 자리에서 다시 — 그동안 따라 걷기 · 동료 사격 · 동료를 노리는 적은 멈춤 */
+for(const nm of ['galFollow','galTeamFire','galFoeTeam']){(function(n){const b=window[n];if(typeof b!=='function')return;window[n]=function(){if(GE.on&&GE.sw)return;return b.apply(this,arguments)}})(nm)}
+/* 나가기 · 중단 · 쓰러짐: 높이 · 걷기 잠금을 되돌린다 */
+for(const nm of ['galLeave','galAbort']){(function(n){const b=window[n];if(typeof b!=='function')return;window[n]=function(){try{if(GE.on)geEnd(true)}catch(e){geErr(e)}return b.apply(this,arguments)}})(nm)}
+/* 계단 · 엘리베이터 순간 이동이 끼어들면 타기를 끝낸다 */
+(function(){const b=window.galGo;if(typeof b!=='function')return;window.galGo=function(to,via){try{if(GE.on){geEnd(true)}}catch(e){geErr(e)}return b.apply(this,arguments)}})();
+(function(){const st=document.createElement('style');st.textContent=`#geFade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .16s ease-out}#geFade.go{opacity:.72;transition:opacity .07s ease-in}`;document.head.appendChild(st)})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🛗 에스컬레이터(v21.75)','백화점 에스컬레이터 앞 발판에 서면 저절로 위/아래 층으로 움직인다. 움직이는 동안에도 둘러보고 쏠 수 있다 — 머리가 바닥을 지나는 순간 그 층 적이 보인다. 내리면 동료가 따라온다.'])}catch(e){}
+
+/* ===================== 425 · v21.75 평론가 56차 — 이번 고침이 만든 결함 먼저 =====================
+   C56-01 계단 도착 첫 화면을 팀원 둘의 등이 35~45% 가림(2F · 4F · 8F · 9F) → 도착 방향이 정해진 뒤 팀원을 내 뒤 3m 남짓(어깨 시점 카메라보다 뒤)으로
+   C56-02 정문 떠 있는 표식이 비 · 안개에 묻히고 팀원 머리 뒤로 가려짐 · 글자 ≈9px → 안개 무시 · 늘 맨 앞 · 1.35배(글자 ≈12px)
+   C56-06 정전 중 홀수 층(3F · 5F · 7F) 밝기 30~34 · 9F 43(짝수 층 50~56) → 그 층만 반구광 ×2.4 · 해 빛 ×1.8(재질이 어두운 층 — 짝수 층 밝기의 ≈85%로) · 9층 ×1.25 */
+const C56={n:{behind:0,mark:0,lit:0},err:0};
+function c56Err(e){C56.err++;try{if(C56.err<5)console.warn('[425]',e)}catch(x){}}
+/* C56-01: 내 뒤(바라보는 반대쪽)로 — 어깨 시점 카메라(뒤 2m)보다 더 뒤 · 막히면 조금 당기거나 옆으로 */
+function c56TeamBehind(){try{if(typeof GAL==='undefined'||!GAL.on||!GAL.W||!GAL.tm||!GAL.tm.length)return 0;const p=FP3.pos,y=FP3.yaw;const bx=Math.sin(y),bz=Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y);let n=0;
+  GAL.tm.forEach((m,k)=>{const row=Math.floor(k/2),side=k%2?1:-1;const C=[[3.0+row*.9,side*.7],[3.0+row*.9,side*.25],[2.6+row*.8,side*1.3],[3.8+row*.9,side*.5],[2.2+row*.6,side*1.6]];
+    for(const [b,r] of C){const x=p.x+bx*b+rx*r,z=p.z+bz*b+rz*r;if(galFree(GAL.fl,x,z,.3)){m.h.root.position.set(x,0,z);m.h.root.rotation.y=y+Math.PI;m.gti=0;n++;break}}});
+  GAL.trail=[{x:p.x,z:p.z}];GAL.tb=0;C56.n.behind+=n;return n}catch(e){c56Err(e);return 0}}
+(function(){const b=window.galGo;if(typeof b!=='function')return;window.galGo=function(to,via){const from=typeof GAL!=='undefined'?GAL.fl:null;const r=b.apply(this,arguments);
+  try{if(via==='stair'&&from!==to){const t0=performance.now();let seen=0;const wait=()=>{try{if(GAL.on&&GAL.fl===to){/* 420의 '트인 쪽 보기'가 끝난 다음 틱에 */if(seen++){c56TeamBehind();return}}}catch(e){c56Err(e)}if(performance.now()-t0<4000)setTimeout(wait,90)};setTimeout(wait,130)}}catch(e){c56Err(e)}return r}})();
+/* C56-02: 표식 — 안개 무시 · 늘 맨 앞 · 조금 크게 */
+function c56Mark(){try{if(typeof C55F==='undefined'||!C55F.grp)return;const m=C55F.grp.userData.mark;if(!m||m.userData.c56)return;const M=m.material;M.fog=false;M.depthTest=false;M.depthWrite=false;M.needsUpdate=true;m.renderOrder=999;m.scale.multiplyScalar(1.35);m.userData.c56=1;C56.n.mark++}catch(e){c56Err(e)}}
+loopEvery(c56Mark,1000);
+/* C56-06: 정전 중 홀수 층 · 9층 밝기 */
+(function(){const b=window.galLook;if(typeof b!=='function')return;window.galLook=function(){const r=b.apply(this,arguments);try{const W=GAL.W;const S=galS();if(W&&!(S&&S.power)){const f=GAL.fl;if(f===3||f===5||f===7){W.lights.hemi.intensity*=2.4;W.lights.dl.intensity*=1.8;C56.n.lit++}else if(f===9){W.lights.hemi.intensity*=1.25}}}catch(e){c56Err(e)}return r}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
