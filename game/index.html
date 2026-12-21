@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.77';
+const APP_VER='21.78';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -64241,6 +64241,56 @@ function trfStep(dt){if(!trfOn()){if(TRF.cars.length)trfClear();return}if(!OUT.o
     c.s+=c.v*dt*c.dir;/* 구간 끝: 유턴 */if(c.s>=R.s1||c.s<=R.s0){c.s=Math.max(R.s0,Math.min(R.s1,c.s));c.turn=1;c.tk=0;c.tdir=c.dir;TRF.n.turn++}trfPlace(c)}}
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{trfStep(dt)}catch(e){trfErr(e)}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🚗 도로의 차(v21.77)','큰길을 따라 피난 차 · 픽업 · 승합차 몇 대가 오간다. 앞에 서 있으면 멈추고 경적을 울린다 — 부딪혀도 다치지 않는다. 설정에서 끌 수 있다(sg.traffic).'])}catch(e){}
+
+/* ===================== 428 · v21.78 평론 56차 남은 몫 — 브리핑실 보고 판 · 백화점 HUD 겹침 · 조용한 표적 글 · 도착 저격 쉼 · 강의 자막 단추 =====================
+   C56-03 보고 판(첫 두 장): 내용 216 · 보이는 178(38px가 '▼ 아래에 더 있음' 뒤) → 머리 한 줄(장소 줄 숨김) · 목록 13px/1.32 · 단추 44px · 판 높이 190px(보고자 머리 y 168 아래) — 넘침 0
+         명령 장(오른쪽 세로 판): 임무 단추 작은 글이 '…'로 잘림 → 작은 글 세 줄까지 · 좌우 여백 4px / 판이 열리면 6시 쪽지(#oNote) · 할 일 카드(.fr-acts)는 숨김(판이 가로로 자르던 것)
+   C56-04 백화점: 진행 글(#galTip) 64~89 ↔ 킬 띠(#imB) 81~113 겹침 110×8 · 진행 글 ↔ 위 막대 둘째 줄(46~69) 5px → 진행 글 72px · 킬 띠 104px
+   C56-05 조준점 아래 '아직 총을 뽑지 않았다'(#gunNoFire) 11px · 카드 뒤로 비침 → 12.5px · 백화점 카드가 열리면 숨김
+   C55-11 에스컬레이터로 도착한 뒤 약 4초 안에 저격 → 내린 뒤 3초 쉼(노출 −3 · 저격 대기 3초 이상)
+   교도소 강의 자막 단추 '그만하기' 76×36 · '빨리 쓰기' 97×36 → 높이 44px(쓰는 동안의 한 줄 띠에선 40px — 띠 높이 50 이하 유지) */
+const C56B={n:{cmw:0,rest:0},err:0};
+function c56bErr(e){C56B.err++;try{if(C56B.err<5)console.warn('[428]',e)}catch(x){}}
+/* 보고 판이 열려 있으면 몸에 표시 — 6시 쪽지 · 할 일 카드 숨김(:has 없이) */
+function c56bCmw(){try{const o=document.getElementById('orgOv');const on=!!(o&&!o.hidden&&(o.classList.contains('cmw-bot')||o.classList.contains('cmw-side')));if(document.body.classList.contains('c56-cmw')!==on){document.body.classList.toggle('c56-cmw',on);if(on)C56B.n.cmw++}}catch(e){c56bErr(e)}}
+loopEvery(c56bCmw,250);
+(function(){const b=window.cmwRptRender;if(typeof b!=='function')return;window.cmwRptRender=function(){const r=b.apply(this,arguments);try{c56bCmw()}catch(e){}return r}})();
+/* 에스컬레이터에서 내린 뒤 3초는 저격 쉼 */
+(function(){const b=window.geEnd;if(typeof b!=='function')return;window.geEnd=function(abort){const was=typeof GE!=='undefined'&&GE.on;const r=b.apply(this,arguments);try{if(was&&!abort&&typeof GAL!=='undefined'&&GAL.on&&GAL.snip){GAL.snip.exp=Math.min(GAL.snip.exp||0,-3);GAL.snip.cd=Math.max(GAL.snip.cd||0,3);C56B.n.rest++}}catch(e){c56bErr(e)}return r}})();
+(function(){try{const st=document.createElement('style');st.textContent=`#orgOv.cmw-bot>.sheet{max-height:190px!important}
+#orgOv.cmw-bot .org-h{margin-bottom:2px!important}
+#orgOv.cmw-bot .org-h small{display:none!important}
+#orgOv.cmw-bot .org-h b{font-size:15px!important;line-height:1.2!important}
+#orgOv.cmw-bot .cmw-l{margin:2px 0 4px 18px!important;font-size:13px!important;line-height:1.32!important}
+#orgOv.cmw-bot .cmw-l li{margin:0!important}
+#orgOv.cmw-bot .org-row{margin-top:4px!important}
+#orgOv.cmw-bot .org-row .btn{min-height:44px!important;height:44px!important;padding-top:0!important;padding-bottom:0!important}
+#orgOv.cmw-side .cmw-o{padding:5px 4px!important}
+#orgOv.cmw-side .cmw-o small{-webkit-line-clamp:3!important}
+body.c56-cmw #oNote,body.c56-cmw .fr-acts{visibility:hidden!important}
+.sv3.gal-on .aw-tip{top:72px!important}
+body.c55-gal #imB{top:104px!important}
+.gun-nf{font-size:12.5px!important}
+body.c55-galenc #gunNoFire{visibility:hidden!important}
+.kyo-cap .btn[data-kyo=fast],.kyo-cap .kyo-quit{min-height:44px!important;box-sizing:border-box}.kyo-cap.w .btn[data-kyo=fast],.kyo-cap.w .kyo-quit{min-height:40px!important;padding-top:3px!important;padding-bottom:3px!important}/* 쓰는 동안의 한 줄 띠(칠판 아래 끝 · 높이 50 이하)는 40px — 377의 '.kyo-cap.w .btn 36px'보다 무겁게 */`;document.head.appendChild(st)}catch(e){}})();
+
+/* ===================== 429 · v21.78 교전 '보이는 위협' — 나를 겨누는 적 머리 위 붉은 표시 (평론 56차 고칠 거리 8: '노출 중 나를 겨누는 적이 누구인지 화면에 없음') =====================
+   ■ 진지 · 밖 교전(OWC)에서 나(me)를 표적으로 일어서거나(rise) 겨누는(aim) 적의 머리 위에 붉은 ▼ — 가까운 셋까지 · 140m 안 · 화면에서 늘 같은 크기(약 14px) · 깊이 무시(엄폐물 뒤에서도 보임)
+   ■ 노출!(418)일 때는 조금 크게 · 깜박임 — 숨거나 앉으면(겨누던 적이 표적을 바꾸면) 사라진다
+   ■ 그리기: 보일 때만 표시당 1번 · 표시 셋은 한 번 만들어 다시 씀 · 끄기: 설정 sg.threat=false */
+const C56T={pool:[],sc:null,n:{show:0},err:0};
+function c56tErr(e){C56T.err++;try{if(C56T.err<5)console.warn('[429]',e)}catch(x){}}
+function c56tOn(){try{return store.get('sg.threat',true)!==false}catch(e){return true}}
+function c56tMat(){if(C56T.mat)return C56T.mat;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.moveTo(8,14);x.lineTo(56,14);x.lineTo(32,54);x.closePath();x.fill();x.fillStyle='#ff3b2f';x.beginPath();x.moveTo(13,17);x.lineTo(51,17);x.lineTo(32,48);x.closePath();x.fill();x.fillStyle='#ffd0c8';x.fillRect(29,22,6,12);x.fillRect(29,37,6,5);
+  const t=new T.CanvasTexture(c);try{t.colorSpace=T.SRGBColorSpace}catch(e){}C56T.mat=new T.SpriteMaterial({map:t,sizeAttenuation:false,depthTest:false,depthWrite:false,fog:false,transparent:true});return C56T.mat}
+function c56tSprite(sc){let s=C56T.pool.find(q=>!q.userData.used);if(!s){s=new T.Sprite(c56tMat());s.renderOrder=998;s.userData.lodKeep=1;s.userData.noMerge=1;C56T.pool.push(s)}if(s.parent!==sc)sc.add(s);s.userData.used=1;return s}
+function c56tTick(){try{for(const s of C56T.pool){s.userData.used=0}if(!c56tOn()||typeof OWC==='undefined'||!OWC.on||OWC.dead||!OWC.en){for(const s of C56T.pool)s.visible=false;return}
+    const me=FP3.pos;const L=[];for(const a of OWC.en){if(!a||a.gone||a.dead||(a.h&&a.h.dead)||a.tgt!=='me'||(a.st!=='aim'&&a.st!=='rise'))continue;const P=a.h.root.position;const d=Math.hypot(P.x-me.x,P.z-me.z);if(d>140)continue;L.push([d,a])}
+    L.sort((p,q)=>p[0]-q[0]);const hot=typeof C55T!=='undefined'&&C55T.t>3.5;const blink=hot&&(Math.floor(performance.now()/220)%2===0);
+    for(let i=0;i<Math.min(3,L.length);i++){const a=L[i][1];const sc=a.h.root.parent;if(!sc)continue;const s=c56tSprite(sc);const P=a.h.root.position;s.position.set(P.x,P.y+(a.h.root.scale.y||1)*1.95+.35,P.z);const k=hot?.052:.04;s.scale.set(k,k,1);s.material.opacity=blink?.55:1;s.visible=true;C56T.n.show++}
+    for(const s of C56T.pool)if(!s.userData.used)s.visible=false}catch(e){c56tErr(e)}}
+loopEvery(c56tTick,100);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔻 나를 겨누는 적(v21.78)','교전 중 나를 겨누는 적 머리 위에 붉은 ▼가 뜬다(가까운 셋). 노출!일 때는 깜박인다 — 앉거나 엄폐하면 표적을 바꾼다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
