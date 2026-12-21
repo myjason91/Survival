@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.87';
+const APP_VER='21.88';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -65368,6 +65368,58 @@ function v87BubClean(){try{const box=document.querySelector('.cw-bubs');if(!box)
 (function(){const b=window.bubStep;if(typeof b!=='function')return;window.bubStep=function(){const r=b.apply(this,arguments);if(!window.__v87NoHud)v87BubClean();return r}})();
 loopEvery(()=>{if(window.__v87NoHud)return;v87Obj();v87EvRow();v87Zone();v87BubClean()},250);
 document.addEventListener('click',e=>{try{const c=e.target.closest&&e.target.closest('.v87-obj');if(!c||V87.nObj<2)return;e.stopPropagation();e.preventDefault();V87.oi++;v87Obj()}catch(x){}},true);
+
+/* ===================== 446 · v21.88 🚁 문 사수 시점 — 헬기 문가에 앉아 창밖을 보며 자유롭게 사격 =====================
+   사용자 요청(2026-12-22, 사진 1장): "헬기에서 이 상태로 사격을 할 수가 없어요. 헬기안에서 창밖을 바라보고 자유롭게 사격할 수 있도록 조치 바랍니다"
+   사진: 3인칭(헬기 뒤에서 따라가는 시점) 위에 총 화면(조준경 · 재장전 · 사격)만 떠 있어 기체가 화면 한가운데를 가리고, 땅은 회색 판처럼만 보였다
+   원인 ① 시점 기본값이 3인칭(395 helCamPref = 'tp') ② 1인칭(왼쪽 문 자리)도 눈이 객실 안(문턱 안쪽 0.3m)이라 아래를 보면 기체 옆면이 화면을 덮었고, 위아래 −54° · 좌우 비대칭 제한
+        ③ 비 · 폭풍 날씨의 안개(far 170~260m)가 고도 80~100m에서 땅 전체를 회색으로 덮음 ④ 멀리 그리기 생략(98)이 카메라에서 70~150m 밖 사람을 모두 숨김(고도 90m면 땅 위 사람이 전부 사라짐)
+   ■ 고침
+     ⓐ 헬기를 타면 기본이 '🔫 문 사수' 시점(1인칭) — 3인칭은 단추로(고른 시점은 기억) · 총이 있으면 타자마자 든다
+     ⓑ 문 사수 카메라: 눈은 왼쪽 문턱 바깥쪽(몸을 살짝 내민 자리 — 기체 옆면 · 지붕 · 날개가 시야를 가리지 않는다) · 화면 끌기로 둘러본다 — 문 방향 기준 좌우 ±100° · 아래 −75° ~ 위 +20°
+     ⓒ 비행 중엔 안개 먼 쪽을 1.1km 이상으로(땅 · 길 · 건물이 보이게) · 멀리 그리기 생략 거리 배율 2.4배(고도에서 땅 위 사람이 보이게)
+     ⓓ 단추: 3인칭에서는 '🔫 문 사수' · 문 사수 시점에서는 '🚁 기체'(기체 밖 시점으로)
+   사격은 395 · 403 · 412의 기존 길 그대로(도움 조준 · 퍼짐 · 가족 · 아이는 표적이 아님 · 예광탄 새로 넣지 않음) — 총알은 움직이는 헬기 문 자리에서 나간다
+   늘 켜짐(끄기 window.__v88Off) · 헬기(395)가 켜져 있을 때만 */
+const V88={err:0,on:false,y:0,p:-.5,seed:null,n:{cam:0,fog:0,lod:0,btn:0,arm:0,lim:0}};
+const V88_LIM={yaw:100*Math.PI/180,dn:-75*Math.PI/180,up:20*Math.PI/180};
+const _v88P=new T.Vector3(),_v88Q1=new T.Quaternion(),_v88Q2=new T.Quaternion(),_v88E1=new T.Euler(),_v88E2=new T.Euler();
+function v88Err(e){if(V88.err<5){V88.err++;try{console.error('[446]',e)}catch(x){}}}
+function v88Cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function v88On(){return !window.__v88Off&&typeof HEL!=='undefined'}
+function v88Fly(){return v88On()&&HEL.on&&HEL.boarded&&!!HEL.g}
+function v88Door(){return v88Fly()&&HEL.cam==='fp'}
+/* ---------- ⓐ 기본 시점 = 문 사수 ---------- */
+(function(){const b=window.helCamPref;if(typeof b!=='function')return;window.helCamPref=function(){try{if(v88On()){const v=store.get('sg.heliCam88',null);return v==='tp'?'tp':'fp'}}catch(e){}return b.apply(this,arguments)}})();
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-hel=cam]');if(!t)return;try{if(v88On()&&HEL.on)store.set('sg.heliCam88',HEL.cam)}catch(x){}},true);
+(function(){const b=window.helBoard;if(typeof b!=='function')return;window.helBoard=function(){const r=b.apply(this,arguments);try{if(v88On()){V88.on=false;V88.seed=null;V88.y=0;V88.p=-.5;
+      /* 총이 있으면 타자마자 든다(문 사수 — 사격 단추가 바로 먹게) */if(HEL.cam==='fp'&&!(typeof GUN!=='undefined'&&GUN.on&&GUN.fp)&&typeof acArm==='function'&&typeof acArmId==='function'&&acArmId()){if(acArm())V88.n.arm++}}}catch(e){v88Err(e)}return r}})();
+/* ---------- ⓑ 문 사수 카메라 ---------- */
+(function(){const b=window.helCam;if(typeof b!=='function')return;window.helCam=function(dt){let door=false;try{door=v88Door()}catch(e){}
+    if(!door){V88.on=false;
+      /* 3인칭으로 바꾼 첫 프레임: 총 걸음(65)이 카메라를 땅 자리(타던 곳)에 놓고 가 있어 — 선회 카메라(412)가 그 자리에서 헬기까지 날아오던 것(290m 밖에서 1~2초) */
+      try{if(v88Fly()&&SV3.cam&&SV3.cam.position.distanceTo(HEL.g.position)>150){SV3.cam.position.set(HEL.g.position.x,HEL.g.position.y+2,HEL.g.position.z);V88.n.fix=(V88.n.fix|0)+1}}catch(e){v88Err(e)}
+      return b.apply(this,arguments)}
+    try{const H=HEL;let dY=FP3.yaw-H.fy,dP=FP3.pitch-H.fp;dY=Math.atan2(Math.sin(dY),Math.cos(dY));
+      if(!V88.on){V88.on=true;V88.y=0;V88.p=-.5;dY=0;dP=0}
+      /* 매복조 위 선회 — 412가 맞춰 준 시선(lookY · lookP)을 한 번 이어받는다 */
+      if(H.hfx&&H.hfx.aimed&&H.hfx!==V88.seed){V88.seed=H.hfx;V88.y=v88Cl(H.lookY-.22,-V88_LIM.yaw,V88_LIM.yaw);V88.p=v88Cl(H.lookP-.3,V88_LIM.dn,V88_LIM.up);dY=0;dP=0}
+      const y1=V88.y+dY,p1=V88.p+dP;V88.y=v88Cl(y1,-V88_LIM.yaw,V88_LIM.yaw);V88.p=v88Cl(p1,V88_LIM.dn,V88_LIM.up);if(V88.y!==y1||V88.p!==p1)V88.n.lim++}catch(e){v88Err(e)}
+    const r=b.apply(this,arguments);try{v88Place()}catch(e){v88Err(e)}return r}})();
+function v88Place(){const H=HEL,cam=SV3.cam,g=H.g;if(!cam||!g)return;g.updateMatrixWorld(true);
+  /* 눈: 왼쪽(+x) 문턱 바깥쪽 · 객실 가운데 앞뒤 · 몸을 살짝 내민 높이 — 문턱(x 1.06~1.2)에서 0.3m 바깥이라 아래를 봐도 기체가 가리지 않는다 */
+  _v88P.set(1.75,-.1,.3);g.localToWorld(_v88P);cam.position.copy(_v88P);
+  /* 방향: 기체의 방향을 살짝(피치 · 기울기 절반) 따라가고, 그 위에 문 방향(왼쪽 90°) + 내가 끈 만큼 */
+  _v88Q1.setFromEuler(_v88E1.set(H.pitch*.5,H.yaw,H.roll*.5,'YXZ'));_v88Q2.setFromEuler(_v88E2.set(V88.p,Math.PI*1.5+V88.y,0,'YXZ'));cam.quaternion.copy(_v88Q1).multiply(_v88Q2);
+  const sh=SV3.shake||0;if(sh>.01){cam.rotateZ(sh*Math.sin(SV3.t*41)*.02);cam.rotateX(sh*Math.sin(SV3.t*47)*.015)}
+  cam.updateMatrixWorld(true);H.cp=null;H.lookY=V88.y;H.lookP=V88.p+.3;V88.n.cam++}
+/* ---------- ⓒ 안개 · 멀리 그리기 생략 ---------- */
+(function(){const b=window.wxLook;if(typeof b!=='function')return;window.wxLook=function(){const r=b.apply(this,arguments);try{if(v88Fly()&&!window.__v88NoFog){const sc=OUT.scene;if(sc&&sc.fog&&sc.fog.isFog){const far=OUT.tod==='night'?700:1100;if(sc.fog.far<far){sc.fog.far=far;V88.n.fog++}sc.fog.near=Math.max(sc.fog.near,Math.min(150,sc.fog.far*.15))}}}catch(e){v88Err(e)}return r}})();
+(function(){const b=window.stabZoom;if(typeof b!=='function')return;window.stabZoom=function(){const z=b.apply(this,arguments);try{if(v88Fly()&&z<2.4){V88.n.lod++;return 2.4}}catch(e){}return z}})();
+/* ---------- ⓓ 단추 이름 ---------- */
+function v88Btn(){try{const col=document.getElementById('helBtns');if(!col)return;const bt=col.querySelector('[data-hel=cam]');if(!bt)return;const door=HEL.cam==='fp';const g=bt.querySelector('.g'),t=bt.querySelector('b');const G=door?'🚁':'🔫',N=door?'기체':'문 사수';if(g&&g.textContent!==G)g.textContent=G;if(t&&t.textContent!==N){t.textContent=N;V88.n.btn++}bt.setAttribute('aria-label',door?'기체 밖에서 보기':'문 사수 시점 — 문가에서 밖을 보며 사격')}catch(e){v88Err(e)}}
+(function(){const b=window.helHud;if(typeof b!=='function')return;window.helHud=function(){const r=b.apply(this,arguments);try{if(v88Fly())v88Btn()}catch(e){v88Err(e)}return r}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 문 사수 시점(v21.88)','헬기를 타면 기본이 문 사수 시점 — 왼쪽 문가에 앉아 창밖을 본다. 화면을 끌어 둘러본다(문 방향 기준 좌우 100° · 아래 75° · 위 20°). 총이 있으면 타자마자 들고, 🔥사격으로 문밖 땅의 적을 쏜다(총알은 움직이는 문 자리에서 나간다). 오른쪽 단추 🚁 기체 ↔ 🔫 문 사수로 시점을 바꾼다. 비 · 안개 속에서도 비행 중엔 땅이 보이게 안개를 걷는다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
