@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.80';
+const APP_VER='21.81';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -64428,6 +64428,112 @@ try{const st=document.createElement('style');st.textContent=`.gal-card.c57-tight
 #c57Ring i{width:20px;height:20px;border-radius:50%;background:conic-gradient(#ffd27a calc(var(--k,0)*360deg),rgba(255,255,255,.2) 0)}#c57Ring[hidden]{display:none!important}
 .dtl-tip.c57-b{border-color:rgba(255,210,122,.45)}`;document.head.appendChild(st)}catch(e){}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🛗 에스컬레이터(v21.80)','발판에서 타는 쪽을 보고 서 있으면 0.6초 뒤 탄다(걸어 들어가면 바로). 숙이거나 · 조준하거나 · 쏘는 중엔 타지 않는다 — 발판에서 버티며 싸울 수 있다.'])}catch(e){}
+
+/* ===================== 434 · v21.81 🚙 적 습격 차량 — 무장 픽업이 주민을 쏘고 달아난다 · 발사기로 터뜨린다 (사용자 요청 2026-12-21 17:40) =====================
+   "적군이 차를 타고 민간인을 공격 및 도주하는 컨셉도 구현해 주세요. 그런 상황은 발사기로 공격해서 차량 폭파하면 재밌을듯"
+   ■ 흐름(밖 자유 이동 · 큰길 · 3턴부터): 밖에 나온 지 2분 반 뒤, 그 뒤 8~12분마다 — 내 둘레 60~230m 큰길 가에 주민이 있으면
+      ① 접근: 짙은 올리브색 무장 픽업(127 독자 차종 · 로고 · 표식 없음)이 140~200m 밖에서 큰길로 달려와 주민 앞(차로)에서 멈춘다 · 6시 알림 · 작은 지도에 붉은 차
+      ② 습격(5.5초): 짐칸 사수 둘이 일어서서 주민 쪽으로 짧게 쏜다(총구 불 · 소리 · 흙먼지 — 예광탄 없음) · 주민은 흩어져 달아난다
+         · 맞은 주민(어른만 — 아이 · 가족 · 팀 · 군경 제외, 한 번에 둘까지)은 피 없이 쓰러져 '다친 주민'이 된다 → 다가가 응급처치(의약품 1 · 없으면 붕대질)
+         · 내가 35m 안에 있고 보이면(또는 내가 먼저 쐈으면) 나도 노린다
+      ③ 도주: 습격이 끝나거나 · 사수가 맞거나 · 차가 맞으면 시속 60km로 달아난다(사수는 숙였다 가끔 나를 쏨) · 420m 밖 · 45초면 사라진다
+   ■ 반격: 🚀 발사기(로켓 · 유탄)가 차 곁(폭발 반경 + 1.8m)에서 터지면 한 방에 폭발 — 불덩이 · 검은 연기 · 불탄 차체(108 mslWreck) · 탄 사람 셋 처치
+      · 소총: 짐칸 사수를 쏘거나 · 차체에 맞히면(146 차량 내구도 — 연료통 쪽 2.5배) 연기 → 불 → 폭발
+      · 격파 보상: 부품 2 · 지금 무기 탄 30 · 계급 점수 · 처음 습격 때 발사기가 없으면 근처 국군이 66mm 일회용 대전차 로켓 2발을 건넨다
+      · 주민 곁에서 터뜨리면 예전 규칙대로 주민도 다친다(처벌) — 달아날 때 노리는 것이 요령
+   ■ 차는 사람을 피하지 않는 적이지만 나를 품지 않는다(몸통 안에 들어가면 바깥으로 밀어냄) · 끄기: 설정 sg.raidcar=false */
+const RDC={on:false,ph:'',g:null,R:null,s:0,dir:1,v:0,stopS:0,L:4.42,W:1.9,gun:[],t:0,atkT:0,fleeT:0,next:150,vicN:0,aggro:0,noteN:0,gift:0,scene:null,tg:null,shotT:0,mk:null,n:{start:0,try:0,shot:0,hitCiv:0,hitMe:0,boom:0,flee:0,gone:0,aid:0,gift:0},err:0};
+const RDC_SEAT=[[-.42,.8,-1.1],[.42,.8,-1.72]];
+function rdcErr(e){RDC.err++;try{if(RDC.err<6)console.warn('[434]',e)}catch(x){}}
+function rdcOn(){try{if(navigator.webdriver&&!window.__rdcTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.raidcar',true)!==false}catch(e){return false}}
+function rdcFree(){try{if(!OUT.on||UI.screen!=='outside'||!OUT.scene)return false;if(typeof GAL!=='undefined'&&GAL.on)return false;if(typeof OWC!=='undefined'&&OWC.on)return false;if(typeof IS!=='undefined'&&IS.on)return false;if(typeof HEL!=='undefined'&&HEL.on&&HEL.boarded)return false;return true}catch(e){return false}}
+/* 노릴 수 있는 주민: 어른 · 보이는 · 서 있거나 걷는 사람 */
+function rdcCivOk(a){if(!a||!a.h||!a.h.root||a.dead||a.gone||a.lying||a.h.dead||!a.h.root.visible)return false;const k=a.kind;if(!(k==='ped'||k==='hub'||k==='walkp'||k==='civ'||k==='crowd'))return false;if(a.mode==='kid'||a.fam||a.cap||a.vip||a.guard||a.esc||a.spy)return false;try{if(typeof isKidOrFam==='function'&&isKidOrFam({a,h:a.h,kind:k}))return false}catch(e){}if(a.h.root.parent!==OUT.scene)return false;return true}
+function rdcCivs(){const L=[];const seen=new Set();try{for(const a of (typeof PED!=='undefined'&&PED.list)||[]){if(rdcCivOk(a)&&!seen.has(a)){seen.add(a);L.push(a)}}}catch(e){}try{for(const a of OUT.npcs||[]){if(rdcCivOk(a)&&!seen.has(a)){seen.add(a);L.push(a)}}}catch(e){}return L}
+function rdcRuns(){try{if(typeof TRF!=='undefined'&&TRF.runs&&TRF.runs.length&&TRF.sc===OUT.scene)return TRF.runs;if(RDC.runsSc!==OUT.scene){RDC.runsSc=OUT.scene;RDC.runs=typeof trfRuns==='function'?trfRuns():[]}return RDC.runs||[]}catch(e){return []}}
+function rdcLane(R,s,dir){const q=trfAt(R,s);return {x:q.x+q.rx*R.off*dir,z:q.z+q.rz*R.off*dir,fx:q.tx*dir,fz:q.tz*dir}}
+/* 습격 자리 고르기: 주민이 많은 큰길 가 · 내 둘레 60~230m */
+function rdcPick(force){const p=FP3.pos;const runs=rdcRuns();if(!runs.length)return null;const C=rdcCivs();let best=null;
+  for(const a of C){const P=a.h.root.position;const dm=Math.hypot(P.x-p.x,P.z-p.z);if(!force&&(dm<60||dm>230))continue;if(force&&dm>260)continue;
+    for(const R of runs){/* 차로까지 16m 안 */let bs=null,bd=16;for(let s=R.s0+8;s<=R.s1-8;s+=4){const q=trfAt(R,s);const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd){bd=d;bs=s}}if(bs==null)continue;
+      const n=C.filter(b=>Math.hypot(b.h.root.position.x-P.x,b.h.root.position.z-P.z)<12).length;const sc=n*10-bd-(force?dm*.05:0);if(!best||sc>best.sc)best={sc,R,s:bs,a,n}}}
+  return best}
+function rdcSpawnS(R,stopS){const p=FP3.pos;for(const dir of (Math.random()<.5?[1,-1]:[-1,1])){for(const D of [170,150,190,135,210]){const s=stopS-dir*D;if(s<R.s0+4||s>R.s1-4)continue;const q=rdcLane(R,s,dir);if(Math.hypot(q.x-p.x,q.z-p.z)>=100)return {s,dir}}}return null}
+function rdcBake(){/* 짙은 올리브색 픽업(무늬 · 로고 없음) — 127 차종을 한 덩어리로(427 굽기) */const R0=Math.random;let B=null;try{Math.random=()=>.12;B=trfBake('pickup','#3b4233')}catch(e){rdcErr(e)}finally{Math.random=R0}return B}
+function rdcMakeCar(){const B=rdcBake();if(!B)return null;const g=new T.Group();g.name='rdcCar';const body=new T.Mesh(B.g,trfMats());g.add(body);if(B.l){const lt=new T.Mesh(B.l,TRF.matL);lt.visible=OUT.tod==='night'||OUT.tod==='dusk'||OUT.tod==='dawn';g.add(lt)}
+  /* 짐칸 롤바(검은 쇠관) */try{const m=new T.MeshStandardMaterial({color:'#1b1d1f',roughness:.6,metalness:.4});for(const x of [-.78,.78]){const b=new T.Mesh(new T.BoxGeometry(.07,.62,.07),m);b.position.set(x,1.32,-.78);g.add(b)}const t=new T.Mesh(new T.BoxGeometry(1.63,.07,.07),m);t.position.set(0,1.62,-.78);g.add(t)}catch(e){}
+  g.traverse(o=>{o.userData.lodKeep=1;o.userData.noMerge=1;o.userData.trf=1});g.userData.hl=B.L/2;g.userData.hw=B.W/2;g.userData.mvH=1.7;RDC.L=B.L;RDC.W=B.W;return g}
+function rdcMakeGunner(i){let h=null;try{const sp=owcLook(i?'rifle':'elite',2300+i*17+Math.floor(Math.random()*40));h=makeHuman(sp)}catch(e){rdcErr(e)}if(!h)return null;OUT.scene.add(h.root);try{h.setPose('idle')}catch(e){}
+  const a={h,kind:'en',side:'en',hp:3,max:3,nm:'🚙 적 습격조',tagL:'적 습격조',rdc:1,seat:RDC_SEAT[i],home:{x:0,z:0},st:'ride'};h.root.userData.lodKeep=1;OUT.npcs.push(a);return a}
+/* ---------- 시작 ---------- */
+function rdcStart(force){if(RDC.on)return false;RDC.n.try++;const pk=rdcPick(!!force);if(!pk)return false;const sp=rdcSpawnS(pk.R,pk.s);if(!sp)return false;const g=rdcMakeCar();if(!g)return false;
+  Object.assign(RDC,{on:true,ph:'go',g,R:pk.R,s:sp.s,dir:sp.dir,v:12,stopS:pk.s,t:0,atkT:0,fleeT:0,vicN:0,civB:0,aggro:0,noteN:0,scene:OUT.scene,tg:pk.a,shotT:.4,gun:[],boomed:0});OUT.scene.add(g);rdcPlace();
+  for(let i=0;i<2;i++){const a=rdcMakeGunner(i);if(a)RDC.gun.push(a)}rdcSeat(0);RDC.n.start++;
+  /* 처음 습격: 발사기가 없으면 근처 국군이 66mm 일회용 로켓 2발을 건넨다 */let gift='';try{const has=gunArms().some(x=>ARMS[x.id]&&(ARMS[x.id].rocket||ARMS[x.id].nade));if(!has&&!RDC.gift&&ARMS.law66){RDC.gift=1;gunAdd('law66',{ammo:2});RDC.n.gift++;gift='<br>📦 근처 국군 초소가 <b>66mm 일회용 대전차 로켓 2발</b>을 넘겼다 — 무기 창에서 들면 차를 한 방에 터뜨린다.'}}catch(e){rdcErr(e)}
+  rdcNote('<b>🚙 적 습격 차량!</b><div>무장 픽업이 큰길로 주민들에게 달려든다 — 🚀 발사기로 차를 노리거나 짐칸 사수를 쏴라. 주민 곁에서 터뜨리면 주민도 다친다.'+gift+'</div>',5200);try{save()}catch(e){}return true}
+function rdcNote(html,ms){if(RDC.noteN>=3)return;RDC.noteN++;try{outNote(html,ms)}catch(e){}}
+/* ---------- 놓기 · 사수 자리 ---------- */
+const _rdcV=new T.Vector3();
+function rdcPlace(){const q=rdcLane(RDC.R,RDC.s,RDC.dir);RDC.g.position.set(q.x,0,q.z);RDC.g.rotation.y=Math.atan2(q.fx,q.fz);RDC.fx=q.fx;RDC.fz=q.fz;RDC.g.updateMatrixWorld(true)}
+function rdcSeat(dt){for(const a of RDC.gun){if(!a||!a.h)continue;if(a.dead||a.h.dead){if(!a.rdcDrop){a.rdcDrop=1;const r=a.h.root;r.position.y=0}continue}const r=a.h.root;_rdcV.set(a.seat[0],a.seat[1],a.seat[2]);RDC.g.localToWorld(_rdcV);r.position.copy(_rdcV);
+    if(a.face!=null){let d=a.face-r.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));r.rotation.y+=d*Math.min(1,(dt||0)*10)}else r.rotation.y=RDC.g.rotation.y;try{a.h.update(dt||0)}catch(e){}r.position.y=_rdcV.y}}
+function rdcAlive(){return RDC.gun.filter(a=>a&&!a.dead&&!(a.h&&a.h.dead))}
+/* 시야: 건물 격자(25 TJ.occ)로 2m마다 */
+function rdcLos(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0);const n=Math.ceil(d/2);for(let i=1;i<n;i++){const t=i/n;if(!trfFree(x0+(x1-x0)*t,z0+(z1-z0)*t))return false}return true}
+/* ---------- 사격 ---------- */
+function rdcShoot(a,dt){const P=a.h.root.position;const me=FP3.pos;const dme=Math.hypot(me.x-P.x,me.z-P.z);let tgt=null,isMe=false;
+  const meOk=dme<35&&rdcLos(P.x,P.z,me.x,me.z)&&!(OUT.drv&&OUT.drv.car);if(meOk&&(RDC.aggro||Math.random()<.25)){tgt={x:me.x,z:me.z,y:1.3};isMe=true}
+  else if(RDC.ph==='atk'){const C=rdcCivs().map(b=>[Math.hypot(b.h.root.position.x-P.x,b.h.root.position.z-P.z),b]).filter(q=>q[0]<32).sort((x,y)=>x[0]-y[0]).slice(0,4);if(C.length){const b=C[Math.floor(Math.random()*C.length)][1];tgt={x:b.h.root.position.x,z:b.h.root.position.z,y:1.1,a:b}}}
+  if(!tgt)return false;a.face=Math.atan2(tgt.x-P.x,tgt.z-P.z);if(a.h.pose!=='aim')try{a.h.setPose('aim')}catch(e){}a.aimT=.7;RDC.n.shot++;
+  try{const mz=owcMuz(a.h,new T.Vector3()).clone();owcNpcFlash(mz);owcShotSnd('rifle',mz)}catch(e){}
+  if(isMe){if(Math.random()<.22*(typeof owcDiff==='function'?owcDiff():1)){RDC.n.hitMe++;try{FX=[];hurt('me',9+Math.round(Math.random()*6));OUT.fx.push(...FX);outStat();sv3Shake(.25)}catch(e){rdcErr(e)}}else try{owcImpact(new T.Vector3(me.x+(Math.random()-.5)*2.4,.05,me.z+(Math.random()-.5)*2.4),'#c9c2b2',null)}catch(e){}return true}
+  const b=tgt.a;try{isScare(tgt.x,tgt.z,30)}catch(e){}RDC.civB=(RDC.civB||0)+1;if(b&&RDC.vicN<2&&(Math.random()<.33||(RDC.vicN===0&&RDC.civB>=5))){rdcWound(b)}else try{owcImpact(new T.Vector3(tgt.x+(Math.random()-.5)*3,.05,tgt.z+(Math.random()-.5)*3),'#c9c2b2',null)}catch(e){}return true}
+/* 맞은 주민: 피 없이 쓰러져 '다친 주민' — 응급처치 자리 */
+function rdcWound(b){if(!b||b.rdcV)return;b.rdcV=1;RDC.vicN++;RDC.n.hitCiv++;b.kind='inj';b.lying=1;b.flee=0;b.sp=0;const r=b.h.root;try{b.h.setPose('sleep')}catch(e){}r.rotation.set(-Math.PI/2,0,Math.random()*6.28);r.position.y=.08;try{b.h.update(.05)}catch(e){}
+  try{FX3.dust({x:r.position.x,y:.1,z:r.position.z},1.1,{n:4,h:.8})}catch(e){}const id='rdcv'+RDC.n.hitCiv;try{OUT.spots.push({id,k:'rdcv',a:b,x:r.position.x,z:r.position.z,r:2.2,g:'+',n:'쓰러진 주민 — 응급처치',s:'습격에 다쳤다 · 의약품 1',h:0,warn:1});OUT.sig=''}catch(e){}}
+/* ---------- 매 걸음 ---------- */
+function rdcStep(dt){dt=Math.min(.1,dt||0);if(!RDC.on){if(!rdcOn()||!rdcFree())return;if(OUT.enc||OUT.busy||(G.turn|0)<3)return;RDC.next-=dt;if(RDC.next<=0){if(rdcStart(false))RDC.next=480+Math.random()*240;else RDC.next=45}return}
+  if(RDC.scene!==OUT.scene||!OUT.on||UI.screen!=='outside'){rdcClear(true);return}if(RDC.ph==='dead')return;RDC.t+=dt;const me=FP3.pos;
+  /* 차가 맞았거나 사수가 맞으면 달아난다 */try{const r=typeof CB!=='undefined'&&CB.st&&CB.st.get(RDC.g);if(r&&r.hp<r.max*.8)RDC.aggro=1}catch(e){}if(RDC.gun.some(a=>a&&(a.dead||a.hp<a.max)))RDC.aggro=1;
+  const dme=Math.hypot(RDC.g.position.x-me.x,RDC.g.position.z-me.z);
+  if(RDC.ph==='go'){const left=(RDC.stopS-RDC.s)*RDC.dir;let want=Math.min(13,Math.sqrt(2*5*Math.max(0,left-1)));/* 내가 차로 앞 10m 안이면 거기 선다 */const fx=RDC.fx,fz=RDC.fz;const lo=(me.x-RDC.g.position.x)*fx+(me.z-RDC.g.position.z)*fz,la=(me.x-RDC.g.position.x)*fz-(me.z-RDC.g.position.z)*fx;if(lo>0&&lo<RDC.L/2+8&&Math.abs(la)<2.2)want=0;
+    if(RDC.aggro)RDC.ph='flee';else if(left<=1.2||(want===0&&RDC.v<.3)){RDC.ph='atk';RDC.atkT=0;RDC.v=0;try{const tg=RDC.tg;if(tg&&tg.h)bubSay(tg.h,'차다 — 엎드려!',1.8,'warn')}catch(e){}}RDC.v+=Math.max(-7*dt,Math.min(3*dt,want-RDC.v))}
+  else if(RDC.ph==='atk'){RDC.v=0;RDC.atkT+=dt;if(RDC.atkT>5.5||RDC.aggro||!rdcAlive().length||dme<9){RDC.ph='flee';RDC.fleeT=0;RDC.n.flee++;if(dme<300)rdcNote('<b>🚙 습격 차량이 달아난다</b><div>지금이 기회 — 주민에게서 떨어졌을 때 발사기로.</div>',2800)}}
+  else if(RDC.ph==='flee'){RDC.fleeT+=dt;RDC.v+=Math.min(4*dt,17-RDC.v);if(dme>420||RDC.fleeT>45){if(dme<320)rdcNote('<b>습격 차량이 사라졌다</b><div>'+(RDC.vicN?'쓰러진 주민(+)에게 다가가 응급처치하자.':'다친 사람은 없다.')+'</div>',3200);RDC.n.gone++;rdcClear(false);return}}
+  /* 움직임 · 길 끝 */if(RDC.v>0){RDC.s+=RDC.v*dt*RDC.dir;const R=RDC.R;if(RDC.s>R.s1-2||RDC.s<R.s0+2){RDC.s=Math.max(R.s0+2,Math.min(R.s1-2,RDC.s));if(RDC.ph==='flee'&&dme>140){RDC.n.gone++;rdcClear(false);return}RDC.dir=-RDC.dir}}rdcPlace();
+  /* 사수: 습격 중엔 주민(또는 나), 달아날 땐 숙였다가 가끔 나를 */RDC.shotT-=dt;for(const a of rdcAlive()){a.aimT=Math.max(0,(a.aimT||0)-dt);if(a.aimT<=0){const want=RDC.ph==='flee'?'crouch':RDC.ph==='atk'?'aim':'idle';if(a.h.pose!==want)try{a.h.setPose(want)}catch(e){}if(RDC.ph!=='atk')a.face=null}}
+  if(RDC.shotT<=0){const L=rdcAlive();if(L.length&&(RDC.ph==='atk'||(RDC.ph==='flee'&&Math.random()<.35)||(RDC.ph==='go'&&RDC.aggro))){rdcShoot(L[Math.floor(Math.random()*L.length)],dt)}RDC.shotT=RDC.ph==='atk'?.45+Math.random()*.3:1.1}
+  rdcSeat(dt);rdcPush()}
+/* 몸통 안에 들어간 나는 바깥으로(다치지 않음) */
+function rdcPush(){try{if(OUT.drv&&OUT.drv.car)return;const p=FP3.pos,P=RDC.g.position,fx=RDC.fx,fz=RDC.fz;const dx=p.x-P.x,dz=p.z-P.z;const lo=dx*fx+dz*fz,la=dx*fz-dz*fx;const hl=RDC.L/2+.35,hw=RDC.W/2+.35;if(Math.abs(lo)<hl&&Math.abs(la)<hw){const pl=hw-Math.abs(la),pf=hl-Math.abs(lo);let nx,nz;if(pl<=pf){const sg=la>=0?1:-1;nx=p.x+fz*sg*(pl+.05);nz=p.z-fx*sg*(pl+.05)}else{const sg=lo>=0?1:-1;nx=p.x+fx*sg*(pf+.05);nz=p.z+fz*sg*(pf+.05)}if(trfFree(nx,nz)){p.x=nx;p.z=nz}}}catch(e){}}
+/* ---------- 폭발 ---------- */
+function rdcBoom(why){if(!RDC.on||RDC.ph==='dead')return false;RDC.ph='dead';RDC.boomed=1;RDC.n.boom++;const P=RDC.g.position.clone();const me=FP3.pos;const dm=Math.hypot(me.x-P.x,me.z-P.z);
+  try{const r=typeof CB!=='undefined'&&CB.st&&CB.st.get(RDC.g);if(r)r.dead=1}catch(e){}
+  try{if(typeof mslWreck==='function')RDC.wreck=mslWreck(RDC.g);else{FX3.explode({x:P.x,y:1,z:P.z},{r:5,kind:'fuel'});RDC.g.removeFromParent()}}catch(e){rdcErr(e);try{RDC.g.removeFromParent()}catch(x){}}
+  try{SND.boom(true,1);sv3Shake(dm<30?1.2:.4);vib([120,50,160]);if(typeof dvSparks==='function'){const pt=new T.Vector3(P.x,1,P.z);dvSparks(pt,70,1.2,22);dvSmoke(pt,12)}}catch(e){}
+  /* 탄 사람: 사수 둘 + 운전수 */let k=1;for(const a of rdcAlive()){k++;try{const dx=a.h.root.position.x-P.x,dz=a.h.root.position.z-P.z;humanDie(a.h,{x:Math.sign(dx),z:Math.sign(dz)})}catch(e){}a.dead=1;a.hit=1;a.lying=1;a.h.root.position.y=0}try{GUN.hits=[]}catch(e){}
+  /* 곁의 주민은 쓰러져 다친다(어른만 · 6m) · 나는 7m 안이면 다친다 */try{for(const b of rdcCivs()){const q=b.h.root.position;if(Math.hypot(q.x-P.x,q.z-P.z)<6)rdcWound(b)}}catch(e){}if(dm<7){try{FX=[];hurt('me',Math.round(10+24*(1-dm/7)));OUT.fx.push(...FX);outStat()}catch(e){}}
+  /* 보상 */let loot='부품 +2';try{if(typeof ajtPartsAdd==='function')ajtPartsAdd(2)}catch(e){}try{const W=GUN.eq&&ARMS[GUN.eq];const am=W&&W.am&&!W.rocket?W.am:(gunArms().map(x=>ARMS[x.id]).find(w=>w&&w.am&&!w.rocket&&!w.nade)||{}).am;if(am){gunAmmoAdd(am,30);loot+=' · 탄 +30'}}catch(e){}try{if(typeof rkGain==='function')rkGain(18,'적 습격 차량 격파')}catch(e){}
+  RDC.noteN=0;rdcNote('<b>💥 습격 차량 격파!</b><div>무장 픽업이 불길에 휩싸였다 — 적 '+k+' 처치 · '+loot+'.'+(RDC.vicN?' 쓰러진 주민(+)을 돌보자.':'')+'</div>',4200);RDC.endT=0;try{save()}catch(e){}return true}
+/* ---------- 정리 ---------- */
+function rdcClear(hard){try{if(RDC.g&&RDC.ph!=='dead')RDC.g.removeFromParent()}catch(e){}for(const a of RDC.gun){if(!a)continue;if(!a.dead||hard){try{a.h.root.removeFromParent()}catch(e){}a.gone=1;try{OUT.npcs=OUT.npcs.filter(x=>x!==a)}catch(e){}}}
+  Object.assign(RDC,{on:false,ph:'',g:null,R:null,gun:[],tg:null});try{GUN.hits=[]}catch(e){}}
+/* ---------- 이어 붙이기 ---------- */
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{rdcStep(dt)}catch(e){rdcErr(e)}return r}})();
+/* 146 차량 내구도: 총알이 차에 막히고 쌓이면 폭발 */
+(function(){const b=window.cbCands;if(typeof b!=='function')return;window.cbCands=function(){const L=b.apply(this,arguments);try{if(RDC.on&&RDC.g&&RDC.ph!=='dead'&&RDC.g.parent)L.push({obj:RDC.g,kind:'rdc'})}catch(e){}return L}})();
+(function(){const b=window.cbExplode;if(typeof b!=='function')return;window.cbExplode=function(r){try{if(r&&r.c&&r.c.kind==='rdc'){r.dead=1;rdcBoom('cb');return}}catch(e){rdcErr(e)}return b.apply(this,arguments)}})();
+/* 🚀 발사기 · 유탄 · 수류탄: 차 곁에서 터지면 한 방 */
+(function(){const b=window.gunBoom;if(typeof b!=='function')return;window.gunBoom=function(pt,r,dmg,W){try{if(RDC.on&&RDC.ph!=='dead'&&RDC.g&&pt){const P=RDC.g.position;const fx=RDC.fx||0,fz=RDC.fz||1;const dx=pt.x-P.x,dz=pt.z-P.z;const lo=Math.max(0,Math.abs(dx*fx+dz*fz)-RDC.L/2),la=Math.max(0,Math.abs(dx*fz-dz*fx)-RDC.W/2);if(Math.hypot(lo,la)<(r||4)*.5+1.8)rdcBoom('blast')}}catch(e){rdcErr(e)}return b.apply(this,arguments)}})();
+/* 다친 주민 응급처치 */
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){try{if(c&&c.k==='rdcv'){rdcAid(c);return}}catch(e){rdcErr(e)}return b.apply(this,arguments)}})();
+function rdcAid(c){const a=c.a;OUT.spots=(OUT.spots||[]).filter(s=>s!==c);OUT.sig='';if(!a||!a.h)return;let med=false;try{if((G.res.meds|0)>0){G.res.meds--;med=true}}catch(e){}RDC.n.aid++;try{if(typeof rkGain==='function')rkGain(6,'습격 부상자 응급처치')}catch(e){}
+  try{FX=[];mor(2);OUT.fx.push(...FX);outStat()}catch(e){}try{outNote(med?'<b>🩹 응급처치</b><div>지혈하고 붕대를 감았다(의약품 −1). 주민들이 부축해 데려간다.</div>':'<b>🩹 응급처치</b><div>약이 없어 옷을 찢어 지혈했다. 주민들이 부축해 데려간다.</div>',3000)}catch(e){}
+  const r=a.h.root;r.rotation.set(0,r.rotation.z||0,0);r.position.y=0;try{a.h.setPose('limp')}catch(e){}a.rdcGo=3.5;a.rdcHeal=1;RDC.walk=RDC.walk||[];RDC.walk.push(a)}
+loopEvery(()=>{try{if(!RDC.walk||!RDC.walk.length)return;for(const a of RDC.walk){if(!a.h||a.rdcGo<=0)continue;a.rdcGo-=.1;const r=a.h.root;const y=r.rotation.y;r.position.x+=Math.sin(y)*.08;r.position.z+=Math.cos(y)*.08;try{a.h.update(.1)}catch(e){}if(a.rdcGo<=0){r.visible=false;try{r.removeFromParent()}catch(e){}a.kind='rdcgone';a.gone=1}}RDC.walk=RDC.walk.filter(a=>a.rdcGo>0)}catch(e){rdcErr(e)}},100);
+/* 작은 지도: 붉은 차 */
+(function(){const b=window.tjMarkers;if(typeof b!=='function')return;window.tjMarkers=function(x,toS,sc){const r=b.apply(this,arguments);try{if(RDC.on&&RDC.g&&RDC.ph!=='dead'){const P=RDC.g.position;const [sx,sy]=toS(P.x,P.z);const k=sc||1;x.save();x.translate(sx,sy);x.rotate(-RDC.g.rotation.y+Math.PI);x.fillStyle='#ff3b2f';x.strokeStyle='#fff';x.lineWidth=1.6*k;x.beginPath();x.moveTo(0,-7*k);x.lineTo(5*k,6*k);x.lineTo(-5*k,6*k);x.closePath();x.fill();x.stroke();x.restore()}}catch(e){}return r}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚙 적 습격 차량(v21.81)','밖에서 가끔 무장 픽업이 큰길로 달려와 주민을 쏘고 달아난다(작은 지도에 붉은 ▲). 🚀 발사기(로켓 · 유탄)를 차 곁에서 터뜨리면 한 방에 폭발하고, 소총으로 짐칸 사수를 쏘거나 차체를 맞혀 터뜨릴 수도 있다. 주민 곁에서 터뜨리면 주민도 다친다 — 달아날 때 노린다. 쓰러진 주민(+)은 응급처치할 수 있다. 설정 sg.raidcar로 끈다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
