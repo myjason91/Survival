@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.88';
+const APP_VER='21.89';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -65420,6 +65420,268 @@ function v88Place(){const H=HEL,cam=SV3.cam,g=H.g;if(!cam||!g)return;g.updateMat
 function v88Btn(){try{const col=document.getElementById('helBtns');if(!col)return;const bt=col.querySelector('[data-hel=cam]');if(!bt)return;const door=HEL.cam==='fp';const g=bt.querySelector('.g'),t=bt.querySelector('b');const G=door?'🚁':'🔫',N=door?'기체':'문 사수';if(g&&g.textContent!==G)g.textContent=G;if(t&&t.textContent!==N){t.textContent=N;V88.n.btn++}bt.setAttribute('aria-label',door?'기체 밖에서 보기':'문 사수 시점 — 문가에서 밖을 보며 사격')}catch(e){v88Err(e)}}
 (function(){const b=window.helHud;if(typeof b!=='function')return;window.helHud=function(){const r=b.apply(this,arguments);try{if(v88Fly())v88Btn()}catch(e){v88Err(e)}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 문 사수 시점(v21.88)','헬기를 타면 기본이 문 사수 시점 — 왼쪽 문가에 앉아 창밖을 본다. 화면을 끌어 둘러본다(문 방향 기준 좌우 100° · 아래 75° · 위 20°). 총이 있으면 타자마자 들고, 🔥사격으로 문밖 땅의 적을 쏜다(총알은 움직이는 문 자리에서 나간다). 오른쪽 단추 🚁 기체 ↔ 🔫 문 사수로 시점을 바꾼다. 비 · 안개 속에서도 비행 중엔 땅이 보이게 안개를 걷는다.'])}catch(e){}
+
+/* ===================== 447 · v89 🧘 차분한 강의 · ⚔ 학습 대결 =====================
+   사용자 요청: "간부 경쟁자들과 동양철학 및 직무공부 대결을 통해 공부학습효과도 극대화 / 선생님이 넘 판서를 정신없이 움직이면서 하고 화면도 계속 왔다갔다해서 집중이 안되는데 … 판서를 굳이 하지 않아도 되니 정신사납지 않았으면 해요"
+   ■ 🧘 차분한 강의(기본 켬 · 강의 목록의 단추로 끄고 켠다 · 이 기기에 기억 sg.calm): 강의 내내 시점은 한 컷 고정 · 강사는 한 자리(작은 연단 뒤)에서 말하기 · 판서 팔 · 걸어 다니기 없음
+     · 칠판에는 제목만 걸어 두고, 내용은 오른쪽 '슬라이드'(제목 + 짧은 줄 2~4개 · 줄마다 짧은 페이드)로 · 강사의 말은 아래 자막 · '다음 ▶' 또는 '자동'(읽는 속도로 넘어감 · ⏸ 일시정지)
+     · 끄면 예전 판서 강의 그대로 · 직무 칠판 강의도 같은 고정 시점 · 글은 한 번에 나타난다(손글씨 애니메이션 없음)
+   ■ ⚔ 학습 대결: 간부 경쟁자(동기 · 라이벌 — 계급으로만 부른다)와 5문제 · 동양철학 ↔ 직무 번갈아(교차 학습) · 문제마다 보기 3~4개 · 15초 · 풀이 한 줄 · 정답 표시
+     · 틀린 문제는 복습 장부에 올라 다음 판 → 2판 뒤 → 5판 뒤에 다시 나온다(간격 반복) · 대결 앞에서 '복습 3문제' · 분야별 숙련도(최근 30문제 정답률)
+     · 승리: 공적 +2(턴마다 첫 승리) — 이미 있는 공적만 쓴다 · 패배: 격려 + 틀린 문제 목록
+   지킨 선: 철학은 1929년 이전 고전의 짧은 풀이 + 출전 · 직무는 일반 상식 수준의 새 문제 · 자동 점검(webdriver)은 __v89Test일 때만 켜짐 */
+const V89={err:0,q:null,lob:null,from:null,room:null,sel:'peer',rnd:null,n:{calm:0,slide:0,duel:0,ans:0,warm:0,chal:0,win:0,lose:0,draw:0,rec:0}};
+function v89Err(e){V89.err++;try{if(V89.err<5)console.warn('v89',e)}catch(x){}}
+function v89On(){try{return !(navigator.webdriver&&!window.__v89Test)}catch(e){return true}}
+function v89Calm(){try{return v89On()&&store.get('sg.calm',true)!==false}catch(e){return false}}
+function v89Esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- 문제 은행: 동양철학 45 + 직무 46 ---------- */
+const V89_RAW=[
+['phil','논어는 “배우고 때때로 익히면 기쁘지 아니한가”라고 한다. 이 말이 강조하는 공부법은?','배운 것을 틈틈이 되풀이해 익힌다','한 번에 많이 외우고 끝낸다','시험 직전에만 몰아서 본다','남이 알아줄 때까지 기다린다','익힘(복습)이 배움을 내 것으로 만든다는 뜻이다.','논어 · 학이'],
+['phil','「온고이지신(溫故而知新)」의 뜻으로 가장 알맞은 것은?','옛것을 익혀 새로운 것을 알게 된다','옛것은 버려야 새것이 선다','새것만 알면 스승이 된다','옛것은 이미 다 알고 있다','지난 배움을 되새길 때 새 깨달음이 나온다는 말이다.','논어 · 위정'],
+['phil','“배우기만 하고 생각하지 않으면 얻는 것이 없고, 생각만 하고 배우지 않으면 위태롭다.” 핵심은?','배움과 생각을 함께 해야 한다','배움이 생각보다 낫다','생각이 배움보다 낫다','둘 다 필요 없다','학습과 사색의 균형을 말한다.','논어 · 위정'],
+['phil','“아는 것은 안다 하고 모르는 것은 모른다 하라. 이것이 아는 것이다.” 이 말이 가리키는 지혜는?','모르는 것을 모른다고 인정하는 정직함','아는 척해서 신뢰를 얻는 일','질문을 피하는 일','모든 것을 아는 일','모름을 인정해야 배움이 시작된다.','논어 · 위정'],
+['phil','「군자는 의로움에 밝고 소인은 이익에 밝다」에서 군자가 먼저 따지는 것은?','옳은 일인가','이익이 얼마인가','남이 보는가','쉬운 일인가','군자유어의 소인유어리 — 판단 기준이 의로움이다.','논어 · 이인'],
+['phil','「화이부동(和而不同)」을 바르게 풀이한 것은?','어울리되 무조건 같아지지는 않는다','모두와 똑같이 행동한다','다름을 이유로 멀리한다','이익이 같으면 한 편이 된다','서로 다른 의견을 존중하며 조화를 이룬다는 뜻이다.','논어 · 자로'],
+['phil','「내가 하고 싶지 않은 일은 남에게 시키지 말라」가 가르치는 덕목은?','입장을 바꿔 헤아리는 배려(서)','엄격한 처벌','경쟁에서의 승리','빠른 결단','내 마음을 미루어 남의 마음을 헤아리는 ‘서(恕)’다.','논어 · 위령공'],
+['phil','「세 사람이 길을 가면 그중에 반드시 나의 스승이 있다」가 주는 교훈은?','누구에게서든 배울 점을 찾는다','스승은 한 명이면 충분하다','나이 많은 사람만 스승이다','스승은 책에만 있다','좋은 점은 따르고 나쁜 점은 거울로 삼으라는 말이다.','논어 · 술이'],
+['phil','「과유불급(過猶不及)」이 말하는 것은?','지나친 것은 모자란 것과 같다','많을수록 좋다','부족한 것이 더 낫다','처음이 제일 중요하다','치우치지 않는 균형, 곧 중용을 강조한다.','논어 · 선진'],
+['phil','「남이 나를 알아주지 않음을 걱정하지 말고 내가 남을 알지 못함을 걱정하라」와 통하는 태도는?','인정받기보다 사람을 이해하려 애쓴다','알아주는 사람에게만 잘한다','남의 평가에 따라 처신한다','사람 사귀기를 피한다','남을 알아보는 안목을 키우라는 학이편의 마지막 구절이다.','논어 · 학이'],
+['phil','「절차탁마(切磋琢磨)」가 학문과 수양에 비유하는 것은?','뼈와 옥을 갈고 닦듯 꾸준히 다듬는다','한 번에 큰 성과를 낸다','타고난 재능에 의지한다','남과 겨루어 이긴다','시경 구절을 자공이 인용하자 공자가 칭찬한 대목이다.','논어 · 학이'],
+['phil','맹자가 말한 「측은지심(惻隱之心)」은 무엇의 실마리인가?','인(仁)','의(義)','예(禮)','지(智)','남의 아픔을 안타까워하는 마음이 인의 싹이다.','맹자 · 공손추상'],
+['phil','맹자의 「수오지심(羞惡之心)」이 실마리가 되는 덕은?','의(義)','인(仁)','예(禮)','지(智)','잘못을 부끄러워하고 미워하는 마음이 의의 싹이다.','맹자 · 공손추상'],
+['phil','맹자의 「사양지심(辭讓之心)」이 실마리가 되는 덕은?','예(禮)','지(智)','인(仁)','신(信)','사단은 인·의·예·지이며, 사양하는 마음이 예의 싹이다.','맹자 · 공손추상'],
+['phil','‘오십 보 도망친 병사가 백 보 도망친 병사를 비웃는다’는 비유(오십보백보)가 지적하는 것은?','정도 차이가 있어도 본질은 같다','먼저 도망쳐야 이긴다','용기는 거리로 잰다','백 보가 더 낫다','잘못의 크기만 다를 뿐 같은 잘못이라는 지적이다.','맹자 · 양혜왕상'],
+['phil','「연목구어(緣木求魚)」, 곧 나무에 올라 물고기를 구한다는 말이 뜻하는 것은?','방법이 목적과 맞지 않아 헛수고가 된다','어려운 일에 도전하는 용기','자연에서 먹을 것을 얻는 지혜','높은 곳이 유리하다는 이치','목적에 맞는 수단을 골라야 한다는 경고다.','맹자 · 양혜왕상'],
+['phil','맹자가 말한 대장부의 모습으로 알맞은 것은?','부귀에 흔들리지 않고 위세에도 굽히지 않는다','권력자의 뜻을 잘 따른다','재물을 많이 모은다','남과 다투어 이긴다','부귀불능음 빈천불능이 위무불능굴 — 세 가지에 꺾이지 않는 사람이다.','맹자 · 등문공하'],
+['phil','「하늘이 장차 큰 임무를 내리려 할 때 먼저 그 마음과 뜻을 괴롭힌다」가 전하려는 바는?','어려움은 큰일을 맡기 위한 단련이 된다','고생하면 누구나 성공한다','운명은 바꿀 수 없다','쉬운 길이 가장 좋다','시련을 성장의 과정으로 본 대목이다.','맹자 · 고자하'],
+['phil','대학의 「수신제가치국평천하」에서 ‘수신’ 바로 다음 단계는?','제가(집안을 가지런히 함)','치국(나라를 다스림)','평천하(천하를 평안히 함)','격물(사물의 이치를 탐구함)','순서는 격물-치지-성의-정심-수신-제가-치국-평천하다.','대학 · 경1장'],
+['phil','대학의 삼강령(三綱領)에 속하지 않는 것은?','격물(格物)','명명덕(明明德)','친민(親民)','지어지선(止於至善)','삼강령은 명명덕·친민·지어지선이고, 격물은 팔조목에 속한다.','대학 · 경1장'],
+['phil','「신독(愼獨)」이 가리키는 태도는?','혼자 있을 때에도 삼가고 바르게 행동한다','혼자 있는 것을 피한다','남이 볼 때만 조심한다','혼자 결정하고 알리지 않는다','남이 보지 않는 곳에서의 성실이 참된 성실이다.','대학 · 전6장'],
+['phil','중용에서 감정이 일어나되 모두 절도에 맞는 상태를 무엇이라 하는가?','화(和)','중(中)','성(誠)','도(道)','희로애락이 드러나기 전이 중, 드러나 절도에 맞음이 화다.','중용 · 1장'],
+['phil','중용 20장의 학문 순서 「박학·심문·신사·명변」 다음 마지막 단계는?','독행(篤行) — 성실히 실천','다독(多讀)','암송(暗誦)','토론(討論)','넓게 배우고 묻고 생각하고 가린 뒤 끝내 실천해야 한다.','중용 · 20장'],
+['phil','중용이 말하는 ‘중(中)’에 가장 가까운 것은?','치우치거나 모자라거나 지나치지 않음','두 의견의 산술 평균','아무 의견도 내지 않음','가장 쉬운 선택','상황에 알맞은 균형을 찾는 일이다.','중용 · 2장'],
+['phil','도덕경 「상선약수(上善若水)」에서 꼽는 물의 덕은?','다투지 않고 낮은 곳에 머물며 만물을 이롭게 한다','가장 센 힘으로 막힘을 뚫는다','모양이 변하지 않는다','높은 곳을 차지한다','가장 좋은 것은 물과 같다는 비유다.','도덕경 · 8장'],
+['phil','「천 리 길도 한 걸음부터」와 같은 뜻의 도덕경 구절은?','千里之行 始於足下','上善若水','知足不辱','大器晩成','큰일도 작은 첫걸음에서 시작한다.','도덕경 · 64장'],
+['phil','도덕경 「남을 아는 자는 지혜롭고, 자기를 아는 자는 [ ]하다」의 빈칸은?','밝다(明)','강하다','부유하다','높다','지인자지 자지자명 — 자기를 아는 것이 더 어렵다.','도덕경 · 33장'],
+['phil','도덕경 11장은 그릇과 방의 ‘비어 있는 곳’이 쓸모를 만든다고 한다. 뜻은?','있음의 이로움은 빈 곳이 쓰임을 주기 때문이다','채울수록 좋다','비어 있으면 쓸모없다','무거운 것이 귀하다','그릇은 속이 비어 있어야 담을 수 있다.','도덕경 · 11장'],
+['phil','도덕경 「알지 못함을 아는 것이 으뜸」과 통하는 태도는?','자기 한계를 인정하고 겸손히 배운다','모르는 것은 숨긴다','아는 것만 고집한다','모두 안다고 믿는다','논어의 ‘모르는 것은 모른다 하라’와 닿아 있다.','도덕경 · 71장'],
+['phil','도덕경이 가장 좋은 지도자로 그리는 모습은?','일이 이루어진 뒤 백성이 “우리가 스스로 했다”고 말한다','백성이 두려워하는 지도자','백성이 칭송하는 지도자','법으로 엄히 다스리는 지도자','존재만 알려질 정도로 간섭이 적은 지도자를 으뜸으로 본다.','도덕경 · 17장'],
+['phil','도덕경 「부드럽고 약한 것이 굳세고 강한 것을 이긴다」의 비유로 알맞은 것은?','물이 바위를 뚫는다','바위가 물을 막는다','칼이 물을 가른다','불이 물을 말린다','유약승강강 — 유연함의 힘을 말한다.','도덕경 · 36장'],
+['phil','장자 소요유에서 작은 새들이 붕새를 비웃는 이야기의 교훈은?','좁은 식견으로는 큰 뜻을 헤아리기 어렵다','큰 새가 항상 옳다','작은 새가 더 현명하다','높이 나는 것이 최고다','작은 지혜는 큰 지혜에 미치지 못한다.','장자 · 소요유'],
+['phil','장자 「포정해우(庖丁解牛)」에서 백정이 힘들이지 않고 소를 가르는 비결은?','소의 결(자연의 이치)을 따른다','날카로운 칼을 쓴다','힘을 세게 준다','빠르게 휘두른다','사물의 본래 이치를 따르면 무리가 없다.','장자 · 양생주'],
+['phil','「정저지와(井底之蛙, 우물 안 개구리)」가 경계하는 것은?','좁은 경험에 갇혀 세상을 안다고 믿는 것','우물을 깊이 파는 일','개구리를 해치는 일','물을 아껴 쓰는 일','넓은 세계를 모르면 판단이 좁아진다.','장자 · 추수'],
+['phil','장자 「호접몽(胡蝶夢)」이 던지는 물음은?','나와 사물, 꿈과 현실의 경계는 분명한가','나비를 잡는 방법','꿈을 해석하는 법','좋은 꿈을 꾸는 법','장주가 나비가 된 꿈으로 구분의 상대성을 말한다.','장자 · 제물론'],
+['phil','장자 「무용지용(無用之用)」에서 쓸모없어 보이는 큰 나무가 오래 사는 까닭은?','쓸모없다고 여겨져 베이지 않아서','잘 자라서','땅이 좋아서','비를 많이 맞아서','쓸모의 기준은 관점에 따라 달라진다.','장자 · 인간세'],
+['phil','손자병법 「지피지기 백전불태」의 뜻은?','적과 나를 알면 백 번 싸워도 위태롭지 않다','적을 알면 무조건 이긴다','나만 알면 충분하다','백 번 싸우면 반드시 이긴다','정보와 자기 이해가 승패의 바탕이라는 말이다.','손자병법 · 모공'],
+['phil','손자가 최선의 승리라고 한 것은?','싸우지 않고 상대를 굴복시키는 것','큰 싸움에서 크게 이기는 것','많은 적을 제압하는 것','빠르게 끝내는 것','부전이굴인지병 선지선자야 — 싸움 자체를 피하는 승리가 으뜸이다.','손자병법 · 모공'],
+['phil','손자병법 「병귀승 불귀구(兵貴勝 不貴久)」가 강조하는 것은?','이기는 일을 귀히 여기되 오래 끄는 것은 피한다','오래 버티는 것이 이기는 길이다','승패는 중요하지 않다','천천히 준비한다','싸움이 길어지면 힘이 소모된다는 경고다.','손자병법 · 작전'],
+['phil','「물은 땅의 모양에 따라 흐름을 정하고, 군대는 적의 상황에 따라 승리를 얻는다」가 가르치는 것은?','상황에 맞게 유연하게 대응한다','한 가지 전략을 고수한다','지형을 무시한다','적을 그대로 따라 한다','고정된 틀 대신 변화에 맞추라는 말이다.','손자병법 · 허실'],
+['phil','손자병법 「부동여산(不動如山)」이 뜻하는 것은?','움직이지 않을 때는 산처럼 흔들림이 없다','산을 옮기는 힘','산에서만 싸운다','항상 가만히 있는다','때에 따라 빠름과 고요함을 가려 쓰라는 대목이다.','손자병법 · 군쟁'],
+['phil','한비자 「수주대토(守株待兔)」가 비웃는 태도는?','우연한 성공에 매달려 변화에 맞추지 못한다','부지런히 일하는 태도','토끼를 사냥하는 법','나무를 가꾸는 일','그루터기에 토끼가 또 부딪치기를 기다린 농부의 이야기다.','한비자 · 오두'],
+['phil','한비자 「모순(矛盾)」 이야기가 보여 주는 것은?','앞뒤가 맞지 않는 주장은 설득력이 없다','창이 방패보다 강하다','방패가 창보다 강하다','장사에는 거짓말이 필요하다','뚫지 못하는 방패와 뚫는 창을 함께 팔겠다는 장사꾼의 이야기다.','한비자 · 난세'],
+['phil','순자 「청출어람(靑出於藍)」이 말하는 것은?','배움으로 스승보다 나아질 수 있다','푸른색이 가장 귀하다','스승은 제자보다 못하다','쪽풀은 귀한 약초다','학불가이이 — 배움은 그칠 수 없고 끝이 없다.','순자 · 권학'],
+['phil','묵자의 「겸애(兼愛)」가 주장하는 것은?','차별 없이 서로 사랑하고 이롭게 한다','가까운 이를 먼저 사랑한다','강자가 약자를 다스린다','사랑은 개인의 일일 뿐이다','겸상애 교상리 — 널리 서로 사랑하고 이익을 나눈다.','묵자 · 겸애'],
+/* ---- 직무 ---- */
+['job','심하게 피가 나는 상처를 발견했다. 가장 먼저 할 일은?','깨끗한 천으로 상처를 직접 세게 눌러 압박한다','상처를 물로 오래 씻는다','환자를 일으켜 걷게 한다','상처에 약부터 바른다','직접 압박이 가장 기본적인 지혈법이다.','직무 · 응급처치'],
+['job','반응이 없고 정상적인 숨을 쉬지 않는 사람을 보았다. 먼저 할 일은?','주변에 도움과 신고를 요청하고 가슴압박을 시작한다','물을 먹인다','어깨를 흔들며 일으켜 앉힌다','상태가 변할 때까지 지켜본다','빠른 신고와 즉각적인 가슴압박이 생존율을 높인다.','직무 · 응급처치'],
+['job','성인 가슴압박의 알맞은 속도는?','분당 100~120회','분당 40~60회','분당 70~80회','분당 150~180회','너무 느리거나 빠르면 혈액 순환 효과가 떨어진다.','직무 · 응급처치'],
+['job','작은 화상을 입었을 때 알맞은 응급처치는?','흐르는 시원한 물로 10분 이상 식힌다','얼음을 직접 댄다','치약이나 기름을 바른다','물집을 터뜨린다','찬물로 열기를 빼 주는 것이 먼저이며 얼음은 조직을 더 상하게 한다.','직무 · 응급처치'],
+['job','음식물이 기도를 막아 말을 못 하는 의식 있는 성인에게 알맞은 조치는?','뒤에서 안고 복부를 위로 밀쳐 올린다(하임리히법)','물을 마시게 한다','눕혀서 재운다','입속에 손가락을 넣어 휘젓는다','복부 밀쳐올리기로 기도의 이물질을 밀어낸다.','직무 · 응급처치'],
+['job','창백하고 식은땀이 나며 맥이 약한 쇼크 의심 환자에게 알맞은 조치는?','눕히고 보온하며 다리를 약간 높인다','세워서 걷게 한다','물을 많이 마시게 한다','땀을 빼도록 움직이게 한다','혈액이 중요 장기로 가도록 눕히고 체온을 지킨다.','직무 · 응급처치'],
+['job','골절이 의심될 때 알맞은 조치는?','움직이지 않게 부목으로 위아래 관절까지 고정한다','억지로 뼈를 맞춘다','주물러 풀어 준다','걸어 보게 하여 확인한다','2차 손상을 막으려면 다친 부위를 고정하고 움직이지 않게 한다.','직무 · 응급처치'],
+['job','환자가 여럿일 때 가장 먼저 도와야 할 사람은?','숨쉬기 곤란이나 큰 출혈 등 생명이 위급한 사람','가장 크게 소리 지르는 사람','가장 가까이 있는 사람','가장 먼저 발견한 사람','분류의 기준은 소리나 거리가 아니라 위급도다.','직무 · 응급처치'],
+['job','열사병이 의심되는(의식 흐림, 체온 매우 높음) 사람에게 알맞은 조치는?','서늘한 곳으로 옮기고 옷을 풀어 몸을 빠르게 식힌다','따뜻한 차를 마시게 한다','두꺼운 담요로 덮는다','뛰게 해서 땀을 낸다','체온을 낮추는 것이 최우선이다.','직무 · 응급처치'],
+['job','저체온 증상이 있는 사람에게 알맞은 조치는?','젖은 옷을 벗기고 마른 담요로 감싸 서서히 따뜻하게 한다','뜨거운 물에 바로 담근다','술을 마시게 한다','몸을 세게 문지른다','급격한 가온이나 마찰은 오히려 해롭다.','직무 · 응급처치'],
+['job','지시를 내릴 때 가장 중요한 것은?','목적과 기한, 기준을 분명히 전한다','최대한 길고 자세하게 말한다','눈치로 알아듣게 한다','이름을 크게 불러 긴장시킨다','무엇을, 왜, 언제까지, 어느 수준으로가 빠지면 오해가 생긴다.','직무 · 리더십'],
+['job','복명복창을 하는 가장 큰 이유는?','지시를 정확히 이해했는지 확인해 오해를 막는다','목소리를 크게 내기 위해','책임을 상대에게 넘기기 위해','시간을 벌기 위해','되풀이해 말하면 잘못 들은 부분을 바로 잡을 수 있다.','직무 · 의사소통'],
+['job','부하의 실수를 발견했을 때 알맞은 태도는?','사실을 확인하고 행동과 결과 중심으로 피드백한다','여럿 앞에서 질책한다','성격을 지적한다','못 본 척 넘어간다','사람이 아니라 행동과 결과를 다뤄야 고쳐진다.','직무 · 리더십'],
+['job','모르는 것을 질문받았을 때 알맞은 대응은?','모른다고 인정하고 확인해서 알려 준다','아는 척 대충 답한다','화를 내며 넘긴다','질문을 막는다','정직한 대응이 신뢰를 지킨다.','직무 · 리더십'],
+['job','두 사람이 갈등할 때 알맞은 중재 방법은?','각자 이야기를 따로 듣고 사실과 요구를 구분한다','목소리 큰 쪽 말을 따른다','직급 높은 쪽 편을 든다','둘 다 벌을 준다','감정과 사실을 나눠 보아야 해결책이 보인다.','직무 · 리더십'],
+['job','일을 맡길 때(위임) 알맞은 방식은?','권한과 책임을 함께 주고 결과 기준을 정한다','책임만 지운다','모든 과정을 옆에서 감시한다','기준 없이 알아서 하라고 한다','권한 없는 책임은 일을 막는다.','직무 · 리더십'],
+['job','보고할 때 가장 알맞은 순서는?','결론을 먼저 말하고 이유와 근거를 덧붙인다','배경부터 길게 설명한다','느낌을 먼저 전한다','자료만 건네고 기다린다','듣는 사람의 시간을 아끼고 판단을 돕는다.','직무 · 의사소통'],
+['job','효과적인 칭찬은 어느 쪽일까?','구체적인 행동을 짚어 바로 말한다','모호하게 “잘했다”고만 한다','한 달 뒤에 모아서 한다','다른 사람과 비교하며 한다','구체적이고 즉각적일수록 행동이 강화된다.','직무 · 리더십'],
+['job','위급한 상황에서 지시를 전달하는 알맞은 방법은?','짧고 분명하게, 한 번에 한 가지씩 전한다','자세히 길게 설명한다','여러 지시를 한꺼번에 한다','작은 소리로 속삭인다','긴박할수록 단순하고 분명해야 따른다.','직무 · 의사소통'],
+['job','경청의 좋은 방법은?','끝까지 듣고 핵심을 요약해 확인한다','중간에 끊고 결론부터 말한다','다른 일을 하며 듣는다','반박할 말부터 준비한다','요약 확인은 이해와 존중을 함께 전한다.','직무 · 의사소통'],
+['job','팀의 사기를 지키는 데 알맞은 방법은?','목표와 진행 상황을 공유하고 역할을 분명히 한다','정보를 감춘다','팀원끼리 경쟁만 시킨다','한 사람에게 일을 몰아 준다','목적과 역할이 분명하면 불안이 줄어든다.','직무 · 리더십'],
+['job','보급품 관리에서 ‘선입선출’을 하는 가장 큰 이유는?','유효기간이 있는 물품의 폐기와 손실을 줄이려고','새 물품을 먼저 쓰려고','창고를 비우려고','보기 좋게 정리하려고','먼저 들어온 것을 먼저 써야 오래된 물품이 남지 않는다.','직무 · 보급'],
+['job','3명이 4일 동안 쓸 식수를 1인 하루 2리터로 잡으면 최소 몇 리터를 준비해야 하나?','24리터 이상(여유분 포함)','12리터','9리터','6리터','3명 × 4일 × 2리터 = 24리터이며 여유분을 더 둔다.','직무 · 보급'],
+['job','‘안전재고’를 두는 목적은?','수요나 납기가 흔들릴 때 부족을 막기 위해','창고를 채우기 위해','재고 조사를 줄이기 위해','가격을 올리기 위해','예측 오차와 지연을 흡수하는 완충이다.','직무 · 보급'],
+['job','창고에 물품을 쌓는 원칙으로 알맞은 것은?','무거운 것은 아래, 자주 쓰는 것은 꺼내기 쉬운 곳','가벼운 것을 아래에 둔다','안 쓰는 것을 앞에 둔다','종류와 상관없이 빈 곳에 쌓는다','안전과 작업 효율을 함께 고려한 배치다.','직무 · 보급'],
+['job','업무를 인수인계할 때 반드시 하는 확인은?','장부와 현품을 함께 대조한다','장부만 본다','현품만 눈으로 본다','구두로만 인계한다','기록과 실물이 맞는지 확인해야 책임이 분명해진다.','직무 · 보급'],
+['job','이동 계획을 세울 때 꼭 확인할 것은?','병목 지점과 대체 경로','가장 빠른 속도','출발 시각만','날씨와 상관없는 일정','막힐 곳과 우회로를 미리 알아야 지연을 줄인다.','직무 · 보급'],
+['job','재고 장부와 실제 수량의 차이를 줄이는 방법은?','입출고를 그때그때 기록하고 정기적으로 실물을 센다','월말에 한 번만 센다','기억에 의존한다','부족할 때만 확인한다','즉시 기록과 정기 실사의 조합이 오차를 막는다.','직무 · 보급'],
+['job','물자가 부족할 때 우선순위로 알맞은 것은?','생존과 안전에 직결되는 물(식수)·의료품부터','보기 좋은 것부터','가장 가벼운 것부터','가장 최근 들어온 것부터','필수성을 기준으로 나눠야 한다.','직무 · 보급'],
+['job','전기 때문에 난 초기 화재에 알맞은 대응은?','전원을 먼저 차단하고 소화기를 쓴다','물을 끼얹는다','문을 활짝 열어 환기한다','불이 커질 때까지 지켜본다','전기가 흐르는 상태에서 물을 쓰면 감전 위험이 있다.','직무 · 안전'],
+['job','소화기를 쏠 때 노즐을 겨누는 곳은?','불이 타는 아랫부분(뿌리)을 쓸듯이','불꽃의 윗부분','연기가 나는 천장','멀리서 한 번만','연료가 타는 뿌리를 향해야 불이 꺼진다.','직무 · 안전'],
+['job','밀폐된 공간에 들어가 일하기 전 반드시 할 일은?','산소와 유해가스 농도를 재고 환기한다','숨을 크게 들이마셔 본다','혼자 먼저 들어가 본다','라이터로 확인한다','눈에 보이지 않는 위험을 먼저 측정한다.','직무 · 안전'],
+['job','무거운 물건을 들 때 알맞은 자세는?','무릎을 굽히고 허리를 펴서 몸에 가깝게 든다','허리를 굽혀 들어 올린다','팔을 뻗어 멀리서 든다','몸을 비틀며 든다','다리 힘을 쓰고 허리 부담을 줄인다.','직무 · 안전'],
+['job','위험을 줄이는 방법 중 가장 효과적인 것은?','위험 요인 자체를 없애는 것','보호구를 착용하는 것','주의 표지를 붙이는 것','교육만 하는 것','근원적 제거가 보호구보다 앞선다.','직무 · 안전'],
+['job','다칠 뻔한 ‘아차사고’를 겪었을 때 알맞은 대응은?','숨기지 않고 보고해 공유하고 재발을 막는다','다치지 않았으니 잊는다','당사자만 혼낸다','소문으로만 퍼뜨린다','작은 사고의 공유가 큰 사고를 막는다.','직무 · 안전'],
+['job','건물에 불이 났을 때 대피 방법으로 알맞은 것은?','엘리베이터 대신 계단으로 이동한다','엘리베이터를 탄다','짐을 챙기러 돌아간다','창문을 닫고 기다린다','화재 때 엘리베이터는 멈추거나 연기가 들어찰 수 있다.','직무 · 안전'],
+['job','연기가 찬 곳을 지날 때 알맞은 방법은?','낮은 자세로 젖은 천으로 코와 입을 가린다','똑바로 서서 빠르게 뛴다','숨을 깊이 들이마신다','문을 모두 열어 둔다','연기는 위로 모이므로 낮게 이동하고 호흡을 보호한다.','직무 · 안전'],
+['job','야외에서 천둥번개가 칠 때 알맞은 행동은?','건물이나 차 안으로 피하고 높은 나무 아래는 피한다','큰 나무 밑에서 비를 피한다','탁 트인 곳에서 우산을 쓴다','물가에서 기다린다','낙뢰는 높은 곳과 물가에 떨어지기 쉽다.','직무 · 안전'],
+['job','소부대가 이동할 때 대원 간격을 두는 이유는?','한 번의 위험에 모두가 피해를 입지 않도록','대화를 편하게 하려고','걸음을 늦추려고','서로를 못 보게 하려고','밀집하면 한 번의 사건에 전원이 영향을 받는다.','직무 · 소부대 활동'],
+['job','어두운 곳에서 희미한 물체를 볼 때 요령은?','대상의 옆을 살짝 비껴 보면 더 잘 보인다','정면으로 오래 응시한다','밝은 불빛을 먼저 본다','눈을 감았다 뜬다','어두울수록 시야 가장자리의 감도가 더 좋다.','직무 · 소부대 활동'],
+['job','경계 근무를 교대할 때 꼭 할 일은?','상황과 특이사항을 인계하고 서로 확인한다','말없이 자리만 바꾼다','나중에 보고한다','장비만 넘긴다','정보 단절이 사고의 틈이 된다.','직무 · 소부대 활동'],
+['job','지도로 현재 위치를 확인하는 방법은?','눈에 띄는 지형지물을 지도와 대조한다','가장 가까운 길 이름만 외운다','걸어온 시간만 계산한다','남의 말을 따른다','주변 지형과 지도를 맞춰 보는 것이 기본이다.','직무 · 소부대 활동'],
+['job','길을 잃었을 때 알맞은 첫 행동은?','멈추고 생각하고 관찰한 뒤 계획을 세워 움직인다','무조건 빨리 걷는다','큰 소리로 소리치며 달린다','왔던 길을 모르는 채 되돌아간다','당황해 움직이면 더 멀어질 수 있다(멈춤 · 생각 · 관찰 · 계획).','직무 · 소부대 활동'],
+['job','‘은폐’와 ‘엄폐’의 차이로 알맞은 것은?','은폐는 눈에 띄지 않게 가리는 것, 엄폐는 날아오는 것을 막아 주는 것','둘은 같은 말이다','은폐는 막아 주고 엄폐는 가려 준다','은폐는 낮에만 한다','가림과 막음은 목적이 다르므로 함께 쓰면 좋다.','직무 · 소부대 활동'],
+['job','상황을 보고할 때 꼭 들어갈 핵심 정보는?','무엇이 · 어디서 · 언제 · 얼마나 · 어떤 조치를 했는지','추측과 감상','과거의 일화','다른 사람의 평가','사실 중심의 짧은 보고가 판단을 빠르게 한다.','직무 · 의사소통']
+];
+const V89_QB=V89_RAW.map((r,i)=>{const c=[r[3],r[4],r[5]];const a=(i*3+1)%4;c.splice(a,0,r[2]);return {id:i,cat:r[0],q:r[1],choices:c,a,why:r[6],src:r[7]}});
+const V89_CAT={phil:'동양철학',job:'직무'};
+/* ---------- 상태: 복습 장부 · 숙련도 · 전적 ---------- */
+function v89S(){try{if(typeof G==='undefined'||!G)return null;let S=G.v89;if(!S||typeof S!=='object'||S.v!==1)S=G.v89={v:1,round:0,mem:{},seen:{},rec:{phil:[],job:[]},rv:{peer:{w:0,l:0,d:0},rival:{w:0,l:0,d:0}},rewT:-1,chalT:-9,n:0};
+    if(!S.mem)S.mem={};if(!S.seen)S.seen={};if(!S.rec)S.rec={phil:[],job:[]};if(!S.rec.phil)S.rec.phil=[];if(!S.rec.job)S.rec.job=[];if(!S.rv)S.rv={};for(const k of ['peer','rival'])if(!S.rv[k])S.rv[k]={w:0,l:0,d:0};return S}catch(e){return null}}
+/* 복습 간격: 틀리면 다음 판(+1) → 맞히면 +2판 → 또 맞히면 +5판 → 또 맞히면 졸업 */
+const V89_GAP=[1,2,5];
+function v89Rec(S,id,ok){if(!S)return;const m=S.mem[id];const r=S.round|0;S.seen[id]=1;const q=V89_QB[id];const A=S.rec[q.cat];A.push(ok?1:0);while(A.length>30)A.shift();V89.n.rec++;
+  if(!ok){S.mem[id]={s:0,due:r+V89_GAP[0],w:((m&&m.w)|0)+1};return}
+  if(m){const s=(m.s|0)+1;if(s>=3){delete S.mem[id];return}m.s=s;m.due=r+V89_GAP[s]}}
+function v89Mastery(S,cat){const A=S&&S.rec&&S.rec[cat]||[];if(A.length<1)return null;return Math.round(100*A.reduce((a,b)=>a+b,0)/A.length)}
+function v89MasteryTxt(S){const f=c=>{const v=v89Mastery(S,c);return `${V89_CAT[c]} ${v==null?'—':v+'%'}`};return `${f('phil')} · ${f('job')}`}
+function v89Due(S,ahead){const r=(S.round|0)+(ahead|0);return Object.keys(S.mem).filter(k=>S.mem[k].due<=r).map(Number).filter(i=>V89_QB[i]).sort((a,b)=>S.mem[a].due-S.mem[b].due)}
+/* 로비(판 시작 전)는 ahead=1 — 시작하면 round가 1 올라가므로 */
+function v89Shuf(a,R){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function v89R(){return V89.rnd||Math.random}
+/* 이번 판: 복습(≤3) + 5문제(동양철학 ↔ 직무 번갈아) */
+function v89Plan(S,R){const r=S.round|0;const due=v89Due(S,0);const warm=due.slice(0,3);const used=new Set(warm);const seq=(r%2===0)?['phil','job','phil','job','phil']:['job','phil','job','phil','job'];const duel=[];
+  for(const cat of seq){let best=-1,bs=-1;for(const q of V89_QB){if(q.cat!==cat||used.has(q.id))continue;const m=S.mem[q.id];const sc=(m&&m.due<=r?3:!S.seen[q.id]?2:m?.5:1)+R()*.9;if(sc>bs){bs=sc;best=q.id}}
+    if(best<0){for(const q of V89_QB)if(q.cat===cat&&!used.has(q.id)){best=q.id;break}}used.add(best);duel.push(best)}
+  return {warm,duel}}
+/* ---------- 경쟁자(계급으로만 부른다) ---------- */
+function v89RankN(r){try{return RK_R[Math.max(0,Math.min(RK_R.length-1,r|0))].n}catch(e){return '소위'}}
+function v89Rivals(){let me=0,pr=null,rr=null;try{me=rkS().r|0}catch(e){}try{if(G.q15&&G.q15.v===1)pr=G.q15.st.r|0}catch(e){}try{if(G.q16&&G.q16.v===1)rr=G.q16.st.r|0}catch(e){}if(pr==null)pr=me;if(rr==null)rr=me+1;let mx=9;try{mx=RK_R.length-1}catch(e){}
+  return [{k:'peer',lab:'동기',ico:'🤝',r:Math.min(mx,pr),elite:false},{k:'rival',lab:'라이벌',ico:'🦊',r:Math.min(mx,rr),elite:true}].map(x=>Object.assign(x,{rank:v89RankN(x.r),acc:Math.min(.92,.5+.035*x.r+(x.elite?.06:0)),mean:15*(.62-.03*Math.min(x.r,8))-(x.elite?.8:0)}))}
+function v89Rv(k){return v89Rivals().find(x=>x.k===k)||v89Rivals()[0]}
+/* ---------- 대결 진행 ---------- */
+function v89Open(o){o=o||{};if(V89.q||document.getElementById('v89Duel'))return false;const S=v89S();if(!S)return false;try{FP3.mv.x=FP3.mv.y=0}catch(e){}
+  V89.from=o.from||V89.from||null;if(o.rm)V89.room=o.rm;if(o.rival)V89.sel=o.rival;try{przClose()}catch(e){}try{if(typeof eduClose==='function')eduClose()}catch(e){}
+  V89.lob=true;v89Root();v89Lobby();return true}
+function v89Root(){let e=document.getElementById('v89Duel');if(!e){e=document.createElement('div');e.id='v89Duel';e.className='v89-duel';document.body.appendChild(e)}return e}
+function v89Lobby(){const e=v89Root(),S=v89S();const R=v89Rivals();const due=v89Due(S,1).length;const sel=V89.sel;
+  e.innerHTML=`<div class="v89-lob"><h2>⚔ 학습 대결</h2><p class="v89-sm">동양철학과 직무를 번갈아 5문제 · 문제당 15초 · 풀이는 바로 보여 준다</p>
+    <div class="v89-rvs">${R.map(r=>`<button type="button" class="v89-rv${r.k===sel?' on':''}" data-v89="pick:${r.k}"><b>${r.ico} ${r.rank} ${r.lab}</b><span>통산 ${S.rv[r.k].w}승 ${S.rv[r.k].l}패${S.rv[r.k].d?' '+S.rv[r.k].d+'무':''}</span></button>`).join('')}</div>
+    <p class="v89-ms">숙련도 ${v89MasteryTxt(S)}</p><p class="v89-sm">복습 대기 ${Math.min(due,3)}문제${due>3?' (+'+(due-3)+')':''} — 대결 앞에서 먼저 푼다</p>
+    <div class="v89-row"><button type="button" class="v89-b pri" data-v89="start">대결 시작</button><button type="button" class="v89-b" data-v89="close">나중에</button></div></div>`}
+function v89Start(){const S=v89S();if(!S)return false;V89.lob=false;S.round=(S.round|0)+1;const R=v89R();const pl=v89Plan(S,R);const rv=v89Rv(V89.sel);
+  V89.q={rv,S,W:pl.warm,D:pl.duel,seq:pl.warm.concat(pl.duel),i:-1,me:0,rs:0,res:[],mis:[],cur:null,round:S.round};V89.n.duel++;v89Next();return true}
+function v89Next(){const Q=V89.q;if(!Q)return;Q.i++;if(Q.i>=Q.seq.length){v89Finish();return}const id=Q.seq[Q.i],q=V89_QB[id];const R=v89R();
+  const ord=v89Shuf([0,1,2,3].slice(0,q.choices.length),R);const ch=ord.map(k=>({t:q.choices[k],ok:k===q.a}));const warm=Q.i<Q.W.length;const rv=Q.rv;
+  const rok=R()<rv.acc;const rt=Math.max(2.5,Math.min(13.5,rv.mean+(R()-.5)*4));
+  Q.cur={id,q,ch,warm,st:'ask',pick:-1,t0:Date.now(),dl:Date.now()+15000,rok,rt,rp:rok?10+Math.round(5*(1-rt/15)):0,mp:0,left:15};if(warm)V89.n.warm++;v89Render()}
+function v89Ans(k){const Q=V89.q,c=Q&&Q.cur;if(!c||c.st!=='ask')return false;c.st='fb';c.pick=k;const ok=k>=0&&!!c.ch[k]&&c.ch[k].ok;c.left=Math.max(0,(c.dl-Date.now())/1000);c.hit=ok;V89.n.ans++;
+  if(!c.warm){c.mp=ok?10+Math.round(5*Math.min(15,c.left)/15):0;Q.me+=c.mp;Q.rs+=c.rp;Q.res.push(ok?1:0)}
+  if(!ok){const a=c.ch.find(x=>x.ok);Q.mis.push({q:c.q.q,a:a?a.t:'',why:c.q.why,src:c.q.src,warm:c.warm})}
+  v89Rec(Q.S,c.id,ok);try{SND.tone(ok?880:220,.1,ok?'sine':'triangle',.04)}catch(e){}v89Render();return true}
+function v89Tick(){const Q=V89.q,c=Q&&Q.cur;if(!c||c.st!=='ask')return;const rem=(c.dl-Date.now())/1000;if(rem<=0){v89Ans(-1);return}
+  const b=document.getElementById('v89Bar');if(b){b.style.width=Math.max(0,rem/15*100).toFixed(1)+'%';b.classList.toggle('lo',rem<5)}const t=document.getElementById('v89Sec');if(t)t.textContent=Math.ceil(rem)+'초';
+  const d=document.getElementById('v89Rs');if(d&&!c.warm){const done=(Date.now()-c.t0)/1000>=c.rt;d.textContent=done?'✓ 답했다':'… 푸는 중'}}
+function v89Render(){const Q=V89.q;if(!Q)return;const e=v89Root();const c=Q.cur;const nW=Q.W.length;const warm=c.warm;const idx=warm?Q.i+1:Q.i-nW+1;const tot=warm?nW:Q.D.length;const rv=Q.rv;const fb=c.st==='fb';
+  const chip=`${warm?'🔁 복습':'⚔ 대결'} ${idx}/${tot} · ${V89_CAT[c.q.cat]}<em id="v89Sec">${fb?'':'15초'}</em>`;
+  const btn=c.ch.map((x,k)=>{let cl='v89-c';if(fb){if(x.ok)cl+=' ok';else if(k===c.pick)cl+=' ng'}return `<button type="button" class="${cl}" data-v89="a:${k}"${fb?' disabled':''}><i>${'①②③④'[k]}</i>${v89Esc(x.t)}</button>`}).join('');
+  const hit=c.hit;const fbh=fb?`<div class="v89-fb"><p>${c.pick<0?'⏱ 시간 초과':hit?'⭕ 정답':'❌ 오답'} — ${v89Esc(c.q.why)} <small>${v89Esc(c.q.src)}</small>${warm?'':` <small>· ${rv.rank} ${rv.lab} ${c.rok?'정답':'오답'}</small>`}</p><button type="button" class="v89-b pri" data-v89="next">${Q.i+1>=Q.seq.length?'결과 ▶':'다음 ▶'}</button></div>`:'';
+  e.innerHTML=`<div class="v89-tm"><div id="v89Bar" style="width:${fb?0:100}%"></div></div><div class="v89-me">나<b>${Q.me}</b></div><div class="v89-chip">${chip}</div><div class="v89-rr">${warm?'<span>복습</span>':`${rv.rank}<b>${Q.rs}</b><span id="v89Rs">${fb?(c.rok?'✓ 답했다':'✓ 답했다'):'… 푸는 중'}</span>`}</div>
+    <div class="v89-q">${v89Esc(c.q.q)}</div>${fbh}<div class="v89-ch">${btn}</div><button type="button" class="v89-x" data-v89="quit">그만두기</button>`}
+function v89Finish(){const Q=V89.q;if(!Q)return;const S=Q.S,rv=Q.rv;const me=Q.me,rs=Q.rs;const out=me>rs?'win':me<rs?'lose':'draw';const R=S.rv[rv.k];if(out==='win')R.w++;else if(out==='lose')R.l++;else R.d++;V89.n[out]++;S.n=(S.n|0)+1;
+  let rew='';if(out==='win'){const t=G&&G.turn|0;if(S.rewT!==t){S.rewT=t;let g=0;try{g=typeof rkGain==='function'?rkGain(2,'학습 대결 승리'):0}catch(e){}rew=g?'🎖 공적 +2 (이번 턴 첫 승리)':'📘 학습 기록에 승리가 남았다';try{const E=typeof okeS==='function'?okeS():null;if(E)E.duelW=(E.duelW|0)+1}catch(e){}Q.rewGot=1}else rew='이번 턴 보상은 이미 받았다'}
+  const L=v89Lines(rv,out,R);Q.out=out;Q.rew=rew;Q.line=L;try{save()}catch(e){}V89.last={out,me,rs,rew,rk:rv.rank,mis:Q.mis.length,round:Q.round};
+  const e=v89Root();const mis=Q.mis.map(m=>`<li><b>${v89Esc(m.q)}</b><span>정답: ${v89Esc(m.a)} — ${v89Esc(m.why)} <small>${v89Esc(m.src)}</small></span></li>`).join('');
+  const head=out==='win'?'🏆 승리':out==='lose'?'🌱 아쉬운 패배':'🤝 무승부';
+  e.innerHTML=`<div class="v89-res"><div class="v89-rh"><h2>${head}</h2><p>나 <b>${me}</b> : <b>${rs}</b> ${rv.rank} ${rv.lab} · ${Q.res.map(x=>x?'●':'○').join('')}</p></div>
+    <p class="v89-line">${v89Esc(L)}</p><p class="v89-sm">${rew?v89Esc(rew)+' · ':''}숙련도 ${v89MasteryTxt(S)}</p>
+    ${Q.mis.length?`<p class="v89-sm">${out==='lose'?'괜찮아요 — ':''}틀린 ${Q.mis.length}문제는 복습 장부에 올랐다. 다음 판 맨 앞에서 다시 나온다.</p><ul class="v89-mis">${mis}</ul>`:'<p class="v89-sm">전부 맞혔다. 복습할 문제가 없다.</p>'}
+    <div class="v89-row"><button type="button" class="v89-b pri" data-v89="again">한 판 더</button><button type="button" class="v89-b" data-v89="close">닫기</button></div></div>`;V89.q=null;V89.done=Q}
+function v89Lines(rv,out,R){const rk=rv.rank,tot=`통산 ${R.w}승 ${R.l}패${R.d?' '+R.d+'무':''}`;
+  if(rv.elite){if(out==='win')return `${rk} 라이벌: "운이 따랐군. 다음 판은 다를 거다." (${tot})`;if(out==='lose')return `${rk} 라이벌: "그 정도로 앞서가겠나. 복습부터 하지." (${tot})`;return `${rk} 라이벌: "비겼다고 만족하진 마라." (${tot})`}
+  if(out==='win')return `${rk} 동기: "이번엔 졌네. 다음엔 안 봐준다." (${tot})`;if(out==='lose')return `${rk} 동기: "아슬아슬했어. 같이 복습하자." (${tot})`;return `${rk} 동기: "비겼네. 한 판 더 할까?" (${tot})`}
+function v89Close(){const E=document.getElementById('v89Duel');if(E)E.remove();V89.q=null;V89.lob=false;const f=V89.from,rm=V89.room;V89.from=null;
+  try{if(f==='stu'&&typeof STU!=='undefined'&&STU.on&&typeof stuMenu==='function')stuMenu();else if(f==='oke'&&rm&&typeof okeMenu==='function')okeMenu(rm)}catch(e){v89Err(e)}}
+/* ---------- 신청: 가끔 경쟁자가 먼저 ---------- */
+function v89Challenge(force){try{if(!v89On()||V89.q||V89.lob||document.getElementById('v89Chal')||document.getElementById('v89Duel'))return false;const S=v89S();if(!S)return false;const t=G.turn|0;if(!force&&(t-S.chalT<2||(v89R())()>.5))return false;
+  const R=v89Rivals();const rv=R[(S.n|0)%2===0?0:1];S.chalT=t;V89.n.chal++;V89.sel=rv.k;const d=document.createElement('div');d.id='v89Chal';d.className='v89-chal';
+  d.innerHTML=`<span>${rv.ico} ${v89Esc(rv.rank)} ${rv.lab}${rv.k==='peer'?'가':'이'} 대결을 신청했다</span><button type="button" data-v89="chalok">받는다 ⚔</button><button type="button" data-v89="chalno">다음에</button>`;document.body.appendChild(d);
+  setTimeout(()=>{try{d.remove()}catch(e){}},14000);return true}catch(e){v89Err(e);return false}}
+/* ---------- 🧘 차분한 강의 ---------- */
+function v89Lectern(C,on){try{const rm=C.rm;let L=rm.v89Lec;if(!L&&on&&rm.D){L=new T.Group();const w=mat('#6b4a2e',{r:.8});const b=new T.Mesh(new T.BoxGeometry(.56,.98,.4),w);b.position.y=.49;L.add(b);const t=new T.Mesh(new T.BoxGeometry(.64,.05,.48),mat('#4a3320',{r:.7}));t.position.y=1.0;L.add(t);rm.D.add(L);rm.v89Lec=L}
+    if(L){L.visible=!!on;if(on&&C.tpL){const P=FP3.pos;const dx=P.x-C.tpL.x,dz=P.z-C.tpL.z;const d=Math.hypot(dx,dz)||1;L.position.set(C.tpL.x+dx/d*.5,0,C.tpL.z+dz/d*.5);L.rotation.y=Math.atan2(dx,dz)}}}catch(e){v89Err(e)}}
+function v89Cam(C){const rm=C.rm;const SD=rm.side||KYO_SIDE;const side=innerWidth>=700;const tw=kyoBoardW(rm,.5,.45);const dx=tw.x-FP3.pos.x,dz=tw.z-FP3.pos.z;C.v89cam={yaw:Math.atan2(-dx,-dz)-(side?SD.yaw:0),fov:side?SD.fov:50,pitch:FP3.pitch}}
+function v89Setup(C){const rm=C.rm,SD=rm.side||KYO_SIDE;C.calm=1;V89.n.calm++;if(!C.tpL)C.tpL=C.job?kyoRel(rm,.32,-.5*rm.bw-.55):kyoRel(rm,SD.tdn,-.5*rm.bw+SD.tdt);v89Cam(C);C.arm=0;C.pos=null;C.auto=store.get('sg.calmAuto',false)===true;C.at=0;
+  try{const h=rm.tch;if(h){h.root.position.set(C.tpL.x,0,C.tpL.z);h.root.rotation.y=Math.atan2(FP3.pos.x-C.tpL.x,FP3.pos.z-C.tpL.z)}}catch(e){v89Err(e)}v89Lectern(C,true);try{kyoDot(null)}catch(e){}
+  FP3.yaw=C.v89cam.yaw;try{const cam=SV3.cam;if(cam){cam.fov=C.v89cam.fov;cam.updateProjectionMatrix()}}catch(e){}}
+function v89Step(C,dt){const rm=C.rm,h=rm.tch;C.t+=dt;FP3.mv.x=FP3.mv.y=0;if(!C.v89cam)v89Cam(C);const cm=C.v89cam;FP3.yaw=cm.yaw;FP3.pitch=cm.pitch;
+  try{const cam=SV3.cam;if(cam&&Math.abs(cam.fov-cm.fov)>.01){cam.fov=cm.fov;cam.updateProjectionMatrix()}}catch(e){}
+  if(!C.tpL)C.tpL=C.job?kyoRel(rm,.32,-.5*rm.bw-.55):kyoRel(rm,(rm.side||KYO_SIDE).tdn,-.5*rm.bw+(rm.side||KYO_SIDE).tdt);
+  if(h){const P=h.root.position;P.x=C.tpL.x;P.z=C.tpL.z;h.root.rotation.y=Math.atan2(FP3.pos.x-P.x,FP3.pos.z-P.z);const pz=C.phase==='talk'?'talk':'idle';if(h.pose!==pz)try{h.setPose(pz)}catch(e){}}
+  C.arm=0;if(C.phase==='write'){/* 직무 칠판: 글은 한 번에 */C.shown=kyoTarget(C);kyoDraw(true);C.phase='talk';C.page=0;try{kyoDot(null)}catch(e){}kyoCap()}
+  if(C.auto&&!C.job&&C.phase==='talk'){C.at=(C.at||0)+dt;if(C.at>=v89ReadSec(C)){C.at=0;kyoNext()}}}
+function v89ReadSec(C){const n=String(C.pages&&C.pages[C.page]||'').length;return Math.max(2.5,Math.min(14,1.8+n*.085))}
+(function(){const b=window.kyoStep;if(typeof b!=='function')return;window.kyoStep=function(dt){const C=KYO.lec;if(C&&C.calm){try{v89Step(C,dt||0);return}catch(e){v89Err(e)}}return b.apply(this,arguments)}})();
+(function(){const b=window.kyoStart;if(typeof b!=='function')return;window.kyoStart=function(){const r=b.apply(this,arguments);try{const C=KYO.lec;if(r!==false&&C&&!C.job&&C.calm===undefined&&v89Calm()){v89Setup(C);C.phase='talk';C.step=0;C.page=0;C.pages=kyoStepPages(C);C.shown=kyoUpto(C,0);kyoDraw(true);kyoCap()}}catch(e){v89Err(e)}return r}})();
+(function(){const b=window.jblBegin;if(typeof b!=='function')return;window.jblBegin=function(){const r=b.apply(this,arguments);try{const C=KYO.lec;if(r&&C&&C.job&&C.calm===undefined&&v89Calm())v89Setup(C)}catch(e){v89Err(e)}return r}})();
+(function(){const b=window.kyoNext;if(typeof b!=='function')return;window.kyoNext=function(){const C=KYO.lec;if(C&&C.calm&&!C.job){if(C.phase==='talk')v89Next2(C);return}return b.apply(this,arguments)}})();
+function v89Next2(C){KYO.n.step++;C.at=0;if(C.page+1<C.pages.length){C.page++;KYO.n.page++;kyoCap();return}if(C.step<4){C.step++;C.pages=kyoStepPages(C);C.page=0;kyoCap();return}C.qi=0;v89SlideOff(C);kyoQuiz(C)}
+(function(){const b=window.kyoEnd;if(typeof b!=='function')return;window.kyoEnd=function(){const C=KYO.lec;try{if(C&&C.calm){v89SlideOff(C);v89Lectern(C,false)}}catch(e){v89Err(e)}const r=b.apply(this,arguments);try{if(C&&C.calm&&!C.job)setTimeout(()=>{try{v89Challenge(false)}catch(e){}},700)}catch(e){}return r}})();
+/* 슬라이드: 제목 + 짧은 줄(2~4) */
+function v89Cut(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
+function v89SlideData(C){const L=C.L,B=C.B,no=kyoNo(L),st=C.step;
+  if(st===0)return {t:`${B.hz} ${B.t} · ${no}강`,l:[`「${L.t}」`].concat(L.P.slice(0,3).map((p,i)=>`${'①②③'[i]} ${v89Cut(p[0],26)}`))};
+  if(st<=3){const p=L.P[st-1];const l=[v89Cut(p[0],34)];if(p[1])l.push(v89Cut(p[1],30));l.push('→ '+v89Cut(p[2],56));return {t:`구절 ${st}/3${p[4]?' · '+v89Cut(p[4],14):''}`,l}}
+  return {t:'정리',l:['견주어 보기 — '+v89Cut((String(L.c||'').split(/(?<=[.?!])\s/)[0]),48),'생각해 볼 질문 — '+v89Cut(L.q,44),'오늘의 한 줄 — '+v89Cut(L.s,40)]}}
+function v89SlideShow(C){if(!SV3.el)return;let e=document.getElementById('v89Slide');if(!e){e=document.createElement('div');e.id='v89Slide';SV3.el.appendChild(e)}if(C.v89st===C.step&&e.dataset.k===String(C.step))return;C.v89st=C.step;e.dataset.k=String(C.step);V89.n.slide++;const D=v89SlideData(C);
+  e.innerHTML=`<b class="v89-st">${v89Esc(D.t)}</b>${D.l.map((x,i)=>`<div class="v89-l" style="animation-delay:${(i*.55+.1).toFixed(2)}s">${v89Esc(x)}</div>`).join('')}`}
+function v89SlideOff(C){try{const e=document.getElementById('v89Slide');if(e)e.remove();if(C)C.v89st=-1}catch(x){}}
+function v89Cap(C){if(!SV3.el)return;let e=document.getElementById('kyoCap');if(!e){e=document.createElement('div');e.id='kyoCap';SV3.el.appendChild(e)}const L=C.L,B=C.B,rm=C.rm,no=kyoNo(L);const pg=C.pages[C.page]||'';const say=C.step===0&&C.page===0?`오늘은 『${B.t}』 ${no}강, 「${L.t}」입니다. ${pg}`:pg;const more=C.page+1<C.pages.length;
+  v89SlideShow(C);e.className='kyo-cap v89c';const last=C.step>=4&&!more;
+  e.innerHTML=`<div class="v89-sub"><small>🧘 ${v89Esc(rm.title)} · 『${v89Esc(B.t)}』 ${no}강 · ${C.step+1}/5${C.pages.length>1?` · ${C.page+1}/${C.pages.length}`:''}</small><p>${v89Esc(say)}</p></div>
+    <div class="v89-ctl"><button type="button" class="btn sm pri" data-kyo="next">${last?'확인 문제 ▶':'다음 ▶'}</button><button type="button" class="btn sm" data-v89="auto">${C.auto?'⏸ 일시정지':'⏵ 자동'}</button><button type="button" class="btn sm" data-kyo="quit">그만 듣기</button></div>`}
+(function(){const b=window.kyoCap;if(typeof b!=='function')return;window.kyoCap=function(){const C=typeof KYO!=='undefined'&&KYO.lec;if(C&&C.calm&&!C.job&&C.phase==='talk'){try{v89Cap(C);return}catch(e){v89Err(e)}}
+  const r=b.apply(this,arguments);try{if(C&&C.calm&&!C.job){v89SlideOff(C);if(C.phase==='done'&&v89On()){const row=document.querySelector('#kyoCap .duo-row');if(row&&!row.querySelector('[data-v89=duel]'))row.insertAdjacentHTML('afterbegin','<button type="button" class="btn sm" data-v89="duelend">⚔ 학습 대결</button>')}}}catch(e){v89Err(e)}return r}})();
+/* 강의 목록 · 교육 메뉴에 단추 */
+function v89CalmBtn(){return `<button type="button" class="btn" data-v89="calm">🧘 차분한 강의 ${v89Calm()?'켬':'끔'}</button>`}
+(function(){const b=window.kyoList;if(typeof b!=='function')return;window.kyoList=function(){const r=b.apply(this,arguments);try{if(!v89On())return r;const row=document.querySelector('#orgOv .org-row');if(row&&!row.querySelector('[data-v89=calm]'))row.insertAdjacentHTML('afterbegin',v89CalmBtn()+'<button type="button" class="btn" data-v89="duel">⚔ 학습 대결</button>')}catch(e){v89Err(e)}return r}})();
+function v89MenuBtn(from,rm){try{if(!v89On())return;const o=document.getElementById('orgOv');const bx=o&&o.querySelector('.oke-btns');if(bx&&!bx.querySelector('[data-v89=duel]')){const S=v89S();bx.insertAdjacentHTML('beforeend',`<button type="button" class="btn" data-v89="duel" data-from="${from}" data-rm="${rm||''}"><b>⚔ 학습 대결</b><small>동양철학 ↔ 직무 · 5문제 · ${S?v89MasteryTxt(S):''}</small></button>`)}}catch(e){v89Err(e)}}
+(function(){const b=window.okeMenu;if(typeof b!=='function')return;window.okeMenu=function(){const r=b.apply(this,arguments);try{if(!(typeof STU!=='undefined'&&STU.on)){v89MenuBtn('oke',arguments[0]);setTimeout(()=>{try{if(document.querySelector('#orgOv .oke-btns'))v89Challenge(false)}catch(e){}},500)}}catch(e){v89Err(e)}return r}})();
+(function(){const b=window.stuMenu;if(typeof b!=='function')return;window.stuMenu=function(){const r=b.apply(this,arguments);try{v89MenuBtn('stu','')}catch(e){v89Err(e)}return r}})();
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-v89]');if(!t||t.disabled)return;e.preventDefault();e.stopPropagation();try{const k=t.dataset.v89;
+  if(k==='calm'){const on=!v89Calm();store.set('sg.calm',on);t.textContent=`🧘 차분한 강의 ${on?'켬':'끔'}`;try{toast(on?'🧘 차분한 강의: 시점 고정 · 판서 없이 슬라이드':'✍ 예전 판서 강의로 되돌렸다',2200)}catch(x){}}
+  else if(k==='auto'){const C=KYO.lec;if(C&&C.calm){C.auto=!C.auto;C.at=0;store.set('sg.calmAuto',C.auto);kyoCap()}}
+  else if(k==='duel')v89Open({from:t.dataset.from||(typeof STU!=='undefined'&&STU.on?'stu':null),rm:t.dataset.rm||null});
+  else if(k==='duelend'){const C=KYO.lec;const rm=C&&C.rm&&C.rm.id;kyoEnd();setTimeout(()=>{try{v89Open({from:(typeof STU!=='undefined'&&STU.on)?'stu':null,rm:rm&&rm!=='prz'&&rm!=='stu'?rm:null})}catch(x){v89Err(x)}},300)}
+  else if(k.startsWith('pick:')){V89.sel=k.slice(5);v89Lobby()}else if(k==='start')v89Start();else if(k.startsWith('a:'))v89Ans(+k.slice(2));else if(k==='next')v89Next();
+  else if(k==='again'){V89.q=null;V89.lob=true;v89Lobby()}else if(k==='close')v89Close();
+  else if(k==='quit'){const Q=V89.q;if(Q&&t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='정말 그만두기?';setTimeout(()=>{try{if(t.isConnected){delete t.dataset.arm;t.textContent='그만두기'}}catch(x){}},2500);return}V89.q=null;v89Close()}
+  else if(k==='chalok'){const c=document.getElementById('v89Chal');if(c)c.remove();v89Open({from:(typeof STU!=='undefined'&&STU.on)?'stu':null})}else if(k==='chalno'){const c=document.getElementById('v89Chal');if(c)c.remove()}}catch(x){v89Err(x)}},true);
+try{loopEvery(()=>{try{v89Tick()}catch(e){v89Err(e)}},100)}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🧘 차분한 강의 · ⚔ 학습 대결(v89)','강의는 시점이 한 컷으로 고정되고 강사는 연단 뒤에서 말한다. 판서 대신 오른쪽 슬라이드(제목 + 짧은 줄)와 아래 자막, \'다음 ▶\' 또는 \'⏵ 자동\'. 강의 목록의 \'🧘 차분한 강의\'로 끄면 예전 판서 강의. 교육 메뉴의 \'⚔ 학습 대결\': 동기 · 라이벌과 동양철학 ↔ 직무 5문제(15초). 틀린 문제는 다음 판 · 2판 뒤 · 5판 뒤에 복습으로 다시 나오고, 승리하면 공적 +2(턴마다 첫 승리).'])}catch(e){}
+try{const st=document.createElement('style');st.id='v89Css';st.textContent=`
+.kyo-cap.v89c{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;display:flex;gap:8px;align-items:flex-end;background:transparent;border:0;box-shadow:none;padding:0;pointer-events:none;overflow:visible}
+.kyo-cap.v89c>*{pointer-events:auto}.v89-sub{flex:1 1 auto;min-width:0;padding:6px 10px;border-radius:10px;background:rgba(8,12,14,.8);border:1px solid rgba(160,220,170,.35)}
+.v89-sub small{display:block;font:700 12px/1.3 system-ui,sans-serif;color:#a9e6b8}.v89-sub p{margin:2px 0 0;font:500 14px/1.45 system-ui,sans-serif;color:#f4f7f9;max-height:6.2em;overflow:hidden}
+.v89-ctl{flex:0 0 296px;display:flex;gap:6px}.kyo-cap.v89c .v89-ctl .btn{flex:1 1 0;width:auto;min-height:44px!important;height:44px;padding:4px 6px;font-size:13px;white-space:nowrap}
+#v89Slide{position:absolute;right:8px;top:8px;width:296px;max-height:calc(100% - 78px);box-sizing:border-box;overflow:hidden;padding:10px 12px;border-radius:12px;background:rgba(8,13,18,.92);border:1px solid rgba(160,220,190,.45);z-index:39;pointer-events:none}
+#v89Slide .v89-st{display:block;font:800 15px/1.35 system-ui,sans-serif;color:#ffe27a;margin-bottom:6px}
+#v89Slide .v89-l{font:600 14px/1.5 system-ui,sans-serif;color:#f4f7f9;margin:3px 0;opacity:0;animation:v89in .45s ease forwards}
+@keyframes v89in{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){#v89Slide .v89-l{animation:none;opacity:1}}
+@media (max-width:700px){.kyo-cap.v89c{flex-direction:column;align-items:stretch}.v89-ctl{flex:0 0 auto}#v89Slide{left:8px;width:auto}}
+.v89-duel{position:fixed;inset:0;z-index:9500;background:#0c1118;color:#f2f5f7;font-family:system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+.v89-tm{position:absolute;left:0;right:0;top:0;height:4px;background:#1b2530}.v89-tm div{height:100%;background:#6fd18b;transition:width .12s linear}.v89-tm div.lo{background:#ff9a6b}
+.v89-me,.v89-rr{position:absolute;top:10px;width:118px;font:700 13px/1.35 system-ui,sans-serif;color:#cfd9e0}.v89-me{left:10px}.v89-rr{right:10px;text-align:right}.v89-me b,.v89-rr b{display:block;font-size:20px;color:#ffe27a}.v89-rr span{display:block;font-size:12px;color:#8fa3b0;font-weight:600}
+.v89-chip{position:absolute;left:50%;top:9px;transform:translateX(-50%);font:700 12.5px/1.2 system-ui,sans-serif;color:#9fd4ff;white-space:nowrap}.v89-chip em{font-style:normal;color:#ffb36b;margin-left:8px}
+.v89-q{position:absolute;left:136px;right:136px;top:32px;max-height:108px;overflow:hidden;text-align:center;font:700 18px/1.4 system-ui,sans-serif;color:#fff}
+.v89-fb{position:absolute;left:16px;right:16px;top:142px;height:50px;display:flex;gap:10px;align-items:center}.v89-fb p{flex:1;margin:0;font:600 13.5px/1.35 system-ui,sans-serif;color:#e4ecef;max-height:2.8em;overflow:hidden}.v89-fb small{color:#8fa3b0;font-size:12px}.v89-fb .v89-b{flex:0 0 108px}
+.v89-ch{position:absolute;left:16px;right:16px;top:196px;height:136px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.v89-c{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 12px;min-height:44px;border-radius:12px;border:2px solid rgba(160,190,210,.35);background:#16202a;color:#f2f5f7;font:600 15px/1.3 system-ui,sans-serif;overflow:hidden}.v89-c i{font-style:normal;color:#9fd4ff;flex:0 0 auto}
+.v89-c.ok{border-color:#4ee08f;background:#12331f;color:#d4f9e2}.v89-c.ng{border-color:#ff8a70;background:#3a1a14;color:#ffd7cd}.v89-c:disabled{opacity:1}
+.v89-x{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:44px;min-width:120px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#8fa3b0;font:600 13px system-ui,sans-serif}
+.v89-b{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid rgba(160,190,210,.4);background:#1b2733;color:#f2f5f7;font:700 15px system-ui,sans-serif}.v89-b.pri{background:#2a6a46;border-color:#6fd18b}
+.v89-lob,.v89-res{position:absolute;inset:0;padding:14px 22px;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden}.v89-lob h2,.v89-res h2{margin:0;font:800 20px/1.3 system-ui,sans-serif}.v89-sm{margin:0;font:500 13px/1.4 system-ui,sans-serif;color:#aebcc6;text-align:center}.v89-ms{margin:2px 0;font:700 15px system-ui,sans-serif;color:#ffe27a}
+.v89-rvs{display:flex;gap:12px;margin:8px 0}.v89-rv{width:300px;min-height:64px;border-radius:12px;border:2px solid rgba(160,190,210,.35);background:#16202a;color:#f2f5f7;display:grid;gap:2px;align-content:center;padding:6px 12px;text-align:left}.v89-rv b{font:800 16px system-ui,sans-serif}.v89-rv span{font:500 12.5px system-ui,sans-serif;color:#aebcc6}.v89-rv.on{border-color:#6fd18b;background:#12331f}
+.v89-row{display:flex;gap:12px;margin-top:auto;padding-bottom:4px}.v89-row .v89-b{min-width:140px}
+.v89-rh{display:flex;align-items:baseline;gap:16px}.v89-rh p{margin:0;font:600 14px system-ui,sans-serif;color:#cfd9e0}.v89-rh b{color:#ffe27a;font-size:18px}.v89-line{margin:2px 0;font:600 14px/1.4 system-ui,sans-serif;color:#f2f5f7;text-align:center}
+.v89-mis{list-style:none;margin:0;padding:0;width:100%;flex:1 1 auto;min-height:0;overflow:auto;display:grid;gap:5px;align-content:start}.v89-mis li{background:#16202a;border-radius:8px;padding:5px 10px;font:500 12.5px/1.35 system-ui,sans-serif}.v89-mis b{display:block;font-size:13px;color:#fff}.v89-mis span{color:#c5d2db}.v89-mis small{color:#8fa3b0}
+.v89-chal{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9400;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(10,16,22,.95);border:2px solid #6fd18b;font:700 13.5px system-ui,sans-serif;color:#f2f5f7}.v89-chal button{min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid rgba(160,190,210,.5);background:#1b2733;color:#f2f5f7;font:700 13px system-ui,sans-serif}.v89-chal button:first-of-type{background:#2a6a46}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
