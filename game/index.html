@@ -15088,7 +15088,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.84';
+const APP_VER='21.85';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -64862,7 +64862,8 @@ function tzRun(kind,cb){TZ.on=true;TZ.t=0;TZ.ft=0;TZ.cb=cb;TZ.kind=kind;TZ.said=
   for(const o of TZ.off)o.h.root.rotation.y=Math.atan2(P.x-o.h.root.position.x,P.z-o.h.root.position.z);
   /* 전극 줄 둘 */try{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));const m=new T.LineBasicMaterial({color:0xdfe8f5,transparent:true,opacity:.9});TZ.wires=new T.LineSegments(g,m);TZ.wires.frustumCulled=false;TZ.wires.name='tzWire';OUT.scene.add(TZ.wires)}catch(e){tzErr(e)}
   /* 화면 효과 */try{const f=document.createElement('div');f.id='tzFx';(SV3.el||document.body).appendChild(f);TZ.fx=f}catch(e){}
-  try{const A=TZ.off[0];if(A)bubSay(A.h,'테이저!',1.4,'')}catch(e){}tzBuzz();try{vib([60,40,60,40,200])}catch(e){}}
+  tzSay('치안대원','테이저!',1.4);tzBuzz();try{vib([60,40,60,40,200])}catch(e){}}
+/* 장면 속 말은 아래 자막으로(평론 C59-04 — 밖 말풍선은 장면 카메라를 따라가지 못해 화면에 붙어 보였다) */function tzSay(who,txt,sec){try{let el=document.getElementById('tzSub');if(!el){el=document.createElement('div');el.id='tzSub';document.body.appendChild(el)}el.innerHTML=`<b>${who}</b> ${txt}`;el.style.opacity='1';clearTimeout(TZ.subT);TZ.subT=setTimeout(()=>{try{el.style.opacity='0'}catch(e){}},(sec||1.8)*1000);TZ.lastSay=txt}catch(e){tzErr(e)}}
 function tzBuzz(){try{if(typeof SND==='undefined'||!SND.on)return;for(let i=0;i<10;i++)setTimeout(()=>{try{SND.tone(90+Math.random()*60,.05,'square',.05);SND.tone(2400+Math.random()*900,.03,'square',.012)}catch(e){}},i*95)}catch(e){}}
 function tzClick(){try{if(typeof SND!=='undefined'&&SND.on){SND.tone(1900,.03,'square',.05);setTimeout(()=>{try{SND.tone(1400,.04,'square',.05)}catch(e){}},70)}}catch(e){}}
 function tzWalk(o,tx,tz,sp,dt){const P=o.h.root.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<.08)return true;const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;o.h.root.rotation.y=Math.atan2(dx,dz);if(o.h.pose!=='walk'){try{o.h.setPose('walk')}catch(e){}}return false}
@@ -64882,11 +64883,11 @@ function tzFrame(dtIn){if(!TZ.on)return;const now=performance.now();const dt=dtI
     cam.position.set(P.x+Math.sin(t*53)*trem*.4,eye,P.z);_tzE.set(pitch,yaw,roll,'YXZ');cam.quaternion.setFromEuler(_tzE);
     if(t>1.7){/* ③ 둘이 다가온다 */if(A&&tzWalk(A,P.x+rx*.62+fx*.1,P.z+rz*.62+fz*.1,1.7,dt)){if(A.h.pose!=='kneel'){try{A.h.setPose('kneel')}catch(e){}}A.h.root.rotation.y=Math.atan2(P.x-A.h.root.position.x,P.z-A.h.root.position.z)}
       if(Bm){const bx=P.x-rx*1.7+fx*.9,bz=P.z-rz*1.7+fz*.9;if(tzWalk(Bm,bx,bz,1.6,dt)){if(Bm.h.pose!=='aim'){try{Bm.h.setPose('aim')}catch(e){}}Bm.h.root.rotation.y=Math.atan2(P.x-bx,P.z-bz)}}
-      if(!TZ.said&&t>2.05&&A){TZ.said=1;try{bubSay(A.h,'엎드려! 손 뒤로!',2,'')}catch(e){}}}}
+      if(!TZ.said&&t>2.05&&A){TZ.said=1;tzSay('치안대원','엎드려! 손 뒤로!',2)}}}
   else{/* ④ ⑤ 3인칭 */if(!TZ.dbl){TZ.dbl=tzDouble();try{if(OUT.me)OUT.me.root.visible=false}catch(e){}if(A){A.h.root.position.set(P.x+rx*.62+fx*.1,0,P.z+rz*.62+fz*.1);try{A.h.setPose('kneel')}catch(e){}A.h.root.rotation.y=Math.atan2(-rx,-rz)}}
     const D=TZ.dbl;if(D){try{D.update(dt)}catch(e){}
       if(t<5.4){/* 엎드림 */D.root.position.set(P.x,0,P.z);D.root.rotation.y=Math.atan2(fx,fz);_tzQ.setFromAxisAngle(_tzX,Math.PI/2);D.mesh.quaternion.copy(_tzQ).multiply(D.q0);D.mesh.position.set(0,.13,-.32);D.root.updateMatrixWorld(true);D.root.getWorldQuaternion(_tzQ2);_tzQ2.multiply(_tzQ);
-        const w=Math.min(1,Math.max(0,(t-3.4)/.9));tzArms(D,_tzQ2,w);if(t>4.35){if(!TZ.click){TZ.click=1;tzClick();try{bubSay(A?A.h:D,'체포합니다',1.8,'')}catch(e){}}tzCuffs(D,true)}else tzCuffs(D,false);
+        const w=Math.min(1,Math.max(0,(t-3.4)/.9));tzArms(D,_tzQ2,w);if(t>4.35){if(!TZ.click){TZ.click=1;tzClick();tzSay('치안대원','체포합니다. 묵비권이 있습니다.',2)}tzCuffs(D,true)}else tzCuffs(D,false);
         cam.position.set(P.x+rx*2.3-fx*1.1,2.05,P.z+rz*2.3-fz*1.1);cam.lookAt(P.x+fx*.55,.2,P.z+fz*.55)}
       else{/* 일으켜 호송 */const u=t-5.4;const walk=Math.max(0,u-.35);const ox=P.x+fx*walk*.9,oz=P.z+fz*walk*.9;D.root.position.set(ox,0,oz);D.root.rotation.y=Math.atan2(fx,fz);D.mesh.quaternion.copy(D.q0);D.mesh.position.set(0,0,0);if(walk>0&&D.pose!=='walk'){try{D.setPose('walk')}catch(e){}}else if(walk<=0&&D.pose!=='idle'){try{D.setPose('idle')}catch(e){}}D.root.updateMatrixWorld(true);D.root.getWorldQuaternion(_tzQ2);tzArms(D,_tzQ2,1);tzCuffs(D,true);
         const sides=[[1,.1],[-1,.1]];TZ.off.forEach((o,i)=>{const s=sides[i]||sides[0];o.h.root.position.set(ox+rx*.55*s[0]-fx*s[1],0,oz+rz*.55*s[0]-fz*s[1]);o.h.root.rotation.y=Math.atan2(fx,fz);const want=walk>0?'walk':'idle';if(o.h.pose!==want){try{o.h.setPose(want)}catch(e){}}});
@@ -64895,14 +64896,16 @@ function tzFrame(dtIn){if(!TZ.on)return;const now=performance.now();const dt=dtI
   cam.updateMatrixWorld(true);
   if(t>=6.9)tzEnd(false)}
 function tzEnd(abort){if(!TZ.on)return;TZ.on=false;TZ.n.done++;const cb=TZ.cb;TZ.cb=null;
-  for(const o of TZ.off)try{o.h.root.removeFromParent()}catch(e){}TZ.off=[];try{if(TZ.dbl)TZ.dbl.root.removeFromParent()}catch(e){}TZ.dbl=null;try{if(TZ.wires){TZ.wires.removeFromParent();TZ.wires.geometry.dispose()}}catch(e){}TZ.wires=null;try{if(TZ.cuffs)TZ.cuffs.grp.removeFromParent()}catch(e){}TZ.cuffs=null;try{if(TZ.fx)TZ.fx.remove()}catch(e){}TZ.fx=null;
+  for(const o of TZ.off)try{o.h.root.removeFromParent()}catch(e){}TZ.off=[];try{if(TZ.dbl)TZ.dbl.root.removeFromParent()}catch(e){}TZ.dbl=null;try{if(TZ.wires){TZ.wires.removeFromParent();TZ.wires.geometry.dispose()}}catch(e){}TZ.wires=null;try{if(TZ.cuffs)TZ.cuffs.grp.removeFromParent()}catch(e){}TZ.cuffs=null;try{if(TZ.fx)TZ.fx.remove()}catch(e){}TZ.fx=null;try{const sb=document.getElementById('tzSub');if(sb)setTimeout(()=>{try{sb.remove()}catch(e){}},600)}catch(e){}
   const pv=TZ.prev||{};try{FP3.lock=!!pv.lock;FP3.noWalk=!!pv.noWalk;OUT.busy=pv.busy;if(OUT.me)OUT.me.root.visible=pv.meVis!==false}catch(e){}try{for(const r of pv.hid||[])r.visible=true}catch(e){}try{document.body.classList.remove('tz-cine')}catch(e){}
   try{if(cb)cb()}catch(e){tzErr(e)}const f=TZ.fade;TZ.fade=null;if(f)setTimeout(()=>{try{f.style.transition='opacity .45s';f.style.opacity='0';setTimeout(()=>{try{f.remove()}catch(e){}},500)}catch(e){}},abort?0:250)}
 (function(){const b=window.perfHud;if(typeof b!=='function')return;window.perfHud=function(){const r=b.apply(this,arguments);try{if(TZ.on)tzFrame()}catch(e){tzErr(e)}return r}})();
 loopEvery(()=>{try{if(TZ.on&&performance.now()-TZ.ft>200)tzFrame()}catch(e){tzErr(e)}},100);
 try{const st=document.createElement('style');st.textContent=`#tzFx{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(190,220,255,.55),rgba(80,130,255,.25) 45%,rgba(0,0,30,.75) 100%);mix-blend-mode:screen}
 #tzFade{position:fixed;inset:0;background:#000;opacity:0;z-index:9400;pointer-events:none}
-body.tz-cine #sv3>:not(#sv3Wrap):not(#tzFx):not(.cw-bubs),body.tz-cine #c40Radio,body.tz-cine #c41Tick,body.tz-cine #toast,body.tz-cine .dtl-tip,body.tz-cine #tip84{visibility:hidden!important}`;document.head.appendChild(st)}catch(e){}
+#tzSub{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9450;font:700 13px/1.35 var(--sans,system-ui);color:#fff;background:rgba(8,8,8,.72);border-radius:10px;padding:6px 14px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+#tzSub b{color:#9fd0ff;margin-right:6px}
+body.tz-cine #sv3>:not(#sv3Wrap):not(#tzFx),body.tz-cine #c40Radio,body.tz-cine #c41Tick,body.tz-cine #toast,body.tz-cine .dtl-tip,body.tz-cine #tip84{visibility:hidden!important}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 441 ⚖ v21.84 법정 — 308 군사재판을 실제 법정(3D)에서: 피고인석 · 군판사 셋 · 군검사 · 변호인 · 서기 · 배심원 여섯 · 증거 영상 모니터
    (사용자 요청 2026-12-21 20:18 "실제 법정에서 피고인석에 앉아서 군검찰 및 군판사 및 배심원들 입회 하 증거영상을 보면서 리얼리티하게 재판받는 것")
@@ -64930,10 +64933,11 @@ function ctBuild(){const sc=new T.Scene();sc.background=new T.Color('#1a1410');c
   /* 방 14 × 12 × 5.2 */box(14,.1,12,floor,7,-.05,6);box(2.2,.02,7.5,carpet,7,.01,7.6);box(14,.1,12,ceil,7,5.25,6);box(14,5.2,.1,wall,7,2.6,-.05);box(.1,5.2,12,wall,-.05,2.6,6);box(.1,5.2,12,wall,14.05,2.6,6);box(14,5.2,.1,wall,7,2.6,12.05);
   box(14,1.25,.06,panel,7,.62,.02);box(.06,1.25,12,panel,.02,.62,6);box(.06,1.25,12,panel,13.98,.62,6);box(14,1.25,.06,panel,7,.62,11.98);
   for(const x of [3.5,7,10.5])for(const z of [3,6.5,10]){const l=box(1.6,.04,.8,lite,x,5.18,z)}
-  /* 판사석(높은 단) */box(7.4,.55,2.6,woodD,7,.275,1.35);box(7,1.2,.18,wood,7,.55+.6,2.55);box(7.2,.06,.9,woodL,7,1.18,2.2);box(5.6,2.7,.08,woodD,7,2.05+1.15,.12);
+  /* 판사석(높은 단) */box(7.4,.55,2.6,woodD,7,.275,1.35);box(7,.95,.18,wood,7,.55+.475,2.55);box(7.2,.06,.9,woodL,7,1.18,2.2);box(5.6,2.7,.08,woodD,7,2.05+1.15,.12);
   const em=new T.Mesh(new T.PlaneGeometry(1.7,1.7),new T.MeshStandardMaterial({map:ctEmblem(),transparent:true,roughness:.6}));em.position.set(7,3.55,.18);sc.add(em);
-  for(const [x,t] of [[5.55,'군판사'],[7,'재판장'],[8.45,'군판사']]){const pl=new T.Mesh(new T.PlaneGeometry(.75,.21),new T.MeshStandardMaterial({map:ctPlate(t),roughness:.6}));pl.position.set(x,1.42,2.65);sc.add(pl);box(.62,1.25,.1,black,x,.55+.62+.25,.95);box(.62,.1,.6,black,x,.55+.45,1.2)}
-  /* 서기 · 증인 */box(2.6,.82,.7,wood,7,.41,3.45);const pc=new T.Mesh(new T.PlaneGeometry(.6,.17),new T.MeshStandardMaterial({map:ctPlate('서기'),roughness:.6}));pc.position.set(7,.62,3.81);sc.add(pc);
+  for(const [x,t] of [[5.55,'군판사'],[7,'재판장'],[8.45,'군판사']]){const pl=new T.Mesh(new T.PlaneGeometry(.75,.21),new T.MeshStandardMaterial({map:ctPlate(t),roughness:.6}));pl.position.set(x,1.27,2.65);sc.add(pl);box(.62,1.25,.1,black,x,.55+.62+.25,.95);box(.62,.1,.6,black,x,.55+.45,1.2)}
+  /* 서기 · 증인 — v21.85: 가운데에서 오른쪽으로(정면 장면에서 재판장을 가리지 않게) */box(1.7,.82,.7,wood,9.05,.41,3.45);const pc=new T.Mesh(new T.PlaneGeometry(.6,.17),new T.MeshStandardMaterial({map:ctPlate('서기'),roughness:.6}));pc.position.set(9.05,.62,3.81);sc.add(pc);
+  /* 의사봉 · 받침(재판장 앞 난간 위) — v21.85(평론 C59-14: 의사봉이 보이게) */{const blk=new T.Mesh(new T.CylinderGeometry(.075,.08,.035,18),woodD);blk.position.set(7.36,1.518,2.42);sc.add(blk);const G=new T.Group();G.position.set(7.68,1.58,2.42);const hd=new T.Mesh(new T.CylinderGeometry(.042,.042,.17,14),woodL);hd.rotation.x=Math.PI/2;hd.position.set(-.32,0,0);const hn=new T.Mesh(new T.CylinderGeometry(.011,.013,.3,8),woodL);hn.rotation.z=Math.PI/2;hn.position.set(-.16,0,0);G.add(hd,hn);G.rotation.z=0;sc.add(G);W.gavel=G}
   /* 군검사(왼쪽) · 변호인(오른쪽) 탁자 */box(.8,.76,2.4,wood,3.15,.38,5.5);box(.8,.76,2.4,wood,10.85,.38,5.5);
   for(const [x,t,ry] of [[3.56,'군검사',Math.PI/2],[10.44,'변호인',-Math.PI/2]]){const pl=new T.Mesh(new T.PlaneGeometry(.75,.21),new T.MeshStandardMaterial({map:ctPlate(t),roughness:.6}));pl.position.set(x,.62,5.5);pl.rotation.y=ry;sc.add(pl)}
   /* 피고인석 */box(1.3,.78,.5,woodL,7,.39,6.75);box(.6,.45,.55,black,7,.225,7.4);box(.6,.6,.08,black,7,.75,7.66);const pd=new T.Mesh(new T.PlaneGeometry(.7,.2),new T.MeshStandardMaterial({map:ctPlate('피고인'),roughness:.6}));pd.position.set(7,.6,6.49);pd.rotation.y=Math.PI;sc.add(pd);
@@ -64942,8 +64946,8 @@ function ctBuild(){const sc=new T.Scene();sc.background=new T.Color('#1a1410');c
   /* 증거 모니터(왼쪽 벽 · 피고인을 향해 비스듬히) */const mc=cvs(512,236);const mt=mkTex(mc);CT.mon.c=mc;CT.mon.x=mc.getContext('2d');CT.mon.tex=mt;const mon=new T.Mesh(new T.PlaneGeometry(2.56,1.18),new T.MeshBasicMaterial({map:mt,toneMapped:false}));mon.position.set(1.25,2.45,4.3);mon.rotation.y=1.0;sc.add(mon);const bz=new T.Mesh(new T.BoxGeometry(2.72,1.32,.08),black);bz.position.copy(mon.position);bz.rotation.y=1.0;bz.translateZ(-.05);sc.add(bz);ctMonIdle();
   /* 빛 */sc.add(new T.HemisphereLight(0xfff3e2,0x3a2c22,1.05));const dl=new T.DirectionalLight(0xfff0dc,.55);dl.position.set(4,8,9);sc.add(dl);const pl2=new T.PointLight(0xffe8c8,.6,18);pl2.position.set(7,4.4,3);sc.add(pl2);
   /* 사람 */const mk=(k,i,pose,x,y,z,ry,kind)=>{let h=null;try{h=kind?civHuman(i,pose,kind):makeHumanRBX(k,{pose,seed:300+i})}catch(e){ctErr(e)}if(!h)return null;h.root.position.set(x,y,z);h.root.rotation.y=ry;sc.add(h.root);return h};
-  const S=Math.PI;W.hum.j=[mk(null,71,'sit',5.55,.55,1.05,0,'rok'),mk(null,72,'sit',7,.55,1.05,0,'rok'),mk(null,73,'sit',8.45,.55,1.05,0,'rok')];
-  W.hum.pros=mk(null,74,'sit',2.55,0,5.5,Math.PI/2,'rok');W.hum.def=mk('m_14',5,'sit',11.45,0,5.5,-Math.PI/2);W.hum.clerk=mk('f_13',6,'sit',7,0,3.05,0);
+  const S=Math.PI;W.hum.j=[mk(null,71,'sit',5.55,.6,1.05,0,'rok'),mk(null,72,'sit',7,.6,1.05,0,'rok'),mk(null,73,'sit',8.45,.6,1.05,0,'rok')];
+  W.hum.pros=mk(null,74,'sit',2.55,0,5.5,Math.PI/2,'rok');W.hum.def=mk('m_14',5,'sit',11.45,0,5.5,-Math.PI/2);W.hum.clerk=mk('f_13',6,'sit',9.05,0,3.05,-.18);
   W.hum.guard=[mk(null,75,'idle',6.25,0,8.15,S,'police'),mk(null,76,'idle',7.75,0,8.15,S,'police')];
   const JK=['f_1','m_1','f_4','m_5','f_15','m_20'];W.hum.jury=JK.map((k,i)=>{const row=i<3?0:1;return mk(k,10+i,'sit',row?13.3:12.45,row?.95:0,2.6+(i%3)*1.1,-Math.PI/2)});
   /* 피고인(나) — 3인칭 장면에만 */try{const me=civHuman(0,'sit','me');if(me){me.root.position.set(7,0,7.42);me.root.rotation.y=S;sc.add(me.root);W.hum.me=me}}catch(e){ctErr(e)}
@@ -64989,19 +64993,25 @@ function ctJuryStep(dt){const J=CT.jury;J.t+=dt;const H=CT.W.hum.jury;
   if(J.t>1.2&&J.t<3.4){H.forEach((h,i)=>{ctPose(h,(Math.floor(J.t*1.6)+i)%2?'talk':'listen');try{h.root.rotation.y=-Math.PI/2+Math.sin(J.t*2+i)*.35}catch(e){}});if(J.said<1){J.said=1;ctSay('','(배심원 평의 중…)',2.2)}}
   if(J.t>=3.4&&J.said<2){J.said=2;H.forEach(h=>{ctPose(h,'sit');h.root.rotation.y=-Math.PI/2});const f=H[0];if(f){ctPose(f,'idle');f.root.position.y=0}ctSay('배심원 대표',`평결이 나왔습니다 — ${J.v.txt}.`,3.2)}
   if(J.t>=5.6){const cb=J.cb;CT.jury=null;try{const f=H[0];if(f){ctPose(f,'sit');f.root.position.y=0}}catch(e){}if(cb)cb()}}
-function ctGavel(){CT.n.gavel++;try{if(typeof SND!=='undefined'&&SND.on)for(let i=0;i<3;i++)setTimeout(()=>{try{SND.tone(160,.07,'triangle',.32);SND.tone(90,.09,'sine',.25)}catch(e){}},i*260)}catch(e){}try{sv3Shake(.06)}catch(e){}}
+function ctGavel(){CT.n.gavel++;try{if(typeof SND!=='undefined'&&SND.on)for(let i=0;i<3;i++)setTimeout(()=>{try{SND.tone(160,.07,'triangle',.32);SND.tone(90,.09,'sine',.25)}catch(e){}},i*260)}catch(e){}try{sv3Shake(.06)}catch(e){}
+  /* 의사봉 세 번 — 소리(260ms 간격)에 맞춰 들었다 내림 */try{const G=CT.W&&CT.W.gavel;if(G){const t0=performance.now()-120;CT.gvT=t0;const st=()=>{try{if(CT.gvT!==t0)return;const t=(performance.now()-t0)/260;if(t>=3.2||UI.screen!=='shct'){G.rotation.z=0;return}const f=t%1;G.rotation.z=-.95*(f<.55?Math.sin(f/.55*Math.PI/2):Math.max(0,1-(f-.55)/.45*1.15));setTimeout(st,16)}catch(e){}};st()}}catch(e){ctErr(e)}}
 (function(){const b=window.shtCourt;if(typeof b!=='function')return;window.shtCourt=function(step,pick){const self=this;try{if(!ctOn())return b.apply(this,arguments);if(UI.screen!=='shct'){ctEnter(step,pick);return}
     const S=shtS();const J=S&&S.jail;const E=(J&&J.ev)||{};CT.n.step++;const civ=E.kind==='civ';const H=CT.W.hum;
     if(step===1){ctShot('bench');ctSay('재판장',`지금부터 ${civ?'전시 치안 특별법(가상)':'전시 경호 특별법(가상)'} 위반 사건의 재판을 시작합니다. 피고인은 앞으로.`,3.4);setTimeout(()=>{try{if(UI.screen!=='shct')return;ctShot('pros');ctPose(H.pros,'talk');H.pros.root.position.y=0;ctSay('군검사','피고인에 대한 공소 사실을 낭독하겠습니다.',3.2);b.call(self,1)}catch(e){ctErr(e)}},2600);return}
     if(step===2){ctShot('monitor');CT.mon.F=ctFrames();CT.mon.t=0;CT.mon.last=-1;CT.mon.play=true;ctMonDraw();ctPose(H.pros,'talk');ctSay('군검사',CT.mon.F.length?'증거 1호, 현장 영상을 재생하겠습니다. 화면 가운데를 보십시오.':'증거 1호, 현장 재구성도입니다. 목격자 진술과 CCTV 기록으로 그렸습니다.',4.6);return b.apply(this,arguments)}
     if(step===3){CT.mon.play=false;ctShot('pov');ctPose(H.pros,'sit');ctSay('재판장','피고인, 최후 진술하십시오.',3.2);return b.apply(this,arguments)}
-    if(step===4){let R={ok:false};try{R=shtJudge(E,pick)}catch(e){}try{shtOvlOff()}catch(e){}ctJuryRun(R,()=>{try{if(UI.screen!=='shct')return;ctShot('judge');ctPose(H.j[1],'talk');ctGavel();ctSay('재판장','판결을 선고합니다.',3);setTimeout(()=>{try{if(UI.screen==='shct')b.call(self,4,pick)}catch(e){ctErr(e)}},900)}catch(e){ctErr(e)}});return}
+    if(step===4){let R={ok:false};try{R=shtJudge(E,pick)}catch(e){}try{shtOvlOff()}catch(e){}ctJuryRun(R,()=>{try{if(UI.screen!=='shct')return;ctShot('judge');ctPose(H.j[1],'talk');ctSay('재판장','판결을 선고합니다.',3.4);/* v21.85(C59-14): 카메라가 재판장 앞에 선 뒤 의사봉 */setTimeout(()=>{try{if(UI.screen!=='shct')return;ctGavel();setTimeout(()=>{try{if(UI.screen==='shct')b.call(self,4,pick)}catch(e){ctErr(e)}},800)}catch(e){ctErr(e)}},1150)}catch(e){ctErr(e)}});return}
   }catch(e){ctErr(e)}return b.apply(this,arguments)}})();
 try{const st=document.createElement('style');st.textContent=`.ct-chip{position:absolute;left:10px;top:10px;z-index:6;font:800 12.5px/1 var(--sans,system-ui);color:#f6e7c4;background:rgba(30,20,12,.78);border:1px solid rgba(214,178,94,.6);border-radius:999px;padding:7px 12px;pointer-events:none}
 .ct-sub{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9600;max-width:min(720px,calc(100vw - 24px));font:600 13px/1.4 var(--sans,system-ui);color:#fff;background:rgba(8,8,8,.74);border-radius:10px;padding:7px 14px;text-align:center;pointer-events:none;box-sizing:border-box}
 .ct-sub b{color:#ffd88a;margin-right:6px}
 body.shct-on #shtOvl{background:transparent;align-items:flex-end;padding:0 8px 8px;pointer-events:none}
-body.shct-on #shtOvl .sht-card{pointer-events:auto;max-width:720px;max-height:46vh;padding:6px 12px 8px;font-size:12.5px;line-height:1.3;opacity:.96}
+body.shct-on #shtOvl .sht-card{pointer-events:auto;max-width:720px;max-height:44vh;padding:6px 12px 0;font-size:12.5px;line-height:1.3;opacity:.96}
+/* v21.85(평론 C59-01): 다음 · 선고 단추는 판 아래에 늘 보이게(판 안을 밀지 않아도) · 증거 표는 두 칸 */
+body.shct-on #shtOvl .sht-btns{position:sticky;bottom:0;margin:4px -12px 0;padding:6px 12px 8px;background:linear-gradient(rgba(243,239,228,0),#f3efe4 30%);z-index:2}
+body.shct-on #shtOvl .sht-ev{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+body.shct-on #shtOvl .sht-defs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:8px}
+body.shct-on #shtOvl .sht-dim{font-size:12px;margin:2px 0}
 body.shct-on #shtOvl h2{font-size:15px;margin:0 0 3px}
 body.shct-on #shtOvl .sht-k{display:none}
 body.shct-on #shtOvl .sht-tbl th,body.shct-on #shtOvl .sht-tbl td{padding:1px 6px}
@@ -65009,6 +65019,59 @@ body.shct-on #shtOvl .sht-ev li{padding:2px 6px}
 body.shct-on #shtOvl .btn{min-height:40px;padding:6px 12px}
 .ct-line{font:700 12.5px/1.35 var(--sans,system-ui);color:#3a2a14;border-bottom:1px dashed rgba(90,70,40,.35);padding:0 0 3px;margin:0 0 4px}
 .ct-line b{color:#8a2a12;margin-right:6px}`;document.head.appendChild(st)}catch(e){}
+
+/* ===================== 442 v21.85 — 💊 치료 단추 우측 상단 · 실내 빗소리 · 구역마다 탄약 비축함 (사용자 요청 2026-12-21 21:45 · 21:46)
+   ① "알약 위치가 조이스틱 핸들링과 겹치는데 우측 상단으로" — 191 '💊 치료'가 오른쪽 가운데(시점 돌리는 엄지 자리 · 39%)에 있었다 → 우측 상단 단추 줄 바로 아래(오른쪽 140px · 위 84px · 46px — 총을 들면 오른쪽 끝 세로 줄(근접 · 앉기 · 넣기 · 점프)과 '1인칭' 단추가 그 자리를 쓰므로 그 왼쪽)
+      조용한 화면(343 calm-out)에서 오른쪽 아래로 옮기던 규칙도 같은 자리로
+   ② "밖에 빗소리가 건물안에 들어와도 소리가 나서" — 원인: 136 빗소리는 밖 · 아파트 · 가게 걸음에서만 갱신돼, 백화점 · 아지트 · 구금실 · 법정 같은 따로 그린 실내로 들어가면
+      마지막 크기 그대로 계속 울렸다 → 실내(밖 화면이 아니거나 밖 장면이 아님 · 백화점)는 0.6초에 걸쳐 꺼지고 소리 노드도 멈춘다 ·
+      창이 있는 실내(아파트 · 가게)는 0.22배 · 650Hz 아래만(먹먹하게) — 예전 0.45배 · 900Hz · 천둥도 실내에선 들리지 않게(136 걸음 밖)
+   ③ "갤러리아백화점 등 각 특정구역마다 총알 비축" — 🧰 탄약 비축함: 백화점 B1 · 2층 · 5층 · 9층(층마다 비상계단 곁 빈자리) + 밖 구역 입구 다섯(백화점 정문 · 아지트 빨래방 · 안전가옥 · 드론 공방 · 반도체 공장)
+      눌러 열면 가진 총의 탄 종류마다 한 상자(5.56mm 60 · 9mm 50 · 12게이지 20 · 유탄 6 · 로켓 1 …) · 비축함마다 외출(턴) 한 번 · 연 비축함은 뚜껑이 열린 채 표식이 사라진다
+      총이 없으면 열지 않고 알려 준다 · 작은 국방색 상자 모형(무늬 · 표식 없음) */
+const AMX={err:0,n:{gal:0,out:0,open:0,none:0,rainOff:0},sc:null,mesh:new Map(),sndT:0};
+function ambErr(e){AMX.err++;try{if(AMX.err<5)console.warn('[442]',e)}catch(x){}}
+/* ---------- ② 빗소리 ---------- */
+function wxInK(){try{if((typeof APT!=='undefined'&&APT.on)||(typeof SHOP!=='undefined'&&SHOP.on))return .22;if(typeof GAL!=='undefined'&&GAL.on)return 0;if(typeof OUT==='undefined'||!OUT.on||UI.screen!=='outside'||!SV3.scene||SV3.scene!==OUT.scene)return 0;return 1}catch(e){return 1}}
+(function(){if(typeof wxSound!=='function')return;window.wxSound=function(){if(!SND.on){if(WX.snd){try{WX.snd.s.stop()}catch(e){}WX.snd=null}return}const c=SND.ac();if(!c)return;let bus=null;try{bus=SFX.bus()}catch(e){}if(!bus)return;const want=(WX.rk||0)*(WX.k==='storm'?1:.7);const k=wxInK();AMX.sndT=performance.now();
+  if(!WX.snd&&want>.02&&k>0){const s=c.createBufferSource();s.buffer=SND.noise();s.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;const g=c.createGain();g.gain.value=0;s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(bus);s.start(0,Math.random());WX.snd={s,g,lp}}
+  if(WX.snd){const t=c.currentTime;WX.snd.g.gain.setTargetAtTime(want*.07*k,t,k<1?.25:.5);WX.snd.lp.frequency.setTargetAtTime(k>=1?7000:650,t,.3);if((want<=.02||k<=0)&&WX.snd.g.gain.value<.002){try{WX.snd.s.stop()}catch(e){}WX.snd=null}}}})();
+/* 136 걸음이 멈춘 실내(백화점 · 아지트 · 구금실 · 법정 …): 0.25초마다 확인해 줄여 끈다 */
+function ambRainGuard(){try{const W=typeof WX!=='undefined'?WX:null;if(!W||!W.snd)return;const stale=performance.now()-AMX.sndT>400;const k=wxInK();if(!stale&&k>0)return;const c=SND.ac&&SND.ac();if(!c)return;W.snd.g.gain.setTargetAtTime(0,c.currentTime,.2);if(W.snd.g.gain.value<.002){try{W.snd.s.stop()}catch(e){}W.snd=null;AMX.n.rainOff++}}catch(e){ambErr(e)}}
+loopEvery(ambRainGuard,250);
+/* ---------- ③ 탄약 비축함 ---------- */
+function ambKinds(){const seen=new Set(),L=[];try{for(const a of gunArms()){const W=ARMS[a.id];if(!W||!W.am||W.nonlethal||seen.has(W.am))continue;seen.add(W.am);L.push(W.am)}}catch(e){}return L}
+function ambGive(where){const K=ambKinds();if(!K.length){AMX.n.none++;try{outNote('<b>🧰 탄약 비축함</b><div>가진 총이 없다 — 총을 구한 뒤 다시 오면 맞는 탄을 챙길 수 있다.</div>',2600)}catch(e){}return false}
+  const got=[];for(const am of K){const A=(typeof AMMO!=='undefined'&&AMMO[am])||{n:am,box:20};const n=Math.max(1,A.box|0);gunAmmoAdd(am,n);got.push(`${A.n} +${n}`)}AMX.n.open++;try{gunAmmoUI()}catch(e){}try{SND.tone(380,.05,'square',.04);SND.tone(720,.08,'sine',.05,.08)}catch(e){}try{vib([15,30,15])}catch(e){}
+  try{outNote(`<b>🧰 탄약 비축함 — ${where}</b><div>${got.join(' · ')}</div>`,3200)}catch(e){}try{save()}catch(e){}return true}
+function ambUsed(){const F=G.flags||(G.flags={});return F.ambU||(F.ambU={})}
+function ambIsUsed(id){const U=ambUsed();return U[id]===(G.turn|0)}
+function ambMark(id){const U=ambUsed();U[id]=G.turn|0;for(const k in U)if((G.turn|0)-U[k]>6)delete U[k]}
+let AMX_MAT=null;function ambBox(sc,x,y,z,yaw,id){try{if(!AMX_MAT)AMX_MAT={b:new T.MeshStandardMaterial({color:'#4a5236',roughness:.8,metalness:.1}),d:new T.MeshStandardMaterial({color:'#2c3022',roughness:.7,metalness:.25}),s:new T.MeshStandardMaterial({color:'#c9c0a0',roughness:.9})};for(const k in AMX_MAT)AMX_MAT[k].name='ambBox';
+    const g=new T.Group();g.name='ambBox';const b=new T.Mesh(new T.BoxGeometry(.78,.36,.42),AMX_MAT.b);b.position.y=.18;g.add(b);const lid=new T.Mesh(new T.BoxGeometry(.8,.06,.44),AMX_MAT.d);lid.position.set(0,.39,0);g.add(lid);for(const s of [-1,1]){const h=new T.Mesh(new T.BoxGeometry(.06,.05,.12),AMX_MAT.d);h.position.set(s*.43,.27,0);g.add(h)}const st=new T.Mesh(new T.BoxGeometry(.5,.02,.005),AMX_MAT.s);st.position.set(0,.22,.212);g.add(st);
+    g.position.set(x,y||0,z);g.rotation.y=yaw||0;g.traverse(o=>{o.userData.noMerge=1;o.castShadow=false;if(o.isMesh)o.raycast=function(){}});sc.add(g);g.userData.lid=lid;AMX.mesh.set(id,g);return g}catch(e){ambErr(e);return null}}
+function ambOpenLook(id){const g=AMX.mesh.get(id);if(!g||!g.userData.lid)return;const L=g.userData.lid;L.position.set(0,.44,-.2);L.rotation.x=-1.15}
+/* 백화점 층마다 */
+const AMX_GFL=[0,2,5,9];
+(function(){const b=window.galBuild;if(typeof b!=='function')return;window.galBuild=function(){const W=b.apply(this,arguments);try{ambGalAdd(W)}catch(e){ambErr(e)}return W}})();
+function ambGalAdd(W){if(!W||!W.spots)return;const prevW=GAL.W;GAL.W=W;try{for(const fi of AMX_GFL){if(W.spots.some(c=>c.k==='ammo'&&c.fl===fi))continue;let best=null;
+      for(let lx=7.2;lx<=16&&!best;lx+=.8)for(const z of [-2.2,2.2,-4,4,-6,6,0]){const x=galX(fi,lx);if(!galFree(fi,x,z,.6))continue;if(W.spots.some(c=>c.fl===fi&&Math.hypot(c.x-x,c.z-z)<2.4))continue;best={x,z};break}
+      if(!best)continue;const id='ammo'+fi;W.spots.push({id,k:'ammo',fl:fi,x:best.x,z:best.z,r:1.7,g:'🧰',n:'탄약 비축함',s:'가진 총의 탄 · 외출마다 한 번'});ambBox(W.sc,best.x,(typeof galY==='function'?galY(fi):0),best.z,0,'gal'+id);AMX.n.gal++}}finally{GAL.W=prevW}}
+(function(){const b=window.galSpotOn;if(typeof b!=='function')return;window.galSpotOn=function(c){if(c&&c.k==='ammo')return !ambIsUsed('gal'+c.id);return b.apply(this,arguments)}})();
+(function(){const b=window.galDo;if(typeof b!=='function')return;window.galDo=function(c){try{if(c&&c.k==='ammo'){if(!GAL.on||OUT.enc||OUT.busy)return;if(ambIsUsed('gal'+c.id))return;if(ambGive(`백화점 ${(GAL_FLOORS[c.fl]&&GAL_FLOORS[c.fl].k)||''}`)){ambMark('gal'+c.id);ambOpenLook('gal'+c.id);GAL.sig='~'}return}}catch(e){ambErr(e)}return b.apply(this,arguments)}})();
+/* 밖 구역 입구 */
+function ambSites(){const L=[];const add=(id,nm,p,dx)=>{if(p&&isFinite(p.x)&&isFinite(p.z))L.push({id,nm,x:p.x,z:p.z,dx:dx||2.6})};try{if(typeof GAL_SITE!=='undefined')add('gal','백화점 정문',GAL_SITE.door,3.2)}catch(e){}try{if(typeof AJT!=='undefined')add('ajt','아지트',AJT.door)}catch(e){}
+  try{if(typeof Q14!=='undefined'&&Q14.site)add('shz','안전가옥',Q14.site,4)}catch(e){}try{if(typeof DF!=='undefined')add('df','드론 공방',DF.door)}catch(e){}try{if(typeof FAB!=='undefined')add('fab','반도체 공장',FAB.front||FAB.door)}catch(e){}return L}
+function ambFree(x,z){try{if(typeof owcFree==='function'&&!owcFree(x,z,.7))return false}catch(e){}try{if(typeof FP3!=='undefined'&&FP3.blocked&&FP3.blocked(x,z,.4))return false}catch(e){}return true}
+function ambOutSync(){try{if(typeof OUT==='undefined'||!OUT.on||!OUT.scene||UI.screen!=='outside')return;if(AMX.sc!==OUT.scene){AMX.sc=OUT.scene;for(const [k,g] of AMX.mesh)if(k.indexOf('out')===0){try{g.removeFromParent()}catch(e){}AMX.mesh.delete(k)}}
+    OUT.spots=OUT.spots||[];for(const S of ambSites()){const id='out'+S.id;if(AMX.mesh.has(id))continue;let pos=null;for(const [ox,oz] of [[S.dx,0],[-S.dx,0],[0,S.dx],[0,-S.dx],[S.dx,S.dx],[-S.dx,S.dx],[S.dx*1.6,0],[-S.dx*1.6,0]]){const x=S.x+ox,z=S.z+oz;if(ambFree(x,z)){pos={x,z};break}}if(!pos)continue;
+      ambBox(OUT.scene,pos.x,0,pos.z,Math.random()*.6-.3,id);if(ambIsUsed(id))ambOpenLook(id);else OUT.spots.push({id,k:'ammoc',x:pos.x,z:pos.z,r:2,g:'🧰',n:`탄약 비축함 — ${S.nm}`,s:'가진 총의 탄 · 외출마다 한 번',ambNm:S.nm});AMX.n.out++}}catch(e){ambErr(e)}}
+loopEvery(ambOutSync,1000);
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){try{if(c&&c.k==='ammoc'){if(OUT.enc||OUT.busy)return;if(!ambIsUsed(c.id)&&ambGive(c.ambNm||'구역')){ambMark(c.id);ambOpenLook(c.id);OUT.spots=(OUT.spots||[]).filter(s=>s!==c);OUT.sig=''}return}}catch(e){ambErr(e)}return b.apply(this,arguments)}})();
+/* ---------- ① 💊 치료 단추 자리 ---------- */
+try{const st=document.createElement('style');st.textContent=`.sv3 .hl-btn{right:140px!important;top:84px!important;bottom:auto!important;left:auto!important;width:46px!important;height:46px!important}
+.sv3.calm-out .hl-btn{right:140px!important;top:84px!important;bottom:auto!important}
+.sv3 .hl-btn b{font-size:17px!important;margin-top:4px!important}.sv3 .hl-btn small{font-size:9.5px!important;margin-bottom:5px!important}`;document.head.appendChild(st)}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
