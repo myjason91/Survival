@@ -7826,10 +7826,10 @@ const BADGES={
   sos:{n:'··· ─── ···',d:'SOS 신호를 정확히 송신',ic:'torch'},
   rumor:{n:'유언비어 감별사',d:'소문 대신 공식 채널 확인',ic:'radio'},
   chemup:{n:'화학은 위로',d:'화생방경보에 고층으로 대피',ic:'flask'},
-  share:{n:'나눈 물 한 병',d:'물을 나누고도 72시간 생존',ic:'water'},
+  share:{n:'나눈 물 한 병',d:'물을 나누고도 경보 해제까지 생존',ic:'water'},
   clean:{n:'깨끗한 귀환',d:'핵 시나리오 피폭 지수 20 이하',ic:'shield'},
-  perfect:{n:'교과서 같은 72시간',d:'S등급 달성',ic:'trophy'},
-  triple:{n:'세 개의 밤',d:'재래식·핵·화학 모두 생존',ic:'moon'}
+  perfect:{n:'첫 사흘을 교과서처럼',d:'경보 해제까지 S등급',ic:'trophy'},
+  triple:{n:'세 개의 밤',d:'재래식·핵·화학 경보 해제를 모두 맞음',ic:'moon'}
 };
 const CONDS={bleed:{n:'출혈',ic:'drop',hp:12},injury:{n:'부상',ic:'bone',hp:3},fracture:{n:'골절',ic:'bone',hp:2},
   sick:{n:'설사·탈수',ic:'drop',hp:6},cold:{n:'저체온',ic:'snow',hp:7},heat:{n:'열탈진',ic:'thermo',hp:5},
@@ -7905,7 +7905,7 @@ function hurt(t,n){list(t).forEach(m=>{const k=(m.k==='kid'||m.k==='eld'?1.15:1)
 function heal(t,n){list(t).forEach(m=>{if(m.crit)return;const b=m.hp;m.hp=clamp(m.hp+n,0,100);if(m.hp>b)push(m.n,m.hp-b)})}
 function addC(m,c){if(m&&!m.c.includes(c)){m.c.push(c);push(m.n+' '+CONDS[c].n,null)}}
 function clrC(m,c){if(m)m.c=m.c.filter(x=>x!==c)}
-function res(k,n){const b=G.res[k];G.res[k]=Math.max(0,Math.round((b+n)*100)/100);const d=G.res[k]-b;if(d)push({water:'물',food:'식량',power:'전력',meds:'의약품'}[k],k==='water'?Math.round(d*10)/10:d,{water:'L',power:'%',food:'',meds:''}[k])}
+function res(k,n){const b=G.res[k];/* v21.93 열린 시간: 오래 이어져도 전력은 100%까지 */G.res[k]=Math.max(0,Math.round((b+n)*100)/100);if(k==="power")G.res[k]=Math.min(Math.max(100,b),G.res[k]);const d=G.res[k]-b;if(d)push({water:'물',food:'식량',power:'전력',meds:'의약품'}[k],k==='water'?Math.round(d*10)/10:d,{water:'L',power:'%',food:'',meds:''}[k])}
 function mor(n){const b=G.morale;G.morale=clamp(G.morale+n,0,100);if(G.morale!==b)push('사기',G.morale-b)}
 function pol(n){const b=G.pol;G.pol=clamp(G.pol+Math.round(n>0?n*G.mul:n),0,100);if(G.pol!==b)push(polLbl(),G.pol-b)}
 function trust(n){G.trust+=n;push('이웃 신뢰',n)}
@@ -8114,11 +8114,12 @@ function computeEnding(){
   if(know<70)score=Math.min(score,75.9);
   let grade=G.over?'F':score>=88?'S':score>=76?'A':score>=63?'B':score>=50?'C':'D';
   if(G.flags.flowClean)badge('flow');
-  const T={S:'교과서 같은 72시간',A:'침착한 생존자',B:'무사히 버텼다',C:'상처 입은 생존',D:'운이 좋았다',F:'72시간을 버티지 못했다'};
+  const T={S:'교과서 같은 사흘',A:'침착한 생존자',B:'무사히 버텼다',C:'상처 입은 생존',D:'운이 좋았다',F:`기록이 여기서 끊겼다 — D+${dayOf(G.turn)}`};
   const sub={S:'수칙대로 움직였고, 가족 모두 건강하게 경보 해제를 맞았다.',A:'몇 번의 실수가 있었지만 판단은 대체로 옳았다.',B:'살아남았다. 다만 놓친 수칙이 생존 여유를 깎아 먹었다.',
     C:crit?'구조는 됐지만 가족 중 위독한 사람이 있어 긴급 이송됐다.':'살아남았지만 부상과 탈진이 깊다.',D:'잘못된 판단이 거듭됐다. 다음엔 운이 따르지 않을 수 있다.',
     F:'체력이 바닥나 의식을 잃었다. 무엇이 갈랐는지 아래 기록에서 확인하자.'};
   if(grade==='S')badge('perfect');
+  /* v21.93 열린 시간: 살아 있는 채 불리는 것은 '경보 해제' 이정표(454)뿐 */
   if(G.scen==='nuke'&&!G.over&&G.pol<=20)badge('clean');
   if(G.flags.shared&&!G.over)badge('share');
   return{grade,title:T[grade],sub:sub[grade],know,right,total:scored.length,health,score:Math.round(score),crit};
@@ -8563,26 +8564,26 @@ E({id:'thanks',pool:1,cond:()=>G.trust>=2&&G.fam.some(m=>m.c.length||m.hp<70),w:
   text:'도움을 받았던 옆 가족이 구급약과 핫팩을 건넨다. "그때 정말 고마웠어요."',
   choices:[{t:'고맙게 받는다',ok:null,go:()=>{res('meds',2);give('blanket');mor(6);return '구급약 2회분과 핫팩을 받았다. 신뢰가 물자가 되어 돌아왔다.'}}]});
 
-/* ================= 마지막 72시간 ================= */
+/* ================= 경보 해제 이정표(v21.93 열린 시간 — 끝이 아니라 3~4일째에 한 번 오는 사건 · 454) ================= */
 E({id:'final_conv',art:'siren',tone:'green',cat:'경보 해제',title:'경보 해제',
-  text:()=>G.flags.gas?'음성방송: "경보를 해제합니다." 72시간 만에 집으로 올라간다. 미리 잠가 둔 가스 밸브 덕에 집 안은 조용하다.':`음성방송: "경보를 해제합니다." 72시간 만에 집으로 올라간다.${G.flags.homeDamaged?' 주방 쪽은 불에 그을렸다.':''} 현관문을 열자 — 희미한 가스 냄새가 난다.`,
+  text:()=>G.flags.gas?'음성방송: "경보를 해제합니다." 경보가 해제됐다 — 그러나 도시는 아직 조용하지 않다. 집 상태만 보고 오기로 한다. 미리 잠가 둔 가스 밸브 덕에 집 안은 조용하다.':`음성방송: "경보를 해제합니다." 경보가 해제됐다 — 그러나 도시는 아직 조용하지 않다. 집 상태만 보고 오기로 한다.${G.flags.homeDamaged?' 주방 쪽은 불에 그을렸다.':''} 현관문을 열자 — 희미한 가스 냄새가 난다.`,
   hint:()=>G.flags.gas?null:'가스 냄새가 나면 불·전기 스위치를 건드리지 말고, 밸브를 잠근 뒤 환기하고 밖에서 신고한다.',
   choices:()=>G.flags.gas?[
-    {t:'창문을 열고 집 상태부터 점검한다',ok:true,go:()=>{mor(5);return '대피 전 1분이 72시간 뒤의 사고를 막았다.'}}
+    {t:'창문을 열고 집 상태부터 점검한다',ok:true,go:()=>{mor(5);return '대피 전 1분이 며칠 뒤의 사고를 막았다. 집을 살핀 뒤 다시 대피소로 내려왔다.'}}
   ]:[
-    {t:'스위치·불은 건드리지 않고 밸브부터 잠근 뒤 창문을 열고(환풍기 금지) 밖에서 신고한다',ok:true,go:()=>{mor(3);return '점검반이 배관 균열을 찾아 막았다. 불꽃 하나 없이 끝났다.'}},
+    {t:'스위치·불은 건드리지 않고 밸브부터 잠근 뒤 창문을 열고(환풍기 금지) 밖에서 신고한다',ok:true,go:()=>{mor(3);return '점검반이 배관 균열을 찾아 막았다. 불꽃 하나 없이 막았다. 집은 아직 비워 두고 대피소로 돌아왔다.'}},
     {t:'전등을 켜고 냄새 나는 곳을 찾는다',ok:false,go:()=>{hurt('me',30);addC(M('me'),'burn');return '스위치를 켜는 순간 "펑" 소리와 함께 불꽃이 튀었다.'}},
     {t:'라이터를 켜서 가스레인지 쪽을 비춰 본다',ok:false,go:()=>{hurt('me',40);addC(M('me'),'burn');return '불꽃이 순간 번졌다. 앞머리와 손이 그을렸다.'}}
   ],lesson:()=>G.flags.gas?'대피 전 여유가 있으면 가스 밸브를 잠그고 전기를 차단한다 — 귀가 후 2차 사고를 막는다.':'가스 냄새가 나면 스위치·라이터·환풍기 등 불씨를 만들지 말고, 밸브를 잠근 뒤 창문을 열어 환기하고 밖에서 신고한다.',
   src:()=>G.flags.gas?SRC.air:SRC.gas});
 E({id:'final_nuke',art:'pin',tone:'blue',cat:'구조 요청',title:'"정확한 위치를 말씀해 주세요"',
-  text:()=>G.loc==='gym'?'남부 대피소로 가는 정부 버스가 국도 한가운데서 멈췄다. 일행 중 노인이 쓰러져 119와 연결됐다. "정확한 위치를 말씀해 주세요."':'구조대가 지역을 수색 중이라는 방송. 겨우 119와 연결됐다. "정확한 위치를 말씀해 주세요."',
+  text:()=>G.loc==='gym'?'낙진 경보가 한 단계 내려갔다 — 그러나 도시는 아직 멈춰 있다. 남부 대피소로 가는 정부 버스가 국도 한가운데서 멈췄다. 일행 중 노인이 쓰러져 119와 연결됐다. "정확한 위치를 말씀해 주세요."':'낙진 경보가 한 단계 내려갔다 — 그러나 도시는 아직 멈춰 있다. 구조대가 지역을 수색 중이라는 방송. 겨우 119와 연결됐다. "정확한 위치를 말씀해 주세요."',
   hint:()=>G.loc==='gym'?'주소가 없는 도로·산에선 국가지점번호. GPS는 인터넷 없이 작동하지만 하늘이 보여야 잡힌다.':'주소가 있는 건물은 도로명주소·건물명·동·층·출입구와 주변 지형지물로 말한다.',
   choices:()=>G.loc==='gym'?GRID_CHOICES:REPORT_CHOICES,
   lesson:()=>G.loc==='gym'?'산·도로처럼 주소가 없는 곳에선 국가지점번호(가로세로 10m 격자)로 위치를 말한다. 생존 수첩 "내 위치" 탭이 GPS로 바로 계산한다 — 하늘이 보이는 곳에서.':'주소가 있는 곳은 도로명주소·건물명·동·층·출입구와 주변 지형지물로 말한다. 국가지점번호는 주소가 없는 실외용이고, GPS는 지하에선 잡히지 않는다.',
   src:()=>G.loc==='gym'?SRC.grid:'정부 국가지점번호 · 119 신고 요령',guide:'loc'});
 E({id:'final_chem',art:'tape',tone:'green',cat:'경보 해제',title:'제독 완료',
-  text:'"경보를 해제합니다." 정부 제독반이 단지를 물로 씻어 낸다. 현관 앞엔 오염된 옷을 묶어 둔 비닐봉투가 있다.',
+  text:'"경보를 해제합니다." 경보가 해제됐다 — 그러나 도시는 아직 조용하지 않다. 정부 제독반이 단지를 물로 씻어 낸다. 현관 앞엔 오염된 옷을 묶어 둔 비닐봉투가 있다.',
   hint:'오염된 옷은 비닐에 밀봉해 격리하고, 처리는 당국 안내를 따른다.',
   choices:[
     {t:'봉투째 밀봉해 두고 제독반 안내대로 넘긴다',ok:true,go:()=>{mor(5);return '제독반이 봉투를 수거해 갔다. 집 안에 오염이 퍼지지 않았다.'}},
@@ -8830,7 +8831,7 @@ function vTitle(){
   <div class="title-block">
     <div class="logo-row">${cdMark(44)}<div><div class="eyebrow">생존 수첩 실전 훈련</div><div class="small mut">어른용 · 한 번 25~30분 권장</div></div><span style="flex:1"></span>${musBtn()}${sndBtn()}</div>
     <h1 class="ttl-sot" aria-label="작전 In 탕정"><b>작전</b><i>In</i><span>탕정</span></h1>
-    <div class="ttl-sub"><b>새벽별</b> 작전 기록 · 72시간, 그 후</div>
+    <div class="ttl-sub"><b>새벽별</b> 탕정 연대기 — 사이렌 이후</div>
     <p class="tagline">오늘 밤 11시, 경계경보가 울린다면?</p>
   </div>
   <div class="stack">
@@ -8839,7 +8840,7 @@ function vTitle(){
     <div class="row"><button class="btn ghost" data-a="family">${ic('group')} 우리 가족·집</button><button class="btn ghost" data-a="records">${ic('trophy')} 기록·배지${rec.runs?` <span class="mut small" style="font-weight:600">· ${rec.runs}판</span>`:''}</button></div>
   </div>
   <p class="title-note sound-note">${ic('sound')} 실제 경보음·음성 방송과 비슷한 소리가 난다. 주변에 사람이 있으면 이어폰을 쓰자.</p>
-  <p class="title-note">사이렌 속 60초 안에 집에서 챙기고, 72시간을 버텨라. 대피소에서 예비군 소집이 오면 분대와 함께 실시간 교전(FPS)에 나설 수도 있다 — 그 결과도 가족의 72시간에 그대로 남는다. 모든 정답은 생존 수첩에 실린 공식 수칙(정부 · 소방 · 보건 당국 등)에서 나온다. 실제 상황에서는 재난문자와 정부 방송이 항상 우선이다.</p>`;
+  <p class="title-note">사이렌 속 60초 안에 집에서 챙기고, 하루하루를 버텨라 — 정해진 끝은 없다. 대피소에서 예비군 소집이 오면 분대와 함께 실시간 교전(FPS)에 나설 수도 있다 — 그 결과도 가족의 하루하루에 그대로 남는다. 모든 정답은 생존 수첩에 실린 공식 수칙(정부 · 소방 · 보건 당국 등)에서 나온다. 실제 상황에서는 재난문자와 정부 방송이 항상 우선이다.</p>`;
 }
 /* ---------- 설정 ---------- */
 function defaultSetup(){const k=readHandbookKit();const kc=k?k.filter(Boolean).length:0;
@@ -8851,7 +8852,7 @@ function vSetup(){
   const myS=my?`${myFamCount(my)}인 · ${DONG_OK(my.dong)}동 ${my.floor}층`:'눌러서 설정';
   const seg=(key,opts)=>`<div class="seg-opts">${opts.map(o=>`<button data-a="opt" data-k="${key}" data-v="${o[0]}" aria-pressed="${String(S[key])===String(o[0])}" ${o[3]?'disabled':''}><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div>`;
   return `<div class="hud"><button class="iconbtn" data-a="home" aria-label="처음으로">${ic('back')}</button><div><div class="eyebrow">훈련 설정</div><div class="sub">한 번 정하면 이 판 동안 바뀌지 않는다</div></div><span class="sp"></span>${sndBtn()}</div>
-  <div class="seg"><div class="seg-label">난이도</div>${seg('diff',[['train','훈련','힌트·정답 바로 · 75초'],['real','실전','정답은 끝에 · 60초'],['hard','극한','45초 · 피해 1.3배']])}</div>
+  <div class="seg"><div class="seg-label">난이도</div>${seg('diff',[['train','훈련','힌트·정답 바로 · 75초'],['real','실전','정답은 다음 날 · 60초'],['hard','극한','45초 · 피해 1.3배']])}</div>
   <div class="seg"><div class="seg-label">상황</div>${seg('scen',[['mix','턴마다 섞임','미사일·핵·화학이 번갈아'],['rand','무작위','무엇인지 모른 채 시작'],['conv','재래식 공습','미사일'],['nuke','핵 공격','섬광·낙진'],['chem','화학무기','화생방']])}</div>
   <div class="seg"><div class="seg-label"><span>가족</span>${S.fam==='my'?`<button class="link" data-a="family">수정</button>`:''}</div>${seg('fam',[['my','우리 가족',myS],[1,'혼자','1인 가구'],[2,'부부','2인'],[3,'부부+아이','6살 아이와 3인']])}</div>
   <div class="seg"><div class="seg-label"><span>현관 생존배낭</span><span>${kc?`생존 수첩 체크 ${kc}/16`:''}</span></div>
@@ -8904,7 +8905,7 @@ function resultCard(ev,r,btn){
   return `<div class="sheet fade-in">
     <div class="lead"><div class="badge ${ok===true?'green':ok===false?'red':''}">${ic(ok===true?'check':ok===false?'x':(ev.art||'dot'))}</div><div style="min-width:0"><div class="eyebrow">${ev.cat||''}</div><h2>${val(ev.title)}</h2></div></div>
     <div class="choices">${r.i>=0?`<div class="choice ${ok===true?'right':ok===false?'wrong':''}"><span class="k">${L}</span><span class="ct"><b>${cs[r.i]?val(cs[r.i].t):''}</b></span></div>`:`<div class="choice${hide?'':' wrong'}"><span class="k">!</span><span class="ct"><b>시간 초과 — 몸이 먼저 움직였다</b></span></div>`}</div>
-    <p class="result">${r.text}</p>${fxChips(r.fx)}${box}${hide&&val(ev.lesson)?`<p class="small faint" style="margin:0">옳은 판단이었는지는 72시간이 끝난 뒤 판단 기록에서 공개된다.</p>`:''}
+    <p class="result">${r.text}</p>${fxChips(r.fx)}${box}${hide&&val(ev.lesson)?`<p class="small faint" style="margin:0">옳은 판단이었는지는 하루가 끝난 뒤 아침 회의에서 공개된다.</p>`:''}
     <button class="btn pri" data-a="${btn.a}">${btn.t}</button>
   </div>`;
 }
@@ -8936,7 +8937,7 @@ function gSlotsOf(ids){const out=[];ids.forEach(id=>{const s=ITEMS[id].s||0;for(
 /* ---------- HUD ---------- */
 function hud(){
   const ph=G.phase;let clk,sub;
-  if(ph==='shelter'){clk=`T+${G.turn*6}h`;sub=`${clockAt(G.turn)} · ${dayOf(G.endless?G.turn:Math.min(G.turn,11))}일차`}
+  if(ph==='shelter'){/* v21.93 열린 시간 */clk=`D+${dayOf(G.turn)} · ${clockAt(G.turn)}`;sub='탕정 연대기'}
   else if(ph==='move'){clk=simClock(G.simT||60);sub='대피 이동'}else{clk='23:08';sub=''}
   const scenChip=G.scenKnown?`<span class="chip red">${ic(SCEN[G.scen].ic)}${SCEN[G.scen].s}</span>`:`<span class="chip amb">${ic('siren')}원인 미상</span>`;
   return `<div class="hud"><div class="hclk"><span class="clock">${clk}</span><span class="sub">${sub}</span></div><span class="sp"></span>${scenChip}${sndBtn()}<button class="iconbtn" data-a="menu" aria-label="메뉴">${ic('menu')}</button></div>`;
@@ -8960,8 +8961,8 @@ function vShelter(){
   let sheet='';const st=G.step;
   if(st==='ration')sheet=rationCard();
   else if(st==='event'||st==='final'){sheet=G.cur.ev==='quiet'?quietCard():eventCard(EV[G.cur.ev])}
-  else if(st==='result'||st==='fresult'){const ev=EV[G.cur.ev];const last=st==='fresult';
-    sheet=resultCard(ev,G.cur.r,last?{a:'to-end',t:'72시간 — 결과 보기'}:G.cur.next?{a:'follow',t:'계속'}:{a:'to-action',t:'이 6시간 동안 할 일'})}
+  else if(st==='result'||st==='fresult'){const ev=EV[G.cur.ev];
+    sheet=resultCard(ev,G.cur.r,G.cur.next?{a:'follow',t:'계속'}:{a:'to-action',t:'이 6시간 동안 할 일'})}
   else if(st==='action')sheet=actionCard();
   else if(st==='actres')sheet=actResCard();
   return `${hud()}<div class="scene">${sceneSVG()}<span class="tag">${locName()}</span></div>${famStrip()}${resGrid()}${sheet}`;
@@ -8971,20 +8972,20 @@ function rationCard(){
   const n=G.fam.length;const day=dayOf(G.turn);
   const est=k=>{const per=RATION[k].w*4*n;const d=G.res.water/per;return d>=10?'충분':`물 ${d.toFixed(1)}일분`};
   return `<div class="sheet fade-in"><div class="lead"><div class="badge blue">${ic('water')}</div><div><div class="eyebrow">${day}일차 아침 회의</div><h2>오늘 배급을 정하자</h2></div></div>
-  <p>물 ${fmtL(G.res.water)}L · 식량 ${fmtL(G.res.food)}일분 · ${n}명. ${G.endless?`72시간이 지나 ${dayOf(G.turn)}일째 — 구호가 닿을 때까지 버틴다.`:`구조까지 ${72-G.turn*6}시간 남았다.`} 사람은 물 없이 3일을 넘기기 어렵고, 음식은 몇 주를 버틴다. 당국 지시가 없으면 마실 물은 줄이지 않는 것이 원칙이다(미국 재난 당국).</p>
+  <p>물 ${fmtL(G.res.water)}L · 식량 ${fmtL(G.res.food)}일분 · ${n}명. D+${day} · 구호가 닿을 때까지 — 도시는 계속된다. 사람은 물 없이 3일을 넘기기 어렵고, 음식은 몇 주를 버틴다. 당국 지시가 없으면 마실 물은 줄이지 않는 것이 원칙이다(미국 재난 당국).</p>
   <div class="choices">${['full','base','lean','save'].map((k,i)=>`<button class="choice" data-a="ration" data-v="${k}"><span class="k">${'ABCD'[i]}</span><span class="ct"><b>${RATION[k].n} — ${RATION[k].d}</b><small>${est(k)} · ${k==='full'?'체력·사기 회복':k==='base'?'최소 음용량 유지':k==='lean'?'물은 지키고 식량을 아낀다':'탈수 위험 · 당국 지시 없이 권장되지 않음'}</small></span></button>`).join('')}</div></div>`;
 }
 function actionCard(){
   const acts=ACTIONS.filter(a=>a.show());
-  return `<div class="sheet fade-in"><div class="lead"><div class="badge">${ic('clock')}</div><div><div class="eyebrow">T+${G.turn*6}h ~ T+${G.turn*6+6}h</div><h2>이 6시간 동안 무엇을 할까</h2></div></div>
+  return `<div class="sheet fade-in"><div class="lead"><div class="badge">${ic('clock')}</div><div><div class="eyebrow">D+${dayOf(G.turn)} · ${clockAt(G.turn)} ~ ${clockAt(G.turn+1)}</div><h2>이 6시간 동안 무엇을 할까</h2></div></div>
   <div class="actions">${acts.map(a=>{const ok=a.ok();return `<button class="act${a.warn&&a.warn()?' warn':''}" data-a="act" data-v="${a.id}" ${ok?'':'disabled'}>${ic(a.ic)}<b>${a.n}</b><small>${ok?a.d():val(a.na)||'지금은 불가'}</small></button>`}).join('')}</div></div>`;
 }
 function actResCard(){
-  const c=G.cur;const notes=G.turnNotes||[];const last=G.turn>=11&&!G.endless;
+  const c=G.cur;const notes=G.turnNotes||[];
   return `<div class="sheet fade-in"><div class="lead"><div class="badge">${ic(ACTIONS.find(a=>a.id===c.act).ic)}</div><div><div class="eyebrow">${ACTIONS.find(a=>a.id===c.act).n}</div><h2>${clockAt(G.turn+1)}까지</h2></div></div>
   <p class="result">${c.at}</p>${fxChips(c.afx)}
   <div class="lesson"><span class="eyebrow" style="color:var(--mut)">6시간 경과 · 배급 ${RATION[G.ration].n}</span>${notes.length?notes.map(x=>`<div>${x}</div>`).join(''):'<div>큰 일 없이 시간이 흘렀다.</div>'}${fxChips(G.turnFx)}</div>
-  <button class="btn pri" data-a="next-turn">${last?'마지막 밤을 넘긴다':`T+${(G.turn+1)*6}h로`}</button></div>`;
+  <button class="btn pri" data-a="next-turn">D+${dayOf(G.turn+1)} · ${clockAt(G.turn+1)}로</button></div>`;
 }
 
 /* ---------- 결과 ---------- */
@@ -9001,7 +9002,7 @@ function vEnd(){
     <div class="stat"><b>${g?g.left+'초':'—'}</b><span>탈출 여유 · 배낭 ${g?g.slotsUsed:0}/${g&&g.cap?g.cap:15}칸</span></div>
   </div>
   ${G.newBadges.length?`<div class="sec-h"><h3>새 배지</h3></div><div class="badges">${G.newBadges.map(id=>`<div class="bdg new">${ic(BADGES[id].ic)}<div><b>${BADGES[id].n}</b><small>${BADGES[id].d}</small></div></div>`).join('')}</div>`:''}
-  <div class="row"><button class="btn pri" data-a="again">다시 도전</button><button class="btn" data-a="home">처음으로</button></div>
+  <div class="row"><button class="btn pri" data-a="again">다시 시작</button><button class="btn" data-a="home">처음으로</button></div>
   <div class="sec-h"><h3>판단 기록</h3><span class="small mut">틀린 것부터</span></div>
   <div class="deb">${scoredLog.slice().sort((a,b)=>(a.ok===false?0:a.ok===null?2:1)-(b.ok===false?0:b.ok===null?2:1)).map(l=>`<div class="deb-i">
     <div class="h ${l.ok===true?'ok':l.ok===false?'no':'na'}">${ic(l.ok===true?'check':l.ok===false?'x':'dot')}${l.ok===true?'수칙대로':l.ok===false?'놓친 수칙':'선택'} · ${l.title}</div>
@@ -9049,7 +9050,7 @@ function moveNext(){
 }
 function toShelter(){SND.stopSiren();G.phase='shelter';G.turn=0;G.cur=null;beginTurn();save();setScreen('shelter')}
 function beginTurn(){
-  if(G.turn>=12){const id=FINAL[G.scen];G.cur={ev:id,hs:hintSource()};consumeHint(G.cur.hs);G.step='final';return}
+  /* v21.93 열린 시간: 턴 수로 끝나지 않는다(경보 해제는 454의 이정표 사건) */
   if(G.turn%4===0&&!G.flags['r'+G.turn]){G.step='ration';G.cur={};return}
   enterEvent();
 }
@@ -9062,7 +9063,7 @@ function enterEvent(){
 }
 function afterEventResult(){
   if(checkOver()){toEnd();return}
-  G.step=G.step==='final'?'fresult':'result';save();render();
+  G.step='result';save();render();
 }
 function toEnd(){SND.stopSiren();if(!G.end){G.end=computeEnding();G.phase='end';recordRun(G.end);clearSave()}setScreen('end')}
 
@@ -12934,7 +12935,7 @@ function vShelter3(){
   let sheet='';const st=G.step;
   if(st==='ration')sheet=rationCard();
   else if(st==='event'||st==='final'){sheet=G.cur.ev==='quiet'?quietCard():eventCard(EV[G.cur.ev])}
-  else if(st==='result'||st==='fresult'){const ev=EV[G.cur.ev];const last=st==='fresult';sheet=resultCard(ev,G.cur.r,last?{a:'to-end',t:'72시간 — 결과 보기'}:G.cur.next?{a:'follow',t:'계속'}:{a:'to-action',t:'이 6시간 동안 할 일'})}
+  else if(st==='result'||st==='fresult'){const ev=EV[G.cur.ev];sheet=resultCard(ev,G.cur.r,G.cur.next?{a:'follow',t:'계속'}:{a:'to-action',t:'이 6시간 동안 할 일'})}
   else if(st==='action')sheet=actionCard();else if(st==='actres')sheet=actResCard();
   const roam=RBX.ok&&G.loc!=='home';
   const html=`${hud()}<div class="sv3-panel sv3-deck" id="sv3Panel"><button class="deck-tg" data-g3="deck" aria-label="카드 접기">▾ 접기</button><div class="sv3-strip">${famStrip()}${resGrid()}</div>${sheet}</div><span class="tag sv3-tag">${locName()}</span>${roam?SV3_JOY+SV3_JUMP()+'<div class="sv3-hint" id="sv3Hint">왼쪽 드래그 이동 · 오른쪽 드래그 둘러보기</div>':''}<div class="sv3-flash" id="sv3Flash"></div>`;
@@ -13475,7 +13476,7 @@ function integAbort(){/* 브리핑에서 되돌아감 = 불응 */INTEG.on=false;
   h=h.replace(/<div class="row"><button class="btn pri" data-a="b-again">다시 출격<\/button><button class="btn" data-a="b-hub">작전 선택<\/button><\/div>\s*<div class="row"><button class="btn ghost" data-a="b-arm">[\s\S]*?<\/div>/,'<div class="row"><button class="btn pri" data-a="integ-back">대피소로 복귀</button></div>');return h}})();
 (function(){const base=bQuit;window.bQuit=function(){if(INTEG.on&&BS){BS.done=true;SFX.ambStop();cancelAnimationFrame(UI.raf);wake(false);bUnmount();bFullscreen(false);integReturn(false,{quit:true});return}base()}})();
 /* 일시정지 문구: 중단 = 후퇴 */
-(function(){const base=bPauseOv;window.bPauseOv=function(){base();if(!INTEG.on)return;const o=$('#ov');if(!o)return;const p=o.querySelector('p.small');if(p)p.textContent='지금 중단하면 후퇴로 처리된다 — 구역을 확보하지 못한 채 대피소로 돌아간다 (체력 −8 · 사기 −4). 가족의 72시간은 그대로 이어진다.';const q=o.querySelector('[data-a=b-quit]');if(q)q.textContent='후퇴 — 대피소로'}})();
+(function(){const base=bPauseOv;window.bPauseOv=function(){base();if(!INTEG.on)return;const o=$('#ov');if(!o)return;const p=o.querySelector('p.small');if(p)p.textContent='지금 중단하면 후퇴로 처리된다 — 구역을 확보하지 못한 채 대피소로 돌아간다 (체력 −8 · 사기 −4). 가족의 하루하루는 그대로 이어진다.';const q=o.querySelector('[data-a=b-quit]');if(q)q.textContent='후퇴 — 대피소로'}})();
 /* 통합 중에는 장비 화면의 뒤로가기도 브리핑으로 */
 (function(){const base=vBLoad;window.vBLoad=function(){let h=base();if(INTEG.on)h=h.replace('data-a="b-hub" aria-label="뒤로"','data-a="b-brief" aria-label="뒤로"');return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=integ-back],[data-a=integ-abort]');if(!b)return;
@@ -14321,8 +14322,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=tjmap3]'
 /* 72시간 결과 화면에서 '계속 살아가기' → 4일째부터 턴이 이어진다. 정해진 사건표는 끝났으므로 공통 사건 풀을 8턴(2일)마다 다시 쓰고,
    '72시간 이후'에만 나오는 사건(구호 배급소·급수차·단전 복구·감염병·대피소 재배치·귀가 판단)을 섞는다. 죽거나 그만두면 그때 결과를 다시 매긴다 */
 const ENDLESS={refresh:8};
-const isEndless=()=>!!(G&&G.endless);
-function endlessDays(){return G&&G.endless?Math.max(0,dayOf(G.turn)-3):0}
+/* v21.93 열린 시간: 따로 켜는 모드가 아니라 처음부터 끝이 없다 — 12턴부터 사건 풀을 다시 쓴다 */const isEndless=()=>!!(G&&G.turn>=12);
+function endlessDays(){return G?Math.max(0,dayOf(G.turn)-3):0}
 /* 72시간 이후 전용 사건 */
 E({id:'ex_relief',pool:1,cond:()=>isEndless(),w:2,art:'store',tone:'blue',cat:'구호',title:'구호 배급소가 열렸다',
   text:()=>'게시판에 공지가 붙었다. "주민센터 앞 구호 배급 — 가구당 생수·즉석밥. 신분 확인." 줄이 이미 골목 끝까지 늘어섰다.',
@@ -14369,13 +14370,7 @@ E({id:'ex_move',pool:1,cond:()=>isEndless()&&G.turn>=16,w:1,art:'pin',tone:'ambe
     /* 8턴(2일) 지난 공통 사건은 다시 나올 수 있다 */const at=G.firedAt||(G.firedAt={});EVENTS.forEach(e=>{if(e.pool&&G.fired[e.id]&&(at[e.id]==null||at[e.id]<G.turn-ENDLESS.refresh))delete G.fired[e.id]});
     if(G.turn%4===0&&!G.flags['r'+G.turn]){G.step='ration';G.cur={};return}enterEvent();return}return bt()};
   const ee=enterEvent;window.enterEvent=function(){const r=ee();try{if(G.cur&&G.cur.ev){(G.firedAt||(G.firedAt={}))[G.cur.ev]=G.turn}}catch(e){}return r}})();
-/* 결과 화면: 살아서 72시간을 넘겼으면 '계속 살아가기' */
-(function(){const ve=vEnd;window.vEnd=function(){let h=ve();try{
-    if(G.endless){const d=endlessDays();h=h.replace('<div class="end-h">',`<div class="end-h"><div class="chip blue" style="margin-bottom:6px">${ic('clock')} 72시간 이후 ${d}일 더 버텼다 · T+${G.turn*6}h</div>`)}
-    else if(!G.over&&G.end&&G.phase==='end'){h=h.replace('<div class="row"><button class="btn pri" data-a="again">',`<div class="endless-cta"><div><b>여기서 끝이 아니다</b><small>4일째부터 계속 — 물자는 줄고, 구호·급수·감염병·약탈·교전 같은 일이 이어진다. 기록은 따로 남는다.</small></div><button class="btn pri" data-a="endless">${ic('clock')} 계속 살아가기</button></div><div class="row"><button class="btn" data-a="again">`)}}catch(e){}return h}})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a=endless]');if(!b)return;e.stopImmediatePropagation();
-  G.endless=true;G.end72=G.end;G.end=null;G.over=false;G.phase='shelter';G.turn=Math.max(12,G.turn);G.cur=null;G.newBadges=[];
-  toast('72시간을 넘겼다 — 4일째가 시작된다',2400);beginTurn();save();setScreen('shelter')},true);
+/* v21.93 열린 시간: '계속 살아가기' 단추와 72시간 결과 화면은 없앴다(454) */
 
 /* ===================== 27 · 밖 탐색 확장: 길가 차 운전 · 아무 아파트나 들어가기 ===================== */
 /* ---------- 아파트 현관: 실제 지도 고층 동마다 큰길 쪽 변에 1층 현관을 낸다(우리 단지는 동 번호 현관) ---------- */
@@ -15088,7 +15083,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.92';
+const APP_VER='21.93';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -15190,7 +15185,7 @@ function s4Head(t,back){return `<div class="ov-head"><h2>${t}</h2>${back?`<butto
 function s4Html(){const a=A11Y.get();const v=S4.view;
   if(S4.conf){const c=S4.conf;return `${s4Head(c.title,0)}<p class="s4-p">${c.text}</p><div class="row"><button class="btn ${c.danger?'dngr':'pri'}" data-s4="yes">${c.yes}</button><button class="btn" data-s4="no">취소</button></div>`}
   if(v==='info')return `${s4Head('정보·라이선스',1)}<div class="s4-scroll">
-    <p class="s4-p"><b>작전In탕정 v${APP_VER}</b>(구 생존of탕정) — 새벽별 작전 기록 · 72시간, 그 후. 생존 수첩에 실린 공식 수칙(정부 · 소방 · 보건 당국 등)으로 만든 훈련 게임이다. <b>실제 상황에서는 재난문자·KBS 재난방송·지자체 안내가 항상 우선이다.</b></p>
+    <p class="s4-p"><b>작전In탕정 v${APP_VER}</b>(구 생존of탕정) — 새벽별 탕정 연대기 — 사이렌 이후. 생존 수첩에 실린 공식 수칙(정부 · 소방 · 보건 당국 등)으로 만든 훈련 게임이다. <b>실제 상황에서는 재난문자·KBS 재난방송·지자체 안내가 항상 우선이다.</b></p>
     <p class="s4-p">등장하는 인물·정치인·단체·방송은 모두 가상이다. 실존 인물이나 특정 국적·지역·집단을 겨냥하지 않는다. 지도는 실제 탕정면이지만 '우리 단지'·학교·지하보도는 게임용 가상 배치다.</p>
     <p class="s4-p">개인정보: 가족 이름·층·대피소·지도 이름 붙이기·기록은 이 기기 안에만 저장되고 어디로도 보내지 않는다. 설치판은 외부 연결을 막는 보안 정책으로 동작한다.</p>
     <p class="s4-p">섬광·폭발처럼 번쩍이는 장면이 있다. 빛에 민감하면 '번쩍임·흔들림 줄이기'를 켠다.</p>
@@ -20545,7 +20540,7 @@ MX_DEF.push({id:'fin1',ty:'camp',sp:1,hide:1,n:'휴전 — 광장의 아침',dif
   h=h.replace('<div class="row"><button class="btn ghost" data-a="family">',btn+'<div class="row"><button class="btn ghost" data-a="family">')}catch(e){}return h}})();
 (function(){const b=window.vSetup;window.vSetup=function(){let h=b.apply(this,arguments);try{if(UI.setup&&UI.setup.camp){
   h=h.replace('<div class="eyebrow">훈련 설정</div>','<div class="eyebrow">📖 캠페인 — 전쟁의 시작과 끝</div>');
-  h=h.replace(/<div class="seg"><div class="seg-label">상황<\/div>[\s\S]*?<\/div><\/div>/,'<div class="camp-note"><b>8장 · 개전 첫날 밤부터 8일째 휴전까지</b><span>72시간 훈련과 따로 가는 이야기 — 장마다 현장 미션이 이어지고, 쓰러지면 그 장 처음부터 다시 한다. 상황은 재래식 공습으로 정해진다.</span></div>');
+  h=h.replace(/<div class="seg"><div class="seg-label">상황<\/div>[\s\S]*?<\/div><\/div>/,'<div class="camp-note"><b>8장 · 개전 첫날 밤부터 8일째 휴전까지</b><span>연대기와 따로 가는 이야기 — 장마다 현장 미션이 이어지고, 쓰러지면 그 장 처음부터 다시 한다. 상황은 재래식 공습으로 정해진다.</span></div>');
   h=h.replace(`${ic('siren')} 경계경보 시작</button>`,'📖 1장 「그날 새벽」 시작</button>')}}catch(e){}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=campnew]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();UI.setup=Object.assign({},defaultSetup(),{camp:1,scen:'conv'});setScreen('setup')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=home],[data-a=setup]');if(b&&UI.setup&&b.dataset.a==='home')UI.setup.camp=0},true);
@@ -20603,7 +20598,7 @@ function campRetryPrompt(why,quiet){if(!campOn()||!OUT.on)return;const g=campGoa
 function campPanel(html,sec){const el=SV3.el;if(!el)return;let p=$('#campPanel');if(!p){p=document.createElement('div');p.id='campPanel';p.className='camp-panel';el.appendChild(p)}p.innerHTML=html;p.hidden=false;clearTimeout(CAMP.panelT);CAMP.panelT=sec?setTimeout(()=>{const q=$('#campPanel');if(q&&q===p)campPanelOff()},sec*1000):0}
 function campPanelOff(){clearTimeout(CAMP.panelT);CAMP.panelT=0;const p=$('#campPanel');if(p)p.remove()}
 /* ---------- 72시간 결과 대신 이어 가기 · 쓰러지면 그 장 처음부터 ---------- */
-(function(){const b=window.toEnd;window.toEnd=function(){try{if(campOn()&&!G.over&&M('me')&&M('me').hp>0){G.endless=true;G.end=null;G.phase='shelter';G.turn=Math.max(12,G.turn+1);G.cur=null;beginTurn();save();setScreen('shelter');campToast('📖 캠페인은 계속된다','72시간을 넘겼다 — 다음 장으로');return}if(G&&G.camp&&!G.camp.fin){G.camp.dead=1}}catch(e){console.error(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.toEnd;window.toEnd=function(){try{if(campOn()&&!G.over&&M('me')&&M('me').hp>0){G.endless=true;G.end=null;G.phase='shelter';G.turn=Math.max(12,G.turn+1);G.cur=null;beginTurn();save();setScreen('shelter');campToast('📖 캠페인은 계속된다','다음 장으로');return}if(G&&G.camp&&!G.camp.fin){G.camp.dead=1}}catch(e){console.error(e)}return b.apply(this,arguments)}})();
 (function(){const b=window.vEnd;window.vEnd=function(){let h=b.apply(this,arguments);try{const ck=store.get('sg.campCk',null);if(G&&G.camp&&G.camp.dead&&ck&&ck.camp&&ck.camp.t0===G.camp.t0&&CAMP_CH[ck.camp.ch-1]){h=h.replace('<div class="row"><button class="btn pri" data-a="again">',`<div class="endless-cta"><div><b>📖 캠페인 ${ck.camp.ch}장 「${CAMP_CH[ck.camp.ch-1].n}」</b><small>쓰러졌다 — 이 장 처음부터 다시 할 수 있다.</small></div><button class="btn pri" data-a="campretry">📖 ${ck.camp.ch}장 다시</button></div><div class="row"><button class="btn" data-a="again">`)}}catch(e){}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=campretry]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const ck=store.get('sg.campCk',null);if(!ck)return;G=ck;G.over=false;G.end=null;G.phase='shelter';G.camp.dead=0;G.camp.pendIntro=1;save();setScreen('shelter');setTimeout(campShelterTick,600)},true);
 /* 교전규칙 위반은 엔딩에 남긴다 */(function(){const b=window.owcROE;if(typeof b!=='function')return;window.owcROE=function(a){const was=a&&a.hit;const r=b.apply(this,arguments);try{if(campOn()&&a&&!was&&a.hit)G.camp.roe=(G.camp.roe||0)+1}catch(e){}return r}})();
@@ -20655,7 +20650,7 @@ function campEnding(){const fam=G.fam.filter(m=>m.id!=='me');const famOK=fam.eve
     <div class="camp-stat"><span>${days}일</span><span>목표 <b>${done}</b>개</span><span>이웃 신뢰 <b>${trust}</b></span><span>가족 ${famOK?'모두 무사':'회복 중'}</span></div>
     <div class="camp-cred"><div class="camp-roll">${cred}</div></div><div class="camp-row"><button class="btn pri" data-a="camphome">처음 화면으로</button></div><small class="camp-prog">본 엔딩 ${Object.keys(dv.ends).sort().join(' · ')} / A · B · C</small></div></div>`,'end');
   try{SND.tone(392,.25,'triangle',.06);setTimeout(()=>{try{SND.tone(523,.25,'triangle',.06)}catch(e){}},260);setTimeout(()=>{try{SND.tone(659,.25,'triangle',.06)}catch(e){}},520);setTimeout(()=>{try{SND.tone(784,.6,'triangle',.06)}catch(e){}},780)}catch(e){}save()}
-if(typeof HELP84!=='undefined')HELP84.push(['캠페인 — 전쟁의 시작과 끝(v10.3)','첫 화면 \'📖 캠페인\' → 1장 그날 새벽(경보·60초·계단 대피) → 2장 물과 약 → 3장 고립된 이웃 → 4장 하늘에서 온 적(교전) → 5장 광장의 공작조 → 6장 불타는 거리 → 7장 남쪽으로 → 8장 휴전. 장마다 이야기 카드 → 현장 미션 → 장 마무리 → 다음 날짜로. 72시간 결과 화면 없이 이어지고, 쓰러지면 그 장 처음부터. 엔딩 3가지(가족 상태·이웃 신뢰·교전규칙).']);
+if(typeof HELP84!=='undefined')HELP84.push(['캠페인 — 전쟁의 시작과 끝(v10.3)','첫 화면 \'📖 캠페인\' → 1장 그날 새벽(경보·60초·계단 대피) → 2장 물과 약 → 3장 고립된 이웃 → 4장 하늘에서 온 적(교전) → 5장 광장의 공작조 → 6장 불타는 거리 → 7장 남쪽으로 → 8장 휴전. 장마다 이야기 카드 → 현장 미션 → 장 마무리 → 다음 날짜로. 중간에 끊기지 않고 이어지고, 쓰러지면 그 장 처음부터. 엔딩 3가지(가족 상태·이웃 신뢰·교전규칙).']);
 
 /* ===================== 81 · v10.3 자전거·킥보드·오토바이 시점 다시 잡기 ===================== */
 /* 사용자 제보(2026-11-07): "1인칭 자전거 시점이 이상해 업그레이드 할 때마다 어쩔 때에는 개선됐다가 또 안됐다가 등 고질적 버그"
@@ -25963,7 +25958,7 @@ const STY_SEED={
   want:{r:'치안대 알림 — 총을 가진 수배자를 찾고 있습니다. 보시면 신고하십시오.',sc:'lowkey'},
   oj:{r:'물류창고에서 연료 드럼이 사라졌습니다. 치안대는 \'검은 장갑\'을 의심합니다.',sc:'night'},
   door:{sc:'door'},med:{sc:'med'},lie:{sc:'lie'}};
-function styHead(){const h=G.turn*6;return `${h?`경보 ${h}시간째`:'경보 직후'}, ${clockAt(G.turn)} — 탕정 생활 라디오입니다.`}
+function styHead(){const h=G.turn*6;return `${h?`사이렌 이후 ${dayOf(G.turn)}일째`:'경보 직후'}, ${clockAt(G.turn)} — 탕정 생활 라디오입니다.`}
 function styGen(S){const P=[...(STY_R[G.scen]||[]),...STY_R.all];let L=P.filter(x=>!S.rUsed.includes(x[0]));if(!L.length){S.rUsed=[];L=P}const x=L[Math.floor(Math.random()*L.length)];S.rUsed.push(x[0]);if(S.rUsed.length>9)S.rUsed.shift();return x[1]}
 function styForecast(){try{if(typeof WX==='undefined'||typeof wxOn!=='function'||!wxOn()||!STY.pick0)return'';const k=STY.pick0();WX.fc={turn:G.turn,k};STY.cnt.fc++;return `오늘 날씨: ${STY_FC[k]||''}`}catch(e){styErr(e);return''}}
 
@@ -26121,7 +26116,7 @@ function mixWave(k){const T=MIX_T[k];if(!T)return;const prev=G.scen;G.scen=k;G.s
   if(k==='nuke')G.flags.nukeT=G.turn;else if(k==='chem'){G.flags.chemAlert=1;G.flags.chemT=G.turn}else G.flags.convT=G.turn;
   MIX.cnt[k]++;MIX.waves++;MIX.last={t:G.turn,k,prev};setTimeout(()=>{try{mixAlert(k)}catch(e){mixErr(e)}},250)}
 function mixAlert(k){if(!G||G.phase!=='shelter'||UI.screen==='title')return;const T=MIX_T[k];let el=document.getElementById('mixAlert');if(!el){el=document.createElement('div');el.id='mixAlert';el.className='mix-alert';el.setAttribute('role','alert');document.body.appendChild(el)}
-  el.style.setProperty('--mx',T.c);el.innerHTML=`<i>${T.ico}</i><div><b>${G.turn*6}시간째 — ${T.n}</b><span>${T.t}</span></div>`;el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('in');clearTimeout(MIX.t);MIX.t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true},600)},5200);
+  el.style.setProperty('--mx',T.c);el.innerHTML=`<i>${T.ico}</i><div><b>D+${dayOf(G.turn)} · ${clockAt(G.turn)} — ${T.n}</b><span>${T.t}</span></div>`;el.hidden=false;el.classList.remove('out');void el.offsetWidth;el.classList.add('in');clearTimeout(MIX.t);MIX.t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true},600)},5200);
   try{if(k==='nuke'){SND.boom&&SND.boom(true,.55);vib([200,80,200])}else if(k==='chem'){SND.siren&&SND.siren(3);vib([60,60,60,60,60])}else{SND.siren&&SND.siren(3);setTimeout(()=>{try{SND.boom&&SND.boom(false,.35)}catch(e){}},1400);vib([90,40,90])}}catch(e){}
   if(k==='nuke'){const f=document.createElement('div');f.className='mix-flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1300)}}
 /* 새 판: '턴마다 섞임'이면 기록을 단다 */
@@ -34718,7 +34713,7 @@ function q13BookTex(){const k='q13Book';if(TEX[k])return TEX[k];const c=cvs(256,
   for(let sh=0;sh<5;sh++){const y0=sh*102+8;x.fillStyle='#3b2a1d';x.fillRect(0,y0+86,256,10);let px=6;while(px<246){const w=8+r()*16,h=56+r()*28;x.fillStyle=col[(r()*col.length)|0];x.fillRect(px,y0+86-h,w,h);x.fillStyle='rgba(255,230,170,.35)';x.fillRect(px+2,y0+86-h+8,w-4,3);px+=w+1}}return TEX[k]=mkTex(c)}
 function q13ScrTex(){const k='q13Scr';if(TEX[k])return TEX[k];const c=cvs(512,288);const t=mkTex(c);t.userData={c};TEX[k]=t;q13ScrDraw();return t}
 function q13ScrDraw(){const t=TEX.q13Scr;if(!t||!t.userData||!t.userData.c)return;const c=t.userData.c,x=c.getContext('2d');x.fillStyle='#071018';x.fillRect(0,0,512,288);x.fillStyle='#0f2234';x.fillRect(0,0,512,46);
-  x.fillStyle='#e8c35a';x.font='900 24px system-ui,sans-serif';x.textAlign='left';x.fillText('작전 지시 — 새벽별',16,31);x.fillStyle='#7f9bb3';x.font='700 16px system-ui,sans-serif';x.textAlign='right';x.fillText(`T+${((G&&G.turn)|0)*6}h`,496,30);x.textAlign='left';
+  x.fillStyle='#e8c35a';x.font='900 24px system-ui,sans-serif';x.textAlign='left';x.fillText('작전 지시 — 새벽별',16,31);x.fillStyle='#7f9bb3';x.font='700 16px system-ui,sans-serif';x.textAlign='right';x.fillText(`D+${dayOf((G&&G.turn)|0)} · ${clockAt((G&&G.turn)|0)}`,496,30);x.textAlign='left';
   const S=G?q13S():null;const L=S?S.ord.filter(o=>o.st!=='paid'&&o.st!=='gone'):[];
   if(!L.length){x.fillStyle='#9fb3c4';x.font='700 22px system-ui,sans-serif';x.fillText('지시 대기 — 대장에게 보고하라',24,150);t.needsUpdate=true;Q13.n.scr++;return}
   L.slice(0,3).forEach((o,i)=>{const D=q13Def(o.id);if(!D)return;const y=70+i*72;const p=q13Prog(o);const st=o.st==='done'?'완수 — 보고 대기':o.st==='exp'?'기한 지남':`남은 ${Math.max(0,(o.dl|0)-((G.turn|0)))}턴`;
@@ -35208,7 +35203,7 @@ function q15Render(){const p=document.getElementById('q15Panel');if(!p)return;co
      <div class="q15-tr"><span>기분</span><em>${mood}</em></div><div class="q15-tr"><span>존중</span>${q15Bar(S.resp/100,'resp')}</div><div class="q15-tr"><span>경쟁심</span>${q15Bar(S.heat/100,'heat')}</div></div>
     <table class="q15-sb"><tr><th></th><th>나</th><th>도윤</th></tr>${row('계급',M.r,T.r,v=>q15Rk(v))}${row('레벨',M.lv,T.lv)}${row('공적',M.xp,T.xp)}${row('아산역 섬멸',M.op,T.op)}${row('탕정역 방어',M.def,T.def)}${row('구조',M.res,T.res)}${row('요인 경호',M.vip,0)}${row('종합',q15Score(M),q15Score(T))}</table></div>
    ${ch}
-   <div class="q15-log"><b>최근 그의 턴</b>${lg.length?lg.map(l=>`<span>T+${l.t*6}h · ${AN[l.a]||l.a}${l.a==='op'||l.a==='def'?(l.ok?' 성공':' 실패'):''}</span>`).join(''):'<span>아직 없다 — 턴이 지나면 스스로 움직인다</span>'}</div>
+   <div class="q15-log"><b>최근 그의 턴</b>${lg.length?lg.map(l=>`<span>D+${dayOf(l.t|0)} · ${AN[l.a]||l.a}${l.a==='op'||l.a==='def'?(l.ok?' 성공':' 실패'):''}</span>`).join(''):'<span>아직 없다 — 턴이 지나면 스스로 움직인다</span>'}</div>
    <div class="q15-act"><button class="btn sm" data-q15="talk">📞 무전하기</button><button class="btn sm" data-q15="help" ${helpOk?'':'disabled'}>🤝 도움 요청${helpOk?'':' (이번 턴 끝)'}</button><button class="btn sm" data-q15="trade" ${tradeOk?'':'disabled'}>🔁 교환: ${O.give} → ${O.get}</button></div>
    <p class="mis-note">그는 6시간(한 턴)마다 스스로 할 일을 고른다 — 성격·처지·기분에 따라. 기억하는 일 ${S.mem.length}개 · 받은 무전 ${S.msg.length}개.</p>`}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-q15]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.q15;
@@ -35472,7 +35467,7 @@ function q16Render(){const p=document.getElementById('q16Panel');if(!p)return;co
      <div class="q15-tr"><span>기분</span><em>${mood}</em></div><div class="q15-tr"><span>적의</span>${bar(S.spite/100,'heat')}</div></div>
     <table class="q15-sb"><tr><th></th><th>나</th><th>무겸</th></tr>${row('계급',M.r,T.r,v=>q16Rk(v))}${row('레벨',M.lv,T.lv)}${row('공적',M.xp,T.xp)}${row('아산역 섬멸',M.op,T.op)}${row('탕정역 방어',M.def,T.def)}${row('종합',q16Score(M),q16Score(T))}</table></div>
    <div class="q16-ev"><b>🔎 증거 ${S.ev}/${Q16_EV}</b>${bar(S.ev/Q16_EV,'ev')}<small>${S.evL.slice(-3).reverse().map(e=>'· '+e.s).join('<br>')||'아직 없다 — 음모를 막거나, 시내의 🔎 흔적을 조사하거나, 무장배 반장을 생포한다'}</small></div>
-   <div class="q15-log"><b>그의 음모</b>${sch.length?sch.map(x=>`<span>T+${x.t*6}h · ${Q16_SC[x.k].i} ${Q16_SC[x.k].n} — ${RES[x.res]||x.res}${x.res==='hit'&&x.loss?' ('+x.loss+')':''}</span>`).join(''):'<span>아직 없다</span>'}</div>
+   <div class="q15-log"><b>그의 음모</b>${sch.length?sch.map(x=>`<span>D+${dayOf(x.t|0)} · ${Q16_SC[x.k].i} ${Q16_SC[x.k].n} — ${RES[x.res]||x.res}${x.res==='hit'&&x.loss?' ('+x.loss+')':''}</span>`).join(''):'<span>아직 없다</span>'}</div>
    <div class="q15-act"><button class="btn sm" data-q16="sec" ${S.sec<3&&parts>=secC&&!S.arr?'':'disabled'}>🔒 보안 강화 Lv${S.sec}${S.sec<3?` → ${S.sec+1} (부품 ${secC})`:' (최대)'}</button><button class="btn sm" data-q16="trap" ${trapOk&&parts>=2?'':'disabled'}>🪤 미끼 작전 (부품 2)</button><button class="btn sm${warOk?' q16-go':''}" data-q16="war" ${warOk?'':'disabled'}>⚖ 헌병 고발 (증거 ${Q16_EV})</button></div>
    <p class="mis-note">표적은 물자·평판·공적·나 — 가족은 노리지 않는다(가족이 곁에 있으면 총격이 열리지 않는다). 보안 Lv${S.sec}: 음모 성공 −${S.sec*16}% · 흔적 +${S.sec*12}%. 고발하면 시내에서 그를 찾아 체포한다(헌병 둘 합류 · 체포만).</p>`}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-q16]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.q16;
@@ -39194,7 +39189,7 @@ function mstAsk(){MST.n.ask++;let sv=null;try{sv=loadSave()}catch(e){}const old=
   d.innerHTML=`<div class="sheet mst-sheet"><div class="ov-head"><h2>👑 마스터모드</h2><button class="btn" data-a="close-ov">닫기</button></div>
     <p class="small">처음부터 키우지 않고 <b>모든 부문 최고 상태</b>로 새 판을 시작한다. 경보 · 챙기기 · 대피 이동은 건너뛰고 첫 대피소에서 바로 시작.</p>
     <ul class="mst-list"><li>🎖 계급 <b>대장</b>(Lv40) · 체력 · 사기 · 이웃 신뢰 최고</li><li>👥 팀 5명 — ⛑ 응급 2 · 🎯 사격 1 · 💪 체력 1 · 🔭 정찰 1 · 모두 최고 레벨 · 스킬 전부</li><li>🔫 무기 ${Object.keys(ARMS).length}종 전부 · 탄 가득 · 조준경 · 🥈 은도금 탄 · 블레이드</li><li>🎒 배낭 100칸(무기는 칸을 쓰지 않는다) · 💊 의약품 · 구급상자 가득</li><li>🛸 드론 다섯 종류 S급 100대씩 · 🔬 드론연구 · 🧪 백신연구 최고 단계</li></ul>
-    ${sv?`<p class="mst-warn">⚠ 진행 중인 판(T+${(sv.turn|0)*6}h${sv.flags&&sv.flags.mst?' · 마스터':''})이 있다 — 마스터모드로 시작하면 그 판은 <b>지워진다</b>.</p>`:''}
+    ${sv?`<p class="mst-warn">⚠ 진행 중인 판(D+${dayOf(sv.turn|0)}${sv.flags&&sv.flags.mst?' · 마스터':''})이 있다 — 마스터모드로 시작하면 그 판은 <b>지워진다</b>.</p>`:''}
     <div class="row"><button class="btn pri" data-mst="start">👑 마스터모드로 시작</button><button class="btn" data-a="close-ov">취소</button></div></div>`;document.body.appendChild(d)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mst]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(b.dataset.mst==='ask')mstAsk();else if(b.dataset.mst==='start')mstStart()}catch(x){mstErr(x)}},true);
 /* 처음 화면 단추 · 이어하기에 마스터 표시 */
@@ -40126,7 +40121,7 @@ function wstBoardHtml(){const S=wstS();const Z=wstStance();const fx=wstFx();cons
   h+=`</div><div class="wst-fx"><b>지금 탕정역 방어</b><span>${fx.length?fx.join(' · '):'평소대로(눈금이 50 언저리)'}</span></div>
     <div class="wst-fx"><b>${Z.st>=1?'🌅 장부 판정':'📡 다음 고비'}</b><span>${left?`일 ${left}개 뒤`:'곧'} · 두 적 세력의 합 ${E}${Z.st>=3?' — 84 아래로 누르면 되살리고(가지치기 보강), 122를 넘으면 이쪽을 돕는다(보급 허용)':Z.st>=1?' — 누군가 균형을 맞추고 있다':''}${S.last&&S.last.type!=='none'?` · 지난번: ${S.last.type==='prune'?'가지치기 보강':'보급 허용'}`:''}</span></div><div class="wst-log"><b>최근 까닭</b>`;
   const L=S.log.slice(-8).reverse();h+=L.length?L.map(x=>`<p><i style="color:${WST_G[x.g].c}">${WST_G[x.g].g} ${x.d>0?'+':''}${x.d}</i>${x.why}</p>`).join(''):'<p class="mut">아직 없다 — 점조직 세포를 무너뜨리거나, 탕정역을 지키거나, 군용 칩을 출하하면 여기에 적힌다.</p>';
-  h+='</div>';const C=(S.chr||[]).slice(-12).reverse();if(C.length)h+=`<div class="wst-log wst-chr"><b>📜 연대기 — 내가 바꾼 것</b>${C.map(x=>`<p><i>T+${x.t}</i>${x.x}</p>`).join('')}</div>`;
+  h+='</div>';const C=(S.chr||[]).slice(-12).reverse();if(C.length)h+=`<div class="wst-log wst-chr"><b>📜 연대기 — 내가 바꾼 것</b>${C.map(x=>`<p><i>D+${dayOf(x.t|0)}</i>${x.x}</p>`).join('')}</div>`;
   return h+`<p class="mis-note">적은 가만히 두면 조금씩 되살아난다. 눈금 50이 평소 난이도 · 효과는 감염체 수 ±20% · 북한군 분대/전차 ±1 · 방어 시작 자원 −30~+60 안에서만 움직인다. 설정 '전황판'에서 끌 수 있다.</p>`}
 function wstBoard(open){let o=document.getElementById('wstOv');if(!open){if(o)o.remove();return}if(!wstOn())return;if(!o){o=document.createElement('div');o.className='overlay wst-ov';o.id='wstOv';o.innerHTML='<div class="sheet wst-sheet"></div>';document.body.appendChild(o);WST.n.board++}o.firstElementChild.innerHTML=wstBoardHtml()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wst]');if(!b)return;e.preventDefault();e.stopPropagation();try{if(b.dataset.wst==='open'){const ov=document.getElementById('ov');if(ov)ov.remove();wstBoard(true)}else wstBoard(false)}catch(x){wstErr(x)}},true);
@@ -40452,7 +40447,7 @@ function rvlBoardHtml(){const S=rvlS();const tr=rvlTr();const fx=rvlFxTxt();cons
   else if(RVL.res){const R=RVL.res;h+=`<div class="rvl-ev rvl-res"><small>${R.t} — ${R.l}</small><p>${R.r}</p><div class="rvl-chips">${rvlFxChips(R.fx)}${R.tr1!==R.tr0?`<i>군 신임 ${R.tr0} → ${R.tr1}</i>`:''}</div>${R.end?`<p class="rvl-end"><b>${RVL_END[R.end][0]}</b> — ${RVL_END[R.end][2]}</p>`:''}</div>`}
   else if(S.end)h+=`<div class="rvl-ev rvl-res"><small>결말</small><p><b>${RVL_END[S.end][0]}</b> — ${RVL_END[S.end][2]}</p></div>`;
   else h+=`<div class="rvl-ev idle"><p>지금은 조용하다. 일이 쌓이면 사령부에서 먼저 연락이 온다(사건 ${nDone}/8 · 방어 · 점조직 · 출하 · 하루하루가 박자를 만든다).</p></div>`;
-  if(S.hist.length)h+=`<div class="rvl-log"><b>지나온 일</b>${S.hist.slice(-6).reverse().map(x=>{const e=rvlEv(x.id);return e?`<p><i>T+${x.t}</i>${e.t} — ${e.opt[x.i].l.split(' — ')[0]}</p>`:''}).join('')}</div>`;
+  if(S.hist.length)h+=`<div class="rvl-log"><b>지나온 일</b>${S.hist.slice(-6).reverse().map(x=>{const e=rvlEv(x.id);return e?`<p><i>D+${dayOf(x.t|0)}</i>${e.t} — ${e.opt[x.i].l.split(' — ')[0]}</p>`:''}).join('')}</div>`;
   if(S.log.length)h+=`<div class="rvl-log"><b>군 신임이 움직인 까닭</b>${S.log.slice(-5).reverse().map(x=>`<p><i class="${x.d>0?'up':'dn'}">${x.d>0?'+':''}${x.d}</i>${x.why}</p>`).join('')}</div>`;
   return h+`<div class="rvl-lore"><b>부대 내력</b><p>새벽별의 돈은 나라 예산이 아니다. 후원 기업 일곱 곳이 낸다 — 새벽별반도체가 그 하나다. 먼저 간 요원의 가족은 나라가 아니라 '새벽별 유족재단'이 끝까지 맡는다. 그래서 감사가 닿지 않고, 그래서 발각돼도 나라는 모른다고 할 수 있다. 장군이 묻는 것도 그것이다 — 기업 돈으로 굴러가는 총은 누구 말을 듣는가. 군 안에서도 뜻이 갈린다: 원칙을 드는 사령관, 쓸모를 보는 참모.</p></div><p class="mis-note">군 신임 50이 예전 그대로다. 70을 넘기면 국군 지원조 +2 · 보급 +30 · 방어 자원 +20, 30 아래면 지원조 −2 · 보급 중단 · 방어 자원 −15. 설정 '군과의 관계'에서 끌 수 있다.</p>`}
 function rvlBoard(open){let o=document.getElementById('rvlOv');if(!open){if(o)o.remove();return}if(!rvlOn())return;if(!o){o=document.createElement('div');o.className='overlay rvl-ov';o.id='rvlOv';o.innerHTML='<div class="sheet rvl-sheet"></div>';document.body.appendChild(o);RVL.n.board++}o.firstElementChild.innerHTML=rvlBoardHtml();o.firstElementChild.scrollTop=0}
@@ -51714,14 +51709,14 @@ function pzsPath(){const r={rows:[],title:'가족의 방패',sub:'어느 쪽에�
     if(rok&&G.sct&&G.sct.v===1)r.rows.push(['정찰 공적',`첩보 ${G.sct.intel|0} · 공적 ${G.sct.merit|0}`]);
     if(L){const ks=['model','bond','fit','vet','stmt','mail','rope','note'];const done=ks.filter(k=>L[k]).length;r.rows.push(['국군교도소(가상)',`${typeof PRZ_DAYS!=='undefined'?PRZ_DAYS:5}일 · 임무 ${done}/8`])}
     if(N)r.rows.push(['들고 나온 수첩',`${N}쪽`]);
-    if(rok&&L){r.title='담장을 지나온 정찰병';r.sub='갇혔다가 다시 군복을 입었다'}else if(rok){r.title='탕정의 눈';r.sub='국군 정찰대로 도시를 지켜봤다'}else if(dawn&&N>=3){r.title='수첩을 든 새벽별';r.sub='담장 안에서 얻은 것을 밖에서 썼다'}else if(dawn&&L){r.title='돌아온 새벽별';r.sub=josa(przDaysKo(),'을를')+' 버티고 대원들 곁으로 돌아왔다'}else if(dawn){r.title='새벽별의 사람';r.sub='대원들과 함께 72시간을 넘겼다'}else if(L){r.title=josa(przDaysKo(),'을를')+' 버틴 사람';r.sub='담장 안에서도 무너지지 않았다'}}catch(e){pzsErr(e)}return r}
+    if(rok&&L){r.title='담장을 지나온 정찰병';r.sub='갇혔다가 다시 군복을 입었다'}else if(rok){r.title='탕정의 눈';r.sub='국군 정찰대로 도시를 지켜봤다'}else if(dawn&&N>=3){r.title='수첩을 든 새벽별';r.sub='담장 안에서 얻은 것을 밖에서 썼다'}else if(dawn&&L){r.title='돌아온 새벽별';r.sub=josa(przDaysKo(),'을를')+' 버티고 대원들 곁으로 돌아왔다'}else if(dawn){r.title='새벽별의 사람';r.sub='대원들과 함께 여기까지 왔다'}else if(L){r.title=josa(przDaysKo(),'을를')+' 버틴 사람';r.sub='담장 안에서도 무너지지 않았다'}}catch(e){pzsErr(e)}return r}
 function pzsEndHtml(){const P=pzsPath();return `<div class="sec-h pzs-end"><h3>🧭 내가 걸어온 길</h3><span class="small mut">${P.sub}</span></div><div class="pzs-path"><div class="pzs-t">${P.title}</div>${P.rows.map(q=>`<div class="pzs-r"><span>${q[0]}</span><b>${q[1]}</b></div>`).join('')}</div>`}
 (function(){const b=window.vEnd;if(typeof b!=='function')return;window.vEnd=function(){let h=b.apply(this,arguments);try{if(typeof h==='string'&&h.indexOf('pzs-end')<0&&G&&G.end&&!G.end.nj&&!G.end.sht){const add=pzsEndHtml();const at=h.indexOf('<div class="sec-h"><h3>판단 기록</h3>');h=at>=0?h.slice(0,at)+add+h.slice(at):h+add}}catch(e){pzsErr(e)}return h}})();
 /* ---------- 설정 · 모양 · 도움말 ---------- */
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="przSnd"')<0){const add=s4Seg('przSnd','🔊 교도소의 소리','자리마다 다른 바탕 소리 · 종 · 창살 · 장면 소리(v21.05) · 전체 소리를 끄면 함께 꺼진다',[[1,'켬'],[0,'끔']],store.get('sg.przSnd',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){pzsErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='przSnd')return;try{const on=String(b.dataset.v)==='1';store.set('sg.przSnd',on);if(!on)pzsAmbStop();try{toast(on?'🔊 교도소의 소리 — 켬':'🔊 교도소의 소리 — 끔')}catch(x){}}catch(x){pzsErr(x)}});
 try{const st=document.createElement('style');st.textContent=`.pzs-path{margin:6px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(201,165,74,.08);border:1px solid rgba(201,165,74,.35)}.pzs-t{font:800 19px/1.3 var(--sans);color:#e9d79a;margin-bottom:6px}.pzs-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);font:500 14px/1.4 var(--sans)}.pzs-r span{opacity:.75}.pzs-r b{font-weight:700}`;document.head.appendChild(st)}catch(e){}
-try{if(typeof HELP84!=='undefined')HELP84.push(['🔊 교도소의 소리 · 🧭 내가 걸어온 길(v21.05)','교도소 안은 자리마다 소리가 다르다 — 복도와 방은 낮게 웅웅거리고, 식당은 웅성거리고, 세탁 작업장은 기계가 돌고, 운동장은 바람이 분다. 일과 칸이 바뀌면 종이 울리고 밤에는 소등 소리가 난다. 우리 방 문턱을 넘으면 창살 소리, 장면마다 그 장면의 소리가 난다. 설정에서 끌 수 있다. 72시간을 마치면 결말 화면에 "내가 걸어온 길"이 붙는다 — 어느 쪽에 섰는지, 갇혔었는지, 수첩을 몇 쪽 들고 나왔는지에 따라 칭호가 달라진다.'])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🔊 교도소의 소리 · 🧭 내가 걸어온 길(v21.05)','교도소 안은 자리마다 소리가 다르다 — 복도와 방은 낮게 웅웅거리고, 식당은 웅성거리고, 세탁 작업장은 기계가 돌고, 운동장은 바람이 분다. 일과 칸이 바뀌면 종이 울리고 밤에는 소등 소리가 난다. 우리 방 문턱을 넘으면 창살 소리, 장면마다 그 장면의 소리가 난다. 설정에서 끌 수 있다. 기록이 끊기면 결말 화면에 "내가 걸어온 길"이 붙는다 — 어느 쪽에 섰는지, 갇혔었는지, 수첩을 몇 쪽 들고 나왔는지에 따라 칭호가 달라진다.'])}catch(e){}
 
 /* ============================================================
    v21.06 — 🏙 거리 2부(실제로 없던 것만): 전봇대와 전선 · 현수막 · 교통 표지 · 겨울 가로수(앙상한 가지 — 25에서)
@@ -57520,7 +57515,7 @@ function svCineStart(){SV.n.cine++;const p=FP3.pos.clone?FP3.pos.clone():{x:FP3.
   M5.forEach((h,i)=>{try{let a=camA+Math.PI+A[i];let x=p.x+Math.sin(a)*R[i],z=p.z+Math.cos(a)*R[i];if(svBlk(x,z)){const q=svNearFree(p.x,p.z,R[i]);if(q){x=q.x;z=q.z}}h.root.visible=true;h.root.position.set(x,0,z);h.root.rotation.y=Math.atan2(p.x-x,p.z-z);h.faceHold=null;h.look=new T.Vector3(p.x,.15,p.z);h.setPose(i%2===0?'kneel':(i===1?'listenSad':'sad'));P.push(h)}catch(e){}});
   SV.cine={t:0,p,camA,P,body,fl,T:M5.length?7.2:4.6,prev:SV3.step,done:false};
   let o=document.getElementById('svCine');if(!o){o=document.createElement('div');o.id='svCine';document.body.appendChild(o)}const D0=SV.memoD||{};const lead=M5.length?`팀원들이 곁에 모여 묵념한다`:'곁에 아무도 없었다';
-  o.innerHTML=`<i class="lb t"></i><i class="lb b"></i><div class="cap"><b>${lead}</b><small>${svEsc(D0.rank||'')} · T+${D0.h|0}h · ${svEsc(D0.place||'')}</small></div><span class="skip">누르면 넘김 ›</span>`;o.onclick=()=>svCineEnd();
+  o.innerHTML=`<i class="lb t"></i><i class="lb b"></i><div class="cap"><b>${lead}</b><small>${svEsc(D0.rank||'')} · D+${dayOf(Math.floor((D0.h|0)/6))} · ${svEsc(D0.place||'')}</small></div><span class="skip">누르면 넘김 ›</span>`;o.onclick=()=>svCineEnd();
   SV3.step=svCineStep;svFade(0,900)}
 /* v21.42(C48-07): 추모 카메라가 앞을 가리는 물건(자전거 · 차 · 벽) 뒤에 서지 않게 — 30° 간격 12방향 중 가림 없는 쪽(처음 방향에 가까운 쪽) */
 function svCineAngle(p,a0,M5){try{const sc=OUT.scene;if(!sc||!T.Raycaster)return a0;const skip=new Set();const addR=h=>{try{if(h&&h.root)skip.add(h.root)}catch(e){}};addR(OUT.me);(M5||[]).forEach(addR);try{for(const a of (typeof OWC!=='undefined'&&OWC.al)||[])addR(a.h)}catch(e){}try{for(const m of (typeof TEAM!=='undefined'&&TEAM.list)||[])addR(m.h)}catch(e){}
@@ -57540,7 +57535,7 @@ function svTeardown(){try{const C=SV.cine;if(C&&C.fl&&C.fl.parent)C.fl.parent.re
 function svMemoShow(){SV.n.memo++;const D=SV.memoD||svMemoData('');SV.memo=D;let o=document.getElementById('svMemo');if(!o){o=document.createElement('div');o.id='svMemo';document.body.appendChild(o)}
   const S=(v,l)=>`<div class="st"><b>${v}</b><span>${l}</span></div>`;const n=SV.memoN||1;
   o.innerHTML=`<div class="card"><div class="eb">추모 기록 · ${n}번째 · ${svEsc(D.at)}</div><h2>${svEsc(D.rank)} — 끝까지 지켰다</h2><p class="sub">${svEsc(D.scen)} · ${svEsc(D.diff)} · 마지막 순간: ${svEsc(D.place)} — ${svEsc(D.why)}</p>
-    <div class="grid">${(()=>{const C=[[`T+${D.h|0}h`,'버틴 시간'],[svEsc(D.rank),'계급'],[(D.tm||[]).length+'명','끝까지 곁의 팀원'],[(D.dist|0)+'m','마지막 외출 이동']];if(D.outs)C.push([D.outs|0,'지상 외출']);if((D.w|0)+(D.l|0))C.push([(D.w|0)+'승 '+(D.l|0)+'패','교전']);if(D.k)C.push([D.k|0,'무력화']);if(D.resc)C.push([D.resc|0,'구조된 횟수']);if(D.cache)C.push([(D.cache|0)+'/8','숨은 물자']);if(D.total)C.push([(D.right|0)+'/'+(D.total|0),'수칙 정답']);if(D.downs)C.push([D.downs|0,'쓰러짐']);return C.map(c=>S(c[0],c[1])).join('')})()}</div>
+    <div class="grid">${(()=>{const C=[[`D+${dayOf(Math.floor((D.h|0)/6))}`,'버틴 날'],[svEsc(D.rank),'계급'],[(D.tm||[]).length+'명','끝까지 곁의 팀원'],[(D.dist|0)+'m','마지막 외출 이동']];if(D.outs)C.push([D.outs|0,'지상 외출']);if((D.w|0)+(D.l|0))C.push([(D.w|0)+'승 '+(D.l|0)+'패','교전']);if(D.k)C.push([D.k|0,'무력화']);if(D.resc)C.push([D.resc|0,'구조된 횟수']);if(D.cache)C.push([(D.cache|0)+'/8','숨은 물자']);if(D.total)C.push([(D.right|0)+'/'+(D.total|0),'수칙 정답']);if(D.downs)C.push([D.downs|0,'쓰러짐']);return C.map(c=>S(c[0],c[1])).join('')})()}</div>
     ${D.bd&&D.bd.length?`<div class="merit"><span>공적</span>${D.bd.map(b=>`<i>🎖 ${svEsc(b)}</i>`).join('')}</div>`:''}
     ${D.tm&&D.tm.length?`<p class="tm">${D.tm.map(svEsc).join(' · ')} — "끝까지 우리 곁을 지켜 주셨습니다."</p>`:''}
     <button type="button" class="btn pri sv-again">${D.quick?'⚡ 바로 실전으로 다시':'닫기 — 다시 대피부터'}</button><small class="note">추모 기록은 이 기기에만 남는다</small></div>`;
@@ -64844,7 +64839,7 @@ function ecapHook(){const r=typeof R3!=='undefined'&&R3.r;if(!r||r.__ecap)return
 const _ecF=new T.Frustum(),_ecM=new T.Matrix4(),_ecP=new T.Vector3();
 function ecapClear(){try{const cam=SV3.cam;if(!cam)return true;_ecM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_ecF.setFromProjectionMatrix(_ecM);const L=[];if(typeof FAM!=='undefined'&&FAM.list)for(const a of FAM.list)if(a&&a.h)L.push([a.h,40]);if(typeof PED!=='undefined'&&PED.list)for(const a of PED.list)if(a&&a.h&&(a.mode==='kid'||a.h.kind==='kid'))L.push([a.h,30]);
     for(const [h,R] of L){const r=h.root;if(!r||!r.visible||!r.parent)continue;r.getWorldPosition(_ecP);if(_ecP.distanceTo(cam.position)>R)continue;_ecP.y+=1;if(_ecF.containsPoint(_ecP)){ECAP.skip=(ECAP.skip|0)+1;return false}}}catch(e){}return true}
-function ecapGrab(r){if(!ecapClear()){ECAP.want--;ECAP.nextT=performance.now()+240;return}const c=document.createElement('canvas');c.width=256;c.height=118;const x=c.getContext('2d');x.drawImage(r.domElement,0,0,256,118);let gt='';try{gt=`T+${(G.turn|0)*6}h`}catch(e){}ECAP.ring.push({c,t:performance.now(),gt,kind:SV3.kind||''});while(ECAP.ring.length>12)ECAP.ring.shift();ECAP.want--;ECAP.nextT=performance.now()+240;ECAP.n++}
+function ecapGrab(r){if(!ecapClear()){ECAP.want--;ECAP.nextT=performance.now()+240;return}const c=document.createElement('canvas');c.width=256;c.height=118;const x=c.getContext('2d');x.drawImage(r.domElement,0,0,256,118);let gt='';try{gt=`D+${dayOf(G.turn|0)} ${clockAt(G.turn|0)}`}catch(e){}ECAP.ring.push({c,t:performance.now(),gt,kind:SV3.kind||''});while(ECAP.ring.length>12)ECAP.ring.shift();ECAP.want--;ECAP.nextT=performance.now()+240;ECAP.n++}
 function ecapShot(){ECAP.want=3;ECAP.nextT=0}
 (function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){const r=b.apply(this,arguments);try{if(r)ecapShot()}catch(e){}return r}})();
 (function(){const b=window.owcShoot;if(typeof b!=='function')return;window.owcShoot=function(){const r=b.apply(this,arguments);try{if(r)ecapShot()}catch(e){}return r}})();
@@ -64964,7 +64959,7 @@ function ctFrames(){const L=[];try{if(SHT.vid&&SHT.vid.length)return SHT.vid.map
 function ctMonDraw(){const M=CT.mon,x=M.x;if(!x)return;const F=M.F||[];const t=M.t;x.fillStyle='#050708';x.fillRect(0,0,512,236);
   if(F.length){const i=Math.floor(t*2.5)%F.length;const f=F[i];try{if(f.img&&(f.img.width||f.img.naturalWidth))x.drawImage(f.img,0,0,512,236)}catch(e){}x.fillStyle='rgba(30,60,40,.18)';x.fillRect(0,0,512,236);
     /* 탄착(가운데 조준점) */x.strokeStyle='rgba(255,70,60,.9)';x.lineWidth=3;x.beginPath();x.arc(256,118,15+3*Math.sin(t*6),0,7);x.stroke();
-    x.fillStyle='#ffffff';x.font='700 14px ui-monospace,monospace';x.textAlign='left';x.fillText((f.gt||'T+?h')+` · ${String(Math.floor(i*0.25)).padStart(2,'0')}.${(i%4)*25||'00'}s`,10,224);x.textAlign='right';x.fillText(`증거 1호 · 현장 촬영 ${i+1}/${F.length}`,502,22)}
+    x.fillStyle='#ffffff';x.font='700 14px ui-monospace,monospace';x.textAlign='left';x.fillText((f.gt||'D+?')+` · ${String(Math.floor(i*0.25)).padStart(2,'0')}.${(i%4)*25||'00'}s`,10,224);x.textAlign='right';x.fillText(`증거 1호 · 현장 촬영 ${i+1}/${F.length}`,502,22)}
   else{/* 현장 재구성도 */let E={};try{E=(shtS().jail||{}).ev||{}}catch(e){}x.fillStyle='#0d1418';x.fillRect(0,0,512,236);x.strokeStyle='#2b3d47';x.lineWidth=1;for(let gx=0;gx<512;gx+=32){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,236);x.stroke()}for(let gy=0;gy<236;gy+=32){x.beginPath();x.moveTo(0,gy);x.lineTo(512,gy);x.stroke()}
     x.fillStyle='#5aa9ff';x.beginPath();x.arc(150,140,10,0,7);x.fill();x.fillStyle='#cfe3ff';x.font='700 13px sans-serif';x.textAlign='center';x.fillText('피고인',150,166);const nv=Math.max(1,E.kind==='civ'?(E.n|0):(E.guards|0)||1);
     for(let k=0;k<Math.min(5,nv);k++){const vx=330+k*26,vy=96+(k%2)*22;x.strokeStyle='#ff5a4a';x.lineWidth=3;x.beginPath();x.moveTo(vx-7,vy-7);x.lineTo(vx+7,vy+7);x.moveTo(vx+7,vy-7);x.lineTo(vx-7,vy+7);x.stroke()}
@@ -66928,6 +66923,207 @@ try{const st=document.createElement('style');st.textContent=`#v96Top{position:ab
 #v96Ov .v96-rec{max-width:560px;margin:34px auto 0;text-align:center}#v96Ov .v96-rec div{color:#9b9384;font-size:12.5px;letter-spacing:.1em}#v96Ov .v96-rec h3{font-size:26px}#v96Ov .v96-q{margin-top:12px;color:#cfc3a8;font-size:14px}
 .v96-sub{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:7;max-width:680px;width:max-content;background:rgba(8,8,8,.78);color:#fff;border-radius:10px;padding:7px 14px;font:600 13.5px/1.4 var(--sans,system-ui)}.v96-sub b{color:#ffd88a}
 .v96-row{position:absolute;left:12px;right:12px;bottom:12px;z-index:7;display:flex;gap:8px;max-width:680px;margin:0 auto}`;document.head.appendChild(st)}catch(e){v96Err(e)}
+
+/* 454 v21.93 — 열린 시간(탕정 연대기): "72시간의 제약을 아예 없애 주십시오"
+   · 턴 수로 끝나지 않는다(06 beginTurn · 26에서 마지막 사건과 '계속 살아가기'를 걷어 냈다) — 끝은 쓰러졌을 때뿐
+   · 경보 해제(final_conv · final_nuke · final_chem)는 3~4일째(12~15턴)에 한 번 오는 이정표 사건. 넘기면 배지 · 최고 등급을 적고 하루하루가 이어진다
+   · 실전/극한에서 가려 둔 판단은 다음 날 아침 회의 카드에서 공개한다 · 4일마다 한 칸씩(최대 4) 조금씩 팍팍해진다: v97Esc() */
+const V97={err:0};
+function v97Err(e){V97.err++;try{if(V97.err<5)console.warn('[454]',e)}catch(x){}}
+/* ---------- 예전 저장 맞추기 ---------- */
+function v97Fix(s){try{if(!s||s.phase!=='shelter')return s;if(s.step==='final')s.step='event';else if(s.step==='fresult')s.step='result';s.endless=true;if(!s.flags)s.flags={};
+  /* 예전 판에서 이미 결과 화면을 본 판 — 이정표를 다시 띄우지도, 다시 적지도 않는다 */if(s.end72)s.flags.v97ms=s.flags.v97msR=1;
+  else if(!s.flags.v97ms&&(s.log||[]).some(l=>l&&/^final_/.test(l.id||'')))s.flags.v97ms=1}catch(e){v97Err(e)}return s}
+(function(){const b=window.loadSave;window.loadSave=function(){return v97Fix(b.apply(this,arguments))}})();
+/* ---------- 이정표: 경보 해제 ---------- */
+function v97MsDue(){if(!G||G.phase!=='shelter'||G.flags.v97ms||(G.turn|0)<12||!FINAL[G.scen])return false;return G.turn>=15||chance([.4,.5,.6][G.turn-12])}
+(function(){const b=window.pickEvent;window.pickEvent=function(){try{if(v97MsDue())return FINAL[G.scen]}catch(e){v97Err(e)}return b.apply(this,arguments)}})();
+function v97Award(){const F=G.flags;if(F.v97msR||G.over||!M('me')||M('me').hp<=0)return;F.v97msR=1;F.v97msT=G.turn|0;
+  const e=computeEnding();F.v97gr=e.grade;const rec=getRec();const o='FDCBAS';if(!rec.best[G.scen]||o.indexOf(e.grade)>o.indexOf(rec.best[G.scen]))rec.best[G.scen]=e.grade;rec.survived[G.scen]=1;setRec(rec);
+  if(rec.survived.conv&&rec.survived.nuke&&rec.survived.chem)badge('triple');try{if(typeof wstChr==='function')wstChr('경보가 해제됐다 — 도시는 계속된다')}catch(x){}}
+(function(){const b=window.afterEventResult;window.afterEventResult=function(){try{if(G.cur&&/^final_/.test(G.cur.ev||'')){G.flags.v97ms=1;v97Award()}}catch(e){v97Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 턴 시작 ---------- */
+(function(){const b=window.beginTurn;window.beginTurn=function(){try{v97Fix(G);if(G.flags.v97ms&&!G.flags.v97msR)v97Award()}catch(e){v97Err(e)}const r=b.apply(this,arguments);try{v97Esc();v97Short()}catch(e){v97Err(e)}return r}})();
+/* ---------- 끝: 쓰러졌을 때만 ---------- */
+(function(){const b=window.toEnd;window.toEnd=function(){try{if(G&&!G.end&&G.phase==='shelter'&&M('me')){if(M('me').hp>0&&!G.over){v97Fix(G);save();setScreen('shelter');return}
+  if(M('me').hp<=0&&!(typeof SV!=='undefined'&&SV.memo)&&!document.getElementById('svMemo'))G.over=true}}catch(e){v97Err(e)}return b.apply(this,arguments)}})();
+function v97EndHtml(){const L=((typeof wstS==='function'&&wstS().chr)||[]).map(x=>({t:x.t|0,x:x.x}));
+  (G.log||[]).forEach(l=>{if(l.t!=null&&!/^final_/.test(l.id||''))L.push({t:l.t|0,x:`${l.title} — ${l.choice}`})});L.sort((a,b)=>a.t-b.t);if(!L.length)return '';
+  return `<div class="sec-h v97-chr"><h3>📜 여기까지의 연대기</h3><span class="small mut">D+1 ~ D+${dayOf(G.turn)}</span></div><div class="deb">${L.slice(-8).map(q=>`<div class="deb-i"><p><b>D+${dayOf(q.t)}</b> · ${q.x}</p></div>`).join('')}</div>`}
+(function(){const b=window.vEnd;window.vEnd=function(){let h=b.apply(this,arguments);try{if(typeof h==='string'&&G&&G.end){
+  const n=dayOf(G.turn),g=G.flags.v97gr;h=h.replace('<div class="end-h">',`<div class="end-h"><div class="chip blue v97-days" style="margin-bottom:6px">${ic('clock')} D+${n} · ${clockAt(G.turn)} — ${n}일을 살아 냈다${g?` · 경보 해제까지 ${g}등급`:''}</div>`);
+  const at=h.indexOf('<div class="sec-h"><h3>판단 기록</h3>');if(at>=0)h=h.slice(0,at)+v97EndHtml()+h.slice(at)}}catch(e){v97Err(e)}return h}})();
+/* ---------- 어제의 판단: 아침 회의 카드 ---------- */
+(function(){const b=window.logDecision;window.logDecision=function(){const n=G&&G.log?G.log.length:0;const r=b.apply(this,arguments);try{for(let i=n;i<G.log.length;i++)G.log[i].t=G.turn|0}catch(e){v97Err(e)}return r}})();
+(function(){const b=window.rationCard;window.rationCard=function(){let h=b.apply(this,arguments);try{let add='';const S=G.flags.v97sh;if(S&&S.t===G.turn)add+=`<p class="small" style="margin:0;color:#ffb27a">보급이 밀렸다 — ${S.n} ${S.v} 줄었다.</p>`;
+  if(G.hide){const L=G.log.filter(l=>l.t!=null&&l.t>=G.turn-4&&l.t<G.turn&&l.lesson&&l.ok!=null);if(L.length){const no=L.filter(l=>l.ok===false);add+=`<div class="lesson ${no.length?'no':'ok'}"><span class="eyebrow">어제의 판단 기록 · 수칙대로 ${L.length-no.length}/${L.length}</span>${no.map(l=>`<div><b>${l.title}</b> — ${l.lesson}</div>`).join('')||'<div>어제는 모두 수칙대로 움직였다.</div>'}</div>`}}
+  if(add)h=h.replace('<div class="choices">',add+'<div class="choices">')}catch(e){v97Err(e)}return h}})();
+/* ---------- 시계 없는 압박: 4일마다 한 칸 ---------- */
+function v97Esc(){try{if(!G||!G.flags)return 0;const n=Math.min(4,Math.max(0,Math.floor((G.turn|0)/16)));G.flags.v97esc=n;return n}catch(e){return 0}}
+/* 보급: 아침마다 칸 × 10% 확률로 물이나 식량이 칸 × 6% 준다 */
+function v97Short(){const n=v97Esc();if(!n||G.step!=='ration'||G.flags.v97shT===G.turn)return;G.flags.v97shT=G.turn;if(!chance(.1*n))return;const w=chance(.5),k=w?'water':'food';const v=Math.round(G.res[k]*.06*n*10)/10;if(v<=0)return;res(k,-v);G.flags.v97sh={t:G.turn,n:w?'물이':'식량이',v:w?fmtL(v)+'L':fmtL(v)+'일분'}}
+/* 습격 · 순찰 교전: 칸마다 +15% · 사건 사이 간격 −6% */
+try{for(const k in EVK){const D=EVK[k];if(!D||!D.combat)continue;const w0=D.w;D.w=function(){const v=typeof w0==='function'?w0.apply(this,arguments):(w0||0);return v*(1+.15*v97Esc())}}}catch(e){v97Err(e)}
+(function(){const b=window.evEnd;if(typeof b!=='function')return;window.evEnd=function(){const on=EVD.cur;const r=b.apply(this,arguments);try{const n=v97Esc();if(on&&n&&EVD.nextT<1e8)EVD.nextT*=1-.06*n}catch(e){v97Err(e)}return r}})();
+/* 날씨: 맑음이 칸마다 12%씩 궂은 날로 */
+(function(){const b=window.wxPick;if(typeof b!=='function')return;window.wxPick=function(){const k=b.apply(this,arguments);try{const n=v97Esc();if(n&&k==='clear'&&Math.random()<.12*n)return ['rain','fog','storm'][Math.floor(Math.random()*3)]}catch(e){v97Err(e)}return k}})();
+if(typeof HELP84!=='undefined')HELP84.push(['📜 탕정 연대기(v21.93)','정해진 끝은 없다. 시계는 D+며칠 · 시각으로 흐르고, 배급은 하루에 한 번 정한다. 사나흘째에 경보가 해제되지만 도시는 계속된다. 기록은 내가 쓰러질 때 끊긴다. 나흘마다 보급 · 습격 · 날씨가 조금씩 팍팍해진다(네 번까지).']);
+
+/* ===================== 455 · v21.93 📜 탕정 연대기 — 이야기 뼈대 v1 =====================
+   ■ 지표 넷(0~100): 🏠 가족 안전 · 🕊 민심 · ⚔ 세력 관계 · 🔍 정보 — 이미 있는 상태값에서 계산한다. 한 턴에 15 넘게 움직이지 않는다(큰 사건이 있던 턴만 30)
+   ■ 장 다섯: 시간이 아니라 한 일로 넘어간다 — 첫 귀환 → 편을 정함 → 대장 → 안보실장 → (다음 판에서 이어짐 — 잠김 표시)
+   ■ 하루 결산: 날이 바뀐 뒤 대피소에서 배급 · 상황 카드보다 먼저 한 장. 밖에 있으면 돌아올 때까지 기다린다
+   ■ 연대기: 큰일을 날짜와 함께 적는다(v98Log) · ☰ 더보기 / 메뉴의 '📜 연대기'
+   ■ 저장: 모두 G.v98 · 옛 저장은 지금 상태를 기준으로 조용히 시작한다 · 자동 점검(webdriver)은 __spineTest일 때만 · 점검 t3/v427-spine.js
+   ■ 숨은 이야기의 내용은 적지 않는다 — 단서는 개수만 센다 */
+const V98={err:0,shown:'',vc:{},n:{card:0,chap:0,note:0,list:0}};
+const V98_K=[['home','🏠','가족 안전'],['trust','🕊','민심'],['power','⚔','세력 관계'],['info','🔍','정보']];
+const V98_CH=[null,{n:'사이렌',g:'밖에 나갔다가 무사히 돌아온다'},{n:'이웃',g:'함께 싸울 편을 정한다'},{n:'기치',g:'공적을 쌓아 대장에 오른다'},{n:'상황실',g:'탕정 안보실장이 된다'},{n:'수렴',g:'???'}];
+const V98_RUM={
+  homeU:['"요즘 그 집 식구들 얼굴이 폈더라. 비결이 뭐래?"','"밤에 그쪽 자리에서 웃음소리가 났대요."'],
+  homeD:['"저 집, 어젯밤에도 불이 안 꺼졌대. 누가 아픈가 봐."','"물통이 가벼워졌더라고. 말은 안 하는데 보여."'],
+  trustU:['"골목에서 그 사람을 만나면 이제 먼저 인사하게 돼."','"빌려준 담요가 깨끗하게 접혀 돌아왔대요."'],
+  trustD:['"그 사람이 지나가면 다들 창문을 닫는다더라."','"아이들한테 그쪽 길로 다니지 말라고 했어요."'],
+  powerU:['"검문소 병사들이 그 이름을 듣더니 자세를 고치더래."','"윗선에서 그 사람 말을 먼저 듣는다던데."'],
+  powerD:['"부대 안에서 그 사람 자리가 흔들린다는 말이 돌아."','"어제까지 웃던 사람들이 오늘은 눈을 피하더래."'],
+  infoU:['"흩어진 쪽지를 모으는 사람이 있대. 뭘 맞추는 걸까?"','"그 사람 수첩이 하루 새 두꺼워졌더라."'],
+  calm:['"급수대 줄이 어제보다 짧았어요. 좋은 건지 나쁜 건지."','"새벽에 멀리서 트럭 소리가 났는데, 아침엔 아무도 못 봤대."','"편의점 간판에 불이 잠깐 들어왔대요. 딱 일 분."','"옥상 비둘기가 돌아왔어. 괜찮아지려나 봐."']};
+function v98Err(e){V98.err++;if(V98.err<6)try{console.warn('[455]',e)}catch(x){}}
+function v98On(){try{if(navigator.webdriver&&!window.__spineTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return typeof G!=='undefined'&&!!G&&!!G.fam&&!!G.res}catch(e){return false}}
+function v98Clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function v98DayN(){return dayOf(G.turn|0)}
+/* ---------- 상태값 읽기(남의 상태를 새로 만들지 않는다) ---------- */
+function v98Joined(){try{const O=G.org;if(O&&typeof O==='object')return O.in===1||O.path==='rok';return !navigator.webdriver&&typeof orgOn==='function'&&!orgOn()}catch(e){return false}}
+function v98Clues(){let have=0,all=0;const add=(h,a)=>{all+=a;have+=Math.min(h,a)};
+  try{const D=G.dos;add(D&&D.got?DOS_D.filter(d=>D.got[d.id]).length:0,DOS_D.length)}catch(e){}
+  try{const L=new Set([...(G.przNote||[]),...((G.prz&&G.prz.clue)||[])]);add(L.size,Object.keys(PRZ_CLUE).length)}catch(e){}
+  try{const C=(G.gal&&G.gal.clue)||{};add(Object.keys(C).filter(k=>C[k]).length,3)}catch(e){}
+  try{const C=(G.v96&&G.v96.clue)||{};add(['doc','radio','cell'].filter(k=>C[k]).length,3)}catch(e){}
+  return {have,all:all||1}}
+function v98Wanted(){try{if(typeof V86!=='undefined'&&V86.wanted)return true;return ((G.flags&&G.flags.olPts)||0)>0}catch(e){return false}}
+function v98Snap(){const f=G.flags||{},q=(G.gal&&G.gal.q)||{},v=G.v96||{},s=G.sht||{};return {
+  civ:f.gunCrime|0,ran:f.ranOver|0,prot:f.protectN|0,r:G.rk?G.rk.r|0:0,join:v98Joined()?1:0,sec:G.sec&&G.sec.st==='on'?1:0,
+  cp:v.ph|0,vd:v.vd||'',gq:Object.keys(q).filter(k=>q[k]===2).length,arr:s.n|0,ver:s.acq|0,pri:G.prz||(s.pris|0)?1:0,brg:G.brg&&G.brg.jail?1:0,clue:v98Clues().have,dos:G.dos&&G.dos.end?1:0,rvl:G.rvl&&G.rvl.end?1:0}}
+/* ---------- 저장 칸 ---------- */
+function v98S(){if(!v98On())return null;let S=G.v98;if(S&&typeof S==='object'&&S.v===1)return S;
+  S=G.v98={v:1,day:v98DayN(),t:G.turn|0,maj:-1,outs:0,deb:0,cre:0,thr:[],log:[],hist:[],w:v98Snap(),ch:1,chc:0,pend:null,rum:-1,base:null,cur:null,d0:null};
+  S.deb=Math.min(30,S.w.civ*6+S.w.ran*3);S.cre=Math.min(12,S.w.prot*2);
+  if((G.turn|0)>4||S.w.r>0||S.w.join)S.outs=1;
+  const old=S.outs>0;while(S.ch<5&&v98Deed(S.ch))S.ch++;
+  S.base=v98Raw(S);S.cur=Object.assign({},S.base);S.d0=Object.assign({},S.base);
+  v98Log('start',old?'여기서부터 연대기를 적는다':'사이렌이 울렸고, 가족과 대피소에 들어왔다');return S}
+/* ---------- 연대기 ---------- */
+function v98Log(kind,text,small){const S=G&&G.v98;if(!S||!v98On()||!text)return false;S.log.push({d:v98DayN(),t:G.turn|0,k:String(kind||''),x:String(text).slice(0,80),s:small?1:0});
+  if(S.log.length>160){let i=S.log.findIndex(e=>e.s);if(i<0)i=1;S.log.splice(i,1)}return true}
+function v98Big(kind,text){const S=v98S();if(!S)return;S.maj=G.turn|0;v98Log(kind,text)}
+/* ---------- 지표 ---------- */
+function v98Raw(S){const o={};const n=Math.max(1,G.fam.length);
+  let hp=0;for(const m of G.fam)hp+=m.crit?0:Math.max(0,(+m.hp||0)-4*((m.c||[]).length));hp/=n;
+  const wd=(+G.res.water||0)/(2*n),fd=(+G.res.food||0)/n;const rs=Math.min(1,wd/3)*50+Math.min(1,fd/3)*35+Math.min(1,(+G.res.power||0)/100)*15;
+  const thr=S.thr.filter(t=>(G.turn|0)-t<4).length;o.home=hp*.62+rs*.38-Math.min(24,thr*6);
+  let relay=0;try{const v=G.v96;if(v&&v.ph===2&&!v.st.relay)relay=-8;if(G.gal&&G.gal.q&&G.gal.q.crow===2)relay+=4}catch(e){}
+  o.trust=50+v98Clamp((+G.trust||0)*1.2,-15,18)+S.cre-S.deb+relay-(v98Wanted()?12:0);
+  const w=S.w;const rv=G.rvl&&isFinite(+G.rvl.tr)?+G.rvl.tr:50;const B={rank:0,disc:0,army:Math.round((rv-50)*.2),coup:0,base:0,law:0};
+  if(w.join||w.r>0){B.rank=Math.round((G.rk?G.rk.r|0:0)*5)+(w.sec?6:0);B.disc=G.rk?Math.round(((+G.rk.disc||0)-50)*.16):0;if(G.v96&&G.v96.ph>=3)B.coup=6;if(G.hq&&G.hq.on)B.base=3}
+  if(G.rk&&G.rk.brk>(G.turn|0))B.law-=20;if(G.brg&&G.brg.jail||G.prz||G.sht&&G.sht.jail)B.law-=12;
+  o.power=(w.join||w.r>0?28:20)+B.rank+B.disc+B.army+B.coup+B.base+B.law;V98.brk=B;
+  const c=v98Clues();o.info=c.have/c.all*100;for(const k in o)o[k]=v98Clamp(Math.round(o[k]*10)/10,0,100);return o}
+function v98Turn(S){const t=G.turn|0;if(S.t===t)return;const n=Math.max(1,t-S.t);S.t=t;S.base=Object.assign({},S.cur);S.deb=Math.max(0,S.deb-n);S.cre=Math.max(0,S.cre-n*.5);S.thr=S.thr.filter(x=>t-x<4)}
+function v98Calc(S){const R=v98Raw(S);const cap=S.maj===(G.turn|0)?30:15;for(const k in R)S.cur[k]=v98Clamp(S.base[k]+v98Clamp(R[k]-S.base[k],-cap,cap),0,100);return S.cur}
+V98.idx=function(){const S=v98S();if(!S)return {home:50,trust:50,power:50,info:0};v98Tick();const o={};for(const [k] of V98_K)o[k]=Math.round(S.cur[k]);return o};
+function v98IdxHistory(){const S=v98S();return S?S.hist.slice():[]}
+function v98Ro(i){const n=RK_R[i]?RK_R[i].n:'새 계급';return n+(/위$/.test(n)?'로':'으로')}
+/* ---------- 달라진 것 찾기: 상태값을 지난번과 견준다(함수를 일일이 감싸지 않는다) ---------- */
+function v98Watch(S){const a=S.w,b=v98Snap();S.w=b;if(JSON.stringify(a)===JSON.stringify(b))return;
+  if(b.civ>a.civ){S.deb=Math.min(60,S.deb+12*(b.civ-a.civ));v98Big('civ','주민이 내 총에 쓰러졌다')}
+  if(b.ran>a.ran){S.deb=Math.min(60,S.deb+6*(b.ran-a.ran));v98Log('ran','차로 사람을 치었다')}
+  if(b.prot>a.prot){S.cre=Math.min(30,S.cre+4);v98Log('prot','위험에 놓인 주민을 지켜 냈다')}
+  if(b.join&&!a.join)v98Big('join',G.org&&G.org.path==='rok'?'국군 정보장교로 임관했다':'새벽별에 합류했다');
+  if(b.r>a.r)v98Big('rank',`${v98Ro(b.r)} 진급했다`);else if(b.r<a.r)v98Big('rank',`${v98Ro(b.r)} 강등되었다`);
+  if(b.sec&&!a.sec)v98Big('sec','탕정 안보실장으로 임명되었다');
+  if(b.cp>a.cp){if(a.cp<2&&b.cp>=2)v98Big('coup','군 안에서 반란이 일어났다');if(a.cp<3&&b.cp>=3)v98Big('coup','빼앗긴 거점을 모두 되찾았다');if(a.cp<=4&&b.cp>=5&&(b.vd==='death'))v98Big('exec','사형이 집행되었다')}
+  if(b.vd&&!a.vd){v98Big('court','반란 재판의 판결이 나왔다');if(b.vd==='death')S.deb=Math.min(60,S.deb+5);else S.cre=Math.min(30,S.cre+(b.vd==='pardon'?6:3))}
+  if(b.gq>a.gq){S.cre=Math.min(30,S.cre+3);v98Log('gal','백화점 자경단의 부탁을 해냈다')}
+  if(b.arr>a.arr)v98Big('arrest','체포되어 재판에 넘겨졌다');if(b.ver>a.ver)v98Big('court','재판에서 무죄를 받았다');
+  if(b.pri&&!a.pri)v98Big('prison','유죄 판결을 받고 수감되었다');if(b.brg&&!a.brg)v98Big('brig','영창에 갇혔다');
+  if(b.clue>a.clue)v98Log('clue',`새 단서를 손에 넣었다 (${b.clue}/${v98Clues().all})`);
+  if(b.dos&&!a.dos)v98Big('dos','대외비 사건을 매듭지었다');if(b.rvl&&!a.rvl)v98Big('rival','군과의 관계에 선이 그어졌다')}
+/* ---------- 장 ---------- */
+function v98Deed(c){if(c===1){const S=G.v98;return !!S&&S.outs>0}if(c===2)return v98Joined();const sec=!!(G.sec&&G.sec.st==='on');if(c===3)return sec||!!(G.rk&&G.rk.r>=RK_R.length-1);if(c===4)return sec;return false}
+function v98Chap(S){let up=false;while(S.ch<5&&v98Deed(S.ch)){S.ch++;up=true;V98.n.chap++;v98Log('chap',`새 장 — ${S.ch}장 「${V98_CH[S.ch].n}」`)}if(up)S.chc=S.ch}
+function v98ChLine(){const S=v98S();if(!S)return '';const C=V98_CH[S.ch];return `${S.ch}장 「${C.n}」 — ${S.ch===5?'🔒 ???':C.g}`}
+/* ---------- 하루 ---------- */
+function v98Day(S){const d=v98DayN();if(d<S.day){S.day=d;return}if(d===S.day)return;const H=Object.assign({d:S.day},Object.fromEntries(V98_K.map(([k])=>[k,Math.round(S.cur[k])])));
+  const p=S.hist.length?S.hist[S.hist.length-1]:S.d0;S.hist.push(H);if(S.hist.length>90)S.hist.shift();const df={};for(const [k] of V98_K)df[k]=H[k]-Math.round(p[k]);
+  S.pend={d:S.day,v:H,df,did:v98Did(S,S.day),rum:v98Rumor(S,df)};S.day=d}
+function v98Did(S,d){const m=new Map();for(const e of S.log.filter(e=>e.d===d&&e.k!=='chap'&&e.k!=='start')){const q=m.get(e.x);if(q){q.n++;q.i=e.t}else m.set(e.x,{x:e.x,s:e.s,n:1,i:e.t})}
+  const L=[...m.values()].sort((a,b)=>(a.s-b.s)||(b.i-a.i)).slice(0,5).map(q=>q.x+(q.n>1?` ×${q.n}`:''));
+  const F=[`배급은 '${RATION[G.ration]?RATION[G.ration].n:'기본'}' — 하루를 났다`,`물 ${fmtL(G.res.water)}L · 식량 ${fmtL(G.res.food)}일분이 남았다`,G.fam.some(x=>x.crit)?'위독한 가족 곁을 지켰다':`가족 ${G.fam.length}명이 함께 밤을 넘겼다`];
+  while(L.length<3&&F.length)L.push(F.shift());return L}
+function v98Rumor(S,df){let k='calm',m=2;for(const [q] of V98_K){const a=Math.abs(df[q]);const p=q+(df[q]>0?'U':'D');if(a>m&&V98_RUM[p]){m=a;k=p}}const P=V98_RUM[k];let i=Math.floor(Math.random()*P.length);if(P[i]===S.rum)i=(i+1)%P.length;S.rum=P[i];return P[i]}
+/* ---------- 한 바퀴 ---------- */
+function v98Tick(){const S=v98S();if(!S||G.over||G.phase!=='shelter')return;v98Watch(S);v98Turn(S);v98Calc(S);v98Chap(S);v98Day(S);v98Gal();v98Note(S)}
+function v98Gal(){try{const C=typeof V91!=='undefined'&&V91.clear;if(!C)return;for(const k in C)if(C[k]&&!V98.vc[k]){V98.vc[k]=1;const F=GAL_FLOORS[k];v98Log('floor',`백화점 ${F?F.k:''} 한 층을 되찾았다`)}for(const k in V98.vc)if(!C[k])delete V98.vc[k]}catch(e){v98Err(e)}}
+/* 밖에서 장이 바뀌면 조용할 때 6시 쪽지 한 번(대피소에 먼저 닿으면 카드로) */
+function v98Note(S){if(!S.chc||typeof OUT==='undefined'||!OUT.on||UI.screen!=='outside')return;if(OUT.enc||OUT.busy||OUT.mapOpen||(typeof IS!=='undefined'&&IS.on)||(typeof OWC!=='undefined'&&OWC.on)||document.querySelector('.overlay')||document.getElementById('rkBan'))return;
+  const n=document.getElementById('oNote');if(!n||!n.hidden)return;const C=V98_CH[S.chc];S.chc=0;V98.n.note++;outNote(`<b>📜 ${S.ch}장 「${C.n}」</b><div>${S.ch===5?'🔒 ???':C.g}</div>`,5200)}
+loopEvery(()=>{try{if(v98On()&&UI.screen!=='title')v98Tick()}catch(e){v98Err(e)}},1500);
+/* ---------- 대피소 카드 ---------- */
+function v98Pend(){try{const S=v98On()&&G.v98;if(!S||UI.screen!=='shelter'||G.phase!=='shelter'||G.over||!(G.step==='ration'||G.step==='event'||G.step==='action'))return null;return S.chc?'chap':S.pend?'day':null}catch(e){return null}}
+function v98CardHtml(k){const S=G.v98;V98.n.card++;
+  if(k==='chap'){const C=V98_CH[S.chc];return `<div class="sheet fade-in v98-card" data-k="chap"><div class="lead"><div class="badge blue">${ic('book')}</div><div class="v98-h"><div class="eyebrow">탕정 연대기 · 새 장</div><h2>${S.chc}장 「${C.n}」</h2></div><button class="btn pri v98-go" data-v98="next">계속</button></div><p>${S.chc===5?'🔒 다음 할 일 — ???':'다음 할 일 — '+C.g}</p></div>`}
+  const P=S.pend;return `<div class="sheet fade-in v98-card" data-k="day"><div class="lead"><div class="badge blue">${ic('book')}</div><div class="v98-h"><div class="eyebrow">📜 ${v98ChLine()}</div><h2>D+${P.d} 하루 결산</h2></div><button class="btn pri v98-go" data-v98="next">계속</button></div>
+  <div class="v98-ix">${V98_K.map(([q,g,n])=>{const d=P.df[q];return `<div><span>${g} ${n}</span><b>${P.v[q]}</b><i class="${d>0?'u':d<0?'d':''}">${d>0?'▲'+d:d<0?'▼'+(-d):'– 0'}</i></div>`}).join('')}</div>
+  <div class="v98-two"><div><small>오늘 한 일</small><ul>${P.did.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><small>소문</small><div class="v98-rum">${P.rum}</div></div></div></div>`}
+for(const fn of ['rationCard','eventCard','quietCard','actionCard'])(function(){const b=window[fn];if(typeof b!=='function')return;window[fn]=function(){try{const k=v98Pend();if(k)return v98CardHtml(k)}catch(e){v98Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.actResCard;if(typeof b!=='function')return;window.actResCard=function(){const h=b.apply(this,arguments);try{if(v98On()&&G.v98){const i=h.lastIndexOf('<button class="btn pri"');if(i>0)return h.slice(0,i)+`<div class="v98-line">📜 ${v98ChLine()}</div>`+h.slice(i)}}catch(e){v98Err(e)}return h}})();
+(function(){const b=window.freeNote;if(typeof b!=='function')return;window.freeNote=function(h,ms){try{if(v98On()&&G.v98&&typeof h==='string'&&h.indexOf('<b>대피소로 돌아왔다</b>')===0)h+=`<div class="v98-line">📜 ${v98ChLine()}</div>`}catch(e){v98Err(e)}return b.call(this,h,ms)}})();
+/* 자유 행동: 새 카드는 한 번 저절로 펼치고, 닫으면 📋 알림으로 남는다 */
+(function(){const b=window.freePendTitle;if(typeof b!=='function')return;window.freePendTitle=function(){const k=v98Pend();return k==='day'?'하루 결산':k==='chap'?'새 장':b.apply(this,arguments)}})();
+(function(){const b=window.freeApply;if(typeof b!=='function')return;window.freeApply=function(){const r=b.apply(this,arguments);try{const k=v98Pend();if(k&&freeActive()){const S=G.v98;const key=k+(k==='day'?S.pend.d:S.chc);if(V98.shown!==key||V98.shownS!==S){V98.shown=key;V98.shownS=S;FREE.open=true}
+    const d=$('#sv3Panel');if(d)d.classList.toggle('fr-hide',!FREE.open);const f=$('#frStat');if(f)f.hidden=FREE.open;freeBar()}}catch(e){v98Err(e)}return r}})();
+(function(){const b=window.styCanShow;if(typeof b!=='function')return;window.styCanShow=function(){return v98Pend()?false:b.apply(this,arguments)}})();
+function v98Next(){const k=v98Pend();const S=G.v98;if(!k)return;if(k==='chap')S.chc=0;else S.pend=null;if(!v98Pend()&&typeof FREE!=='undefined'&&!FREE.force)FREE.open=false;try{save()}catch(e){}render()}
+/* ---------- 이어 붙이기 ---------- */
+(function(){const w=(n,pre,post)=>{const b=window[n];if(typeof b!=='function')return;window[n]=function(){let q;try{if(v98On()&&v98S())q=pre?pre(arguments):1}catch(e){v98Err(e)}const r=b.apply(this,arguments);try{if(q&&post&&v98On())post(arguments,r,q)}catch(e){v98Err(e)}return r}};
+  const cre=n=>{const S=G.v98;S.cre=Math.min(30,S.cre+n)};
+  w('beginTurn',null,()=>v98Tick());w('toShelter',null,()=>v98Tick());
+  w('outReturn',a=>{if(!OUT.on||a[0]==='dead')return 0;const S=G.v98;S.outs++;v98Log('out',S.outs===1?'처음으로 밖에 나갔다가 돌아왔다':'밖에 나갔다가 돌아왔다',S.outs>1);v98Tick();return 1});
+  w('rdcBoom',null,(a,r)=>{if(r){cre(4);v98Log('raid','습격 차량을 멈춰 세웠다')}});
+  w('rdcAid',null,a=>{if(!a[0]||!a[0].a)return;cre(3);v98Log('aid','습격에 다친 주민을 돌봤다')});
+  w('mrnGather',null,(a,r)=>{if(r){cre(1);v98Log('mourn','주민들이 숨진 이웃을 배웅했다')}});
+  w('awStart',null,(a,r)=>{if(r){G.v98.thr.push(G.turn|0);v98Log('home','집 앞까지 들이닥친 적과 맞섰다')}});
+  w('tmKia',null,a=>{const d=a[0]&&a[0].d;if(d&&d.st==='kia')v98Big('kia',`동료 ${d.nm||''} 씨를 잃었다`)});
+  w('evEnd',()=>typeof EVD!=='undefined'&&!!EVD.cur,a=>{if(a[0]&&a[0].ok){cre(1);v98Log('ev','돌발 상황을 풀었다',1)}});
+  w('misDone',()=>typeof MIS!=='undefined'&&!!MIS.cur,a=>{if(a[0])v98Log('mis','맡은 임무를 해냈다',1)});
+  w('owcEnd',()=>typeof OWC!=='undefined'&&OWC.on&&!OWC.done,a=>{if(a[0])v98Log('win','교전에서 이겼다',1)});
+  w('isEnd',()=>typeof IS!=='undefined'&&IS.on,a=>{if(a[0]==='win'||a[0]==='fled')v98Log('win','교전에서 이겼다',1)});
+  w('doAction',null,a=>{const T0={help:'이웃의 일을 거들었다',care:'가족 곁에서 이야기를 나눴다',treat:'다친 가족을 치료했다',purify:'마실 물을 걸렀다',radio:'라디오로 바깥 소식을 들었다',phone:'재난문자로 바깥 소식을 확인했다',scout:'출구 밖을 살폈다'}[a[0]];if(a[0]==='help')cre(2);if(T0)v98Log('do',T0,1)});
+  w('freeDo',a=>a[0]&&typeof FREE!=='undefined'&&!FREE.busy&&!LIFE.cho&&(a[0].h==='all'||a[0].h<=freeHours()),a=>{const T0={aidn:'쓰러진 이웃을 돌봤다',relief:'배급 줄에서 물과 식량을 받았다',talk:'이웃과 이야기를 나눴다',treat:'다친 가족을 치료했다'}[a[0].k];if(a[0].k==='aidn')cre(2);if(T0)v98Log('do',T0,1)});
+  /* 위쪽 한 줄: 급한 것이 없을 때만(다침 · 시간 · 배낭 · 무전이면 그대로) — 번갈아 장 목표를 보인다 */
+  const g=window.gdPick;if(typeof g==='function')window.gdPick=function(){const P=g.apply(this,arguments);try{if(P&&(P.k==='walk'||((P.k==='grow'||P.k==='near')&&GD.rot%2===0))&&v98On()&&v98S())return {k:'chap',h:`📜 <b>${v98ChLine()}</b>`}}catch(e){v98Err(e)}return P}})();
+/* '지금 할 일' 줄이 0.6초마다 켜졌다 꺼지던 것: 445가 그 줄을 누를 수 있게 한 뒤로 320 gdBusy의 자리 검사(416,97)가 자기 자신을 '다른 창'으로 봤다 → 검사하는 동안만 비켜 준다 */
+(function(){const b=window.gdBusy;if(typeof b!=='function')return;window.gdBusy=function(){const e=v98On()?document.getElementById('gdNow'):null;if(!e)return b.apply(this,arguments);const v=e.style.getPropertyValue('pointer-events'),q=e.style.getPropertyPriority('pointer-events');e.style.setProperty('pointer-events','none','important');try{return b.apply(this,arguments)}finally{if(v)e.style.setProperty('pointer-events',v,q);else e.style.removeProperty('pointer-events')}}})();
+/* ---------- 📜 연대기 목록 ---------- */
+function v98List(){const S=v98S();if(!S)return;v98Tick();v98ListClose();V98.n.list++;const o=document.createElement('div');o.id='v98Ov';o.className='overlay';const D={};for(const e of S.log)(D[e.d]||(D[e.d]=[])).push(e);
+  o.innerHTML=`<div class="sheet v98-sheet"><div class="v98-top"><h2>📜 탕정 연대기</h2><button class="btn pri" data-v98="close">닫기</button></div>
+   <div class="v98-ix">${V98_K.map(([k,g,n])=>`<div><span>${g} ${n}</span><b>${Math.round(S.cur[k])}</b></div>`).join('')}</div>
+   <div class="v98-chs">${[1,2,3,4,5].map(c=>`<span class="${c===S.ch?'on':c<S.ch?'ok':''}">${c>S.ch?`🔒 ${c}장 ???`:`${c<S.ch?'✔ ':''}${c}장 「${V98_CH[c].n}」`}</span>`).join('')}</div>
+   <div class="v98-goal">${v98ChLine()}</div>
+   <div class="v98-log">${Object.keys(D).map(Number).sort((a,b)=>b-a).map(d=>`<h4>D+${d}</h4>${D[d].slice().reverse().map(e=>`<div class="v98-e${e.s?' s':''}"><time>${clockAt(e.t)}</time><span>${esc(e.x)}</span></div>`).join('')}`).join('')}</div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o)v98ListClose()});document.body.appendChild(o)}
+function v98ListClose(){const o=document.getElementById('v98Ov');if(o)o.remove()}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-v98]');if(!b)return;e.preventDefault();e.stopPropagation();try{const k=b.dataset.v98;if(k==='next')v98Next();else if(k==='close')v98ListClose();else if(k==='log'){const m=document.getElementById('ov');if(m)m.remove();v98List()}}catch(x){v98Err(x)}},true);
+(function(){const b=window.menuOverlay;if(typeof b!=='function')return;window.menuOverlay=function(){const r=b.apply(this,arguments);try{const g=document.querySelector('#ov .ov-grid');if(g&&v98On()&&!g.querySelector('[data-v98]')){const q=document.createElement('button');q.className='btn ghost v98-m';q.dataset.v98='log';q.textContent='📜 연대기';g.insertBefore(q,g.firstChild)}}catch(e){v98Err(e)}return r}})();
+(function(){const b=window.outBar;if(typeof b!=='function')return;window.outBar=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('oBar');if(o){const q=o.querySelector('.v98-btn');const on=v98On()&&typeof gdSlim==='function'&&gdSlim();if(on&&!q){const n=document.createElement('button');n.className='mis-btn v98-btn';n.dataset.v98='log';n.textContent='📜 연대기';o.appendChild(n);if(typeof GD!=='undefined'&&GD.open&&typeof rv51Panel==='function')rv51Panel()}else if(!on&&q)q.remove()}}catch(e){v98Err(e)}return r}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['📜 탕정 연대기','내가 한 큰일이 날짜와 함께 적힌다(☰ 더보기 · 메뉴의 📜 연대기). 이야기는 다섯 장 — 시간이 아니라 한 일로 다음 장이 열린다. 하루가 지나면 대피소에서 하루 결산 한 장이 나온다: 가족 안전 · 민심 · 세력 관계 · 정보가 어제보다 오르고 내린 것, 오늘 한 일, 떠도는 소문.'])}catch(e){}
+(function(){const st=document.createElement('style');st.id='v98Css';st.textContent=`.sv3-deck .sheet.v98-card,.v98-card{display:flex;flex-direction:column;align-items:stretch;gap:7px}.v98-card>*{width:100%;max-width:none;box-sizing:border-box;margin:0}.v98-card .lead{display:flex;align-items:center;gap:10px}.v98-h{flex:1;min-width:0}.v98-h .eyebrow{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv3-deck .sheet>.lead>.v98-go,.v98-go{width:auto;min-width:92px;min-height:44px;flex:none;margin:0}
+.v98-ix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.v98-ix>div{display:flex;align-items:baseline;gap:5px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.07);font-size:12px;white-space:nowrap}.v98-ix span{flex:1;overflow:hidden;text-overflow:ellipsis}.v98-ix b{font-size:16px}.v98-ix i{font-style:normal;font-weight:800;color:#aab4bf}.v98-ix i.u{color:#6fe08f}.v98-ix i.d{color:#ff8a7c}
+.v98-two{display:grid;grid-template-columns:1.7fr 1fr;gap:10px;font-size:12.5px;line-height:1.4}.v98-two small{font-size:12px;font-weight:800;color:#ffc35a}.v98-two ul{margin:2px 0 0;padding-left:16px;columns:2;column-gap:20px}.v98-two li{break-inside:avoid}.v98-rum{margin-top:2px;color:#d7dee6}.v98-line{font-size:12px;color:#ffd58a;margin-top:4px}
+#v98Ov .v98-sheet{width:min(720px,94vw)!important;max-width:min(720px,94vw)!important;display:flex;flex-direction:column;gap:8px;overflow:hidden;height:calc(100dvh - 24px);box-sizing:border-box;padding:12px}.v98-top{display:flex;align-items:center;gap:10px}.v98-top h2{flex:1;font-size:17px;margin:0}.v98-top .btn{width:auto;min-width:88px;min-height:44px;margin:0}
+.v98-chs{display:flex;gap:6px;font-size:12px;white-space:nowrap;overflow-x:auto}.v98-chs span{padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.06);color:#9aa6b2;flex:none}.v98-chs .on{background:#3a2d10;color:#ffd58a;font-weight:800}.v98-chs .ok{color:#9fd8ae}.v98-goal{font-size:12.5px;color:#ffd58a}
+.v98-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.v98-log h4{margin:6px 0 3px;font-size:13px;color:#ffc35a}.v98-e{display:flex;gap:10px;font-size:13px;line-height:1.5;padding:2px 0}.v98-e time{color:#9aa6b2;font-size:12px;flex:none;width:40px}.v98-e.s{color:#b8c1cb}
+.ov-pause .btn.v98-m{min-height:44px}#gdPanel{max-height:162px;overflow-y:auto}`;document.head.appendChild(st)})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
