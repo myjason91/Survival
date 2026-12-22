@@ -15083,7 +15083,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='21.93';
+const APP_VER='21.94';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -67124,6 +67124,48 @@ try{if(typeof HELP84!=='undefined')HELP84.push(['📜 탕정 연대기','내가 
 .v98-chs{display:flex;gap:6px;font-size:12px;white-space:nowrap;overflow-x:auto}.v98-chs span{padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.06);color:#9aa6b2;flex:none}.v98-chs .on{background:#3a2d10;color:#ffd58a;font-weight:800}.v98-chs .ok{color:#9fd8ae}.v98-goal{font-size:12.5px;color:#ffd58a}
 .v98-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.v98-log h4{margin:6px 0 3px;font-size:13px;color:#ffc35a}.v98-e{display:flex;gap:10px;font-size:13px;line-height:1.5;padding:2px 0}.v98-e time{color:#9aa6b2;font-size:12px;flex:none;width:40px}.v98-e.s{color:#b8c1cb}
 .ov-pause .btn.v98-m{min-height:44px}#gdPanel{max-height:162px;overflow-y:auto}`;document.head.appendChild(st)})();
+
+/* ===================== 456 · v21.93 📋 상황 카드 자동 처리 — 대피소의 A·B·C 선택 카드가 흐름을 끊지 않는다 =====================
+   ■ 설정 '📋 상황 카드 자동 처리'(sg.autoCard · 기본 켬). 자동 점검(webdriver)은 __autoCardTest일 때만 · 교육용 모드(학습이 목적)에서는 늘 직접 답한다
+   ■ 고르기: 지금 고를 수 있는 수칙 정답(ok:true) 가운데 첫째 → 없으면 고를 수 있는 첫째. 효과 · 판단 기록 · 결말은 누를 때와 같은 길(06 chooseOn → afterEventResult)
+   ■ 카드 진행: 그리기 직전에 풀고 바로 행동 카드로(맨 위 한 줄 요약). 자유 행동: 📋 단추로 직접 답할 수 있게 두었다가 시간이 흐르는 순간 풀고 '6시간이 흘렀다' 쪽지에 한 줄
+   ■ 그대로 손으로: 배급 · 경보 해제(final_*) · 하루 결산/새 장(455) · 교전으로 이어지는 소집(고르면 바로 전투 화면) · 갇혀 있을 때 · 점검 t3/v428-nocard.js */
+const V99={err:0,busy:false,end:-1,sum:[],n:{auto:0,quiet:0,follow:0}};
+function v99Err(e){V99.err++;try{if(V99.err<5)console.warn('[456]',e)}catch(x){}}
+function v99On(){try{if(navigator.webdriver&&!window.__autoCardTest)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.autoCard',true)!==false}catch(e){return false}}
+function v99Ready(){try{return v99On()&&!!G&&G.phase==='shelter'&&UI.screen==='shelter'&&!G.over&&!G.end&&!G.prz&&!(G.brg&&G.brg.jail)&&!(G.sht&&G.sht.jail)&&!(typeof V96!=='undefined'&&V96.scr)}catch(e){return false}}
+/* 이 카드를 자동으로 풀어도 되는가 */
+function v99Can(){try{if(!v99Ready()||G.step!=='event'||!G.cur||G.cur.v99m)return false;const id=G.cur.ev||'';if(id==='quiet'||/^final_/.test(id)||!EV[id])return false;const cs=choicesOf(EV[id]);return Array.isArray(cs)&&cs.length>0&&!cs.some(c=>/__battle|integAbstract/.test(String(c.go)))&&v99Pick(cs)>=0}catch(e){v99Err(e);return false}}
+function v99Pick(cs){const can=c=>!c.need||!!c.need();const i=cs.findIndex(c=>c.ok===true&&can(c));return i>=0?i:cs.findIndex(can)}
+function v99Txt(h){return String(h==null?'':h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
+function v99First(h){const t=v99Txt(h);const m=/^.*?[.!?…]["'”’]?(?=\s|$)/.exec(t);return m?m[0]:t}
+/* 한 줄 요약: 길면 고른 말부터 줄여 결과가 보이게 */
+function v99Fit(q,max){const cut=(t,n)=>t.length>n?t.slice(0,Math.max(1,n-1)).trim()+'…':t;const k=cut(q.c,Math.max(10,max-q.t.length-q.r.length-8));return cut(`📋 ${q.t} — ${k} · ${q.r}`,max)}
+/* 한 장 풀기. 손놀림(가슴압박 등)은 띄우지 않고 무난한 솜씨로 넘긴다 — 직접 하지 않았으니 손놀림 배지는 주지 않는다 */
+function v99One(){const cur=G.cur,ev=EV[cur.ev],i=v99Pick(choicesOf(ev)),label=v99Txt(val(choicesOf(ev)[i].t)),title=v99Txt(val(ev.title));
+  const m0=window.startMini,b0=window.badge;window.startMini=(k,done)=>done(k==='cpr'?.7:1);window.badge=function(id){if(/^(cpr|hold|sos)$/.test(id))return;return b0.apply(this,arguments)};
+  try{chooseOn(ev,i,afterEventResult)}finally{window.startMini=m0;window.badge=b0}
+  if(!cur.r)return false;const q={t:title,c:label,r:v99First(cur.r.text)};V99.n.auto++;V99.sum.push(q);try{if(typeof v98Log==='function')v98Log('card',v99Fit(q,80))}catch(e){v99Err(e)}return true}
+function v99Next(){const nx=G.step==='result'&&G.cur&&G.cur.next;if(!nx||String(nx).indexOf('__')===0||!EV[nx])return false;G.cur={ev:nx,hs:hintSource()};consumeHint(G.cur.hs);G.fired[nx]=1;G.step='event';V99.n.follow++;return true}
+/* 이어지는 카드까지 모두 풀고 행동 단계로. 푼 것이 있으면 true */
+function v99Run(){if(V99.busy||!v99Can())return false;V99.busy=true;V99.sum=[];try{for(let k=0;k<6&&v99Can();k++){const c=G.cur;if(!v99One()||G.phase!=='shelter'||UI.screen!=='shelter')break;if(G.step!=='result'){c.v99m=1;break}if(!v99Next()){G.step='action';break}}
+  if(G.phase==='shelter'&&V99.sum.length){G.v99={t:G.turn|0,L:V99.sum.map(q=>v99Fit(q,V99.sum.length>1?40:78))};save()}}catch(e){v99Err(e);if(G.cur&&G.step==='event')G.cur.v99m=1}finally{V99.busy=false}return true}
+/* ---------- 카드 진행: 그리기 직전에 ---------- */
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){if(V99.busy&&UI.screen==='shelter')return;
+  try{if(!V99.busy&&v99Ready()&&!freeActive()&&!(typeof v98Pend==='function'&&v98Pend())){if(G.step==='event'&&G.cur&&G.cur.ev==='quiet'){G.v99={t:G.turn|0,L:['🌙 '+v99Txt(G.cur.q)]};G.step='action';V99.n.quiet++;save()}else if(v99Run()&&UI.screen!=='shelter')return}}catch(e){v99Err(e)}
+  return b.apply(this,arguments)}})();
+(function(){const b=window.actionCard;if(typeof b!=='function')return;window.actionCard=function(){const h=b.apply(this,arguments);try{const S=G.v99;if(v99On()&&S&&S.t===(G.turn|0)&&S.L&&h.indexOf('class="actions"')>=0)return h.replace('</h2></div></div>',`</h2></div><div class="v99-sum">${S.L.slice(-2).map(x=>`<div>${esc(x)}</div>`).join('')}</div></div>`)}catch(e){v99Err(e)}return h}})();
+/* ---------- 자유 행동: 시간이 흐르는 순간에 ---------- */
+(function(){const b=window.enterEvent;if(typeof b!=='function')return;window.enterEvent=function(){const r=b.apply(this,arguments);try{if(V99.end===(G.turn|0))v99Run()}catch(e){v99Err(e)}return r}})();
+(function(){const b=window.freeEndTurn;if(typeof b!=='function')return;window.freeEndTurn=function(){V99.sum=[];try{if(!FREE.ending&&v99Ready()){V99.end=G.turn|0;v99Next();if(v99Can()){v99Run();if(G.phase!=='shelter'||UI.screen!=='shelter')return}if(G.step==='action'){FREE.open=false;FREE.force=false}}}catch(e){v99Err(e)}
+  try{return b.apply(this,arguments)}finally{V99.end=-1}}})();
+(function(){const b=window.freeNote;if(typeof b!=='function')return;window.freeNote=function(h,ms){try{if(V99.sum.length&&typeof h==='string'&&h.indexOf('까지 6시간이 흘렀다')>=0){/* 가운데 구역(y<300)에 걸치지 않게 낮게: 빈말 한 줄을 빼고 칩은 한 줄로 */h=h.replace(/\d+\.\d{3,}/g,n=>String(+(+n).toFixed(1))).replace('<div>큰 일 없이 시간이 흘렀다.</div>','').replace('</b>','</b>'+V99.sum.slice(-2).map(q=>`<div class="v99-n">${esc(v99Fit(q,38))}</div>`).join(''));V99.sum=[];ms=Math.max(ms||0,6500)}}catch(e){v99Err(e)}return b.call(this,h,ms)}})();
+(function(){const b=window.freeBar;if(typeof b!=='function')return;window.freeBar=function(){const r=b.apply(this,arguments);try{const q=document.querySelector('#frBar .fr-pend');if(q&&!FREE.open&&!FREE.force&&freeActive()&&!(typeof v98Pend==='function'&&v98Pend())&&v99Can()){q.classList.remove('pulse');q.textContent='📋 자동 처리됨 · 탭하면 직접 답하기'}}catch(e){v99Err(e)}return r}})();
+/* ---------- 모양 · 설정 · 도움말 ---------- */
+(function(){const s=document.createElement('style');s.textContent=`.v99-sum{flex:1 1 0;min-width:0;margin-left:12px;font:600 12px/1.4 var(--sans,system-ui);color:#cfe3ff}.v99-sum>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.v99-sum>div+div,.v99-sum>div:not(:last-child){-webkit-line-clamp:1}.sv3 .fr-note .v99-n,.sv3 .fr-note.docked>.v99-n{display:block;color:#cfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv3 .fr-note .v99-n~.fx-list{gap:3px!important;margin-top:3px!important}.sv3 .fr-note .v99-n~.fx-list .fx{padding:1px 6px!important;font-size:12px!important}`;document.head.appendChild(s)})();
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="autoCard"')<0){const add=s4Seg('autoCard','📋 상황 카드 자동 처리','켬 = 대피소의 A·B·C 카드를 수칙대로 알아서 풀고 한 줄로 알린다 · 배급과 경보 해제는 직접',[[1,'켬'],[0,'끔']],store.get('sg.autoCard',true)!==false?1:0);const i=h.indexOf('data-k="sirenV"');const j=i>=0?h.lastIndexOf('<div class="seg"',i):-1;h=j>=0?h.slice(0,j)+add+h.slice(j):h+add}}catch(e){v99Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='autoCard')return;try{const on=String(b.dataset.v)==='1';store.set('sg.autoCard',on);if(typeof G!=='undefined'&&G&&UI.screen==='shelter'){if(freeActive())freeBar();else if(on)render()}toast(on?'📋 상황 카드 — 자동 처리':'📋 상황 카드 — 직접 답하기')}catch(x){v99Err(x)}});
+if(typeof HELP84!=='undefined')HELP84.push(['📋 상황 카드 자동 처리(v21.93)','대피소의 A·B·C 상황 카드는 수칙대로 알아서 풀리고, 무엇을 했는지 한 줄로 알려 준다. 자유 행동에서는 시간이 흐를 때 풀린다 — 그 전에 📋 단추를 누르면 직접 답할 수 있다. 배급 · 경보 해제 · 예비군 소집은 늘 직접 정한다. 설정에서 끄면 예전처럼 카드가 뜬다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
