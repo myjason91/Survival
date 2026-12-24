@@ -15083,7 +15083,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.06';
+const APP_VER='22.07';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -70337,6 +70337,325 @@ loopEvery(()=>{if(!v125On())return;try{v125Res()}catch(e){v125Err(e)}},300);
 #v125More{position:absolute;left:24%;bottom:5px;transform:translateX(-50%);z-index:12;font:700 12px/18px system-ui,sans-serif;color:#ffd27a;background:rgba(14,18,23,.94);border:1px solid rgba(255,210,122,.45);border-radius:9px;padding:1px 9px;white-space:nowrap;pointer-events:none}
 @media (min-width:760px) and (max-height:480px){.sv3-deck .sheet.v125-r{grid-template-rows:auto auto auto auto;row-gap:5px}.sv3-deck .sheet.v125-r>.lead{grid-column:1;grid-row:1}.sv3-deck .sheet.v125-r>.choices{grid-column:1;grid-row:2}.sv3-deck .sheet.v125-r>.result{grid-column:1;grid-row:3/span 2}.sv3-deck .sheet.v125-r>.fx-list{grid-column:2;grid-row:3;align-self:end}.sv3-deck .sheet.v125-r>.lesson{grid-column:2;grid-row:1/span 2;max-height:none;padding:6px 10px;font-size:12px;line-height:1.45}.sv3-deck .sheet.v125-r>.btn{grid-column:2;grid-row:4;min-height:44px;align-self:end}}`;document.head.appendChild(s)})();
 V125.state=function(){return {n:Object.assign({},V125.n),err:V125.err,le:V125.le}};
+
+/* ===================== 484 · 병과 — 보병 · 작전병 · 포병 · 의무병 =====================
+   ① 자료: d.br 'inf|ops|art|med' · d.brA 카드를 이미 물었다 · d.br0 병과 전의 역할 · G.v126 {v,mig,nt,syn}. 병과를 고르면 d.role도 함께 바뀐다(보병→사격 · 작전병→정찰 · 포병→체력 · 의무병→응급) — 레벨 · 가방은 그대로
+   ② 대상: 국군 길 부대원 · 길을 고르기 전의 첫 동료 둘. 간호사는 묻지 않고 의무병 · 옛 저장은 역할에서 거꾸로 정하고 쪽지 한 번
+   ③ 합류하면 6시 카드 한 장(#v105Card와 같은 자리 · 같은 id라 다른 모듈이 비켜 준다). ✕ · 20초 = 추천 · 6m 떠나거나 교전이면 닫고 나중에 다시
+   ④ 진급 개편: 떠난 사람의 병과를 새 사람이 물려받고, 늘어난 자리만 묻는다 · 임관식이 끝난 뒤에만
+   ⑤ 상황판 '부하' 줄에 [병과 바꾸기](사령부에서) · 시너지 한 줄
+   ⑥ 보병: 사격 간격 0.7배 · 피해 0.8배 · 숨은 적의 엄폐를 뚫는다(드러난 적은 2.5초 동안 팀이 쏘지 않는다) / 작전병: 110m 적 표식 · 드론과 헬기 기다림 절반 · 소목표를 먼저 찾는다 / 의무병: 실내 12m에서 일으킴 · 밖에서 2.5초에 끌어냄 · 💊 +50
+   ⑦ 시너지: 관측 사격(486이 읽는다) · 돌격 소대 · 협공 — 저장마다 첫 알림 한 번
+   함께 쓰는 함수(485 · 486): v126Br(d|{d}|h) v126Elig(d) v126Members() v126Has(br,{near}) v126Syn() V126_T
+   자동 점검(webdriver)은 __brTest일 때만 · 점검 t3/v456-branch.js */
+const V126_T={fire:.7,armor:.8,wait:5,gap:14,max:2,hid:2,go:7,hold:2.5,drop:1.8,far:32,path:34,mark:110,markT:6,markN:6,cool:.5,rev:12,drag:.6,pill:50,pillS:2.5,pillR:12,rush:12,rushR:25,rushT:1,card:20,leave:6,step:.25};
+const V126_B={inf:{n:'보병',ic:'🪖',role:'사격',s:'앞장 · 빠른 사격',d:'빠르게 쏘고 엄폐를 뚫는다',say:'제가 앞에 서겠습니다.'},ops:{n:'작전병',ic:'📻',role:'정찰',s:'먼저 보고 · 드론',d:'적을 먼저 표시하고 드론 · 헬기를 빨리 부른다',say:'먼저 보고 알리겠습니다.'},art:{n:'포병',ic:'🎇',role:'체력',s:'포격 세 발',d:'포격 세 발로 적을 몰아낸다',say:'포격은 맡겨 주십시오.'},med:{n:'의무병',ic:'⛑',role:'응급',s:'멀리서 구한다',d:'멀리서 달려와 일으키고 치료한다',say:'다치면 제가 갑니다.'}};
+const V126_R={사격:'inf',정찰:'ops',체력:'art',응급:'med'};
+const V126_S={obs:{n:'관측 사격',t:'포격이 정확해지고 빨라진다',need:[['ops','작전병'],['art','포병']]},rush:{n:'돌격 소대',t:'돌파하면 체력이 돌아온다',need:[['inf','보병'],['med','의무병']]},flank:{n:'협공',t:'보병 둘이 양옆에서 뚫는다',need:[['inf','보병 둘']]}};
+const V126={err:0,le:'',q:[],card:null,cd:0,w:0,still:null,tot:0,no:0,f:null,mT:0,acc:0,syn:{obs:0,rush:0,flank:0},synT:-1,bq:null,cool:{},off:0,ntT:0,log:[],n:{card:0,pick:0,x:0,out:0,shut:0,mig:0,inh:0,auto:0,br:0,brNo:0,held:0,mark:0,cool:0,goal:0,rev:0,drag:0,pill:0,heal:0,flank:0,band:0,fast:0}};
+function v126Err(e){V126.err++;V126.le=String(e&&e.stack||e).slice(0,400);if(V126.err<6)try{console.warn('[484]',e)}catch(x){}}
+function v126Gate(){try{return !(navigator.webdriver&&!window.__brTest)&&typeof G!=='undefined'&&!!G}catch(e){return false}}
+function v126On(){try{return v126Gate()&&store.get('sg.branch',true)!==false}catch(e){return false}}
+function v126Wrap(n,f){const b=window[n];if(typeof b!=='function')return;window[n]=function(){if(!v126On())return b.apply(this,arguments);return f.call(this,b,arguments)}}
+function v126Id(i){return document.getElementById(i)}
+function v126Log(k,v){V126.log.push([Math.round((V126.t||0)*10)/10,k,v]);if(V126.log.length>60)V126.log.shift()}
+function v126Why(k){const n='x_'+k;V126.n[n]=(V126.n[n]|0)+1}
+function v126S(){const S=G.v126;if(S&&S.v===1){if(!S.syn)S.syn={obs:0,rush:0,flank:0};return S}return G.v126={v:1,mig:0,syn:{obs:0,rush:0,flank:0}}}
+
+/* ---------- ① 묻는 함수(485 · 486과 함께) ---------- */
+/* 받는 것: 팀 자료 d · {d}를 가진 장면 사람 m(또는 v126Members의 한 줄) · 몸 h(TEAM.list에서 찾는다) → 자료 d 또는 null */
+function v126D(x){if(!x||typeof x!=='object')return null;if(x.d&&typeof x.d==='object'&&x.d.id!=null)return x.d;if(x.root){try{const m=TEAM.list.find(m=>m.h===x);return m?m.d:null}catch(e){return null}}return x.id!=null?x:null}
+function v126Elig(x){try{const d=v126D(x);if(!d||d.st==='kia'||d.smu||!v126On())return false;if(d.rokSub)return rokP();return /^q[12]$/.test(d.id)&&!sctRok()&&!orgIn()}catch(e){return false}}
+function v126Br(x){try{const d=v126D(x);return d&&d.br&&V126_B[d.br]&&v126Elig(d)?d.br:null}catch(e){return null}}
+/* 살아 있는 대상(후송 · 전사 빼고): [{d,m,h,root,br,up}] — m · h · root는 장면에 없으면 null · up은 움직일 수 있는가(ok · hurt) */
+function v126Members(){const L=[];try{if(!v126On())return L;for(const d of G.team||[]){if(!d||d.st==='kia'||d.st==='away'||!v126Elig(d))continue;const m=TEAM.list.find(m=>m.d===d)||null,h=m&&m.h||null;L.push({id:d.id,nm:d.nm,d,m,h,root:h&&h.root||null,br:v126Br(d),up:d.st==='ok'||d.st==='hurt'})}}catch(e){v126Err(e)}return L}
+function v126Near(q){return q.root?Math.hypot(q.root.position.x-FP3.pos.x,q.root.position.z-FP3.pos.z):1e9}
+/* near를 주면 그 거리(m) 안에서 보이는 사람만 */
+function v126Has(br,o){let n=0;const R=o&&o.near;for(const q of v126Members())if(q.br===br&&q.up&&(!R||q.root&&q.root.visible&&v126Near(q)<=R))n++;return n}
+function v126One(br,R){let b=null,bd=R||1e9;for(const q of v126Members())if(q.br===br&&q.up&&q.root&&q.root.visible){const d=v126Near(q);if(d<=bd){bd=d;b=q}}return b}
+function v126Syn(){const now=performance.now();if(V126.synT>=0&&now-V126.synT<500)return V126.syn;V126.synT=now;const c={};for(const q of v126Members())if(q.up&&q.br)c[q.br]=(c[q.br]|0)+1;return V126.syn={obs:c.ops&&c.art?1:0,rush:c.inf&&c.med?1:0,flank:(c.inf|0)>=2?1:0}}
+
+/* ---------- ② 정하기 · 옛 저장 ---------- */
+function v126Rec(d){return V126_R[d.br0||d.role]||'inf'}
+function v126Set(d,br,quiet){if(!d||!V126_B[br])return false;if(d.br0==null)d.br0=d.role;d.br=br;d.brA=1;delete d.brOff;d.role=V126_B[br].role;V126.synT=-1;try{const m=TEAM.list.find(m=>m.d===d);if(m)tmTag(m);if(!quiet&&OUT.on)tmUI()}catch(e){v126Err(e)}return true}
+function v126Mig(){const S=v126S();if(S.mig)return;S.mig=1;let n=0;for(const d of tmData())if(v126Elig(d)&&!d.br){v126Set(d,v126Rec(d),true);n++}if(n){V126.n.mig+=n;S.nt=1;try{save()}catch(e){}}}
+/* 대상이 아니게 되면(새벽별 합류 · 기능 끔) 옛 역할로, 다시 대상이면 병과의 역할로 */
+function v126Roles(){for(const d of G.team||[]){if(!d||!d.br||d.st==='kia')continue;const on=v126Elig(d);if(on&&!V126_B[d.br]){v126Set(d,v126Rec(d),true);continue}if(!on&&!d.brOff){d.brOff=1;if(d.br0)d.role=d.br0}else if(on&&d.brOff){delete d.brOff;d.role=V126_B[d.br].role}else continue;V126.synT=-1;try{const m=TEAM.list.find(m=>m.d===d);if(m)tmTag(m)}catch(e){}}}
+function v126Scan(){v126Mig();v126Roles();V126.q=V126.q.filter(d=>tmData().includes(d)&&!d.brA&&v126Elig(d));for(const d of tmData()){if(!v126Elig(d)||d.st==='away')continue;if(d.br&&!d.brA)d.brA=1;if(d.brA)continue;if(d.id==='q2'){v126Set(d,'med');V126.n.auto++;v126Log('auto','med');try{save()}catch(e){}continue}if(!V126.q.includes(d)&&!(V126.card&&V126.card.d===d))V126.q.push(d)}}
+/* 이름표 · 팀 화면 */
+v126Wrap('tmTag',function(b,a){const m=a[0],d=m&&m.d,br=v126Br(d);if(!br)return b.apply(this,a);const B=V126_B[br],r0=d.role;d.role=B.n;let r;try{r=b.apply(this,a)}finally{d.role=r0}try{if(m.tagL&&m.tagL.indexOf(B.n)<0)m.tagL+=` · ${B.n}`}catch(e){v126Err(e)}return r});
+if(typeof TM_ROLE!=='undefined')for(const k in V126_B){const B=V126_B[k];if(!TM_ROLE[B.n])TM_ROLE[B.n]={ic:B.ic,d:B.d}}
+v126Wrap('tmPanel',function(b,a){const r=b.apply(this,a);try{const p=a[0]&&v126Id('tmPanel');if(p)for(const q of v126Members())if(q.br){const R=TM_ROLE[q.d.role],B=V126_B[q.br];for(const w of p.querySelectorAll('.mis-row')){const n=w.querySelector('b'),s=n&&n.parentNode.querySelector(':scope>small');if(!s||n.textContent.indexOf(q.nm)<0)continue;const t=s.textContent.replace(`${q.d.role} — ${R.d}`,`${B.n} — ${B.d}`);if(t!==s.textContent)s.textContent=t;const i=w.querySelector('.mis-ico');if(i&&i.textContent===R.ic)i.textContent=B.ic}}}catch(e){v126Err(e)}return r});
+
+/* ---------- ③ 고르기 카드 ---------- */
+function v126Hold(){try{return !!RKU.cer||rokP()&&rkuOn()&&!rkuS().cer}catch(e){return false}}
+function v126Quiet(){try{if(v126Hold()||!rkuQuiet()||v126Id('v105Card')||V105.card||V105.mt>0||OUT.mapOpen||HL.on||SV.dn||typeof TZ!=='undefined'&&TZ.on||SV3.el.classList.contains('sv-cine')||document.body.classList.contains('sv-cine'))return false;if(v126Id('v103Ban')||v126Id('rkBan'))return false;return !(v119Note()&&V126.w<8)}catch(e){return false}}
+function v126Shut(){V126.card=null;const c=v126Id('v105Card');if(c&&c.classList.contains('v126'))c.remove();if(!v126Id('v105Card')&&SV3.el)SV3.el.classList.remove('v105-on')}
+function v126Card(d,o){o=o||{};if(!SV3.el||v126Id('v105Card')||!v126Elig(d))return false;const rec=v126Rec(d),cur=o.chg&&d.br;const c=document.createElement('div');c.id='v105Card';c.className='v126';const k=!o.chg&&V126.tot>1?` <i>(${Math.min(V126.tot,V126.no+1)}/${V126.tot})</i>`:'';
+  c.innerHTML=`<p><b>🪖 ${clean(d.nm,20)}</b>${k} "어느 자리를 맡을까요?"</p><div>${Object.keys(V126_B).map(b=>`<button data-v126="${b}"${b===(cur||rec)?' class="rec"':''}><b>${V126_B[b].n}${b===(cur||rec)?`<em>${cur?'지금':'추천'}</em>`:''}</b><small>${V126_B[b].s}</small></button>`).join('')}<button class="x" data-v126="x" aria-label="${cur?'그대로 둔다':'추천대로'}">✕</button></div>`;
+  SV3.el.appendChild(c);SV3.el.classList.add('v105-on');V126.card={d,chg:o.chg?1:0,x:FP3.pos.x,z:FP3.pos.z,t:0,sc:SV3.scene,far:(d.v126n|0)>=2?25:V126_T.leave};if(!o.chg){V126.n.card++;v126Log('card',d.id)}try{FP3.mv.x=FP3.mv.y=0}catch(e){}return true}
+function v126Pick(k){const C=V126.card;if(!C)return;const d=C.d;v126Shut();try{if(C.chg){if(k!=='x'&&k!==d.br){v126Set(d,k);save();v126Log('chg',k);try{SND.ok&&SND.ok()}catch(e){}}if(rokP())sctBoard();return}
+    if(k==='x'||k==='t'){V126.n[k==='x'?'x':'out']++;k=v126Rec(d)}V126.no++;if(V126.no>=V126.tot)V126.tot=V126.no=0;v126Set(d,k);V126.n.pick++;V126.cd=1.2;v126Log('pick',k);try{const m=TEAM.list.find(m=>m.d===d);if(m)bubSay(m.h,V126_B[k].say,2.4,'ok')}catch(e){}try{SND.ok&&SND.ok();vib(15)}catch(e){}save()}catch(e){v126Err(e)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v126]');if(!b)return;e.preventDefault();e.stopPropagation();v126Pick(b.dataset.v126)},true);
+/* 줄로 돌려보낸다: brA는 그대로 0 */
+function v126Back(){const C=V126.card;v126Shut();if(!C||C.chg)return;V126.n.shut++;C.d.v126n=(C.d.v126n|0)+1;if(!C.d.brA&&!V126.q.includes(C.d))V126.q.unshift(C.d);V126.cd=3}
+v126Wrap('v105Card',function(b,a){if(V126.card)v126Back();return b.apply(this,a)});
+function v126CardStep(dt){const C=V126.card;if(C){const e=v126Id('v105Card');if(!e||!e.classList.contains('v126')){V126.card=null;if(!C.chg&&!C.d.brA)V126.q.unshift(C.d);return}
+    if(SV3.scene!==C.sc||!v126Elig(C.d)||C.d.st==='crit'||Math.hypot(FP3.pos.x-C.x,FP3.pos.z-C.z)>C.far){v126Back();return}if(!C.chg&&(!tdoTown()||OUT.enc||OUT.drv||OUT.ride||IS.on||OWC.on||SV.dn||v126Id('orgOv')||RKU.cer)){v126Back();return}C.t+=dt;if(C.t>=V126_T.card)v126Pick(C.chg?'x':'t');return}
+  if(V126.cd>0){V126.cd-=dt;return}if(!V126.q.length||!tdoTown()){V126.w=0;return}const p=FP3.pos,s=V126.still;V126.still={x:p.x,z:p.z};V126.w+=dt;if(!v126Quiet())return;if((!s||Math.hypot(p.x-s.x,p.z-s.z)>.35)&&V126.w<20)return;const d=V126.q.find(d=>d.st!=='crit'&&TEAM.list.some(m=>m.d===d&&m.h&&m.h.root.visible));if(!d)return;V126.tot=Math.max(V126.tot,V126.no+V126.q.length);if(v126Card(d)){V126.q=V126.q.filter(x=>x!==d);V126.w=0}}
+/* '바로 실전'의 첫 싸움은 첫 카드가 뜨거나 고를 때까지 조금 기다린다(외출마다 15초까지) */
+v126Wrap('svQuickContact',function(b,A){try{const now=performance.now();if((V126.q.length||V126.card)&&tdoTown()){V126.qh=V126.qh||now;if(now-V126.qh<15000){SV.qT=Math.min(SV.qT||0,17);return}}}catch(e){v126Err(e)}return b.apply(this,A)});
+/* 옛 저장 쪽지 한 번 */
+function v126Note(dt){const S=G.v126;if(!S||!S.nt||V126.card)return;V126.ntT+=dt;if(V126.ntT<2||!v126Quiet()||v119Note())return;const L=v126Members().filter(q=>q.br);if(!L.length)return;S.nt=0;outNote(`<b>병과가 정해졌다${rokP()?' — 상황판에서 바꾼다':''}</b><div>${L.map(q=>`${clean(q.nm,16)} ${V126_B[q.br].n}`).join(' · ')}</div>`,4600);v126Log('note',L.length);try{save()}catch(e){}}
+
+/* ---------- ④ 진급 개편: 물려주기 ---------- */
+v126Wrap('rkuReorg',function(b,a){let P=null;try{P=tmData().filter(d=>d&&d.rokSub&&d.st!=='kia'&&d.st!=='away')}catch(e){}const r=b.apply(this,a);try{if(P&&r){const N=tmData(),out=P.filter(d=>!N.includes(d)&&d.br&&d.brA).map(d=>d.br);if(out.length){let n=0;for(const d of N){if(!out.length)break;if(!d||!d.rokSub||d.brA||P.includes(d)||d.st==='kia')continue;v126Set(d,out.shift(),true);n++}if(n){V126.n.inh+=n;v126Log('inherit',n);save()}}}}catch(e){v126Err(e)}return r});
+
+/* ---------- ⑤ 상황판 ---------- */
+function v126AtHq(){try{if(RKI.on)return true;if(!tdoTown()||!RKB.site||!RKB.built)return false;const b=RKB_L.bld,w=rkbToW(b.u,b.v);return Math.hypot(w.x-FP3.pos.x,w.z-FP3.pos.z)<70}catch(e){return false}}
+function v126SynTxt(){const S=v126Syn();return Object.keys(V126_S).map(k=>{const Y=V126_S[k];if(S[k])return `<i class="on">${Y.n}</i>`;const no=Y.need.filter(q=>q[0]==='inf'&&k==='flank'?true:!v126Has(q[0])).map(q=>q[1]);return `<i>${Y.n} — ${no.join(' · ')} 필요</i>`}).join('')}
+v126Wrap('sctBoard',function(b,a){const r=b.apply(this,a);try{const sh=document.querySelector('#orgOv .org-sheet');if(!sh||!rokP())return r;if(V126.card)v126Back();const at=v126AtHq();let last=null,first=null;const R=[...sh.querySelectorAll('.sct-row')];for(const d of tmData()){if(!d||!d.rokSub||d.st==='kia')continue;const w=R.find(w=>!w.dataset.b126&&w.firstElementChild&&w.firstElementChild.textContent===`${d.nm} · ${d.role}`);if(!w)continue;w.dataset.b126=d.id;last=w;first=first||w;const br=v126Br(d);w.firstElementChild.textContent=`${d.nm} · ${br?V126_B[br].n:'병과 미정'}`;w.classList.add('v126-r');w.insertAdjacentHTML('beforeend',`<button class="btn sm" data-c126="${clean(d.id,40)}"${at&&d.st!=='away'?'':' disabled'}>${at?'병과 바꾸기':'사령부에서 바꾼다'}</button>`)}
+    if(first)first.insertAdjacentHTML('beforebegin',`<div class="sct-row v126-syn"><span>⚡ 시너지</span><b>${v126SynTxt()}</b></div>`);
+    /* 사령부에서는 부하 칸을 맨 위로 — 두 번 밀어 올리지 않게 */if(at&&last){const h=[...sh.querySelectorAll('.sct-sec')].find(e=>/^부하/.test(e.textContent)),f=R[0],e=last;if(h&&f&&f!==first){const L=[];for(let n=h;n;n=n.nextElementSibling){L.push(n);if(n===e)break}f.before(...L)}}
+    /* 공훈의 '의무병 배속'은 사람이 아니라 지원이다 — 병과와 헷갈리지 않게 글만 */const T0=document.createTreeWalker(sh,NodeFilter.SHOW_TEXT);for(let n;n=T0.nextNode();)if(n.nodeValue.indexOf('의무병 배속')>=0)n.nodeValue=n.nodeValue.replace('의무병 배속','의무대 지원')}catch(e){v126Err(e)}return r});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-c126]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;try{const d=tmData().find(d=>d.id===b.dataset.c126);if(!d||!v126AtHq())return;SCT.card=null;const o=v126Id('orgOv');if(o)o.remove();if(!v126Card(d,{chg:1}))sctBoard()}catch(x){v126Err(x)}},true);
+
+/* ---------- ⑥ 보병 ---------- */
+function v126Inf(){return v126Members().filter(q=>q.br==='inf'&&q.up&&q.m)}
+/* 방금 새로 정해진 '다음 발까지'만 줄인다(겨눔 0.24 · 재장전 0.4 · 찾기 0.6은 그대로) */
+function v126Fast(L,get,set,f){const t=L.map(get);const r=f();L.forEach((q,i)=>{const v=get(q);if(v>.7&&(t[i]==null||v>t[i])){set(q,v*V126_T.fire);V126.n.fast++}});return r}
+v126Wrap('isFriends',function(b,A){let H=null,I=[];const E=IS.en;try{H=E.filter(a=>!(a.v126x>0&&!a.dead));I=v126Inf()}catch(e){v126Err(e)}const go=()=>v126Fast(I,q=>q.m.isT,(q,v)=>{q.m.isT=v},()=>b.apply(this,A));if(!H||H.length===E.length)return go();V126.n.held++;IS.en=H;try{return go()}finally{if(IS.en===H)IS.en=E}});
+for(const n of ['v117Team','v117Out'])v126Wrap(n,function(b,A){let I=[];try{I=v126Inf()}catch(e){v126Err(e)}if(!I.length)return b.apply(this,A);return v126Fast(I,q=>q.m.v117?q.m.v117.t:null,(q,v)=>{q.m.v117.t=v},()=>b.apply(this,A))});
+v126Wrap('tmHurt',function(b,A){if(v126Br(A[0])!=='inf')return b.apply(this,A);A=[...A];A[1]*=V126_T.armor;return b.apply(this,A)});
+v126Wrap('tmOwcJoin',function(b,A){const r=b.apply(this,A);try{for(const a of OWC.al||[])if(a.team&&!a.v126&&v126Br(a.team)==='inf'){a.v126=1;a.hp+=1}}catch(e){v126Err(e)}return r});
+/* 돌파: 숨은 적의 옆 자리로 뛰어가 엄폐를 버리게 한다 */
+function v126F(){let S=V126.f;if(!S||S.o!==IS.o){v126Free();S=V126.f={o:IS.o,t:0,n:0,cd:0,act:null,heal:0,hT:0,hn:0}}return S}
+function v126Free(){const S=V126.f;if(S&&S.act)for(const w of S.act.w)if(w.m.tfPost===w.p)w.m.tfPost=null;if(S)S.act=null}
+/* 돌파하는 동안 그 적은 제풀에 달려들지 않는다(465 · 480의 밀고 들어오기를 미룬다) */
+v126Wrap('v107Charge',function(b,A){const a=A[0],Q=V126.f&&V126.f.act;if(a&&IS.on&&(a.v126x>0||Q&&Q.a===a&&Q.ph==='go')){V126.n.wait=(V126.n.wait|0)+1;return}return b.apply(this,A)});
+function v126Horde(){try{return !!ZB.D}catch(e){return false}}
+/* 설 곳: 적과 나를 잇는 선에서 옆으로 38~110도 · 7~15m. 걸어서 닿는 길(owcFlow)이 있는 자리만 — 곧게 못 가면 길 칸을 따라간다 */
+function v126Side(I,a,sd,L,two){const P=a.h.root.position,p=FP3.pos,a0=Math.atan2(p.x-P.x,p.z-P.z),C=[];for(const s of sd?[sd]:[1,-1])for(const g of two?[90,75,105,60,120]:[80,65,95,50,110,38])for(const r of two?[8,10,6,12]:[8,7,9,12,15]){const h=a0+s*g*Math.PI/180,x=P.x+Math.sin(h)*r,z=P.z+Math.cos(h)*r;if(Math.hypot(x-p.x,z-p.z)<3||!owcFree(x,z,.5)||!two&&!owcLos(x,1.45,z,P.x,1.2,P.z)||L.some(e=>e!==a&&Math.hypot(e.h.root.position.x-x,e.h.root.position.z-z)<3.5))continue;let b=null,d=1e9;for(const q of I){const W=q.root.position,l=Math.hypot(x-W.x,z-W.z);if(l<d){d=l;b=q}}if(b&&d<=V126_T.far)C.push({x,z,s,d,q:b})}
+  C.sort((x,y)=>x.d-y.d);const G1=[];for(const c of C){if(G1.length>=3)break;if(G1.some(g=>Math.hypot(g.x-c.x,g.z-c.z)<2.5))continue;G1.push(c)}let b=null;for(const c of G1){let q0=null,bd=V126_T.path+(two?8:0);const F=owcFlow(c.x,c.z,34);for(const q of I){const W=q.root.position,d=v107Line(W.x,W.z,c.x,c.z)?Math.hypot(c.x-W.x,c.z-W.z):owcFD(F,W.x,W.z)/10;if(d<bd){bd=d;q0=q}}if(q0&&(!b||bd<b.d))b={x:c.x,z:c.z,s:c.s,d:bd,q:q0,F}}return b}
+function v126Send(m,s,a){const P=a.h.root.position,w={m,s:s.s,x:s.x,z:s.z,F:s.F,p:{x:s.x,z:s.z,face:Math.atan2(P.x-s.x,P.z-s.z)}};m.tfPost=w.p;v126Walk(w);return w}
+function v126Walk(w){const P=w.m.h.root.position,p=w.p;let q=w;if(!v107Line(P.x,P.z,w.x,w.z)){const k=owcFStep(w.F,P.x,P.z,2);if(k&&Math.hypot(k.x-P.x,k.z-P.z)>.25)q=k}p.x=q.x;p.z=q.z;return Math.hypot(P.x-w.x,P.z-w.z)}
+function v126Open(S,a,M){/* 드러난다: 나에게 보이는 길로 옮기거나, 길이 없으면 엄폐만 버린다 */V126.n.br++;S.n++;a.v126x=V126_T.hold;a.v126h=0;let w=null;try{if(v122On()&&v122Can(a))w=v122Way(a)}catch(e){v126Err(e)}if(w){a.v107C=null;a.v122m={x:w.x,z:w.z,t:0,ph:'go',sh:.9,b:1};a.st='adv';a.goT=0;a.stk=0}else v107Drop(a,V126_T.drop);v126Log('breach',w?'way':'drop');try{bubSay(M.h,'엄폐 뚫었다!',2,'ok');SND.tone(620,.06,'square',.04);SND.tone(930,.09,'square',.04,.07)}catch(e){}
+  try{const P=a.h.root.position;tfAim(M,P.x+.6,1.2,P.z+.6,1.8)}catch(e){}if(v126Syn().rush&&S.hn<2&&!S.heal){S.heal=1;S.hT=V126_T.rushT}}
+function v126Rush(S){S.heal=0;const q=v126One('med',V126_T.rushR);if(!q){v126Log('rushNo',v126Has('med'));return}S.hn++;V126.n.heal++;const h=V126_T.rush;try{if(IS.on)IS.hp=Math.min(IS.hp0,IS.hp+h);else heal('me',h);bubSay(q.h,'붕대 감았습니다 — 계속!',1.8,'ok')}catch(e){v126Err(e)}v126Log('rush',h)}
+function v126Breach(dt){const S=v126F();for(const a of IS.en){if(a.v126x>0)a.v126x-=dt;const C=a.v107C;a.v126h=C&&C.ph!=='go'&&!a.dead?(a.v126h||0)+dt:0}
+  if(S.heal){S.hT-=dt;if(S.hT<=0)v126Rush(S)}if(IS.grace>0)return;S.t+=dt;if(S.cd>0)S.cd-=dt;const Q=S.act;
+  if(Q){Q.t+=dt;const M=Q.w[0].m,a=Q.a;for(const w of Q.w.slice(1))if(w.m.tfPost===w.p&&(w.m.d.st==='crit'||w.m.h.dead))w.m.tfPost=null;for(const w of Q.w.slice(1))if(w.m.tfPost===w.p)v126Walk(w);if(Q.ph==='hold'){if(Q.t>=V126_T.hold+(Q.w[1]?3:0))v126Free();return}const C=a.v107C;const bad=a.dead||a.gone||a.surr||a.h.dead?'dead':a.v119b||a.v122m||a.v107chg?(a.v119b?'out119':a.v122m?'out122':'chg'):!C?'left':M.d.st==='crit'?'hurt':M.tfPost!==Q.w[0].p?'post':v126Horde()?'zb':'';if(bad){V126.n.brNo++;v126Log('brNo',bad);v126Free();S.cd=bad==='hurt'?4:1;return}
+    /* 477의 '12초 못 잡으면 옆으로'가 같은 적을 가로채지 않게 그동안 미룬다 — 돌파가 같은 일을 한다 */if(V119.p&&V119.p.o===IS.o)V119.p.cd=Math.max(V119.p.cd,3.5);
+    const d=v126Walk(Q.w[0]);if(d<1.2||Q.t>=V126_T.go){Q.ph='hold';Q.t=0;S.cd=V126_T.gap;v126Open(S,a,M)}return}
+  if(S.t<V126_T.wait||S.cd>0||S.n>=V126_T.max||IS.flee||SV.dn||v126Horde()||V126.card)return;S.cd=1;const I=v126Inf().filter(q=>tfArmed(q.m)&&q.root.visible&&!q.m.tfPost&&!q.m.carry&&!q.m.carried&&!q.m.svCtl&&!q.m.vault);if(!I.length){v126Why('noInf');return}const f=V122.f&&V122.f.o===IS.o?V122.f:null,L=isLive(),T0=L.filter(a=>v107Elig(a)&&a.v126h>=V126_T.hid&&!(f&&(f.aim===a&&f.aT>0||f.ha===a))&&!a.v119b&&!a.v122m&&!v107Fl(a)&&v107D(a)<60).sort((x,y)=>v107D(x)-v107D(y)).slice(0,3);if(!T0.length)v126Why('noHid');
+  for(const a of T0){const b=v126Side(I,a,0,L);if(!b)continue;const w=[v126Send(b.q.m,b,a)];if(v126Syn().flank){const J=I.filter(q=>q!==b.q),o=J.length&&v126Side(J,a,-b.s,L,1);if(o){w.push(v126Send(o.q.m,o,a));V126.n.flank++}}S.act={a,w,t:0,ph:'go'};S.t0=S.t;try{bubSay(b.q.h,'옆으로 돌겠습니다!',1.6,'')}catch(e){}return}if(T0.length)v126Why('noSpot');S.cd=2}
+
+/* ---------- ⑦ 작전병 ---------- */
+function v126Marks(){if(!v126Has('ops')||DFR.B)return;let n=0;const L=v102En().filter(a=>a.h.root.visible&&v102D(a.h.root.position.x,a.h.root.position.z)<=V126_T.mark).sort((a,b)=>v102D(a.h.root.position.x,a.h.root.position.z)-v102D(b.h.root.position.x,b.h.root.position.z));for(const a of L){if(n>=V126_T.markN)break;if(dfrClass(a)==='en'&&dfrMark(a,'en'))n++}if(n){V126.n.mark+=n;v126Log('mark',n);const q=v126One('ops',60);if(q&&!(V126.sT>0)){V126.sT=40;try{bubSay(q.h,`적 ${n}명 — 표시했습니다`,1.8,'')}catch(e){}}}}
+/* 기다림: 값이 새로 커졌을 때 한 번만 절반(드론을 잃어 90초가 될 때도) */
+function v126Cool(){const on=v126Has('ops')>0,C=V126.cool,now=performance.now();const f=(k,v,set)=>{const o=C[k];if(o!=null&&v>o+1&&v>2&&on){v*=V126_T.cool;set(v);V126.n.cool++;v126Log('cool',k)}C[k]=v};f('dfr',+DFR.cool||0,v=>{DFR.cool=v});f('adr',+ADR.cool||0,v=>{ADR.cool=v});f('hel',Math.max(0,((HEL.coolT||0)-now)/1000),v=>{HEL.coolT=now+v*1000})}
+v126Wrap('v108Tick',function(b,A){const M=V108.m;let on=false;try{on=!M&&v126Has('ops')>0;if(on&&V108.qT>0)V108.qT+=A[0]||0}catch(e){v126Err(e)}const r=b.apply(this,A);try{if(on&&V108.m&&V108.m!==M){V126.n.goal++;const q=v126One('ops',60);if(q)bubSay(q.h,'무전 하나 잡았습니다',2,'ok')}}catch(e){v126Err(e)}return r});
+
+/* ---------- ⑧ 의무병 ---------- */
+v126Wrap('v117Pick',function(b,A){const r=b.apply(this,A);if(r)return r;try{const D=A[0],p=FP3.pos;let F=null,best=null,bd=V126_T.rev;for(const o of v117Pals(D.ctx)){if(!o.armed||v126Br(o.m)!=='med')continue;const q=o.h.root.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d>=bd)continue;if(!F)F=v117Foes(D.ctx);if(F.some(a=>{const w=a.h.root.position;return Math.hypot(w.x-q.x,w.z-q.z)<2.5}))continue;bd=d;best=o}if(best&&D.v126!==best.h){D.v126=best.h;V126.n.rev++;V126.revD=+bd.toFixed(1);v126Log('revive',V126.revD)}return best}catch(e){v126Err(e)}return r});
+v126Wrap('svDnStep',function(b,A){try{const D=SV.dn;if(D&&!D.dead&&!D.done&&D.ph==='drag'&&D.r&&D.r.m&&v126Br(D.r.m)==='med'){D.dragT+=V126_T.drag*(A[0]||0);V126.n.drag++}}catch(e){v126Err(e)}return b.apply(this,A)});
+v126Wrap('hlStart',function(b,A){const r=b.apply(this,A);try{if(r&&HL.on){const q=v126One('med',V126_T.pillR);if(q){HL.dur=Math.min(HL.dur,V126_T.pillS);HL.add=V126_T.pill;if(!HL.who)bubSay(q.h,'제가 갑니다 — 가만히 계세요!',2,'ok');HL.who=q.m;HL.v126=1;V126.n.pill++;hlUI()}else HL.v126=0}}catch(e){v126Err(e)}return r});
+/* 교전 막대(IS.hp)는 따로라 💊가 보이지 않았다 → 의무병이 도운 치료는 막대도 함께 */
+v126Wrap('hlDone',function(b,A){const k=HL.v126,n=HL.add;HL.v126=0;const r=b.apply(this,A);try{if(k&&IS.on&&IS.hp>0)IS.hp=Math.min(IS.hp0,IS.hp+n)}catch(e){v126Err(e)}return r});
+
+/* ---------- ⑨ 시너지 첫 알림 ---------- */
+function v126Bands(){const S=v126S(),Y=v126Syn();const Q=V126.bq,now=performance.now();if(Q){if(Q.ok||now-Q.t<13000)return;V126.bq=null}if(!tdoTown()||V126.card||IS.on||v126Hold()||V103.q.length||!v126Quiet())return;for(const k in V126_S)if(Y[k]&&!S.syn[k]){const q=V126.bq={k,t:now};v103Ban(`<b>${V126_S[k].n}</b> ${V126_S[k].t}`,2200,{v126:k,fn:()=>{q.ok=1;V126.bq=null;v126S().syn[k]=1;V126.n.band++;v126Log('band',k);v103Tones([660,880,1175]);v103Vib([18,40,28],1);save()}});return}}
+
+/* ---------- 고리 ---------- */
+v126Wrap('outStep',function(b,A){const r=b.apply(this,A);try{const dt=Math.min(.25,A[0]||0);V126.t=(V126.t||0)+dt;V126.acc+=dt;if(V126.acc>=V126_T.step){const s=V126.acc;V126.acc=0;if(V126.sT>0)V126.sT-=s;if(IS.on&&v122St())v126Breach(s);else if(V126.f){v126Free();V126.f=null}if(tdoTown()){V126.mT+=s;if(V126.mT>=V126_T.markT){V126.mT=0;v126Marks()}}}}catch(e){v126Err(e)}return r});
+v126Wrap('isEnd',function(b,A){try{v126Free()}catch(e){v126Err(e)}return b.apply(this,A)});
+v126Wrap('startOutside',function(b,A){try{v126Free()}catch(e){}Object.assign(V126,{f:null,t:0,acc:0,mT:V126_T.markT-2,w:0,cd:2,qh:0,still:null,bq:null,tot:0,no:0,log:[]});for(const d of G.team||[])if(d)delete d.v126n;return b.apply(this,A)});
+v126Wrap('outReturn',function(b,A){try{v126Free();V126.f=null;if(V126.card)v126Back()}catch(e){v126Err(e)}return b.apply(this,A)});
+loopEvery(()=>{if(!v126Gate())return;try{if(!v126On()){if(V126.off!==1){V126.off=1;v126Free();if(V126.card)v126Shut();v126Roles()}return}V126.off=0;v126CardStep(.25);v126Cool()}catch(e){v126Err(e)}},250);
+loopEvery(()=>{if(!v126On())return;try{v126Scan();v126Syn();v126Note(.5);v126Bands()}catch(e){v126Err(e)}},500);
+(function(){const s=document.createElement('style');s.id='v126Css';s.textContent=`#v105Card.v126 p i{font-style:normal;color:#9fb0bb}#v105Card.v126 button.rec{border:2px solid #ffd24a}#v105Card.v126 em{font:800 11px/12px system-ui,sans-serif;color:#1b1504;background:#ffd24a;border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.sct-row.v126-r{align-items:center}.sct-row.v126-r>span{flex:1 1 auto}.sct-row.v126-r{padding:3px 2px}.sct-row.v126-r>b{white-space:nowrap}.sct-row.v126-r>button{flex:0 0 auto!important;width:auto!important;margin:0!important;min-height:44px;min-width:104px;padding:0 10px;font-size:12.5px}.sct-row.v126-r>button:disabled{opacity:.5}
+.sct-row.v126-syn>span{flex:0 0 auto}.sct-row.v126-syn b{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:flex-end;color:#8fa39a!important}.sct-row.v126-syn i{font-style:normal;white-space:nowrap;font-weight:600}.sct-row.v126-syn i.on{color:#ffd24a;font-weight:800}`;document.head.appendChild(s)})();
+/* 설정 한 줄 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(v126Gate()&&typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="branch"')<0){let k=h.indexOf('data-k="feel"');if(k<0)k=h.indexOf('data-k="bleed"');const i=k>=0?h.lastIndexOf('<div class="seg"',k):-1;if(i>=0)h=h.slice(0,i)+s4Seg('branch','🪖 병과','부대원이 보병 · 작전병 · 포병 · 의무병으로 나뉜다 — 끄면 예전 역할로',[[1,'켬'],[0,'끔']],store.get('sg.branch',true)!==false?1:0)+h.slice(i)}}catch(e){v126Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(b&&b.dataset.k==='branch')try{store.set('sg.branch',String(b.dataset.v)==='1')}catch(x){v126Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🪖 병과 — 보병 · 작전병 · 포병 · 의무병','부대원이 합류하면 자리를 하나 골라 준다. <b>보병</b>은 빨리 쏘고 숨은 적의 엄폐를 뚫는다 — 드러난 적은 내가 잡는다. <b>작전병</b>은 110m 안의 적을 표시하고 드론 · 헬기를 절반의 시간에 다시 부른다. <b>포병</b>은 포격 세 발. <b>의무병</b>은 12m 밖에서도 달려와 일으키고 💊를 +50으로 만든다. 짝이 맞으면 <b>관측 사격</b>(작전병+포병) · <b>돌격 소대</b>(보병+의무병) · <b>협공</b>(보병 둘)이 켜진다. 바꾸는 곳은 사령부 상황판.']);
+V126.state=function(){return {n:Object.assign({},V126.n),syn:v126Syn(),log:V126.log.slice(),q:V126.q.length,card:V126.card&&V126.card.d.id,err:V126.err,le:V126.le}};
+
+/* ===================== 485 · 병과 모습 — 보병 판 · 탄띠 / 작전병 무전기 · 안테나 · 헤드셋 / 포병 큰 배낭 · 통 / 의무병 흰 띠 · 구급 가방 =====================
+   새 모형 · 그림 파일 없이 지금 병사 몸(뼈)에 붙이개만 단다. 자리는 묶음 자세(바인드)의 몸 겉면을 한 번 재어 몸 모형마다 맞춘다(자세가 달라도 늘 같은 자리).
+   재질은 전체에 하나(꼭짓점 색) · 형상은 몸 모형 × 병과마다 한 벌을 모두 함께 쓴다 → 한 사람에 그리기 1~2번 · 그림자 없음 · 멀면 98 stabExtras가 다른 장비와 같이 숨긴다.
+   의무병 무늬는 우리 디자인(흰 바탕 · 짙은 녹색 네 잎) — 실제 부대 · 기관 표시가 아니다. 병과는 484 v126Br(d)가 알려 준다(없으면 아무것도 안 단다).
+   자동 점검(webdriver)은 __brLookTest일 때만 · 점검 t3/v458-branchlook.js */
+const V127={err:0,le:'',mat:null,geo:{},on:new Set(),n:{put:0,off:0,geo:0}};
+function v127Err(e){V127.err++;V127.le=String(e&&e.stack||e).slice(0,400);if(V127.err<6)try{console.warn('[485]',e)}catch(x){}}
+function v127On(){try{return !(navigator.webdriver&&!window.__brLookTest)&&typeof G!=='undefined'&&!!G&&typeof RBX!=='undefined'&&RBX.ok}catch(e){return false}}
+function v127Br(d){try{const b=d&&typeof v126Br==='function'?v126Br(d):null;return V127_P[b]?b:null}catch(e){return null}}
+function v127Mat(){return V127.mat||(V127.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:.04}))}
+
+/* ---------- 형상 짓기: 조각(형상 · 색 · 자리)을 꼭짓점 색으로 한 덩어리로 ---------- */
+const V127_C={ol:'#4d533a',dk:'#2f3427',st:'#3a402e',tan:'#6d6a4c',br:'#b58f45',bk:'#1b1d18',gr:'#59614f',pk:'#575a3e',tb:'#36412f',wh:'#eceee6',lf:'#1d6a42'};
+function v127Merge(L){const gs=L.map(([g,c,x,y,z,rx,ry,rz,q])=>{let k=g.index?g.toNonIndexed():g.clone();g.dispose();for(const n in k.attributes)if(n!=='position'&&n!=='normal')k.deleteAttribute(n);const Q=q||new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0));k.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x||0,y||0,z||0),Q,new T.Vector3(1,1,1)));const C=new T.Color(V127_C[c]||c),n=k.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=C.r;a[i*3+1]=C.g;a[i*3+2]=C.b}k.setAttribute('color',new T.BufferAttribute(a,3));return k});
+  const m=T.mergeGeometries(gs,false);gs.forEach(g=>g.dispose());m.computeBoundingSphere();m.userData.keep=1;V127.n.geo++;return m}
+const v127Box=(w,h,d,r)=>r===0?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,1,r||Math.min(w,h,d)*.22);
+const v127Cyl=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||8);
+/* 두 점을 잇는 막대 · 띠 */
+function v127Rod(a,b,r,c,n){const A=new T.Vector3(...a),B=new T.Vector3(...b),D=B.clone().sub(A),l=D.length();const M=A.add(B).multiplyScalar(.5);return [v127Cyl(r,r,l,n||6),c,M.x,M.y,M.z,0,0,0,new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),D.normalize())]}
+function v127Strip(P,w,t,c){/* 몸을 두르는 띠: 점마다 자리와 바깥 방향 → 얇은 토막을 잇는다 */const L=[];for(let i=0;i+1<P.length;i++){const a=new T.Vector3(...P[i].p),b=new T.Vector3(...P[i+1].p),y=b.clone().sub(a),l=y.length();y.normalize();const z=new T.Vector3(...P[i].n).add(new T.Vector3(...P[i+1].n));z.addScaledVector(y,-z.dot(y)).normalize();const x=new T.Vector3().crossVectors(y,z);const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));const m=a.add(b).multiplyScalar(.5);L.push([v127Box(w,l+.012,t,0),c,m.x,m.y,m.z,0,0,0,q])}return L}
+/* 네 잎 무늬(평면 · +z를 본다) */
+function v127Leaf(s){const L=[];for(let i=0;i<4;i++){const g=new T.CircleGeometry(s*.36,10);g.scale(.8,1.15,1);g.translate(0,s*.44,0);g.rotateZ(Math.PI/4+i*Math.PI/2);L.push(g)}const c=new T.CircleGeometry(s*.15,8);L.push(c);return L}
+
+/* ---------- 몸 겉면 재기(바인드 자세 · 몸 모형마다 한 번) ---------- */
+function v127Body(h){const g=h.mesh.geometry;const P=g.attributes.position,n=P.count,A=P.array;const V=[];for(let i=0;i<n;i++)V.push([P.getX(i),P.getY(i),P.getZ(i)]);
+  const bp=b=>{const i=h.mesh.skeleton.bones.indexOf(b);return i<0?null:new T.Vector3().setFromMatrixPosition(new T.Matrix4().copy(h.mesh.skeleton.boneInverses[i]).invert())};
+  const B={ch:bp(h.b.chest),hd:bp(h.b.head),sh:bp(h.b.shL),el:bp(h.b.elL),hip:bp(h.b.pelvis)};
+  const near=(x,y,r,f,d)=>{let v=null;for(const q of V){const dx=q[0]-x,dy=q[1]-y;if(dx*dx+dy*dy<r*r&&(v===null||f*q[2]>f*v))v=q[2]}return v===null?d:v};
+  B.f=(x,y,r)=>near(x,y,r||.055,1,.17);B.b=(x,y,r)=>near(x,y,r||.055,-1,-.2);
+  /* 옆구리: 팔(어깨에서 뻗은 쪽)은 뺀다 */B.s=(y,sd)=>{let v=.12;for(const q of V)if(Math.abs(q[1]-y)<.045&&q[0]*sd<.27&&Math.abs(q[2])<.09)v=Math.max(v,q[0]*sd);return v};
+  B.ear=(()=>{let v=.07;for(const q of V)if(Math.abs(q[1]-B.hd.y-.06)<.035&&Math.abs(q[2]-B.hd.z)<.045)v=Math.max(v,-q[0]);return v})();
+  /* 왼 위팔 굵기: 45~62% 지점 */const D=B.el.clone().sub(B.sh),l=D.length();D.normalize();const R=[];for(const q of V){const w=new T.Vector3(q[0],q[1],q[2]).sub(B.sh),t=w.dot(D);if(t<l*.42||t>l*.68)continue;const r=w.addScaledVector(D,-t).length();if(r<.13)R.push(r)}R.sort((a,b)=>a-b);B.ar=R.length?R[Math.floor(R.length*.93)]:.07;B.ad=D;B.al=l;return B}
+/* 어깨에서 반대쪽 허리로 두르는 띠(앞 → 뒤 한 바퀴의 반씩). s=1이면 오른 어깨(−x) → 왼 허리(+x) */
+function v127Sash(B,o){const y0=B.sh.y+.055,y1=o.y1,P=[];const N=7;const xs=u=>-(.135-(.135+o.x1)*u);for(let i=0;i<=N;i++){const u=i/N,x=xs(u),y=y0+(y1-y0)*u;P.push({p:[x,y,B.f(x,y,.05)+(o.g||.014)],n:[u>.85?.5:0,u<.12?.8:0,1]})}if(o.over)for(const q of P)q.p[2]=Math.max(q.p[2],o.over(q.p[0],q.p[1]));
+  const K=[];for(let i=0;i<=N;i++){const u=i/N,x=xs(u),y=y0+(y1-y0)*u;K.push({p:[x,y,B.b(x,y,.05)-(o.g||.014)],n:[u>.85?.5:0,u<.12?.8:0,-1]})}return {f:P,k:K}}
+
+/* ---------- 병과별 붙이개: [뼈, 조각들, 이름] ---------- */
+const V127_P={
+  inf(B){const L=[];const y=B.ch.y-.085,z=Math.max(B.f(0,y),B.f(.07,y),B.f(-.07,y))+.012;/* 앞판: 계급장(가슴 위)보다 아래 */L.push([v127Box(.27,.21,.045),'ol',0,y,z]);for(let i=0;i<3;i++)L.push([v127Box(.21,.012,.008,0),'dk',0,y+.075-i*.03,z+.024]);
+    for(const x of [-.092,0,.092]){L.push([v127Box(.078,.125,.046),'st',x,y-.075,z+.04],[v127Box(.082,.034,.052),'ol',x,y-.022,z+.041],[v127Box(.02,.05,.006,0),'bk',x,y-.05,z+.066])}
+    const yb=B.ch.y-.03,zb=Math.min(...[-.1,0,.1].flatMap(x=>[-.1,0,.1].map(q=>B.b(x,yb+q))))-.012;L.push([v127Box(.26,.27,.04),'ol',0,yb,zb],[v127Box(.15,.1,.05),'st',0,yb-.05,zb-.03]);
+    /* 탄띠: 오른 어깨 → 왼 허리 · 놋빛 탄 */const S=v127Sash(B,{x1:.17,y1:B.ch.y-.24,g:.03,over:(x,q)=>q>y+.16||Math.abs(x)>.2?-9:q>y+.012?z+.036:z+.085});L.push(...v127Strip(S.f,.052,.012,'dk'),...v127Strip(S.k.filter((q,i)=>i<3||i>5),.045,.01,'dk').filter((q,i)=>i!==2));for(let i=0;i<S.f.length-1;i++)for(const k of [.2,.5,.8]){const a=S.f[i].p,b=S.f[i+1].p;const p=a.map((v,j)=>v+(b[j]-v)*k);const an=Math.atan2(b[1]-a[1],b[0]-a[0]);L.push([v127Cyl(.0065,.0075,.05,5),'br',p[0],p[1],p[2]+.012,0,0,an])}
+    return [['chest',L]]},
+  ops(B){const L=[];const y=B.ch.y-.02,zb=B.b(0,y,.1);const z=zb-.062;L.push([v127Box(.25,.33,.11),'gr',0,y,z],[v127Box(.26,.05,.12),'dk',0,y+.15,z],[v127Box(.1,.07,.03),'st',-.05,y-.05,z-.065],[v127Box(.07,.09,.03),'st',.065,y-.06,z-.065]);
+    for(const x of [-.08,-.04,0])L.push([v127Cyl(.011,.011,.022,8),'bk',x,y+.187,z]);/* 안테나: 뿌리 굵게 → 끝은 뒤로 살짝 */const ax=.095,ay=y+.17;L.push([v127Cyl(.015,.018,.07,8),'bk',ax,ay+.03,z],v127Rod([ax,ay+.05,z],[ax+.01,ay+.5,z-.03],.0065,'bk',5),v127Rod([ax+.01,ay+.5,z-.03],[ax+.03,ay+.93,z-.11],.0045,'bk',5),[new T.SphereGeometry(.011,6,5),'bk',ax+.03,ay+.93,z-.11]);
+    /* 멜빵 */for(const x of [-.105,.105]){const P=[];for(let i=0;i<=5;i++){const yy=B.sh.y+.05-i*.055;P.push({p:[x,yy,B.f(x,yy,.05)+.012],n:[0,i?0:1,1]})}L.push(...v127Strip(P,.036,.011,'dk'))}
+    const H=[];const e=-B.ear-.014,hy=B.hd.y+.06,hz=B.hd.z;H.push([v127Cyl(.043,.043,.034,14),'dk',e,hy,hz,0,0,Math.PI/2],[v127Cyl(.03,.03,.04,12),'gr',e-.004,hy,hz,0,0,Math.PI/2],v127Rod([e-.006,hy-.025,hz+.02],[e+.012,hy-.065,hz+.1],.0055,'bk',5),v127Rod([e+.012,hy-.065,hz+.1],[-.022,hy-.078,hz+.155],.0055,'bk',5),[v127Box(.026,.018,.018),'bk',-.018,hy-.078,hz+.158],v127Rod([e-.004,hy+.035,hz],[e+.012,hy+.1,hz-.005],.008,'dk',5));
+    return [['chest',L],['head',H]]},
+  art(B){const L=[];const y=B.ch.y-.05,zb=B.b(0,y,.1);const z=zb-.105;L.push([v127Box(.4,.5,.2),'pk',0,y+.02,z],[v127Box(.42,.13,.215),'ol',0,y+.24,z],[v127Box(.23,.2,.07),'st',0,y-.08,z-.12]);for(const s of [-1,1])L.push([v127Box(.075,.24,.14),'st',s*.23,y-.07,z],[v127Box(.026,.42,.012,0),'dk',s*.1,y,z-.106]);
+    /* 말아 묶은 깔개 */L.push([v127Cyl(.062,.062,.4,12),'tan',0,y-.265,z+.01,0,0,Math.PI/2]);for(const x of [-.13,.13])L.push([v127Cyl(.065,.065,.024,12),'dk',x,y-.265,z+.01,0,0,Math.PI/2]);
+    for(const x of [-.115,.115]){const P=[];for(let i=0;i<=6;i++){const yy=B.sh.y+.05-i*.055;P.push({p:[x,yy,B.f(x,yy,.05)+.013],n:[0,i?0:1,1]})}L.push(...v127Strip(P,.046,.014,'dk'))}
+    /* 배 앞: 탄 세 발(노란 띠) */const fy=B.ch.y-.2,fz=Math.max(B.f(0,fy),B.f(.08,fy),B.f(-.08,fy))+.034;L.push([v127Box(.25,.045,.05),'st',0,fy-.02,fz-.004]);for(const x of [-.08,0,.08])L.push([v127Cyl(.029,.029,.13,10),'tb',x,fy+.01,fz],[v127Cyl(.0305,.0305,.016,10),'#d9b23a',x,fy+.045,fz],[v127Cyl(.008,.027,.05,10),'dk',x,fy+.1,fz]);
+    /* 비스듬한 통(받침판 달림) — 쏠 때는 이 조각만 숨긴다 */const a=[.2,y-.36,z-.145],b=[-.36,y+.56,z-.08];const U=[];U.push(v127Rod(a,b,.047,'tb',14));const D=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),D.clone().normalize());const at=k=>[a[0]+D.x*k,a[1]+D.y*k,a[2]+D.z*k];
+    for(const [k,r,w,c] of [[.985,.054,.035,'dk'],[.93,.052,.015,'dk'],[.55,.054,.05,'st'],[.25,.054,.03,'dk'],[1.003,.038,.006,'#050604'],[0,.085,.03,'dk']]){const p=at(k);U.push([v127Cyl(r,r,w,14),c,p[0],p[1],p[2],0,0,0,q])}
+    return [['chest',L],['chest',U,'tube']]},
+  med(B){const L=[];/* 가방: 왼 옆구리 · 멜빵은 오른 어깨에서 */const hy=B.ch.y-.29,sx=B.s(hy,1);const bx=sx+.07;L.push([v127Box(.13,.24,.27),'tan',bx,hy,-.03],[v127Box(.142,.1,.28),'ol',bx,hy+.08,-.03],[v127Box(.04,.12,.16),'tan',bx+.075,hy-.04,-.03]);
+    const S=v127Sash(B,{x1:sx-.01,y1:hy+.12,g:.016});L.push(...v127Strip(S.f,.046,.012,'dk'),...v127Strip(S.k,.046,.012,'dk'));
+    /* 가방 바깥 흰 천 + 네 잎 */L.push([v127Box(.006,.088,.1,0),'wh',bx+.098,hy-.04,-.03]);for(const g of v127Leaf(.055)){g.rotateY(Math.PI/2);L.push([g,'lf',bx+.1025,hy-.04,-.03])}
+    /* 왼팔 흰 띠: 위팔 축을 따라 · 무늬는 바깥쪽 */const A=[];const m=B.sh.clone().addScaledVector(B.ad,B.al*.53),r=B.ar+.007;const up=new T.Vector3(B.ad.y,-B.ad.x,0).multiplyScalar(-1).normalize();/* 바깥 = 축에 수직 · 몸에서 먼 위쪽 */const X=new T.Vector3().crossVectors(B.ad.clone().negate(),up);const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,B.ad.clone().negate(),up));
+    A.push([new T.CylinderGeometry(r,r*.97,.105,18,1,true),'wh',m.x,m.y,m.z,0,0,0,q],[new T.CylinderGeometry(r+.0015,r+.0015,.008,18,1,true),'lf',...m.clone().addScaledVector(B.ad,.046).toArray(),0,0,0,q],[new T.CylinderGeometry(r+.0015,r+.0015,.008,18,1,true),'lf',...m.clone().addScaledVector(B.ad,-.046).toArray(),0,0,0,q]);
+    for(const [d,s] of [[0,1],[Math.PI*.5,1],[-Math.PI*.5,1]])for(const g of v127Leaf(.062)){/* 원통에 감는다 */const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){const t=P.getX(i)/r+d;P.setXYZ(i,Math.sin(t)*(r+.003),P.getY(i),Math.cos(t)*(r+.003));N.setXYZ(i,Math.sin(t),0,Math.cos(t))}A.push([g,'lf',m.x,m.y,m.z,0,0,0,q])}
+    return [['chest',L],['shL',A]]}
+};
+function v127Geo(h,br){const k=(h.key||'?')+(h.rkwFem?'F':'')+'|'+br;if(V127.geo[k])return V127.geo[k];const B=v127Body(h);return V127.geo[k]=V127_P[br](B).map(([bone,L,nm])=>({bone,nm,g:v127Merge(L)}))}
+
+/* ---------- 달기 · 떼기 ---------- */
+function v127Off(h){const S=h&&h.v127;V127.on.delete(h);if(!S)return;for(const m of S.L){m.removeFromParent();try{if(STAB.lodHid)STAB.lodHid.delete(m)}catch(e){}}h.v127=null;h.__lodX=null;V127.n.off++}
+function v127Put(h,br){if(h.v127&&h.v127.br===br)return false;if(h.v127)v127Off(h);if(!br||!h.rbx||!h.mesh||!h.mesh.skeleton||!h.b||!h.b.chest||!h.b.head||!h.b.shL||!h.b.elL||!h.b.pelvis)return false;const sk=h.mesh.skeleton,L=[];
+  for(const q of v127Geo(h,br)){const b=h.b[q.bone],i=sk.bones.indexOf(b);if(i<0)continue;const m=new T.Mesh(q.g,v127Mat());m.name='v127';m.userData.v127=q.nm||br;m.castShadow=false;m.receiveShadow=false;m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(sk.boneInverses[i],h.mesh.bindMatrix);if(q.bone==='head'&&h.rkwHelm)m.matrix.multiply(new T.Matrix4().makeTranslation(-.02,0,0));b.add(m);m.updateMatrixWorld(true);L.push(m)}
+  h.v127={br,L};h.__lodX=null;V127.on.add(h);V127.n.put++;return true}
+/* 통 숨기기: 486이 땅에 세울 때 */
+function v127Tube(h,show){const S=h&&h.v127;if(S)for(const m of S.L)if(m.userData.v127==='tube')m.visible=!!show}
+function v127Sync(){const on=v127On(),K=new Set();if(on&&typeof TEAM!=='undefined')for(const m of TEAM.list||[]){if(!m||!m.h||!m.d)continue;const br=m.d.st==='kia'||m.d.st==='away'?null:v127Br(m.d);if(br){K.add(m.h);v127Put(m.h,br)}}for(const h of [...V127.on])if(!K.has(h))v127Off(h)}
+function v127Try(){try{v127Sync()}catch(e){v127Err(e)}}
+for(const n of ['tmSpawn','sctSpawn','v105MateIn','rkuReorg','tmDrop','v126Set']){const b=window[n];if(typeof b!=='function')continue;window[n]=function(){const r=b.apply(this,arguments);if(v127On()||V127.on.size)v127Try();return r}}
+loopEvery(()=>{if(V127.on.size||v127On())v127Try()},1200);
+V127.state=()=>({err:V127.err,le:V127.le,on:V127.on.size,geo:Object.keys(V127.geo).length,n:Object.assign({},V127.n)});
+
+/* ===================== 486 · 포병 '포격' — 단추 하나 · 세 발 · 사람 먼저 · 적을 엄폐에서 몰아낸다 =====================
+   ① 단추(💊 왼쪽 46×46, 막히면 💊 아래): 포병이 25m 안에 살아 있고 밖이고 총을 받은 뒤이고 적이 120m 안일 때만. 두 자리가 다 막히면 숨는다
+   ② 겨눈 곳(적이 5도 안이면 그 적 자리)에 세 발 — 누르고 1.3초 뒤부터 0.7초 간격 · 흩어짐 3.5m(작전병이 있으면 '관측 사격' 1.2m) · 기다림 90초(60초) · 외출마다 네 번
+   ③ 거절은 기다림을 쓰지 않는다: 18m 안 · 110m 밖 · 건물 · 40m 안 주민과 가족 · 10m 안 아군과 항복한 사람. 쏠 때와 닿기 직전에 9m를 다시 보고, 누가 들어왔으면 그 발은 거둔다
+   ④ 피해: 2.5m 안 3 · 5m 안 1.5. 우두머리 · 항복 규칙이 있는 적은 0.6 밑으로 내려가지 않고, 한 번에 하나(관측 사격은 둘)까지만 쓰러지며, 마지막 적 하나는 남긴다(남는 적은 0.9)(이기는 단추가 아니라 몰아내는 단추).
+      살아남은 적은 8m 안이면 엄폐를 버리고 1초 움찔한다. 피해는 '적'으로 판정된 사람에게만(불량배 · 약탈자 · 간첩 · 수배자 제외)
+   ⑤ 옛 '📡 포격'은 '📡 포대'로 이름만 바뀐다(규칙 그대로). 둘 중 하나를 쓰면 다른 하나는 15초 잠긴다
+   자동 점검(webdriver)은 __mortarTest일 때만 · 점검 t3/v457-mortar.js */
+const V128={err:0,le:'',cd:0,used:0,lock:0,acc:0,sh:[],art:null,pt:null,ring:null,geo:null,btn:null,pos:0,posT:-99,t:0,sc:null,log:[],kill:0,obs:0,n:{fire:0,ref:0,land:0,skip:0,hit:0,kill:0,drop:0,why:{}}};
+const V128_T={near:25,en:120,min:18,max:110,civ:40,ally:10,chk:9,rds:3,fly:1.3,gap:.7,sc:3.5,scO:1.2,r1:2.5,r2:5,d1:3,d2:1.5,floor:.6,drop:8,cd:90,cdO:60,max4:4,lock:15,kills:1,killsO:2,keep:.9,snap:.087};
+function v128Err(e){V128.err++;V128.le=String(e&&e.stack||e).slice(0,400);if(V128.err<6)try{console.warn('[486]',e)}catch(x){}}
+function v128On(){try{return !(navigator.webdriver&&!window.__mortarTest)&&typeof G!=='undefined'&&!!G}catch(e){return false}}
+function v128Wrap(n,f){const b=window[n];if(typeof b!=='function')return;window[n]=function(){if(!v128On())return b.apply(this,arguments);return f.call(this,b,arguments)}}
+function v128D(q){return Math.hypot(q.x-FP3.pos.x,q.z-FP3.pos.z)}
+
+/* ---------- 누가 쏘나 · 언제 보이나 ---------- */
+function v128Art(){if(typeof v126Br!=='function'||typeof TEAM==='undefined')return null;let b=null,bd=V128_T.near;for(const m of TEAM.list||[]){if(!m||!m.d||!m.h||m.h.dead||!m.h.root||!m.h.root.visible||m.h.root.parent!==OUT.scene||m.d.st!=='ok'&&m.d.st!=='hurt'||v126Br(m.d)!=='art')continue;const d=v128D(m.h.root.position);if(d<=bd){bd=d;b=m}}return b}
+function v128Foes(){const L=v102En(),S=new Set(L);try{if(IS.on)for(const a of isLive())if(a.h&&a.h.root&&!S.has(a))L.push(a)}catch(e){}return L.filter(a=>a.h.root.parent===OUT.scene&&gunHostile({a,h:a.h,kind:a.kind})==='en')}
+function v128Free(){try{if(!tdoTown()||v102Anx()||OWC.on||OUT.drv||OUT.ride||OUT.enc||OUT.busy||OUT.mapOpen||OUT.ending||v105Civ())return false;if(typeof HEL!=='undefined'&&HEL.on||typeof ZN!=='undefined'&&ZN.busy||typeof SNP!=='undefined'&&SNP.on||typeof TRN!=='undefined'&&TRN.ride||typeof DUO!=='undefined'&&DUO.sc||typeof APT!=='undefined'&&APT.on||typeof KC!=='undefined'&&KC.on||typeof DFR!=='undefined'&&DFR.B||typeof ADR!=='undefined'&&ADR.B||typeof GUN!=='undefined'&&GUN.ow)return false;if(typeof SV!=='undefined'&&SV.dn||typeof V117!=='undefined'&&V117.dn||typeof ZB!=='undefined'&&ZB.D)return false;
+    if(document.querySelector('#v105Card,#orgOv,.tdo-card,.modal.on,#ov,body.sv-cine'))return false;return true}catch(e){v128Err(e);return false}}
+function v128Show(){return v128Free()&&!!v128Art()&&(V128.sh.length>0||v128Foes().some(a=>v128D(a.h.root.position)<=V128_T.en))}
+
+/* ---------- 단추 자리: 0.5초마다 겹침(4px 넘게)을 보고 · 정하면 6초는 그대로 · 순서: 💊 왼쪽 → 그 조금 아래(💊가 없을 때) → 💊 아래 ---------- */
+const V128_POS=[[188,82],[182,106],[140,134]],V128_OB='#isHud,#cwTer,#olHud,#njBar,#oBar>*,#oStat>*,.tj-mini,#helMini,#sv3Hint,#v87Ev,#c40Radio,#c41Tick,#ashTps,#d2Hud,#rkChip,#sctChip,.sct-ab>*,#rkhAb>*,#gunUI button,.owc-ammo,.owc-b,#bcast,.hl-btn,.cdx-b,.ash-tps,.sv3-punch,.sv3-jump,.fr-acts>*,#oNote,#misHud,#mxHud,#wndHud,#zbHud,#hzWarn,#v103Ban,.rk-ban,#toast,#evAlert,#motChip,#ckPill,#cdxSay,.cdx-rw,#tip84,#gdNow,#acArm,.fr-act';
+function v128Obs(){const L=[];for(const e of document.querySelectorAll(V128_OB)){if(e===V128.btn||e.contains(V128.btn))continue;const r=v87Vis(e);if(r&&!(r.width>600&&r.height>200))L.push(r)}return L}
+function v128Fit(){const W=innerWidth,L=v128Obs(),ok=i=>{const [R,t]=V128_POS[i],l=W-R-46;return !L.some(r=>Math.min(r.right,l+46)-Math.max(r.left,l)>4&&Math.min(r.bottom,t+46)-Math.max(r.top,t)>4)};
+  if(ok(V128.pos))return true;if(V128.t-V128.posT<6)return false;const j=V128_POS.findIndex((q,i)=>ok(i));if(j<0)return false;V128.pos=j;V128.posT=V128.t;return true}
+function v128UI(){let b=V128.btn;const el=SV3&&SV3.el;if(!v128On()||!el||!v128Show()){if(b){b.remove();V128.btn=null}return}
+  if(!b||b.parentNode!==el){if(b)b.remove();b=V128.btn=document.createElement('button');b.id='v128Fire';b.type='button';b.innerHTML='<i></i><b></b><small></small>';b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{v128Press()}catch(x){v128Err(x)}});b.addEventListener('click',e=>e.stopPropagation());el.appendChild(b)}
+  const fit=v128Fit();if(b.hidden===fit)b.hidden=!fit;const [R,t]=V128_POS[V128.pos];b.style.right=R+'px';b.style.top=t+'px';/* 누르기 전에 막힌 까닭을 작은 글로(0.5초마다) */V128.pre='';if(fit&&!V128.sh.length&&V128.cd<=0&&V128.used<V128_T.max4){const w=v128Why(v128Aim());V128.pre=w?V128_PRE[w[0]]||'':''}v128Lab()}
+const V128_PRE={sky:'하늘',near:'가깝다',far:'멀다',bld:'건물',civ:'주민',ally:'아군'};
+function v128Lab(){const b=V128.btn;if(!b)return;const left=V128_T.max4-V128.used,cd=Math.ceil(V128.cd),busy=V128.sh.length>0;const big=busy?'포격':left<=0&&cd<=0?'탄 없음':cd>0?String(cd):'포격',sm=busy?'발사!':cd>0?(left>0?'포격':'탄 없음'):left<=0?'':V128.pre||`${left}번`;b.classList.toggle('pre',!busy&&cd<=0&&left>0&&!!V128.pre);const k=big+'|'+sm;if(b._k!==k){b._k=k;b.children[1].textContent=big;b.children[2].textContent=sm;b.classList.toggle('off',busy||cd>0||left<=0);b.classList.toggle('txt',big.length>2&&!/\d/.test(big))}const p=cd>0?Math.round(V128.cd/(V128.cd0||90)*100):0;if(b._p!==p){b._p=p;b.style.setProperty('--k',p+'%')}}
+
+/* ---------- 겨눈 곳 · 거절 ---------- */
+function v128Aim(){const cam=SV3.cam;cam.updateMatrixWorld(true);const o=cam.position.clone(),d=owcAimDir(0).clone();const h=gunCast(o,d,140);let r=null;if(h&&h.pt)r={x:h.pt.x,y:h.pt.y,z:h.pt.z,k:h.tgt?'tgt':h.ground?'gnd':'wall'};
+  /* 화면에서 5도 안에 보이는 적(18~110m): 엄폐물에 막히거나 하늘을 겨눠도 그 적 자리 */if(!r||r.k!=='tgt'){const l=Math.hypot(d.x,d.z)||1,fx=d.x/l,fz=d.z/l;let b=null,bs=V128_T.snap;for(const a of v128Foes()){const q=a.h.root.position,dx=q.x-o.x,dz=q.z-o.z,D=Math.hypot(dx,dz)||1;if(dx*fx+dz*fz<=0||D>V128_T.max+4||v128D(q)<V128_T.min||a.perch)continue;const s=Math.abs(dx*fz-dz*fx)/D;if(s<bs){bs=s;b=q}}if(b)return {x:b.x,y:0,z:b.z,k:'snap'}}
+  if(r&&r.k==='wall'&&!h.trunk&&!h.car){/* 벽 바로 앞 땅 */r.x-=d.x*1.2;r.z-=d.z*1.2}return r}
+function v128Kid(a){return isKidOrFam({a,h:a.h,kind:a.kind})}
+/* R 안의 사람: 주민(가족 · 아이 · 데리고 가는 사람 포함) · 아군(항복한 사람 포함) */
+function v128Ppl(x,z,Rc,Ra){const o={civ:0,ally:0};const D=q=>Math.hypot(q.x-x,q.z-z),S=new Set();const pv=typeof pedVisD==='function'?pedVisD():50;
+  const add=(h,k,m)=>{if(!h||!h.root||S.has(h)||h.dead||!h.root.parent)return;S.add(h);const d=D(h.root.position);if(d<=Math.min(m||1e9,k==='ally'?Ra:Rc))o[k]++};
+  for(const m of TEAM.list||[])if(m&&m.d&&m.d.st!=='kia'&&m.d.st!=='away')add(m.h,'ally');/* 싸움이 붙으면 가족은 숨어서 안 그려진다(내 곁에 숨은 것) — 숨은 가족은 18m, 보이는 가족은 40m */for(const f of (typeof FAM!=='undefined'&&FAM.list)||[])add(f.h,'civ',f.h&&f.h.root&&!f.h.root.visible?18:0);for(const f of OUT.follow||[])add(f.h,'civ');for(const a of IS.al||[])if(a&&!a.dead&&!a.gone)add(a.h,'ally');for(const a of IS.after||[])if(a&&a.surr&&!a.gone&&!a.dead)add(a.h,'ally');
+  for(const a of (OUT.npcs||[]).concat(PED.list||[])){if(!a||!a.h||!a.h.root||a.dead||a.gone||a.h.pose==='dead')continue;if(v128Kid(a)){if(a.h.root.visible||v128D(a.h.root.position)>pv-3)add(a.h,'civ');continue}if(a.surr){add(a.h,'ally');continue}let g=null;try{g=gunHostile({a,h:a.h,kind:a.kind})}catch(e){}if(g)continue;
+    /* 멀어서 안 그리는 길 가는 사람도 센다(가까운데 안 보이면 건물 안) */if(!a.h.root.visible&&!(a.kind==='ped'&&v128D(a.h.root.position)>pv-3))continue;add(a.h,a.kind==='rok'||a.kind==='hero'||a.kind==='team'||a.isAl?'ally':'civ')}
+  try{for(const q of v102Kids())if(D(q)<=Rc)o.civ++}catch(e){}return o}
+function v128Why(P){if(!P)return ['sky','땅을 겨눈다'];const d=v128D(P);if(d<V128_T.min)return ['near','너무 가깝다 — 18m 밖을 겨눈다'];if(d>V128_T.max)return ['far','닿지 않는다 — 110m 안을 겨눈다'];if(P.k==='wall'&&P.y>3.5||dwGroundH(P.x,P.z)>3)return ['bld','건물에는 쏘지 않는다'];const o=v128Ppl(P.x,P.z,V128_T.civ,V128_T.ally);if(o.civ)return ['civ','주민이 가깝다 — 40m'];if(o.ally)return ['ally','아군이 있다 — 10m'];return null}
+function v128No(k,t){V128.n.ref++;V128.n.why[k]=(V128.n.why[k]|0)+1;V128.log.push([Math.round(V128.t),'no',k]);if(V128.log.length>60)V128.log.shift();const b=V128.btn;if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}try{toast(`🎯 ${t}`,1500)}catch(e){}try{SND.tone(190,.07,'square',.05)}catch(e){}return false}
+
+/* ---------- 쏘기 ---------- */
+function v128Obsv(){try{return typeof v126Syn==='function'&&!!v126Syn().obs}catch(e){return false}}
+function v128Press(){if(!v128On()||V128.sh.length)return false;if(!v128Free())return false;const m=v128Art();if(!m)return v128No('art','포병이 멀다');if(V128.used>=V128_T.max4)return v128No('ammo','탄 없음 — 다음 외출에 채운다');if(V128.cd>0)return v128No('cd',`${Math.ceil(V128.cd)}초 뒤에 쏠 수 있다`);const P=v128Aim(),w=v128Why(P);if(w)return v128No(w[0],w[1]);
+  const ob=V128.obs=v128Obsv()?1:0,R=ob?V128_T.scO:V128_T.sc;V128.used++;V128.cd=V128.cd0=ob?V128_T.cdO:V128_T.cd;V128.lock=V128_T.lock;V128.kill=0;V128.pt={x:P.x,z:P.z};V128.n.fire++;V128.sc=OUT.scene;const foes=v128Foes();V128.log.push([Math.round(V128.t),'fire',ob,foes.filter(a=>Math.hypot(a.h.root.position.x-P.x,a.h.root.position.z-P.z)<=V128_T.r2+R).length]);
+  for(let i=0;i<V128_T.rds;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R;V128.sh.push({i,t:-i*V128_T.gap,x:P.x+Math.cos(a)*r,z:P.z+Math.sin(a)*r,up:0,fx:null})}
+  v128Kneel(m,P);v128Ring(P);try{bubSay(m.h,'포격 — 셋, 둘…',1.7,'warn')}catch(e){}try{SND.tone(880,.08,'square',.05);vib(30)}catch(e){}v128Lab();return true}
+function v128Kneel(m,P){v128Stand();const q=m.h.root.position,dx=P.x-q.x,dz=P.z-q.z,l=Math.hypot(dx,dz)||1;const post={x:q.x,z:q.z,face:Math.atan2(dx,dz),low:1};if(!m.tfPost)m.tfPost=post;const A=V128.art={m,post,g:null};try{m.h.setPose('crouch');m.pT=TEAM.t}catch(e){}
+  if(typeof v127Mat==='function'&&typeof v127Merge==='function'){const g=A.g=new T.Mesh(V128.geo||(V128.geo=v127Merge([v127Rod([0,.03,0],[0,.92,.42],.05,'tb',14),[v127Cyl(.056,.056,.04,14),'dk',0,.9,.41,.43,0,0],[v127Cyl(.04,.04,.006,12),'#050604',0,.925,.421,.43,0,0],v127Rod([0,.62,.29],[-.24,.01,.62],.014,'dk',6),v127Rod([0,.62,.29],[.24,.01,.62],.014,'dk',6),v127Rod([-.17,.17,.51],[.17,.17,.51],.009,'dk',5),[v127Cyl(.19,.2,.03,16),'st',0,.015,0]])),v127Mat());g.castShadow=false;g.position.set(q.x+dx/l*.62-dz/l*.18,0,q.z+dz/l*.62+dx/l*.18);g.rotation.y=post.face;OUT.scene.add(g);if(typeof v127Tube==='function')v127Tube(m.h,false)}}
+function v128Still(m){const P=m.tfPost,q=m.h.root.position;return !!P&&Math.hypot(P.x-q.x,P.z-q.z)<.4}
+function v128Stand(){const A=V128.art;if(!A)return;V128.art=null;if(A.m.tfPost===A.post)A.m.tfPost=null;if(A.g)A.g.removeFromParent();try{if(typeof v127Tube==='function')v127Tube(A.m.h,true);if(A.m.h.pose==='crouch'&&!A.m.h.dead)A.m.h.setPose('idle')}catch(e){}}
+/* 붉은 고리(반지름 5m) + 낮은 띠(비스듬히 봐도 보이게) */
+function v128Ring(P){v128RingOff();const r=V128_T.r2;if(!V128.rg){const a=new T.RingGeometry(r-.28,r,48);a.rotateX(-Math.PI/2);a.translate(0,.07,0);const b=new T.CylinderGeometry(r,r,.55,48,1,true);b.translate(0,.3,0);const c=new T.RingGeometry(.0,.32,16);c.rotateX(-Math.PI/2);c.translate(0,.07,0);V128.rg=T.mergeGeometries([a,b,c],false);V128.rm=new T.MeshBasicMaterial({color:'#ff3a2a',transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false,fog:false,toneMapped:false})}
+  const g=V128.ring=new T.Mesh(V128.rg,V128.rm);g.position.set(P.x,0,P.z);g.renderOrder=3;g.castShadow=false;OUT.scene.add(g)}
+function v128RingOff(){if(V128.ring)V128.ring.removeFromParent();V128.ring=null}
+function v128Bad(x,z){const o=v128Ppl(x,z,V128_T.chk,V128_T.chk);return o.civ||o.ally||v128D({x,z})<V128_T.chk}
+function v128Skip(s){V128.n.skip++;s.done=1;V128.log.push([Math.round(V128.t),'skip',s.i]);if(s.fx&&s.fx.el){try{const q=s.fx.el.position;mslPuff(q.x,Math.max(9,q.y),q.z,{life:2.2,s0:1.5,s1:5,op:.5,vy:.6})}catch(e){}s.fx.el.visible=false;s.fx.t=s.fx.life}if(!V128.said){V128.said=1;try{toast('🎯 사람이 들어왔다 — 그 발은 거뒀다',1600)}catch(e){}}}
+function v128Launch(s){s.up=1;if(v128Bad(s.x,s.z)){v128Skip(s);return}const n0=FX3.items?FX3.items.length:0;try{if(FX3.scene===OUT.scene){dxRocketFx({sc:OUT.scene,sys:'dfr'},{x:s.x,z:s.z});const it=FX3.items&&FX3.items.slice(n0).find(q=>q&&q.el&&q.el.userData&&q.el.userData.dxRk);if(it)s.fx=it}}catch(e){v128Err(e)}
+  const A=V128.art;if(A&&A.g){const q=A.g.position,f=A.post.face;try{mslPuff(q.x+Math.sin(f)*.45,1.15,q.z+Math.cos(f)*.45,{life:1.1,s0:.35,s1:1.6,op:.55,vy:1.3,c0:.55,c1:.8})}catch(e){}try{SND.tone(92,.12,'sine',.2)}catch(e){}}}
+function v128Boss(a){try{return !!(a.ring||a.njBoss||a.njLeash||a.q16b||a.nem||a.nemRun||a.galBoss||a.sfq||a.gmk||a.wanted||a.type==='lead'||a.type==='boss'||typeof agnBoss==='function'&&agnBoss(a))}catch(e){return true}}
+function v128Land(s){s.done=1;if(v128Bad(s.x,s.z)){v128Skip(s);return}V128.n.land++;const d=v128D(s);try{FX3.explode(new T.Vector3(s.x,.35,s.z),{r:4,kind:'he',ground:0,noFire:1})}catch(e){v128Err(e)}try{for(let i=0;i<2;i++)mslPuff(s.x+(Math.random()-.5)*2,1.2+i,s.z+(Math.random()-.5)*2,{life:5,s0:2.2,s1:8,op:.5,vy:1.6})}catch(e){}
+  try{SND.boom(false,Math.max(.35,Math.min(.95,1.15-d/110)));sv3Shake(Math.max(.08,Math.min(.42,.5-d/170)));vib([40,20,50])}catch(e){}try{if(typeof v111Shot==='function')v111Shot(s.x,s.z)}catch(e){}
+  const L=v128Foes();let live=L.length,h=0,k=0;for(const a of L){const q=a.h.root.position,D=Math.hypot(q.x-s.x,q.z-s.z)+(q.y>2?q.y:0);if(D<=V128_T.r2){const dm=D<=V128_T.r1?V128_T.d1:V128_T.d2,hp=typeof a.hp==='number'?a.hp:2.5;const fl=v128Boss(a)?V128_T.floor:V128.kill>=(V128.obs?V128_T.killsO:V128_T.kills)||live<=1?V128_T.keep:0;/* 하한보다 이미 낮으면 그대로(올리지 않는다) */a.hp=Math.max(Math.min(hp,fl),hp-dm);h++;if(a.hp<=0){V128.kill++;live--;k++;V128.n.kill++;try{gunKill({a,h:a.h,kind:a.kind,part:'body'},'en',null,false)}catch(e){v128Err(e)}continue}}if(D<=V128_T.drop)v128Rout(a)}
+  V128.n.hit+=h;V128.log.push([Math.round(V128.t),'land',+d.toFixed(0),h,k]);if(V128.log.length>60)V128.log.shift();try{GUN.hits=[]}catch(e){}}
+/* 살아남은 적: 엄폐를 버리고 움찔 */
+function v128Rout(a){try{if(a.dead||a.surr||a.gone||a.st==='hold')return;if(a.v107C&&!a.v119b&&!a.v122m&&v107Elig(a)){v107Drop(a,2.2);V128.n.drop++}a.v107f=V107.t+1;a.v107fr=performance.now()+2500;a.flinch=1}catch(e){v128Err(e)}}
+
+/* ---------- 걸음 ---------- */
+function v128Clear(){for(const s of V128.sh)if(s.fx&&s.fx.el)s.fx.el.visible=false;V128.sh=[];v128RingOff();v128Stand();V128.said=0}
+function v128Step(dt){V128.t+=dt;if(V128.cd>0)V128.cd=Math.max(0,V128.cd-dt);if(V128.lock>0)V128.lock=Math.max(0,V128.lock-dt);
+  if(V128.sh.length){if(V128.sc!==OUT.scene||!tdoTown()){v128Clear();return}const A=V128.art;if(A){const m=A.m;if(m.h.dead||m.d.st!=='ok'&&m.d.st!=='hurt'||!TEAM.list.includes(m)){/* 쏘던 포병이 쓰러졌다: 아직 안 쏜 발은 없다 */V128.sh=V128.sh.filter(s=>s.up);v128Stand()}else{/* 통을 잡은 동안은 총을 쏘지 않고 무릎을 꿇고 있다 */m.isT=Math.max(m.isT||0,.6);if(m.tf){m.tf.T=0;m.tf.q.length=0}if(m.h.pose!=='crouch'&&v128Still(m)){try{m.h.setPose('crouch')}catch(e){}m.pT=TEAM.t}}}
+    if(V128.ring)V128.rm.opacity=.45+.25*Math.sin(V128.t*11);for(const s of V128.sh){if(s.done)continue;s.t+=dt;if(!s.up&&s.t>=0)v128Launch(s);if(!s.done&&s.t>=V128_T.fly)v128Land(s)}if(V128.sh.every(s=>s.done))v128Clear()}
+  V128.acc+=dt;if(V128.acc>=.5){V128.acc=0;v128UI()}else if(V128.btn&&V128.sh.length)v128Lab()}
+v128Wrap('outStep',function(b,A){const r=b.apply(this,A);try{v128Step(Math.min(.25,A[0]||0))}catch(e){v128Err(e)}return r});
+/* 카드 · 화면 전환으로 걸음이 멈춘 때에도 단추를 거둔다 */loopEvery(()=>{try{if(V128.btn&&(!v128On()||!v128Free()))v128UI();if((V128.sh.length||V128.art||V128.ring)&&(!v128On()||!OUT.on))v128Clear()}catch(e){v128Err(e)}},400);
+v128Wrap('startOutside',function(b,A){v128Clear();Object.assign(V128,{cd:0,used:0,lock:0,acc:0,posT:-99,log:[]});return b.apply(this,A)});
+v128Wrap('outReturn',function(b,A){v128Clear();if(V128.btn){V128.btn.remove();V128.btn=null}return b.apply(this,A)});
+
+/* ---------- ⑤ 옛 포격 → 📡 포대 · 15초 서로 잠금 ---------- */
+v128Wrap('sctArty',function(b,A){if(V128.lock>0){try{toast(`📡 포격 뒤에는 포대를 ${Math.ceil(V128.lock)}초 쉰다`,1600)}catch(e){}return false}const r=b.apply(this,A);if(r)V128.cd=Math.max(V128.cd,V128_T.lock),V128.cd0=Math.max(V128.cd0||0,V128.cd);return r});
+v128Wrap('sctAbUI',function(b,A){const r=b.apply(this,A);const e=document.querySelector('#sctAb [data-sct=arty]');if(e){const own=e.textContent,k=Math.ceil(V128.lock);if(e._o==null||own!==e._s)e._o=own.replace('📡 포격','📡 포대');const t=k>0&&!(SCT.artyT>V128.lock)?`📡 포대 ${k}s`:e._o;if(own!==t){e.textContent=t;e._s=t;e.classList.toggle('off',k>0||/\ds$/.test(e._o)||(sctS().intel|0)<sctArtyCost())}}return r});
+v128Wrap('sctBoard',function(b,A){const r=b.apply(this,A);try{const sh=document.querySelector('#orgOv .org-sheet');if(sh){const W=document.createTreeWalker(sh,NodeFilter.SHOW_TEXT);for(let n;n=W.nextNode();)if(/📡 포격 요청/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/📡 포격 요청/g,'📡 포대 요청')}}catch(e){v128Err(e)}return r});
+try{const st=document.createElement('style');st.textContent=`#v128Fire{position:absolute;width:46px;height:46px;box-sizing:border-box;border-radius:50%;z-index:18;padding:0;border:2px solid rgba(255,120,84,.85);background:rgba(48,18,10,.72);color:#fff1ea;box-shadow:0 2px 8px rgba(0,0,0,.4);overflow:hidden;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:auto}
+#v128Fire[hidden]{display:none}#v128Fire b{font:800 14px/1 system-ui,sans-serif;position:relative}#v128Fire small{font:700 10px/1 system-ui,sans-serif;position:relative;opacity:.95}#v128Fire small:empty{display:none}#v128Fire.txt b{font-size:12px;line-height:1.1;width:30px;text-align:center;word-break:keep-all}
+#v128Fire i{position:absolute;inset:0;background:conic-gradient(rgba(255,110,70,.32) var(--k,0%),transparent 0)}#v128Fire.off{border-color:rgba(200,190,184,.55);background:rgba(24,22,20,.72);color:#e2dcd8}#v128Fire.pre{border-color:rgba(255,196,84,.7);background:rgba(40,30,12,.72)}#v128Fire.pre small{color:#ffd27a}#v128Fire.no{animation:v128no .32s}
+@keyframes v128no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sv3.v105-on #v128Fire,.sv3.adr-on #v128Fire,.sv3.hel-fly #v128Fire,body.sv-cine #v128Fire{visibility:hidden}`;document.head.appendChild(st)}catch(e){v128Err(e)}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 포병의 포격','포병이 25m 안에 있고 적이 120m 안이면 오른쪽 위에 포격 단추가 뜬다. 겨눈 곳에 세 발 — 적을 엄폐 밖으로 몰아낸다. 40m 안에 주민이 있으면 쏘지 않고, 단추 아래 작은 글이 까닭(주민 · 아군 · 멀다)을 미리 알린다. 90초마다 · 외출마다 네 번. 작전병이 함께 있으면(관측 사격) 더 정확하고 60초로 준다. 사령부 지원은 📡 포대라고 부른다.'])}catch(e){}
+V128.state=()=>({err:V128.err,le:V128.le,cd:+V128.cd.toFixed(1),used:V128.used,lock:+V128.lock.toFixed(1),sh:V128.sh.length,n:JSON.parse(JSON.stringify(V128.n)),pos:V128.pos});
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
