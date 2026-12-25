@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.11';
+const APP_VER='22.12';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -71305,7 +71305,9 @@ function v136Make(){if(V136.beam)return;const T0=V136.T;const geo=new T.Cylinder
   const dm=new T.MeshBasicMaterial({map:v136DiscTex(),transparent:true,opacity:T0.discN,blending:T.AdditiveBlending,depthWrite:false,fog:false});const disc=new T.Mesh(new T.CircleGeometry(1,28),dm);disc.rotation.x=-Math.PI/2;disc.renderOrder=3;
   const lm=new T.SpriteMaterial({map:v136DiscTex(),color:0xffe9b0,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,fog:false});const lamp=new T.Sprite(lm);lamp.scale.set(1.6,1.6,1);lamp.renderOrder=4;
   V136.beam=beam;V136.disc=disc;V136.lamp=lamp}
-function v136Off(){try{for(const k of ['beam','disc','lamp']){const o=V136[k];if(o&&o.parent)o.removeFromParent()}}catch(e){}v136Unlit()}
+function v136Off(){try{for(const k of ['beam','disc','lamp']){const o=V136[k];if(o&&o.parent)o.removeFromParent()}}catch(e){}v136Unlit();v136RingOff()}
+/* v22.12: 내린 뒤에도 고리 조준환이 남던 것(403은 내린 뒤 helgSync를 다시 부르지 않는다) → 비행이 아니면 고리 표식을 거둔다 */
+function v136RingOff(){try{const el=SV3.el;if(el&&el.classList.contains('v136-ring')){el.classList.remove('v136-ring');V136.n.ringOff=(V136.n.ringOff|0)+1}const xh=document.getElementById('gunXh');const i=xh&&xh.querySelector('.v136r');if(i)i.remove()}catch(e){}}
 function v136Unlit(){try{for(const f of V136.lit){v136Glow(f,false)}}catch(e){}V136.lit.clear()}
 function v136Glow(f,on){try{const h=f.h;if(!h||!h.root)return;if(f.v136g===on)return;f.v136g=on;h.root.traverse(o=>{if(!o.isMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m.emissive)continue;if(on){if(!m.userData.v136e){m.userData.v136e=m.emissive.getHex()}m.emissive.setHex(0x3a301c)}else if(m.userData.v136e!==undefined){m.emissive.setHex(m.userData.v136e);delete m.userData.v136e}}})}catch(e){}}
 /* 매 걸음: 빛줄기 · 땅의 원 · 빛 안의 적 */
@@ -71317,8 +71319,9 @@ function v136Step(){const H=HEL;if(!v136On()||!H.g||!OUT.scene){if(V136.beam&&V1
   /* 빛 안의 적: 축에서 반지름(거리 × tan 7°) + 1.5m 안 · 축을 따라 0 ~ L+6m */const lit=new Set();try{for(const f of (typeof helgLive==='function'?helgLive():[])){const q=f.h.root.position;_v136Q.set(q.x-A.o.x,1-A.o.y,q.z-A.o.z);const t=_v136Q.dot(A.d);if(t<0||t>L+6)continue;const px=_v136Q.x-A.d.x*t,py=_v136Q.y-A.d.y*t,pz=_v136Q.z-A.d.z*t;const dp=Math.sqrt(px*px+py*py+pz*pz);if(dp<=t*Math.tan(T0.ang)+1.5)lit.add(f)}}catch(e){v136Err(e)}
   for(const f of V136.lit)if(!lit.has(f))v136Glow(f,false);for(const f of lit)if(!V136.lit.has(f))v136Glow(f,true);V136.lit=lit;V136.n.lit=lit.size;
   /* 395 머리 위 붉은 세모는 숨긴다 */try{for(const f of H.foes||[])if(f.mk&&f.mk.visible)f.mk.visible=false}catch(e){}}
-(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(dt){const r=b.apply(this,arguments);try{if(typeof HEL!=='undefined'&&HEL.on&&HEL.boarded&&HEL.g)v136Step();else if(V136.beam&&V136.beam.parent)v136Off()}catch(e){v136Err(e)}return r}})();
+(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(dt){const r=b.apply(this,arguments);try{if(typeof HEL!=='undefined'&&HEL.on&&HEL.boarded&&HEL.g)v136Step();else{if(V136.beam&&V136.beam.parent)v136Off();else if(SV3.el&&SV3.el.classList.contains('v136-ring'))v136RingOff()}}catch(e){v136Err(e)}return r}})();
 (function(){for(const fn of ['helOut','helRemove','helAbort']){const b=window[fn];if(typeof b!=='function')continue;window[fn]=function(){try{v136Off()}catch(e){}return b.apply(this,arguments)}}})();
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(SV3.el&&SV3.el.classList.contains('v136-ring')&&!(typeof helgFly==='function'&&helgFly()))v136RingOff()}catch(e){}return r}})();
 /* 꺾쇠(403 helgMarks)는 빛 안에 든 적만 — 403의 그리기 그대로, 목록만 바꾼다 */
 (function(){const b=window.helgMarks;if(typeof b!=='function')return;window.helgMarks=function(){if(!v136On()||typeof helgLive!=='function')return b.apply(this,arguments);const L0=helgLive;const lit=V136.lit;try{window.helgLive=function(){return L0().filter(f=>lit.has(f))};const r=b.apply(this,arguments);V136.n.mk=lit.size;return r}finally{window.helgLive=L0}}})();
 /* 적 예광 · 총구 불빛 · 화면 밖 방향 표시 */
