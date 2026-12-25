@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.09';
+const APP_VER='22.10';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -71282,6 +71282,294 @@ const V135={err:0,n:{kind:0,nm:0}};
 function v135Err(e){V135.err++;if(V135.err<6)try{console.error('[493]',e)}catch(x){}}
 (function(){const b=window.gunCast;if(typeof b!=='function')return;window.gunCast=function(){const r=b.apply(this,arguments);try{if(r&&r.tgt&&r.tgt.helgF&&!r.tgt.kind){r.tgt.kind='en';V135.n.kind++}}catch(e){v135Err(e)}return r}})();
 (function(){const b=window.gunAim;if(typeof b!=='function')return;window.gunAim=function(){const r=b.apply(this,arguments);try{if(typeof helgFly==='function'&&helgFly()){const nf=document.getElementById('gunNoFire');if(nf&&!nf.hidden&&nf.textContent==='적'){nf.textContent='적군';V135.n.nm++}}}catch(e){v135Err(e)}return r}})();
+
+/* ===================== 494 · v22.10 🚁 헬기 기관총 리얼리티 — 기관총식 조준환 · 조준 지점 서치라이트 · 먼 붉은 표식 없음 · 날아오는 적탄을 보고 찾는다 =====================
+   사용자(2026-12-25 13:30): "헬기에서 사격하는 것을 좀 더 리얼리티를 살려서 헬기에 장착된 기관 총인데, 조준경을 좀 실제 기관총처럼 해 주고, 해당 사격하고자 하는 spot에 조명 라이트를 켜서 적군 사격을 용이하게 해 주는 모션이 있으면 좋을듯.
+     … 멀리서 빨간색을 표기하면 너무 쉬우니 빨간색 표식을 없애주고, 멀리서 허공에 총알이 날라오는 방향을 트래킹해서 그쪽에 조준하면 조명이 그쪽을 비치고, 조명 비친 상태에서 aim올려보면 적군이라고 표식되는 것이 어떨까"
+   ■ 조준환: 문 사수(1인칭 · 총을 든) 화면의 십자선 → 기관총식 고리 조준환(바깥 고리 · 안 고리 · 네 눈금 · 가운데 점 · 적이면 붉게)
+   ■ 서치라이트: 문가 탐조등이 겨눈 방향을 비춘다 — 빛줄기(더하기 혼합 원뿔 · 밤에 진하고 낮에 옅게) + 땅의 밝은 원(반지름 = 거리 × tan 7°) + 문가 등불 · 3인칭은 도움 조준 방향(없으면 문 아래)
+     · 실제 조명(SpotLight)은 쓰지 않는다 — 모든 재질의 셰이더를 다시 만드는 멈춤을 피한다 · 빛 안에 든 적은 몸을 살짝 밝힌다(emissive)
+   ■ 표식: 395의 머리 위 붉은 세모 숨김 · 403/412 꺾쇠는 '빛 안에 든 적'만(호박색) — 빛을 비추기 전엔 아무 표식 없음 · 겨누면 이름 '적군'(493)
+   ■ 날아오는 적탄: 적 예광 수명 .22 → .36초 · 총구 불빛 더 밝게 · 화면 밖에서 날아오면 화면 가장자리에 호박색 ‹ › 방향 표시(0.9초 · 둘까지) — 그쪽으로 돌려 비추면 적이 드러난다
+   늘 켜짐(끄기 window.__helg4Off · 설정 '헬기 서치라이트') · 자동 점검(webdriver)은 __helTest · __helg4Test */
+const V136={err:0,on:true,beam:null,disc:null,lamp:null,lit:new Set(),dir:[],n:{beam:0,lit:0,dir:0,mk:0,trc:0},T:{ang:.122,maxL:420,opN:.16,opD:.045,discN:.55,discD:.16}};
+function v136Err(e){V136.err++;if(V136.err<6)try{console.error('[494]',e)}catch(x){}}
+function v136On(){try{if(window.__helg4Off)return false;if(navigator.webdriver&&!window.__helg4Test&&!window.__helTest)return false;return typeof helgFly==='function'&&helgFly()&&store.get('sg.heliLight',true)!==false}catch(e){return false}}
+function v136Dark(){try{const t=typeof OUT!=='undefined'&&OUT.tod;return t==='night'?1:t==='dawn'||t==='dusk'?.6:0}catch(e){return 0}}
+/* 겨눈 방향: 1인칭은 카메라 앞 · 3인칭은 도움 조준(403 helgTpAim)의 적 · 없으면 문 아래 비스듬히 */
+const _v136O=new T.Vector3(),_v136D=new T.Vector3(),_v136Q=new T.Vector3();
+function v136Aim(){const H=HEL;if(!H.g)return null;try{if(H.cam==='fp'){const cam=SV3.cam;cam.updateMatrixWorld(true);cam.getWorldDirection(_v136D);_v136O.copy(cam.position);/* 등은 눈 아래 오른쪽 — 빛줄기이 화면 가운데를 덮지 않게 */const r=new T.Vector3().crossVectors(_v136D,new T.Vector3(0,1,0)).normalize();_v136O.addScaledVector(r,.35).y-=.3;return {o:_v136O,d:_v136D,fp:true}}
+    const A=typeof helgTpAim==='function'?helgTpAim():null;const g=H.g;const door=g.localToWorld(new T.Vector3(-1.1,-.1,.4));_v136O.copy(door);if(A&&A.f){const q=A.f.h.root.position;_v136D.set(q.x-door.x,1-door.y,q.z-door.z).normalize()}else{const yw=H.yaw-Math.PI/2;_v136D.set(Math.sin(yw),-.7,Math.cos(yw)).normalize()}return {o:_v136O,d:_v136D,fp:false}}catch(e){v136Err(e);return null}}
+function v136DiscTex(){if(V136.tex)return V136.tex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(255,244,214,1)');g.addColorStop(.45,'rgba(255,236,190,.7)');g.addColorStop(1,'rgba(255,230,170,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);return V136.tex=t}
+function v136Make(){if(V136.beam)return;const T0=V136.T;const geo=new T.CylinderGeometry(1,.02,1,18,1,true);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);/* 원뿔: 꼭짓점(등)이 원점 · 길이 1 · z+ 방향으로 넓어진다 */const m=new T.MeshBasicMaterial({color:0xfff1c8,transparent:true,opacity:T0.opN,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});const beam=new T.Mesh(geo,m);beam.renderOrder=3;beam.frustumCulled=false;
+  const dm=new T.MeshBasicMaterial({map:v136DiscTex(),transparent:true,opacity:T0.discN,blending:T.AdditiveBlending,depthWrite:false,fog:false});const disc=new T.Mesh(new T.CircleGeometry(1,28),dm);disc.rotation.x=-Math.PI/2;disc.renderOrder=3;
+  const lm=new T.SpriteMaterial({map:v136DiscTex(),color:0xffe9b0,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,fog:false});const lamp=new T.Sprite(lm);lamp.scale.set(1.6,1.6,1);lamp.renderOrder=4;
+  V136.beam=beam;V136.disc=disc;V136.lamp=lamp}
+function v136Off(){try{for(const k of ['beam','disc','lamp']){const o=V136[k];if(o&&o.parent)o.removeFromParent()}}catch(e){}v136Unlit()}
+function v136Unlit(){try{for(const f of V136.lit){v136Glow(f,false)}}catch(e){}V136.lit.clear()}
+function v136Glow(f,on){try{const h=f.h;if(!h||!h.root)return;if(f.v136g===on)return;f.v136g=on;h.root.traverse(o=>{if(!o.isMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m.emissive)continue;if(on){if(!m.userData.v136e){m.userData.v136e=m.emissive.getHex()}m.emissive.setHex(0x3a301c)}else if(m.userData.v136e!==undefined){m.emissive.setHex(m.userData.v136e);delete m.userData.v136e}}})}catch(e){}}
+/* 매 걸음: 빛줄기 · 땅의 원 · 빛 안의 적 */
+function v136Step(){const H=HEL;if(!v136On()||!H.g||!OUT.scene){if(V136.beam&&V136.beam.parent)v136Off();return}const A=v136Aim();if(!A)return;v136Make();const T0=V136.T;const dark=v136Dark();
+  /* 땅(y=0)에 닿는 거리 */let L=T0.maxL,hit=false;if(A.d.y<-.02){const t=A.o.y/-A.d.y;if(t<T0.maxL){L=Math.max(12,t);hit=true}}const rEnd=L*Math.tan(T0.ang);
+  const beam=V136.beam;beam.position.copy(A.o);beam.lookAt(_v136Q.copy(A.o).addScaledVector(A.d,L));beam.scale.set(rEnd,rEnd,L);beam.material.opacity=T0.opD+(T0.opN-T0.opD)*dark;if(beam.parent!==OUT.scene)OUT.scene.add(beam);
+  const disc=V136.disc;if(hit){disc.visible=true;disc.position.copy(A.o).addScaledVector(A.d,L);disc.position.y=.5;/* 도로 · 연석 두께 위로 */const rr=rEnd*1.15;disc.scale.set(rr,rr,1);disc.material.opacity=T0.discD+(T0.discN-T0.discD)*dark;if(disc.parent!==OUT.scene)OUT.scene.add(disc)}else disc.visible=false;
+  const lamp=V136.lamp;if(A.fp){lamp.visible=false}else{lamp.visible=true;lamp.position.copy(A.o).addScaledVector(A.d,.6);lamp.material.opacity=.55+.4*dark;if(lamp.parent!==OUT.scene)OUT.scene.add(lamp)}V136.n.beam++;
+  /* 빛 안의 적: 축에서 반지름(거리 × tan 7°) + 1.5m 안 · 축을 따라 0 ~ L+6m */const lit=new Set();try{for(const f of (typeof helgLive==='function'?helgLive():[])){const q=f.h.root.position;_v136Q.set(q.x-A.o.x,1-A.o.y,q.z-A.o.z);const t=_v136Q.dot(A.d);if(t<0||t>L+6)continue;const px=_v136Q.x-A.d.x*t,py=_v136Q.y-A.d.y*t,pz=_v136Q.z-A.d.z*t;const dp=Math.sqrt(px*px+py*py+pz*pz);if(dp<=t*Math.tan(T0.ang)+1.5)lit.add(f)}}catch(e){v136Err(e)}
+  for(const f of V136.lit)if(!lit.has(f))v136Glow(f,false);for(const f of lit)if(!V136.lit.has(f))v136Glow(f,true);V136.lit=lit;V136.n.lit=lit.size;
+  /* 395 머리 위 붉은 세모는 숨긴다 */try{for(const f of H.foes||[])if(f.mk&&f.mk.visible)f.mk.visible=false}catch(e){}}
+(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(dt){const r=b.apply(this,arguments);try{if(typeof HEL!=='undefined'&&HEL.on&&HEL.boarded&&HEL.g)v136Step();else if(V136.beam&&V136.beam.parent)v136Off()}catch(e){v136Err(e)}return r}})();
+(function(){for(const fn of ['helOut','helRemove','helAbort']){const b=window[fn];if(typeof b!=='function')continue;window[fn]=function(){try{v136Off()}catch(e){}return b.apply(this,arguments)}}})();
+/* 꺾쇠(403 helgMarks)는 빛 안에 든 적만 — 403의 그리기 그대로, 목록만 바꾼다 */
+(function(){const b=window.helgMarks;if(typeof b!=='function')return;window.helgMarks=function(){if(!v136On()||typeof helgLive!=='function')return b.apply(this,arguments);const L0=helgLive;const lit=V136.lit;try{window.helgLive=function(){return L0().filter(f=>lit.has(f))};const r=b.apply(this,arguments);V136.n.mk=lit.size;return r}finally{window.helgLive=L0}}})();
+/* 적 예광 · 총구 불빛 · 화면 밖 방향 표시 */
+(function(){const b=window.helTrc;if(typeof b!=='function')return;window.helTrc=function(a,c,col,life){if(v136On()&&col==='#ff9a52'){life=Math.max(life||0,.36);V136.n.trc++;try{v136Dir(a)}catch(e){}}return b.call(this,a,c,col,life)}})();
+(function(){const b=window.helEShot;if(typeof b!=='function')return;window.helEShot=function(f){if(!v136On())return b.apply(this,arguments);const fl=window.helFlash;try{window.helFlash=function(p,s){return fl.call(this,p,Math.max(s||.4,.9))};return b.apply(this,arguments)}finally{window.helFlash=fl}}})();
+function v136Dir(p){const host=SV3.el;if(!host)return;const cam=SV3.cam;const v=_v136Q.copy(p).project(cam);const W=host.clientWidth||innerWidth,Hh=host.clientHeight||innerHeight;const inside=v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.9;if(inside)return;
+  /* 화면 밖: 가장자리에 호박색 ‹ › */let box=document.getElementById('v136Dir');if(!box){box=document.createElement('div');box.id='v136Dir';host.appendChild(box)}const now=performance.now();V136.dir=V136.dir.filter(d=>now-d.t<900);if(V136.dir.length>=2)return;
+  let x=v.x,y=v.y;if(v.z>1){x=-x;y=-y}const m=Math.max(Math.abs(x),Math.abs(y))||1;x/=m;y/=m;const sx=(x+1)/2*W,sy=(1-y)/2*Hh;const ang=Math.atan2(-y,x);const e=document.createElement('span');e.style.cssText=`left:${Math.round(Math.max(26,Math.min(W-26,sx)))}px;top:${Math.round(Math.max(120,Math.min(Hh-70,sy)))}px;transform:translate(-50%,-50%) rotate(${Math.round(ang*180/Math.PI)}deg)`;e.textContent='›';box.appendChild(e);V136.dir.push({t:now,e});V136.n.dir++;setTimeout(()=>{try{e.remove()}catch(x2){}},900)}
+/* 조준환(1인칭) · CSS */
+(function(){const b=window.helgSync;if(typeof b!=='function')return;window.helgSync=function(){const r=b.apply(this,arguments);try{const on=v136On()&&HEL.cam==='fp'&&typeof helgArmed==='function'&&helgArmed();SV3.el&&SV3.el.classList.toggle('v136-ring',!!on);if(on){const xh=document.getElementById('gunXh');if(xh&&!xh.querySelector('.v136r')){const i=document.createElement('i');i.className='v136r';i.innerHTML='<b class="o"></b><b class="i"></b><b class="t t1"></b><b class="t t2"></b><b class="t t3"></b><b class="t t4"></b><b class="c"></b>';xh.appendChild(i)}}}catch(e){v136Err(e)}return r}})();
+try{const st=document.createElement('style');st.id='v136Css';st.textContent=`
+.sv3.v136-ring #gunXh .xc,.sv3.v136-ring #gunXh .xl,.sv3.v136-ring #gunXh .xr,.sv3.v136-ring #gunXh .xu,.sv3.v136-ring #gunXh .xd{display:none}
+.v136r{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.v136r b{position:absolute;display:block;border-radius:50%;border:2px solid rgba(255,232,170,.92);box-shadow:0 0 2px rgba(0,0,0,.8),inset 0 0 2px rgba(0,0,0,.6)}
+.v136r .o{width:74px;height:74px;margin:-37px 0 0 -37px}.v136r .i{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:1.5px}
+.v136r .t{border:0;border-radius:0;background:rgba(255,232,170,.92);box-shadow:0 0 2px rgba(0,0,0,.8)}.v136r .t1,.v136r .t3{width:2px;height:12px;margin-left:-1px}.v136r .t1{top:-37px}.v136r .t3{top:25px}
+.v136r .t2,.v136r .t4{height:2px;width:12px;margin-top:-1px}.v136r .t2{left:25px}.v136r .t4{left:-37px}.v136r .c{width:4px;height:4px;margin:-2px 0 0 -2px;border:0;background:rgba(255,232,170,.95)}
+#gunXh.tgt .v136r b{border-color:rgba(255,96,84,.95)}#gunXh.tgt .v136r .t,#gunXh.tgt .v136r .c{background:rgba(255,96,84,.95)}
+.sv3.v136-ring #helgMk span{border-color:rgba(255,196,96,.9)!important}
+#v136Dir{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:3}#v136Dir span{position:absolute;font:900 34px/1 system-ui,sans-serif;color:rgba(255,196,96,.95);text-shadow:0 0 6px rgba(0,0,0,.9);animation:v136dir .9s ease-out forwards}
+@keyframes v136dir{0%{opacity:1}70%{opacity:.9}100%{opacity:0}}`;document.head.appendChild(st)}catch(e){v136Err(e)}
+/* 설정 · 도움말 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="heliLight"')<0&&typeof s4Seg==='function'){const add=s4Seg('heliLight','헬기 서치라이트','문 사수가 겨눈 곳을 탐조등이 비춘다 · 빛 안에 든 적만 표식 · 날아오는 적탄 방향 표시',[[1,'켬'],[0,'끔']],store.get('sg.heliLight',true)!==false?1:0);const i=h.indexOf('data-k="heliFoe"');const j=i>=0?h.indexOf('</div></div>',i):-1;if(j>=0)h=h.slice(0,j+12)+add+h.slice(j+12);else if(h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0)h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){v136Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='heliLight')return;try{store.set('sg.heliLight',b.dataset.v==='1')}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 기관총 · 서치라이트(v22.10)','문 사수 화면의 조준환이 기관총식 고리가 되고, 겨눈 곳을 문가 탐조등이 비춘다(밤에 진하고 낮에 옅다). 머리 위 붉은 세모와 먼 꺾쇠는 없어졌다 — 날아오는 적탄(예광 · 총구 불빛 · 화면 밖이면 가장자리 호박색 ›)을 보고 그쪽으로 돌려 비추면 빛 안에 든 적만 꺾쇠가 뜨고, 겨누면 \'적군\'으로 적힌다. 설정 \'헬기 서치라이트\'로 끈다.']);
+
+/* ===================== 495 · v22.11 👥 인물 다양화 ×5 — 옷 색·무늬 20종 · 머리색 · 소품 10종 더 · 체격 ±8% · 불량배·약탈자 차림도 여럿 =====================
+   사용자(2026-12-25 15:07): "게임속 케릭터 디자인도 현재보다 x5배수로 다양화 해 주시면 많은 볼거리가 있으면서 지루함 없이 기대감으로 즐겁게 플레이 몰입이 가능할 것으로 사료됩니다"
+   원칙: 아바타 원본(10MB)은 그대로 — 사람마다 번호로 정해지는 '덧입히기'만 늘린다(다시 만나도 같은 모습) · 국적·민족을 떠올리게 하는 외형은 쓰지 않는다(피부는 손대지 않음) · 아이는 꾸미지 않는다
+   ■ 옷 색·무늬: 92(v10.6)의 옷 색 6 → 여기서 20(색 14 + 무늬 6: 가로줄 · 세로줄 · 체크 · 잔무늬) — 셰이더에서 옷 색만 돌린다(피부 그대로 · 질감 새로 안 만듦) · 주민 4명 중 3명이 새 색
+   ■ 머리색: 머리 질감의 어두운 부분(머리카락)만 — 갈색 · 밝은 갈색 · 잿빛(노인은 더 자주) · 더 짙게 (10명 중 4명)
+   ■ 소품(92의 모자·비니·마스크·선글라스·배낭·힙색에 더해): 목도리 · 후드 · 머리띠 · 벙거지 · 안전모 · 귀마개 · 어깨가방(끈) · 완장 · 형광 조끼 · 팔 붕대 — 사람마다 92 것과 합쳐 3개까지
+   ■ 체격: 키 ±8%(92는 ±5%) · 어깨 폭 조금 더
+   ■ 불량배 · 약탈자 · 수배자(148): 옷 색 한 가지 → 네댓 가지 · 벙거지 · 머리띠 · 후드를 섞음(무섭게 보이는 원칙은 그대로)
+   ■ 148의 lkTint(흙먼지 옷)가 재질을 복제하면서 92의 옷 색 셰이더가 빠지던 것 → 복제본에도 다시 건다(옷 색이 살아남)
+   늘 켜짐(설정 '인물 다양화' 끄면 함께 꺼짐 · 끄기 window.__v137Off) · 자동 점검(webdriver)은 __varTest · __lkTest */
+const V137={err:0,n:{civ:0,cloth:0,hair:0,prop:0,thug:0,loot:0,wanted:0,rehook:0},anc:{},geo:null,mat:{},hooked:new WeakSet()};
+function v137Err(e){V137.err++;if(V137.err<6)try{console.error('[495]',e)}catch(x){}}
+function v137On(){try{if(window.__v137Off)return false;if(navigator.webdriver&&!window.__varTest&&!window.__lkTest)return false;return store.get('sg.looks',true)!==false&&store.get('sg.variety',true)!==false}catch(e){return false}}
+/* ---------- 옷 색·무늬 표(번호 → 같은 결과): [색상 회전, 채도 배율, 무채색 밝기 배율, 무늬(0 없음 1 가로줄 2 세로줄 3 체크 4 잔무늬), 무늬 촘촘함] ---------- */
+const V137_C=[null,[.08,1.05,1,0,0],[.17,.9,1.05,0,0],[.25,1.1,.9,0,0],[.33,.95,1,0,0],[.42,1.15,.95,0,0],[.5,.8,1.1,0,0],[.58,1.05,.95,0,0],[.67,.9,1,0,0],[.75,1.1,.9,0,0],[.83,.85,1.05,0,0],[.92,1,.95,0,0],
+  [0,.25,1.15,0,0],[0,.3,.7,0,0],[.6,.4,.8,0,0],[.1,1,1,1,22],[.55,.9,1,2,22],[.3,.9,1,3,14],[.7,1,1,4,30],[0,1,1,1,20],[.45,1.1,.95,3,12]];
+/* 머리색: 어두운 부분만 [색상 회전, 채도 배율, 밝기 배율] */
+const V137_H=[null,[.06,1.4,1.35],[.07,1.5,1.7],[0,.3,2.1],[0,1,.75]];
+const V137_GLSL_C=`
+{vec3 cs=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.4545));vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 P=mix(vec4(cs.bg,K.wz),vec4(cs.gb,K.xy),step(cs.b,cs.g));vec4 Q=mix(vec4(P.xyw,cs.r),vec4(cs.r,P.yzx),step(P.x,cs.r));float D=Q.x-min(Q.w,Q.y);vec3 hv=vec3(abs(Q.z+(Q.w-Q.y)/(6.*D+1e-10)),D/(Q.x+1e-10),Q.x);
+bool sk=(hv.x<.14||hv.x>.955)&&hv.y>.1&&hv.y<.82&&hv.z>.15;
+if(!sk){if(hv.y>.16){hv.x=fract(hv.x+uV137.x);hv.y=clamp(hv.y*uV137.y,0.,1.);}else{hv.z=clamp(hv.z*uV137.z,0.,1.);}
+#ifdef USE_MAP
+if(uV137.w>.5){vec2 uv=vMapUv*uV137p;float m=0.;if(uV137.w<1.5)m=step(.5,fract(uv.y));else if(uV137.w<2.5)m=step(.5,fract(uv.x));else if(uV137.w<3.5)m=abs(step(.5,fract(uv.x))-step(.5,fract(uv.y)));else m=step(.78,fract(uv.x+uv.y));hv.z=clamp(hv.z*(1.-.17*m),0.,1.);}
+#endif
+vec3 rg=clamp(abs(mod(hv.x*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);cs=hv.z*mix(vec3(1.),rg,hv.y);diffuseColor.rgb=pow(cs,vec3(2.2));}}`;
+const V137_GLSL_H=`
+{vec3 cs=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.4545));vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 P=mix(vec4(cs.bg,K.wz),vec4(cs.gb,K.xy),step(cs.b,cs.g));vec4 Q=mix(vec4(P.xyw,cs.r),vec4(cs.r,P.yzx),step(P.x,cs.r));float D=Q.x-min(Q.w,Q.y);vec3 hv=vec3(abs(Q.z+(Q.w-Q.y)/(6.*D+1e-10)),D/(Q.x+1e-10),Q.x);
+if(hv.z<.34&&hv.y<.8){float w=smoothstep(.34,.2,hv.z);hv.x=fract(hv.x+uV137h.x*w);hv.y=clamp(hv.y*mix(1.,uV137h.y,w),0.,1.);hv.z=clamp(hv.z*mix(1.,uV137h.z,w),0.,1.);
+vec3 rg=clamp(abs(mod(hv.x*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);cs=hv.z*mix(vec3(1.),rg,hv.y);diffuseColor.rgb=pow(cs,vec3(2.2));}}`;
+function v137Cloth(mt,v){mt.userData.v137c=v;mt.onBeforeCompile=sh=>{sh.uniforms.uV137={value:new T.Vector4(v[0],v[1],v[2],v[3]||0)};sh.uniforms.uV137p={value:v[4]||1};sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec4 uV137;\nuniform float uV137p;\nvoid main() {').replace('#include <map_fragment>','#include <map_fragment>\n'+V137_GLSL_C)};mt.customProgramCacheKey=()=>'v137c';mt.needsUpdate=true;V137.hooked.add(mt)}
+function v137Hair(mt,v){mt.userData.v137h=v;mt.onBeforeCompile=sh=>{sh.uniforms.uV137h={value:new T.Vector3(v[0],v[1],v[2])};sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uV137h;\nvoid main() {').replace('#include <map_fragment>','#include <map_fragment>\n'+V137_GLSL_H)};mt.customProgramCacheKey=()=>'v137h';mt.needsUpdate=true;V137.hooked.add(mt)}
+/* RBX.materials: variant 'fv<옷>h<머리>' — 몸 재질은 옷 색·무늬, 머리·머리카락 재질은 머리색 */
+(function(){if(typeof RBX==='undefined'||!RBX.materials)return;const m0=RBX.materials;RBX.materials=function(k,variant,tint){const ms=m0.call(this,k,variant,tint);try{const mm=variant&&/^fv(\d+)h(\d)$/.exec(variant);if(mm&&ms&&!ms._v137){ms._v137=1;const c=V137_C[+mm[1]],hh=V137_H[+mm[2]];ms.forEach(mt=>{const nm=mt.name||'';if(/body/i.test(nm)&&!mt.alphaMap){if(c)v137Cloth(mt,c)}else if(/head|opacity|hair/i.test(nm)){if(hh)v137Hair(mt,hh)}})}}catch(e){v137Err(e)}return ms}})();
+/* 148 lkTint가 복제한 재질에 옷 색 · 머리색 셰이더를 다시 건다(복제는 onBeforeCompile을 잃는다) */
+(function(){const b=window.lkTint;if(typeof b!=='function')return;window.lkTint=function(h,col){const r=b.apply(this,arguments);try{if(h&&h.mesh&&h.mesh.material){const arr=Array.isArray(h.mesh.material)?h.mesh.material:[h.mesh.material];for(const m of arr){if(!m||!m.userData||V137.hooked.has(m)||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile'))continue;const u=m.userData;if(u.v137c){v137Cloth(m,u.v137c);V137.n.rehook++}else if(u.v137h){v137Hair(m,u.v137h);V137.n.rehook++}else if(u.folk&&typeof folkHue==='function'){folkHue(m,u.folk);V137.hooked.add(m);V137.n.rehook++}}}}catch(e){v137Err(e)}return r}})();
+/* ---------- 앵커(아바타마다 한 번 · 기본 자세 = 메시 좌표): 92의 머리 · 몸통 · 골반에 더해 목 · 위팔 · 몸통 앞면 ---------- */
+function v137Anc(h){const k=h.key;if(V137.anc[k]!==undefined)return V137.anc[k];V137.anc[k]=null;try{const A0=typeof folkAnc==='function'?folkAnc(h):null;if(!A0)return null;const g=h.mesh.geometry,sk=h.mesh.skeleton;const P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;const B=sk.bones;const ix=n=>B.findIndex(b=>b.name===n);
+    const iLU=ix('Bip01_L_UpperArm'),iLF=ix('Bip01_L_Forearm'),iRU=ix('Bip01_R_UpperArm'),iRF=ix('Bip01_R_Forearm'),iN=ix('Bip01_Neck'),iH=A0.iH,iS2=A0.iS2;
+    const bind=i=>{const m=new T.Matrix4().copy(sk.boneInverses[i]).invert();return new T.Vector3().setFromMatrixPosition(m)};
+    const dom=i=>{let bi=SI.getX(i),bw=SW.getX(i);if(SW.getY(i)>bw){bw=SW.getY(i);bi=SI.getY(i)}if(SW.getZ(i)>bw){bw=SW.getZ(i);bi=SI.getZ(i)}if(SW.getW(i)>bw){bw=SW.getW(i);bi=SI.getW(i)}return bi};
+    const arm=(iU,iF)=>{if(iU<0||iF<0)return null;const a=bind(iU),b=bind(iF);const ax=b.clone().sub(a);const L=ax.length()||1;ax.divideScalar(L);let sr=0,nr=0;const p=new T.Vector3();for(let i=0;i<P.count;i++){if(dom(i)!==iU)continue;p.set(P.getX(i),P.getY(i),P.getZ(i)).sub(a);const t=p.dot(ax)/L;if(t<.3||t>.7)continue;const d=Math.sqrt(Math.max(0,p.lengthSq()-(t*L)*(t*L)));sr+=d;nr++}if(nr<8)return null;return {bi:iU,pos:a.clone().addScaledVector(ax,L*.45),ax,r:sr/nr}};
+    let neck=null;if(iN>=0&&iH>=0){const a=bind(iN),b=bind(iH);const ax=b.clone().sub(a);const L=ax.length()||1;ax.divideScalar(L);let sr=0,nr=0;const p=new T.Vector3();for(let i=0;i<P.count;i++){if(dom(i)!==iN)continue;p.set(P.getX(i),P.getY(i),P.getZ(i)).sub(a);const t=p.dot(ax);const d=Math.sqrt(Math.max(0,p.lengthSq()-t*t));sr+=d;nr++}if(nr>=8)neck={bi:iN,pos:a.clone().addScaledVector(ax,L*.35),ax,r:sr/nr}}
+    let tz1=-1e9;const tw=A0.tw||.3;for(let i=0;i<P.count;i++){if(dom(i)!==iS2)continue;if(Math.abs(P.getX(i)-A0.cx)<tw*.35)tz1=Math.max(tz1,P.getZ(i))}
+    return V137.anc[k]={A:A0,lu:arm(iLU,iLF),ru:arm(iRU,iRF),neck,tz1:tz1>-1e8?tz1:A0.tz0+.22}}catch(e){v137Err(e);return null}}
+function v137Geo(){if(V137.geo)return V137.geo;return V137.geo={hood:new T.SphereGeometry(1,14,9,Math.PI*.72,Math.PI*1.56,0,Math.PI*.68),dome:new T.SphereGeometry(1,12,7,0,Math.PI*2,0,Math.PI*.5),ring:new T.CylinderGeometry(1,1,1,16,1,true),brimB:new T.CylinderGeometry(1,1.35,1,16,1,true),disc:new T.CylinderGeometry(1,1,1,16,1,false),arc:new T.TorusGeometry(1,.06,6,14,Math.PI),box:new T.BoxGeometry(1,1,1),sph:new T.SphereGeometry(1,10,8),tor:new T.TorusGeometry(1,.4,8,18)}}
+function v137Mat(c,o){o=o||{};const k=c+(o.r||'')+(o.m||'')+(o.ds?'d':'');return V137.mat[k]||(V137.mat[k]=new T.MeshStandardMaterial({color:c,roughness:o.r||.88,metalness:o.m||0,side:o.ds?T.DoubleSide:T.FrontSide}))}
+const _v137M=new T.Matrix4(),_v137Q=new T.Quaternion(),_v137E=new T.Euler(),_v137P=new T.Vector3(),_v137S=new T.Vector3(),_v137U=new T.Vector3(0,1,0);
+function v137Put(h,bi,geo,mt,px,py,pz,sx,sy,sz,q){const sk=h.mesh.skeleton;const b=sk.bones[bi];if(!b)return null;const m=new T.Mesh(geo,mt);m.matrixAutoUpdate=false;_v137M.compose(_v137P.set(px,py,pz),q||_v137Q.identity(),_v137S.set(sx,sy,sz));m.matrix.multiplyMatrices(sk.boneInverses[bi],_v137M);m.castShadow=false;m.receiveShadow=false;m.userData.folk=1;m.userData.v137=1;b.add(m);V137.n.prop++;return m}
+function v137Rx(rx){return _v137Q.setFromEuler(_v137E.set(rx||0,0,0))}
+const V137_COL={scarf:['#a83a3a','#2e4a6a','#c7a04a','#6a3a5a','#3e6a4a','#d9d4c7'],hood:['#2a2d33','#4a3a2e','#2e4a3a','#5a2a2a','#2f3a5a','#6f6f6a'],band:['#e0e0dc','#c1272d','#2d5fb0','#efb41a','#1f1f22'],bucket:['#8a7a5a','#3d4a30','#1f1f22','#d8d4c8','#4a3a2e'],hard:['#f2d21a','#f4f4f0','#ef8a1a','#2d5fb0'],muff:['#f0eee8','#1f1f22','#8a2b3a','#5a4a7a'],bag:['#3a2a1e','#22262d','#6e4428','#4f5d2f','#8a2b2b'],arm:['#ef8a1a','#f1f1ee','#2d5fb0','#2e8b57','#f2d21a'],vest:['#e4ff2e','#ff8c1a']};
+/* ---------- 소품 ---------- */
+function v137Scarf(h,X,col){const N=X.neck;if(!N)return 0;const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),N.ax);const s=N.r*1.3+.012;v137Put(h,N.bi,v137Geo().tor,v137Mat(col,{r:.95}),N.pos.x,N.pos.y,N.pos.z,s,s,s*.9,q);return 1}
+function v137Hood(h,X,col){const A=X.A;const mt=v137Mat(col,{r:.95,ds:1});v137Put(h,A.iH,v137Geo().hood,mt,A.cx,A.top-.12,A.cz-.02,A.rx*1.28,.215,A.rz*1.3);return 1}
+function v137Headband(h,X,col){const A=X.A;v137Put(h,A.iH,v137Geo().ring,v137Mat(col,{r:.9,ds:1}),A.cx,A.top-.1,A.cz-.002,A.rx*1.09,.024,A.rz*1.09);return 1}
+function v137Bucket(h,X,col){const A=X.A,G=v137Geo(),mt=v137Mat(col,{r:.92,ds:1});v137Put(h,A.iH,G.dome,mt,A.cx,A.top-.072,A.cz,A.rx*1.14,.1,A.rz*1.14);v137Put(h,A.iH,G.brimB,mt,A.cx,A.top-.098,A.cz,A.rx*1.16,.055,A.rz*1.16);return 1}
+function v137Hardhat(h,X,col){const A=X.A,G=v137Geo(),mt=v137Mat(col,{r:.45});v137Put(h,A.iH,G.dome,mt,A.cx,A.top-.062,A.cz,A.rx*1.2,.118,A.rz*1.2);v137Put(h,A.iH,G.disc,mt,A.cx,A.top-.088,A.cz+.004,A.rx*1.3,.008,A.rz*1.34);return 1}
+function v137Muffs(h,X,col){const A=X.A,G=v137Geo(),mt=v137Mat(col,{r:.97});const y=A.top-.14;for(const s of [-1,1])v137Put(h,A.iH,G.sph,mt,A.cx+s*A.rx*1.02,y,A.cz+.01,.036,.036,.026);v137Put(h,A.iH,G.arc,v137Mat('#2a2a2e',{r:.6}),A.cx,y,A.cz+.01,A.rx*1.03,A.rx*1.03+.1,.2);return 1}
+function v137Bag(h,X,col){const A=X.A,G=v137Geo(),mt=v137Mat(col,{r:.9});const tw=A.tw||.3;v137Put(h,A.iP,G.box,mt,A.cx-tw*.64,A.py1-.1,(A.pz1+A.tz0)/2,.07,.2,.17);/* 끈: 오른 어깨 → 왼 허리 */const cy=(A.ty0+A.ty1)/2,len=(A.ty1-A.ty0)*1.15||.4;v137Put(h,A.iS2,G.box,v137Mat('#1e1e22',{r:.9}),A.cx+tw*.06,cy,X.tz1+.006,.035,len,.008,_v137Q.setFromEuler(_v137E.set(0,0,.62)));return 1}
+function v137Armband(h,X,col,wide){const U=X.lu||X.ru;if(!U)return 0;const q=new T.Quaternion().setFromUnitVectors(_v137U,U.ax);const r=U.r+.007;v137Put(h,U.bi,v137Geo().ring,v137Mat(col,{r:.93,ds:1}),U.pos.x,U.pos.y,U.pos.z,r,wide?.075:.05,r,q);return 1}
+function v137Vest(h,X,col){const A=X.A,G=v137Geo(),mt=v137Mat(col,{r:.7});const tw=A.tw||.3,cy=(A.ty0+A.ty1)/2,hh=(A.ty1-A.ty0)||.4;v137Put(h,A.iS2,G.box,mt,A.cx,cy,A.tz0-.012,tw*.84,hh*.8,.014);for(const s of [-1,1])v137Put(h,A.iS2,G.box,mt,A.cx+s*tw*.23,cy-.02,X.tz1+.01,tw*.3,hh*.7,.014);v137Put(h,A.iS2,G.box,v137Mat('#c8ccd0',{r:.4,m:.2}),A.cx,cy,A.tz0-.021,tw*.86,.03,.004);return 1}
+/* ---------- 누구에게 무엇을(번호 → 같은 결과) ---------- */
+function v137Dress(h,R,kind,room){if(room<=0)return 0;const X=v137Anc(h);if(!X)return 0;const pick=a=>a[Math.floor(R()*a.length)];let n=0;const it=h.v137&&(h.v137.items=h.v137.items||[]);const T=(nm,v)=>{if(v&&it)it.push(nm);return v};const eld=kind!=='civ';const noHat=!!(typeof FOLK_NOHAT!=='undefined'&&FOLK_NOHAT[h.key]);const hasHat=!!(h.folk&&h.folk.hat);
+  const a=R();if(!noHat&&!hasHat){if(a<.08)n+=T('hood',v137Hood(h,X,pick(V137_COL.hood)));else if(a<.15)n+=T('band',v137Headband(h,X,pick(V137_COL.band)));else if(a<.21)n+=T('bucket',v137Bucket(h,X,pick(V137_COL.bucket)));else if(a<.25&&!eld)n+=T('hard',v137Hardhat(h,X,pick(V137_COL.hard)));else if(a<.3)n+=T('muff',v137Muffs(h,X,pick(V137_COL.muff)))}
+  if(n>=room)return n;const b=R();if(b<.12)n+=T('scarf',v137Scarf(h,X,pick(V137_COL.scarf)));else if(b<.2)n+=T('bag',v137Bag(h,X,pick(V137_COL.bag)));else if(b<.25&&!eld)n+=T('vest',v137Vest(h,X,pick(V137_COL.vest)));
+  if(n>=room)return n;const c=R();if(c<.06)n+=T('arm',v137Armband(h,X,pick(V137_COL.arm)));else if(c<.09)n+=T('bandage',v137Armband(h,X,'#f1efe8',true));return n}
+/* 이 판을 처음 열 때 이미 함께하던 팀원은 모습을 바꾸지 않는다(92의 folk106과 같은 방식) */
+function v137TeamFix(){try{if(typeof G==='undefined'||!G||!G.team||!G.flags||G.flags.v137)return;G.flags.v137=1;G.team.forEach(d=>{if(d&&(d.lk||'civ')==='civ')d.v137old=1})}catch(e){}}
+(function(){const b=window.civHuman;if(typeof b!=='function')return;window.civHuman=function(i,pose,kind){const h=b.apply(this,arguments);try{kind=kind||'civ';if(!h||!h.rbx||!v137On()||!(kind==='civ'||kind==='eldF'||kind==='eldM')||h.v137||!h.folk)return h;if(typeof RBX==='undefined'||!RBX.ok||/^(mc_|fc_)/.test(h.key||''))return h;
+    v137TeamFix();if(kind==='civ'){const d=G&&G.team&&G.team.find(x=>x&&x.li===i&&(x.lk||'civ')==='civ');if(d&&d.v137old)return h}
+    const R=rng3(((i*104729+7)>>>0)||1);const eld=kind!=='civ';const noHue=!!(typeof FOLK_NOHUE!=='undefined'&&FOLK_NOHUE[h.key]);
+    const c=noHue?0:(R()<.75?1+Math.floor(R()*(V137_C.length-1)):0);const hr=R();const hh=eld?(hr<.45?3:hr<.6?1:0):(hr<.18?1:hr<.26?2:hr<.33?3:hr<.4?4:0);
+    if(c||hh){const ms=RBX.materials(h.key,'fv'+c+'h'+hh);if(ms&&ms.length===(Array.isArray(h.mesh.material)?h.mesh.material.length:1)){h.mesh.material=Array.isArray(h.mesh.material)?ms:ms[0];if(c)V137.n.cloth++;if(hh)V137.n.hair++}}
+    const gH=.97+R()*.06,gW=.98+R()*.05;h.mesh.scale.y*=gH;h.mesh.scale.x*=gW;h.mesh.scale.z*=.99+R()*.03;if(h.scaleH)h.scaleH*=gH;
+    const had=(h.folk&&h.folk.acc)|0;h.v137={c,hh,acc:0};h.v137.acc=v137Dress(h,R,kind,3-had);V137.n.civ++}catch(e){v137Err(e)}return h}})();
+/* 92의 folkDress가 모자·비니를 썼는지 — v137Dress가 모자를 겹쳐 씌우지 않게 */
+(function(){const b=window.folkWear;if(typeof b!=='function')return;window.folkWear=function(h,o){const r=b.apply(this,arguments);try{if(o&&(o.cap||o.bean)&&h){h.folk=h.folk||{};h.folk.hat=1}}catch(e){}return r}})();
+/* ---------- 148 불량배 · 약탈자 · 수배자: 옷 색 여럿 + 소품 ---------- */
+const V137_LK={'#38383a':['#38383a','#2a2d3a','#3a2a2a','#1f1f22','#2d2a26'],'#5a5048':['#5a5048','#4a4a44','#5a4a3a','#3d4a3a','#4a3a4a'],'#6a6a6c':['#6a6a6c','#5a5a60','#6a6058','#505a62']};
+function v137LkWrap(name,extra){const b=window[name];if(typeof b!=='function')return;window[name]=function(h,r,A){if(!v137On())return b.apply(this,arguments);const lt=window.lkTint;try{window.lkTint=function(hh,col){const pal=V137_LK[col];return lt.call(this,hh,pal?pal[Math.floor(r()*pal.length)]:col)};const out=b.apply(this,arguments);try{extra(h,r,A)}catch(e){v137Err(e)}return out}finally{window.lkTint=lt}}}
+v137LkWrap('lkThug',(h,r,A)=>{const X=v137Anc(h);if(!X)return;V137.n.thug++;const x=r();if(x<.2)v137Bucket(h,X,'#1f1f22');else if(x<.35)v137Headband(h,X,'#1f1f22');else if(x<.45)v137Hood(h,X,'#2a2d33')});
+v137LkWrap('lkLoot',(h,r,A)=>{const X=v137Anc(h);if(!X)return;V137.n.loot++;const x=r();if(x<.4)v137Hood(h,X,x<.2?'#2a2d33':'#4a3a2e');else if(x<.55)v137Bag(h,X,'#3a2a1e')});
+v137LkWrap('lkWanted',(h,r,A)=>{const X=v137Anc(h);if(!X)return;V137.n.wanted++;const x=r();if(x<.3)v137Hood(h,X,'#3a3a3e');else if(x<.45)v137Scarf(h,X,'#4a4a4a')});
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="variety"')<0){const add=s4Seg('variety','인물 다양화 ×5','옷 색·무늬 20 · 머리색 · 목도리·후드·벙거지·안전모·귀마개·어깨가방·완장·형광 조끼 · 체격',[[1,'켬'],[0,'끔']],store.get('sg.variety',true)!==false?1:0);const i=h.indexOf('data-k="looks"');const j=i>=0?h.indexOf('</div></div>',i):-1;if(j>=0)h=h.slice(0,j+12)+add+h.slice(j+12);else if(h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0)h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){v137Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='variety')return;try{store.set('sg.variety',b.dataset.v==='1')}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['👥 인물 다양화 ×5(v22.11)','거리 사람들의 옷 색·무늬가 20가지(가로줄·세로줄·체크·잔무늬 포함), 머리색도 갈색·잿빛 등으로 갈리고, 목도리·후드·머리띠·벙거지·안전모·귀마개·어깨가방·완장·형광 조끼·팔 붕대가 더해졌다(사람마다 3개까지 · 다시 만나도 같은 모습). 키·어깨도 ±8%. 불량배·약탈자·수배자도 옷 색과 차림이 여럿이지만 무섭게 보이는 원칙은 그대로. 피부·얼굴은 손대지 않는다. 설정 \'인물 다양화 ×5\'.']);
+
+/* ===================== 496 · v22.11 🐺 회색늑대 용병단 · 🌉 곡교천 연맹 — 새 세력 둘(가상) =====================
+   사용자(2026-12-25 14:51): 세계관의 기존 세력(감염체 · 로봇 · 적군 · 남한 내 적대 세력 등) 외에 다른 세력을 만들어 달라 → 15:07 "네 감사합니다"(제안 둘 승인)
+   둘 다 이 게임이 지어낸 가상의 집단 — 실제 기업·단체·지역 조직·인물과 무관. 국적·민족이 아니라 차림과 행동으로만 구분한다. 아이는 끼지 않는다.
+   ■ 🐺 회색늑대 용병단(남쪽 구역 · 배방 공장 지대): 짙은 회색 전술복 · 주황 완장 · 검은 SUV · 야영지(천막 · 모래주머니 · 현수막) + '재단 물류 창고 입구' 초소
+      · 기본은 적대 — 야영지 40m 안에 들어서면 경고, 16m 안에서는 말을 건다: 계약(현금 봉투 3장 · 이 판 내내) / 물러난다 / 총을 든다(제자리 교전 116)
+      · 계약하면 야영지에서 의뢰 '🚚 호송 호위'(창고 쪽 호송대가 매복에 걸렸다 — 300m 지점 · 약탈자 7 · 보상 봉투 2장 + 탄 60 · 외출마다 하나)
+      · 창고 초소는 계약자도 막는다("재단 물건은 묻지 않는 게 계약 조건") — 15m 안이면 교전
+   ■ 🌉 곡교천 연맹(서쪽 구역 · 곡교천 다리 둘 + 모종동 사무소): 파란 머리띠 · 승합차 바리케이드 · 중립
+      · 다리 검문소 9m 안에서 통행세: 현금 봉투 1장 / 탄 20발 / (연맹 편이면 공짜) / 거부 → 교전 / 돌아선다 · 한 번 내면 이번 외출엔 그 다리 자유 통행 · 차로 밀고 지나가면 평판 −1
+      · 사무소: 소식(봉투 1장 — 이 구역 상가 7곳 지도 표시 + 귀띔) · 국군이 다리를 넘기라 한다 → 연맹 편(통행세 영구 면제 · 국군 관계 −6) / 국군 편(국군 관계 +6 · 연맹은 다리에서 적대)
+      · 연맹원을 쏘거나 다리에서 이기면 연맹 전체가 적대(평판 −3) — 그 뒤 다리 검문소는 보이면 쏜다
+   ■ 방식: 거점 사람들은 평소 장식 인물(그리기만) · 60m 안에 들어오면 116의 '서 있는 사람'(isHoldMk)으로 바꿔 총에 맞고 말을 건다 · 85m 넘게 멀어지면 되돌린다(117 통행세 검문조와 같은 생애)
+   · 저장: G.fa2 · 설정 '새 세력 둘'(켬 · 끔) · 자동 점검(webdriver)은 __fa2Test */
+const FA2={err:0,posts:[],g:null,hold:null,cur:null,job:null,mats:null,n:{build:0,hold:0,drop:0,card:0,pay:0,fight:0,job:0,jobWin:0,shout:0,info:0,side:0}};
+function fa2Err(e){FA2.err++;if(FA2.err<6)try{console.error('[496]',e)}catch(x){}}
+function fa2On(){try{if(navigator.webdriver&&!window.__fa2Test)return false;return store.get('sg.fa2',true)!==false&&typeof RBX!=='undefined'&&RBX.ok&&typeof ZN!=='undefined'}catch(e){return false}}
+function fa2S(){if(typeof G==='undefined'||!G)return null;let S=G.fa2;if(!S||typeof S!=='object'||S.v!==1)S=G.fa2={v:1,wolf:{contract:0,jobs:0,hostile:0,heard:0,warn:0},river:{rep:0,side:null,hostile:0,heard:0,info:0}};return S}
+const FA2_DEF={
+  wolf:{k:'wolf',zone:'south',ico:'🐺',n:'회색늑대 용병단',col:'#ef8a1a',band:'#ef8a1a',tint:'#3a3d42',posts:[{k:'camp',x:880,z:300,n:'회색늑대 야영지',men:6,suv:2},{k:'depot',x:-838,z:78,n:'재단 물류 창고 입구',men:3,suv:1}]},
+  river:{k:'river',zone:'west',ico:'🌉',n:'곡교천 연맹',col:'#2d5fb0',band:'#2d5fb0',tint:null,posts:[{k:'b1',x:493,z:-75,n:'곡교천로 다리 검문소',men:4,van:2,toll:1},{k:'b2',x:-1435,z:-444,n:'충무로 다리 검문소',men:4,van:2,toll:1},{k:'hq',x:-386,z:900,n:'연맹 사무소',men:3}]}};
+function fa2Fac(){for(const k in FA2_DEF)if(FA2_DEF[k].zone===ZN.k)return FA2_DEF[k];return null}
+function fa2In(){try{return fa2On()&&!!fa2Fac()&&typeof OUT!=='undefined'&&OUT.on&&!!OUT.scene&&UI.screen==='outside'&&!!TJ.world}catch(e){return false}}
+function fa2Free(x,z,r){/* 세상을 막 지었을 때는 FP3.occ가 아직 없다 → TJ.occ(48 owcFree)로 본다 */try{if(typeof owcFree==='function'&&TJ.occ)return owcFree(x,z,r||.4)}catch(e){}try{return !FP3.blocked(x,z,r||.4)}catch(e){return false}}
+function fa2Spot(x,z,r,maxR){r=r||6;if(fa2Free(x,z,r))return {x,z};for(let d=4;d<=(maxR||140);d+=4){for(let k=0;k<16;k++){const a=k/16*6.283;const X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(Math.abs(X)<TJ_DATA.R-60&&Math.abs(Z)<TJ_DATA.R-60&&fa2Free(X,Z,r))return {x:X,z:Z}}}return {x,z}}
+/* ---------- 거점 만들기 ---------- */
+function fa2Mats(){if(FA2.mats)return FA2.mats;const S=(c,r)=>new T.MeshStandardMaterial({color:c,roughness:r==null?.9:r,metalness:0});return FA2.mats={bag:S('#a08f6a'),bag2:S('#8f7f5c'),pole:S('#3d4247',.6),tentW:S('#2e3136'),tentR:S('#4a5a7a'),box:S('#6d6150'),drum:S('#5c4630',.7),cone:S('#e8601c',.7),white:S('#e9eaec',.8)}}
+function fa2Banner(txt,col){const c=cvs(512,128),x=c.getContext('2d');x.fillStyle='#14181d';x.fillRect(0,0,512,128);x.fillStyle=col;x.fillRect(0,0,512,10);x.fillRect(0,118,512,10);x.fillStyle='#ffffff';x.font='900 52px system-ui,"Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,66);return new T.MeshStandardMaterial({map:mkTex(c),roughness:.8,side:T.DoubleSide})}
+function fa2Veh(type,col,root,x,z,ry){try{if(typeof vehMake!=='function')throw 0;const g=vehMake(type,col,null);if(!g)throw 0;g.position.set(x,0,z);g.rotation.y=ry||0;g.traverse(o=>{if(o.isMesh){o.castShadow=false}});root.add(g);return g}catch(e){const M=fa2Mats();const b=MM(GG.box(type==='van'?4.9:4.6,1.7,1.9),M.tentW,x,.95,z,{p:root,ry:ry||0,cast:false});return b}}
+function fa2Build(F,P,root){const M=fa2Mats();
+  if(P.toll){/* 다리 검문소: 승합차 둘을 비스듬히 · 모래주머니 · 콘 */fa2Veh('van','#6a6e73',root,-3.2,-1.2,.55);fa2Veh('van','#5a5e63',root,3.4,1.0,-.5);for(let i=-3;i<=3;i++)for(let l=0;l<2;l++)MM(GG.box(1.1,.34,.55,.12),l?M.bag2:M.bag,i*1.15,.18+l*.33,-4.2,{p:root,cast:false});for(const x of [-5.5,5.5])MM(GG.cone?GG.cone(.22,.6,8):GG.box(.4,.6,.4),M.cone,x,.3,-2.6,{p:root,cast:false});
+    const bm=fa2Banner(F.n,F.col);MM(GG.box(3.2,.8,.04),bm,0,2.4,-5.0,{p:root,cast:false});for(const x of [-1.6,1.6])MM(GG.box(.08,2.6,.08),M.pole,x,1.3,-5.0,{p:root,cast:false});return}
+  /* 야영지 · 사무소 · 초소: 모래주머니 반원 · 천막 · 현수막 · 차 */for(let i=0;i<11;i++){const a=-Math.PI*.15+i/10*Math.PI*1.3;const r=6.4;for(let l=0;l<2;l++)MM(GG.box(1.1,.34,.55,.12),l?M.bag2:M.bag,Math.cos(a)*r,.18+l*.33,Math.sin(a)*r,{p:root,ry:-a+Math.PI/2,cast:false})}
+  const tc=F.k==='wolf'?M.tentW:M.tentR;for(const [x,z] of [[-2.2,-1.6],[2.2,-1.6],[-2.2,1.6],[2.2,1.6]])MM(GG.box(.1,2.4,.1),M.pole,x,1.2,z,{p:root,cast:false});MM(GG.box(4.8,.12,3.6),tc,0,2.45,0,{p:root,cast:false});
+  MM(GG.box(1.2,.8,.8),M.box,-1.2,.4,.6,{p:root});MM(GG.cyl?GG.cyl(.3,.3,.9,10):GG.box(.6,.9,.6),M.drum,1.4,.45,.9,{p:root});
+  const bm=fa2Banner(P.k==='depot'?'재단 물류 창고 — 관계자 외 출입 금지':F.n,F.col);MM(GG.box(P.k==='depot'?4.6:3.6,.9,.04),bm,0,2.0,-1.75,{p:root,cast:false});
+  for(let i=0;i<(P.suv||0);i++)fa2Veh('suv','#1f2226',root,-7.5+i*5.2,-6.5,Math.PI*.5+(i?.25:-.15))}
+function fa2GunTo(h,id){try{let g=makeGun(id||'k2',{});g.traverse(o=>{if(o.isMesh)o.castShadow=false});if(typeof taMerge==='function')g=taMerge(g);const H=new T.Group();H.position.set(.09,0,0);g.position.set(0,.04,-.1);H.add(g);if(h.b&&h.b.handR)h.b.handR.add(H);return H}catch(e){return null}}
+const FA2_BAD=/^(m_10|m_12|f_5|mc_1|fc_1|m_3|f_14|m_8|military_m_2|business_m_1)$/;
+function fa2CivKey(i){const L=(typeof RBX_LOOK!=='undefined'&&Array.isArray(RBX_LOOK.civ)?RBX_LOOK.civ:[]).filter(k=>!FA2_BAD.test(k));if(!L.length)return null;return L[((i%L.length)+L.length)%L.length]}
+/* 차림: 용병단 = 짙은 회색 옷 · 주황 완장 · 마스크 / 연맹 = 제 옷 그대로 · 파란 머리띠 */
+function fa2Dress(F,h,i){try{if(!h||!h.rbx)return;h._lk='fa2';if(F.tint&&typeof lkTint==='function')lkTint(h,F.tint);const X=typeof v137Anc==='function'?v137Anc(h):null;
+    if(F.k==='wolf'){if(X&&typeof v137Armband==='function')v137Armband(h,X,F.band);if(X&&typeof lkFaceMask==='function'&&(i%3))lkFaceMask(h,X.A,'#1b1b1e');if(X&&typeof lkBeanie==='function'&&(i%2))lkBeanie(h,X.A,'#1f1f22')}
+    else{if(X&&typeof v137Headband==='function')v137Headband(h,X,F.band)}}catch(e){fa2Err(e)}}
+function fa2Man(F,P,i){let h=null;try{const k=fa2CivKey(i*5+(F.k==='wolf'?3:11)+Math.abs(P.x|0));if(k)h=makeHumanRBX(k,{pose:'idle',seed:800+i*7+(F.k==='wolf'?30:0)+(P.x|0)%7})}catch(e){h=null}if(!h)return null;h.kind='civ';h.lookKeep=true;fa2Dress(F,h,i);
+  if(F.k==='wolf'||i%2===0)fa2GunTo(h,F.k==='wolf'?'k2c1':'k2');return h}
+function fa2Posts(F,g){const out=[];for(const D of F.posts){const s=fa2Spot(D.x,D.z,7,160);const P=Object.assign({},D,{F:F.k,x:s.x,z:s.z,ry:0,men:[],ag:null,paid:0,cleared:0,warn:0,t:0});const root=new T.Group();root.position.set(P.x,0,P.z);g.add(root);fa2Build(F,P,root);P.root=root;
+    for(let i=0;i<D.men;i++){const lead=i===0;const a=lead?0:(i/(D.men-1)-.5)*Math.PI*1.1;const r=lead?1.4:(P.toll?3.2:4.8);const h=fa2Man(F,P,i);if(!h)continue;h.root.position.set(Math.sin(a)*r,0,Math.cos(a)*r+(P.toll?-2.4:(lead?-.4:0)));h.root.rotation.y=lead?Math.PI:a;root.add(h.root);try{h.setPose(lead?'idle':(F.k==='wolf'?'aim':'idle'),true)}catch(e){}P.men.push({h,lead})}
+    out.push(P)}FA2.n.build++;return out}
+function fa2Lbl(){try{const L=TJ_DATA.LBL;if(!Array.isArray(L))return;for(const P of FA2.posts)if(!L.some(l=>l[0]===P.n))L.push([P.n,+P.x.toFixed(1),+(P.z-9).toFixed(1),1,'poi'])}catch(e){fa2Err(e)}}
+function fa2Clear(){try{if(FA2.hold)fa2Drop();for(const P of FA2.posts)for(const m of P.men)try{if(RBX.live)RBX.live.delete(m.h)}catch(e){}if(FA2.g&&FA2.g.parent)FA2.g.parent.remove(FA2.g)}catch(e){}FA2.posts=[];FA2.g=null;FA2.cur=null;FA2.tz=0;fa2JobEnd(false)}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&TJ.world&&fa2On()){fa2Clear();const F=fa2Fac();if(F){const g=new T.Group();g.name='fa2Props';FA2.g=g;FA2.posts=fa2Posts(F,g);TJ.world.add(g);fa2Lbl()}}}catch(e){fa2Err(e)}return r}})();
+/* ---------- 가까이 오면 '서 있는 사람'으로(116) · 멀어지면 되돌림 ---------- */
+function fa2Avail(){try{return typeof isHoldMk==='function'&&typeof isAvail==='function'&&isAvail()&&!IS.on&&!(typeof US!=='undefined'&&US.cur)&&!OUT.drv&&!OUT.enc&&!OUT.busy}catch(e){return false}}
+function fa2Opts(F,P){const S=fa2S();const w=F.k==='wolf';const o={k:'fa2'+F.k,ico:F.ico,nm:F.n,arms:(typeof usArms==='function'?usArms(w?'ash':'feud'):null)||undefined,more:w?'용병이 더 온다':'연맹원이 더 온다',
+    stat:w?{gun:{n:'용병',hp:3,acc:.7,dmg:12},lead:{n:'용병 조장',hp:4,acc:.75,dmg:12},rush:{n:'용병'}}:{gun:{n:'연맹원',hp:2,acc:.5,dmg:9},lead:{n:'연맹 조장',hp:3},rush:{n:'연맹원'}},
+    dress:(h,type,seed)=>fa2Dress(F,h,seed|0),onEnd:r=>fa2End(F,P,r)};return o}
+function fa2Hold(F,P){if(FA2.hold||!fa2Avail())return;const o=fa2Opts(F,P);const ag=[];const p=FP3.pos;const v=new T.Vector3();
+  P.men.forEach((m,i)=>{/* 거점 뿌리는 돌리지 않으니 자리 = 거점 + 제자리 */let x=P.x+m.h.root.position.x,z=P.z+m.h.root.position.z;let ok=false;try{ok=owcFree(x,z,.6)}catch(e){}if(!ok){try{const q=typeof owcNearFree==='function'?owcNearFree(x,z,3):null;if(q){x=q.x;z=q.z;ok=true}}catch(e){}}if(!ok)return;const a=isHoldMk(m.lead?'lead':'gun',x,z,900+i*7+(P.x|0),o);if(!a)return;a.h.root.rotation.y=Math.atan2(p.x-x,p.z-z);try{a.h.setPose(F.k==='wolf'?'low':'idle',true)}catch(e){}a.fa2=P.k;ag.push(a)});
+  if(!ag.length)return;for(const m of P.men)m.h.root.visible=false;P.ag=ag;FA2.hold={F,P,ag,t:0};FA2.n.hold++}
+function fa2Drop(){const H=FA2.hold;if(!H)return;try{if(typeof isHoldDrop==='function')isHoldDrop(H.ag.filter(a=>!a.gone))}catch(e){fa2Err(e)}H.P.ag=null;if(!H.P.cleared)for(const m of H.P.men)m.h.root.visible=true;FA2.hold=null;FA2.n.drop++}
+function fa2Live(H){return H.ag.filter(a=>!a.gone&&!a.dead&&!a.h.dead)}
+function fa2Fight(F,P,shout,grace){const H=FA2.hold;if(!H||H.P!==P)return false;const S=fa2S();const o=Object.assign(fa2Opts(F,P),{agents:fa2Live(H),waves:[[],F.k==='wolf'?['gun','gun','rush']:['gun','gun']],grace:grace==null?1.8:grace,dmin:28,dmax:52,
+    intro:`<b>${F.ico} ${F.n} — 총을 든다</b><div>${shout||''} ${P.n} ${fa2Live(H).length}명 · 근처에 더 있다.</div>`});
+  for(const m of P.men)m.h.root.visible=false;P.cleared=1;FA2.hold=null;FA2.cur=null;FA2.n.fight++;let ok=false;try{ok=isStart(o)}catch(e){fa2Err(e)}if(!ok){try{isHoldDrop(H.ag)}catch(e){}}return ok}
+function fa2End(F,P,r){const S=fa2S();if(!S)return'';const T0=S[F.k];const n=(r.st&&(r.st.kills+r.st.tk))|0;if(r.win){T0.hostile=1;if(F.k==='river'){T0.rep=(T0.rep|0)-3;T0.side=T0.side==='league'?null:T0.side}else{T0.contract=0}try{trust(1)}catch(e){}
+      return`<b>${F.ico} ${F.n} ${P.n} — ${n}명 제압.</b> ${F.k==='wolf'?'용병단은 이 일을 잊지 않는다 — 계약은 끝났고, 남쪽 구역의 용병은 이제 보이면 쏜다.':'연맹은 이제 당신을 적으로 본다 — 다리 검문소는 보이면 쏜다(평판 '+T0.rep+').'}`}
+  return`<b>${F.ico} ${F.n} — 물러났다.</b> ${F.k==='wolf'?'용병단은 기억한다.':'연맹이 기억한다.'}`}
+/* ---------- 말 걸기(카드) ---------- */
+function fa2Card(F,P){const S=fa2S(),T0=S[F.k];const H=FA2.hold;if(!H||OUT.enc)return;FA2.n.card++;H.card=1;const cash=()=>(G.inv&&G.inv.cash)||0;const ammo=()=>typeof gunAmmoOf==='function'?gunAmmoOf('556'):0;
+  if(F.k==='river'&&P.toll){const free=T0.side==='league';outEncShow({id:'fa2-toll',cat:`${F.n} · 통행세`,art:'person',tone:'',title:free?'"연맹의 친구 — 그냥 지나가라."':'"다리는 연맹이 지킨다. 통행세 — 봉투 하나."',
+      text:`파란 머리띠를 두른 ${fa2Live(H).length}명이 승합차 바리케이드 뒤에 서 있다. 동네 사람들이 모여 만든 자치 조직 — 곡교천 다리 둘을 쥐고 통행세를 받는다. ${free?'조장이 손을 들어 길을 터 준다.':'조장이 배낭을 가리킨다. 한 번 내면 이번 외출엔 이 다리 자유 통행.'}`,
+      choices:[free?{t:'고맙다 — 지나간다',s:'연맹 편 · 통행세 면제',go:()=>{P.paid=1;H.next='pass';return'"조심해 다녀라." 바리케이드 사이 길이 열린다.'}}:{t:'현금 봉투 1장을 낸다',s:`지금 ${cash()}장`,need:()=>cash()>=1,go:()=>{G.inv.cash=cash()-1;P.paid=1;T0.rep=(T0.rep|0)+1;H.next='pass';FA2.n.pay++;return`봉투를 건네자 길이 열린다. "다음에도 이 다리로 와라." (연맹 평판 ${T0.rep})`}},
+        {t:'탄 20발로 낸다',s:`5.56 ${ammo()}발`,need:()=>ammo()>=20,go:()=>{try{gunAmmoAdd('556',-20)}catch(e){}P.paid=1;T0.rep=(T0.rep|0)+1;H.next='pass';FA2.n.pay++;return`탄을 세어 넘긴다. "쓸 만하군." 길이 열린다. (연맹 평판 ${T0.rep})`}},
+        {t:'거부한다 — 총을 든다',s:'그 자리에서 교전 · 연맹 전체가 적대',go:()=>{H.next='fight';H.grace=1.8;return'"못 준다." 조장이 손짓하자 바리케이드 뒤에서 총구가 올라온다 —'}},
+        {t:'돌아선다',s:'다른 길로 간다',go:()=>{H.next='back';return'"그럼 돌아가." 등 뒤로 웃음소리가 따라온다.'}}]});return}
+  if(F.k==='river'){/* 사무소 */const canSide=!T0.side&&(T0.rep|0)>=1;outEncShow({id:'fa2-hq',cat:`${F.n} · 사무소`,art:'person',tone:'',title:'"연맹 사무소다. 볼일이 있나?"',
+      text:`책상 하나와 무전기, 벽의 손 그림 지도. 연맹장이 차를 권한다. 다리 통행세로 모은 것은 동네 배급에 쓴다고 한다.${canSide?' 그가 목소리를 낮춘다 — "국군이 다리를 넘기라고 한다. 네가 중재해 줄 수 있나?"':''}`,
+      choices:[{t:'소식을 산다',s:'현금 봉투 1장 · 이 구역 상가 7곳 지도 표시 + 귀띔',need:()=>cash()>=1,go:()=>{G.inv.cash=cash()-1;T0.info=(T0.info|0)+1;FA2.n.info++;fa2Pins();H.next='back';return'연맹장이 지도에 상가 일곱 곳을 찍어 준다. "남쪽 배방 공장 지대엔 \'회색늑대\'라는 용병단이 있다 — 계약 없이는 다가가지 마라. 그리고 그들이 지키는 재단 창고는 더더욱."'}},
+        {t:'연맹 편을 든다',s:canSide?'통행세 영구 면제 · 국군 관계 −6':'평판 1 이상이면',need:()=>canSide,go:()=>{T0.side='league';FA2.n.side++;try{njRel(-6,'곡교천 연맹 편')}catch(e){}H.next='back';return'"고맙다. 연맹은 친구를 잊지 않는다." 이제 다리는 공짜다. 국군 쪽엔 소문이 갈 것이다.'}},
+        {t:'국군 편을 든다',s:canSide?'국군 관계 +6 · 연맹은 다리에서 적대':'평판 1 이상이면',need:()=>canSide,go:()=>{T0.side='rok';T0.hostile=1;FA2.n.side++;try{njRel(6,'곡교천 다리 — 국군 편')}catch(e){}H.next='back';return'연맹장의 얼굴이 굳는다. "…나가라." 이제 다리 검문소는 당신을 적으로 본다. 국군은 이 일을 좋게 본다.'}},
+        {t:'나간다',s:'',go:()=>{H.next='back';return'"조심해 다녀라."'}}]});return}
+  /* 용병단 */if(P.k==='depot'){outEncShow({id:'fa2-depot',cat:`${F.n} · 창고 초소`,art:'person',tone:'red',title:'"재단 창고다. 계약자도 안 된다 — 물러나."',text:`주황 완장의 용병 ${fa2Live(H).length}명이 총구를 낮춘 채 막아선다. "재단 물건은 묻지 않는 게 계약 조건이다. 열 셀 동안 물러나라."`,
+      choices:[{t:'물러난다',s:'15m 밖으로',go:()=>{H.next='back';H.back=1;return'총구가 따라온다. 뒤로 물러선다.'}},{t:'총을 든다',s:'그 자리에서 교전 · 계약 파기',go:()=>{H.next='fight';H.grace=1.2;return'"경고했다." 첫 발은 저쪽이 빠르다 —'}}]});return}
+  if(T0.contract){const job=FA2.job;outEncShow({id:'fa2-camp',cat:`${F.n} · 야영지`,art:'person',tone:'',title:'"계약자군. 일거리가 있다."',text:`계약 담당이 지도를 편다. "창고 쪽에서 오던 호송대가 매복에 걸렸다. 가서 정리해라 — 봉투 2장과 탄 60발."${job?' (이미 받은 의뢰가 있다)':''}`,
+      choices:[{t:'🚚 호송 호위 의뢰를 받는다',s:'300m 지점 · 약탈자 7 · 봉투 2장 + 탄 60',need:()=>!job&&!FA2.jobDone,go:()=>{H.next='back';fa2JobStart(F,P);return'"서둘러라. 호송대가 오래 못 버틴다." 지도에 자리가 찍힌다 — 작전 줄을 따라가라.'}},{t:'나간다',s:'',go:()=>{H.next='back';return'"계약은 계약이다. 가라."'}}]});return}
+  outEncShow({id:'fa2-camp',cat:`${F.n} · 야영지`,art:'person',tone:'red',title:'"멈춰. 용병단 구역이다 — 계약자 외 접근 금지."',text:`짙은 회색 전술복에 주황 완장, 검은 SUV. 전쟁통에 돈으로 움직이는 무장 집단이다. 계약 담당이 손가락 셋을 편다. "계약하면 남쪽 구역에서 우리가 당신을 쏘지 않는다. 일거리도 준다."`,
+      choices:[{t:'계약한다',s:`현금 봉투 3장 · 이 판 내내 · 지금 ${cash()}장`,need:()=>cash()>=3,go:()=>{G.inv.cash=cash()-3;T0.contract=1;T0.hostile=0;H.next='back';return'"좋아. 이제 당신은 고객이다." 완장 하나를 던져 준다 — 야영지에 다시 오면 일거리를 준다.'}},
+        {t:'물러난다',s:'16m 밖으로 · 머물면 쏜다',go:()=>{H.next='back';H.back=1;return'총구가 따라온다. 뒤로 물러선다.'}},
+        {t:'총을 든다',s:'그 자리에서 교전 · 용병단 전체가 적대',go:()=>{H.next='fight';H.grace=1.2;return'"잘못 골랐다." 첫 발은 저쪽이 빠르다 —'}}]})}
+/* ---------- 소식: 상가 핀 ---------- */
+function fa2Pins(){try{const k='sg.pins_'+ZN.k;const L=store.get(k)||[];const sh=(TJ_DATA.POI&&TJ_DATA.POI.shops)||[];let n=0;for(const s of sh){const d=s.door||s.mid||s;const x=d[0]!=null?d[0]:s.x,z=d[1]!=null?d[1]:s.z;if(x==null||z==null)continue;if(L.some(p=>Math.hypot(p.x-x,p.z-z)<12))continue;L.push({n:'🛒 상가(연맹 소식)',x:+x.toFixed(1),z:+z.toFixed(1)});n++}store.set(k,L);try{if(typeof tjBigDirty==='function')tjBigDirty()}catch(e){}return n}catch(e){fa2Err(e);return 0}}
+/* ---------- 🚚 호송 호위 의뢰 ---------- */
+function fa2JobStart(F,P){const S=fa2S();const dep=F.posts.find(q=>q.k==='depot')||{x:P.x-800,z:P.z};const dx=dep.x-P.x,dz=dep.z-P.z,L=Math.hypot(dx,dz)||1;const t=Math.min(300,L*.4);const s=fa2Spot(P.x+dx/L*t,P.z+dz/L*t,5,120);const root=new T.Group();root.position.set(s.x,0,s.z);root.rotation.y=Math.atan2(dx,dz);(FA2.g||TJ.world).add(root);
+  fa2Veh('suv','#1f2226',root,-1.6,0,.3);fa2Veh('van','#4a4e53',root,2.2,-5.5,-.2);const men=[];for(let i=0;i<2;i++){const h=fa2Man(F,P,10+i);if(!h)continue;h.root.position.set(-3.2+i*1.4,0,2.2);h.root.rotation.y=Math.PI*.8;try{h.setPose('kneel',true)}catch(e){}root.add(h.root);men.push(h)}
+  FA2.job={F,P,x:s.x,z:s.z,root,men,t:0,on:0};FA2.n.job++;try{outNote(`<b>🚚 호송 호위 — 창고 쪽 ${Math.round(t)}m</b><div>매복에 걸린 호송대(검은 SUV · 승합차)를 찾아가라. 작전 줄의 📍를 따라간다.</div>`,5200)}catch(e){}try{if(typeof TJ_DATA!=='undefined'&&Array.isArray(TJ_DATA.LBL))TJ_DATA.LBL.push(['🚚 호송대',+s.x.toFixed(1),+s.z.toFixed(1),1,'poi'])}catch(e){}}
+function fa2JobEnd(done){const J=FA2.job;if(!J)return;try{for(const h of J.men)if(RBX.live)RBX.live.delete(h);if(J.root&&J.root.parent)J.root.parent.remove(J.root)}catch(e){}try{if(Array.isArray(TJ_DATA.LBL)){const i=TJ_DATA.LBL.findIndex(l=>l[0]==='🚚 호송대');if(i>=0)TJ_DATA.LBL.splice(i,1)}}catch(e){}FA2.job=null;if(done)FA2.jobDone=1}
+function fa2JobFight(){const J=FA2.job;if(!J||J.on||!fa2Avail())return;J.on=1;const F=J.F;const o={k:'fa2job',ico:'🚚',nm:'호송대 매복 — 약탈자',arms:(typeof usArms==='function'?usArms('feud'):null)||undefined,waves:[['gun','gun','gun','lead'],['gun','rush','gun']],grace:2.4,dmin:22,dmax:44,more:'약탈자가 더 온다',
+    stat:{gun:{n:'약탈자',hp:2,acc:.55,dmg:10},lead:{n:'약탈자 두목',hp:3},rush:{n:'약탈자'}},dress:(h,type,seed)=>{try{h._lk=null;if(typeof lkDo==='function')lkDo(h,'loot',{kind:'loot'})}catch(e){}},
+    intro:'<b>🚚 호송대 매복 — 약탈자</b><div>SUV 뒤에 용병 둘이 엎드려 있다. 약탈자 무리가 승합차를 노린다 — 용병은 쏘지 않는다.</div>',
+    onEnd:r=>{const S=fa2S();const n=(r.st&&(r.st.kills+r.st.tk))|0;if(r.win){S.wolf.jobs=(S.wolf.jobs|0)+1;FA2.n.jobWin++;G.inv.cash=((G.inv&&G.inv.cash)||0)+2;try{gunAmmoAdd('556',60)}catch(e){}fa2JobEnd(true);return`<b>🚚 호송대를 구했다 — 약탈자 ${n}명.</b> 용병이 봉투 2장과 탄 60발을 건넨다. "계약자 값은 한다." (의뢰 ${S.wolf.jobs}건)`}fa2JobEnd(true);return'<b>🚚 호송대를 지키지 못했다.</b> 용병단은 값을 치르지 않는다.'}};
+  let ok=false;try{ok=isStart(o)}catch(e){fa2Err(e)}if(!ok){J.on=0}}
+/* ---------- 매 걸음 ---------- */
+function fa2Step(dt){if(!fa2In()){if(FA2.posts.length&&!fa2Fac())fa2Clear();return}const F=fa2Fac();const S=fa2S();if(!S||!F)return;const T0=S[F.k];const p=FP3.pos;const c=SV3.cam?SV3.cam.position:p;FA2.tz=(FA2.tz||0)+dt;
+  /* 장식 인물 움직임(140m 안) */for(const P of FA2.posts){const d=Math.hypot(P.x-c.x,P.z-c.z);if(d>140||P.ag||P.cleared)continue;for(const m of P.men)try{m.h.update(dt)}catch(e){}}
+  /* 처음 한 번 귀띔 */if(!T0.heard&&FA2.tz>6){T0.heard=1;try{outNote(F.k==='wolf'?'<b>🐺 소문</b><div>배방 공장 지대에 \'회색늑대\'라는 용병단 야영지가 있다 — 계약 없이 다가가면 쏜다고 한다.</div>':'<b>🌉 소문</b><div>곡교천 다리 둘은 \'연맹\'이 지킨다 — 통행세를 받는다. 모종동에 사무소가 있다.</div>',5200)}catch(e){}}
+  /* 의뢰 지점 */const J=FA2.job;if(J&&!J.on){J.t+=dt;if(Math.hypot(J.x-p.x,J.z-p.z)<40)fa2JobFight()}
+  const H=FA2.hold;if(H){H.t+=dt;const P=H.P;const live=fa2Live(H);const d=Math.hypot(P.x-p.x,P.z-p.z);const hit=H.ag.some(a=>a.dead||a.h.dead||a.flinch>0);
+    if(IS.on){/* 다른 싸움이 먼저 났다 — 서 있는 사람은 116이 치웠다 */P.ag=null;if(!P.cleared)for(const m of P.men)m.h.root.visible=true;FA2.hold=null;return}
+    if(hit){T0.hostile=1;fa2Fight(F,P,F.k==='wolf'?'"적 접촉!"':'"쏜다! 연맹을 쏜다!"',.6);return}
+    if(!live.length){fa2Drop();return}
+    for(const a of live)try{owcFace(a.h,p.x,p.z,dt,4)}catch(e){}
+    if(H.next){if(OUT.enc)return;const nx=H.next;H.next=null;if(nx==='fight'){fa2Fight(F,P,null,H.grace);return}if(nx==='pass'){H.pass=1;for(const a of live){try{a.h.setPose('idle',true)}catch(e){}}return}H.backT=0;return}
+    if(d>85){fa2Drop();return}
+    /* 적대: 보이면 쏜다 */if(T0.hostile&&!H.card&&d<(F.k==='wolf'?32:26)){fa2Fight(F,P,F.k==='wolf'?'"계약 없는 놈이다 — 쏴!"':'"저놈이다!"',1.4);return}
+    /* 물러나라 했는데 머문다 */if(H.back){H.backT=(H.backT||0)+dt;if(d<(P.k==='depot'?15:16)&&H.backT>10){fa2Fight(F,P,'"경고했다!"',1);return}if(d>22){H.back=0}}
+    if(H.card||OUT.enc||OUT.busy||OUT.mapOpen||OUT.drv)return;
+    if(F.k==='wolf'&&!T0.contract&&!T0.warn&&d<40&&!P.warn){P.warn=1;T0.warn=1;FA2.n.shout++;try{bubSay(live[0].h,'멈춰! 용병단 구역이다 — 계약자 외 접근 금지!',3,'vic')}catch(e){}}
+    const cardD=F.k==='wolf'?(P.k==='depot'?15:16):9;if(d<cardD&&!(P.paid&&P.toll)&&!(F.k==='wolf'&&T0.contract&&P.k==='camp'&&FA2.jobDone)){fa2Card(F,P);return}return}
+  /* 60m 안에 들어오면 서 있는 사람으로 */for(const P of FA2.posts){if(P.cleared)continue;const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<60){if(OUT.drv){if(P.toll&&!P.paid&&!P.drove&&d<14){P.drove=1;T0.rep=(T0.rep|0)-1;try{outNote(`<b>🌉 ${P.n}</b><div>차로 밀고 지나갔다 — 연맹 평판 −1(${T0.rep}).</div>`,3600)}catch(e){}}continue}fa2Hold(F,P);break}}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{fa2Step(dt||0)}catch(e){fa2Err(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{FA2.hold=null;FA2.cur=null;FA2.jobDone=0;fa2JobEnd(false)}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="fa2"')<0){const add=s4Seg('fa2','새 세력 둘','남쪽 구역 회색늑대 용병단(계약 · 호송 호위) · 서쪽 구역 곡교천 연맹(다리 통행세 · 소식 · 편 가르기)',[[1,'켬'],[0,'끔']],store.get('sg.fa2',true)!==false?1:0);const i=h.indexOf('data-k="bdg"');const j=i>=0?h.indexOf('</div></div>',i):-1;if(j>=0)h=h.slice(0,j+12)+add+h.slice(j+12);else if(h.indexOf('<div class="s4-sec">교육용 모드</div>')>=0)h=h.replace('<div class="s4-sec">교육용 모드</div>',add+'<div class="s4-sec">교육용 모드</div>')}}catch(e){fa2Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='fa2')return;try{store.set('sg.fa2',b.dataset.v==='1')}catch(x){}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🐺🌉 새 세력 둘(v22.11)','남쪽 구역 배방 공장 지대의 회색늑대 용병단(가상): 짙은 회색 전술복·주황 완장·검은 SUV. 계약 없이 야영지에 다가가면 경고 뒤 쏜다 — 현금 봉투 3장으로 계약하면 남쪽 구역에서 쏘지 않고 호송 호위 의뢰를 준다(봉투 2장 + 탄 60). 그들이 지키는 재단 물류 창고는 계약자도 막는다. 서쪽 구역 곡교천의 연맹(가상): 파란 머리띠·승합차 바리케이드. 다리 둘에서 통행세(봉투 1장 또는 탄 20발)를 받고, 모종동 사무소에서 소식을 판다. 국군이 다리를 넘기라 할 때 연맹 편(통행세 면제·국군 관계 −6)인지 국군 편(+6·연맹 적대)인지 고를 수 있다. 둘 다 쏘면 적대가 된다. 설정 \'새 세력 둘\'.']);
+
+/* ===================== 497 · v22.10 🗺 사령부 작전 지도에 확장 구역 셋(서쪽 · 남쪽 · 탕정 북부) =====================
+   409의 작전 지도(배치 소대)는 집 · 동 · 북 세 상자만 그렸다 → 492가 더한 구역도 상자 · 이름 · 배치 점이 제자리에 보이게 · CAM 글의 구역 이름도 채움(RKH_ZN) · 그리기만 바꾼다(배치 규칙은 409 그대로) */
+(function(){try{if(typeof RKH_ZN!=='undefined'&&typeof ZN_NM!=='undefined')for(const k of ['west','south','tjn'])if(ZN_NM[k]&&!RKH_ZN[k])RKH_ZN[k]=ZN_NM[k]}catch(e){}})();
+function v139Zones(){const Z={home:{CE:[0,0],R:1200}};try{const ks=typeof zn2Keys==='function'?zn2Keys():['home','east','north'];for(const k of ks){if(k==='home')continue;const D=typeof znZD==='function'?znZD(k):null;if(D&&D.CE&&D.R)Z[k]={CE:D.CE,R:D.R}}}catch(e){}return Z}
+(function(){const b=window.rkhMapDraw;if(typeof b!=='function')return;window.rkhMapDraw=function(c){const Z=v139Zones();if(!Z.west&&!Z.south&&!Z.tjn)return b.apply(this,arguments);try{const x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='#2f3a2a';x.fillRect(0,0,w,h);x.strokeStyle='rgba(200,220,170,.12)';x.lineWidth=1;for(let i=0;i<w;i+=24){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let i=0;i<h;i+=24){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}
+    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const z of Object.values(Z)){x0=Math.min(x0,z.CE[0]-z.R);x1=Math.max(x1,z.CE[0]+z.R);z0=Math.min(z0,z.CE[1]-z.R);z1=Math.max(z1,z.CE[1]+z.R)}x0-=100;x1+=100;z0-=100;z1+=100;
+    const sc=Math.min((w-30)/(x1-x0),(h-30)/(z1-z0));const ox=15+((w-30)-(x1-x0)*sc)/2,oy=15+((h-30)-(z1-z0)*sc)/2;const P=(wx,wz)=>({x:ox+(wx-x0)*sc,y:oy+(wz-z0)*sc});x.lineWidth=2;
+    const order=['home','east','north','west','south','tjn'].filter(k=>Z[k]);for(const k of order){const z=Z[k];const a=P(z.CE[0]-z.R,z.CE[1]-z.R),b2=P(z.CE[0]+z.R,z.CE[1]+z.R);x.strokeStyle=k==='home'?'rgba(255,230,170,.8)':'rgba(230,220,170,.55)';x.strokeRect(a.x,a.y,b2.x-a.x,b2.y-a.y);x.fillStyle='rgba(230,220,170,.85)';x.font='700 13px system-ui,sans-serif';x.textAlign='left';x.fillText((typeof RKH_ZN!=='undefined'&&RKH_ZN[k])||k,a.x+5,a.y+16)}
+    const S=typeof rkhS==='function'?rkhS():null;(S?S.dep:[]).forEach((d,i)=>{if(!d||!d.mode)return;const z=Z[d.zone]||Z.home;const p=P(d.x+z.CE[0],d.z+z.CE[1]);x.fillStyle='#ffd24a';x.beginPath();x.arc(p.x,p.y,8,0,6.283);x.fill();x.fillStyle='#111';x.font='800 11px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),p.x,p.y+.5);x.textBaseline='alphabetic'});
+    /* 지금 있는 구역 표시 */try{const k=typeof ZN!=='undefined'&&ZN.k;const z=k&&Z[k];if(z){const p=P(z.CE[0]+FP3.pos.x,z.CE[1]+FP3.pos.z);x.fillStyle='#8fe3ff';x.beginPath();x.arc(p.x,p.y,5,0,6.283);x.fill()}}catch(e){}
+    x.fillStyle='rgba(241,226,176,.9)';x.font='800 17px system-ui,sans-serif';x.textAlign='left';x.fillText('작전 지도 — 배치 소대 · 구역 '+order.length,12,h-12);return}catch(e){try{console.error('[497]',e)}catch(x){}return b.apply(this,arguments)}}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
