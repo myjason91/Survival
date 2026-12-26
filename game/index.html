@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.24';
+const APP_VER='22.25';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -42184,7 +42184,7 @@ function rkbPplStep(dt){const P=FP3.pos;const S=RKB.site;const D=RKB.drill;
 function rkbLod(dt){if(!RKB.site||!RKB.g)return;RKB.lodT-=dt;if(RKB.lodT>0)return;RKB.lodT=.5;const P=FP3.pos;const d=Math.hypot(P.x-RKB.site.x,P.z-RKB.site.z)-RKB_W/2;RKB.d=d;const lv=d>900?2:d>260?1:0;
   if(lv!==RKB.lod){RKB.lod=lv;RKB.n.lod++;RKB.g.visible=lv<2;RKB.gD.visible=lv===0}const sc=OUT.scene;/* 사람 · 차량은 담장까지의 실제 거리(dr)로: 180m 안 tier 1 · 60m 안 tier 2 + 차량 · 90m 밖이면 tier 2 · 차량 치움 · 240m 밖이면 모두 치움 */
   const Lp=rkbToL(P.x,P.z);const dr=Math.hypot(Math.max(0,Math.abs(Lp.u)-RKB_W/2),Math.max(0,Math.abs(Lp.v)-RKB_D/2));RKB.dr=dr;
-  if(dr>240){rkbVehOff();rkbPplOff()}else{if(dr<60){if(!RKB.vehOn)rkbVehOn(sc);if((RKB.pplT|0)<2||!RKB.pplOn)rkbPplOn(sc,2)}else if(dr<180){if(!RKB.pplOn)rkbPplOn(sc,1)}if(dr>90){if(RKB.vehOn)rkbVehOff();if((RKB.pplT|0)>=2)rkbPpl2Off()}}
+  /* v22.25(520): 사람은 150m 안에서 모두(예전 60m) · 200m 밖이면 tier 2 치움 · 차량은 60/90m 그대로 */if(dr>240){rkbVehOff();rkbPplOff()}else{if(dr<60&&!RKB.vehOn)rkbVehOn(sc);if(dr<150){if((RKB.pplT|0)<2||!RKB.pplOn)rkbPplOn(sc,2)}else if(dr<180){if(!RKB.pplOn)rkbPplOn(sc,1)}if(dr>90&&RKB.vehOn)rkbVehOff();if(dr>200&&(RKB.pplT|0)>=2)rkbPpl2Off()}
   try{const night=OUT.tod==='night'||OUT.tod==='dawn';RKB.gD.traverse(o=>{if(o.userData&&o.userData.lamp&&o.material)o.material.emissiveIntensity=night?2.2:.4})}catch(e){}}
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on&&RKB.site&&RKB.g&&RKB.g.parent&&!(typeof OWC!=='undefined'&&OWC.on)){rkbLod(dt||0);if(RKB.pplOn)rkbPplStep(dt||0);if(RKB.gD&&RKB.gD.visible){const t=(SV3.t||0);RKB.gD.children.forEach(o=>{if(o.userData&&o.userData.wave){o.rotation.x=Math.sin(t*2.2+o.position.z)*.12;o.updateMatrix()}})}}}catch(e){rkbErr(e)}return r}})();
 /* ---------- 지도 표시 ---------- */
@@ -73338,6 +73338,145 @@ V159.start.smug=function(D,H,J){OUT.enc.after=()=>{try{v162Smug(D)}catch(e){v162
 (function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='holdgrab'&&!OUT.busy&&!OUT.enc){try{v162GrabPick(c)}catch(e){v162Err(e)}return}return b.apply(this,arguments)}})();
 (function(){const b=window.v159JobEnd;if(typeof b!=='function')return;window.v159JobEnd=function(){const J=V159.job;try{if(J&&J.v162){for(const n of J.pins||[])v159Unpin(n);for(const q of J.picks||[])try{if(q.g.parent)q.g.parent.remove(q.g)}catch(e){}try{if(Array.isArray(OUT.spots))OUT.spots=OUT.spots.filter(s=>!(s.id&&/^hold:grab/.test(s.id)))}catch(e){}}}catch(e){v162Err(e)}return b.apply(this,arguments)}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏳 거점 3단계 — 농민회 · 공사장 · 봉쇄선 길목 마을(v22.24)','남쪽 구령리에 농민회(수확 상자 셋 → 식량 +4 · 야간 습격 방어), 북쪽에 공사장 요새(크레인에 올라 모든 거점의 상태를 본다 · 자재 상자 셋 → 부품 +2 · 야간 경계), 탕정 북부 봉쇄선 가는 길목에 마을(통행증 셋 중 위조 하나 가려내기 · 밀수 — 차단(교전)인가 묵인(봉투 2 · 민심 ↓↓)인가)이 생겼다. 모두 가상 인물. 거점 규칙(평온 · 긴장 · 교전 · 함락 · 수복)과 지도 음영은 같다.'])}catch(e){}
+
+/* ===================== 520 · v22.25 🪖 국군 부대 생활감 — 본관 안팎에 사람 · 소리 · 일과 + 새 콘텐츠(식사 시간 · 사격 대회 · 병법 교육 · 통신실 거점 교신 · 국군 분대 파견) =====================
+   사용자(2026-12-26 21:50): "국군부대 안에 사람이 너무 없어 흉가같아. 새벽별부대처럼 구현해 줄래요?" · "국군부대 내에 다양한 컨텐츠를 새벽별부대 그 이상으로 멋지고 다양하게 구현 바랍니다"
+   실측: 본관(278)은 층 바닥 80m에 근무자 11~12명이 책상에 앉아만 있고 복도엔 아무도 없었다 · 기지 밖(277)은 60m 안에서만 17명, 60~180m는 위병 · 옥상초소 넷뿐
+   ■ 본관 안(278 틀 위에 더한다 — rkiBuild 뒤 · W.ppl에 넣어 278이 움직임 · 말풍선을 같이 돌린다 · 모두 국군 차림 · 이름 없이 직함)
+     1층: 행정반 서류 정리병 · 상황실 셋째 자리 + 화면 앞 장교 · 의무실 환자 둘(침대) · 간호병 · 대기 환자 · 무기고 수령 줄 둘 · 장비실 정비병 둘 · 식당 조리병 둘 · 배식 줄 넷(식사 시간) · 식사 인원 최대 9 · 식판 치우는 병사
+          · 위병 접수 민원인 · 로비 무장 위병 둘 · 게시판 앞 잡담 둘 · 걸레질 병사 · 생활관마다 자는 병사 셋(밤엔 다섯) · 침상 걸터앉은 병사 · 스쿼트 병사 · 사물함 병사
+     2층: 작전과 잡담 둘 · 정보과 셋째 자리(새벽별 길일 때) + 서가 장교 · 통신실 무전병 · 중대장실 · 대대장실 보고자(경례) · 회의실 회의(장교 여섯 + 발표자 · 근무 시간) · 중대 행정반 셋째 자리 · 브리핑실 청강 여덟(근무 시간) · 부관실 대기자 · 사령관실 전속부관 · 지휘통제실 셋째 자리 + 화면 앞 둘
+     복도: 층마다 걷는 병사 셋 + 뛰는 전령 하나(방 앞에서 멈췄다 간다) · 장교(계급)에겐 선 병사가 경례(174) · 12m 안 누군가 8~14초마다 한마디(방마다 다른 말) · 📢 부대 방송 70~110초마다(가상 안내)
+     시간: 식사 시간(05 · 11 · 17시 턴)엔 배식 줄 · 식사 인원 가득 · 밤(23시 턴)엔 회의 · 청강 없음 · 생활관 자는 병사 늘어남
+   ■ 기지 밖(277 위에): 사람이 150m 안에서 모두 나온다(예전 60m) · 🏃 구보 분대(선두 + 8 · 연병장 바깥 둘레 · 구령) · 🚶 걸어 다니는 둘씩 두 조(본관 ↔ 연병장 ↔ 정비장 ↔ 정문) · 🤸 아침 체조조 여섯 + 조교(새벽 턴)
+   ■ 새 콘텐츠(279 rkoDo 위에)
+     🍚 식당 식사 시간(05 · 11 · 17시 턴): 사기 +2 · 체력 +10(평소 +1) · 23시 턴은 야식(사기 +1)
+     🎖 중대장 — 중대 사격 대회: 내 사격장 최고 기록과 가상 장병 10명의 기록으로 순위표 · 3위 안에 들면(기록마다 한 번) 공적 +5 · 사기 +2
+     🎓 브리핑실 — 병법 교육: 손자병법 · 육도(354 강의) 한 강 고르고 문제 셋 · 3/3 공적 +4 · 기강 +2 / 2/3 공적 +2 · 기강 +1 / 그 밖 기강 +1 · 턴마다 한 번
+     📻 통신실 — 거점 교신: 발견한 거점(516)의 상태를 한눈에 · 긴장 · 교전인 거점에 🪖 국군 분대 파견(지원 요청권 1장 또는 국군 길 대위 이상 턴마다 한 번) → 그 거점은 3턴 동안 '국군 주둔'(파란 음영 · 압력 없음 · 평온) · 끝나면 주인 복귀
+   · 자동 점검(webdriver)은 __rkbTest(278 · 277과 같은 문) */
+const V163={err:0,in:[],out:[],outOn:0,ambT:6,paT:40,n:{inNpc:0,outNpc:0,amb:0,pa:0,sal:0,meal:0,rank:0,rankWin:0,edu:0,eduOk:0,comm:0,dep:0,ret:0}};
+function v163Err(e){V163.err++;if(V163.err<6)try{console.error('[520]',e)}catch(x){}}
+function v163Hour(){try{return parseInt(clockAt(G.turn),10)}catch(e){return 11}}
+function v163Meal(){const h=v163Hour();return h===5||h===11||h===17}
+function v163Night(){try{return OUT.tod==='night'||v163Hour()===23}catch(e){return false}}
+function v163Low(){try{return (typeof LOW!=='undefined'&&LOW.on)||store.get('sg.qtier','mid')==='low'}catch(e){return false}}
+function v163R(a,b){return a+Math.random()*(b-a)}
+const V163_SAY={adm:['결재 올렸습니다.','출타 신고는 여기 적으세요.','보급 신청서가 또 반려됐네…','도장 어디 갔지.'],sit:['정문 이상 없음.','순찰 2조, 담장 동쪽 통과.','옥상초소 교대 10분 전.','상황판 갱신했습니다.'],med:['소독부터 하겠습니다.','붕대는 하루 한 번 갈아요.','다음 분.','열은 내렸네요.'],armory:['탄약 수령 서명하세요.','총기는 결번 확인!','탄창 반납은 저쪽.'],gear:['방탄판 치수 맞나 봐.','야간 장비 점검 끝.','건전지 교체했어.'],
+  mess:['오늘 국 진짜 맛있다.','밥 더 주세요!','식판 반납은 저쪽.','후딱 먹고 근무 가자.','잔반 남기지 마.'],guard:['출입증 보여 주십시오.','면회 신청은 서식부터.','기록부에 적어 주세요.'],lobby:['충성!','사령관실은 2층 맞은편입니다.','바닥 미끄럽습니다.','수고하십니다.'],bunk:['야, 내 양말 어디 갔냐.','점호 전에 침상 정리.','편지 왔더라!','스쿼트 백 개 남았다.'],
+  ops:['내일 순찰로 다시 짜자.','작전 지도 수정본 올립니다.','동쪽 구역 보고 들어왔어.'],intel:['무전 또 잡혔어.','이 보고서 교차 확인했나?','정보 요약 10분 뒤 올립니다.'],comm:['감도 양호, 이상.','3번 채널 잡음 심합니다.','중계기 점검 요청했습니다.'],coy:['보고드리겠습니다.','사격 기록 제출했습니다.'],bn:['경계 근무 편성표입니다.','이상 없습니다.'],cdr:['사령관님, 일정 확인하겠습니다.','보고서 올렸습니다.'],aide:['잠시만 기다리십시오.','일정 조정하겠습니다.'],
+  meet:['다음 장.','질문 있나?','필기해 두게.','정비 현황부터 보지.'],brief:['오늘 위협은 세 팀.','필기해 두게.','질문 있나?'],c2:['동쪽 순찰조 보고 들어왔습니다.','지도에 표시해.','지원 요청 대기 중.'],hall:['충성!','식사하셨습니까?','2층 회의 5분 뒤야.','수고하십니다.','뛰지 마라!']};
+const V163_PA=['📢 안내 말씀드립니다. 14시 차량 정비 점호가 있겠습니다.','📢 1중대 사격 훈련 인원은 사격장으로 집합 바랍니다.','📢 의무실 진료 시간은 09시부터 17시까지입니다.','📢 오늘 일석점호는 21시 30분입니다.','📢 정문 차량 출입 통제 중입니다. 보행로를 이용하십시오.','📢 상황실에서 알립니다 — 경계 2급 유지.','📢 식당 배식은 05시 · 11시 · 17시입니다.','📢 분실물 — 수첩 한 권, 위병 접수에서 찾아가십시오.'];
+/* ---------- 본관 안: 사람 더하기 ---------- */
+function v163Npc(W,D,fl,o){let n=null;try{if(o.armed&&typeof rkbSoldier==='function'){const h=rkbSoldier(700+(o.seed|0),1,o.pose||'idle');if(h){h.root.position.set(o.x,o.y||0,o.z);h.root.rotation.y=o.ry||0;D.add(h.root);try{h.update(0,true)}catch(e){}n=Object.assign({h,fl,sayT:Math.random()*4},o);W.ppl.push(n)}}else n=rkiNpc(W,D,fl,o)}catch(e){v163Err(e)}if(!n)return null;n.v163=1;n.t=Math.random()*3;n.pose0=o.pose||'idle';V163.in.push(n);V163.n.inNpc++;return n}
+function v163Furnish(W){if(!W||!W.floors||typeof RKI_FLOORS==='undefined')return;const low=v163Low();const rok=typeof rokP==='function'&&rokP();
+  RKI_FLOORS.forEach((F,fi)=>{const fl=fi+1;const D=W.floors[fi]&&W.floors[fi].D;if(!D)return;const X=x=>rkiX(fl,x);let sd=fl*100;
+    for(const r of F.rooms){const [side,a,b,name,k]=r;const z0=side==='N'?-RKI_HD:RKI_CW,z1=side==='N'?-RKI_CW:RKI_HD;const cx=X((a+b)/2),cz=(z0+z1)/2,wz=side==='N'?z0+.4:z1-.4,face=side==='N'?0:Math.PI,back=side==='N'?1:-1;const say=V163_SAY[k]||V163_SAY.hall;
+      const add=o=>v163Npc(W,D,fl,Object.assign({seed:sd++,room:k,say},o));
+      const seat3=(x,z)=>add({x:x+Math.sin(face)*.72,z:z+Math.cos(face)*.72,ry:face+Math.PI,pose:'sit',act:'type'});
+      if(k==='adm'){if(b-a>10)seat3(X(a+2+2*3.2),cz+back*-1.2);add({x:X(b-2.4),z:wz+back*1.3,ry:face+Math.PI,pose:'idle',act:'stand'})}
+      else if(k==='ops'){add({x:cx+.6,z:cz+back*1.4,ry:Math.PI/2,pose:'talk',act:'chatA'});add({x:cx+1.9,z:cz+back*1.4,ry:-Math.PI/2,pose:'listen',act:'chatB'})}
+      else if(k==='intel'){if(!rok)seat3(X(a+2+2*3.2),cz+back*-1.2);add({x:X(b-2.2),z:wz+back*1.4,ry:face+Math.PI,pose:'idle',act:'stand'})}
+      else if(k==='sit'||k==='c2'){seat3(X(a+3+2*3.6),cz+back*-1.8);if(k==='sit')add({x:cx-1.6,z:wz+back*1.8,ry:face+Math.PI,pose:'talk',act:'point'});else{add({x:cx-1,z:wz+back*1.9,ry:face+Math.PI,pose:'talk',act:'chatA'});add({x:cx+1.3,z:wz+back*2.1,ry:face+Math.PI,pose:'listen',act:'chatB'})}}
+      else if(k==='med'){for(let i=0;i<2;i++)add({x:X(a+3+i*3),y:.62,z:wz+back*1.2+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',act:'lie'});add({x:X(a+6)+1.6,z:wz+back*2.7,ry:face+Math.PI,pose:'idle',act:'stand'});add({x:X(a+9.6),z:cz+back*2.4,ry:face,pose:'sit',act:'wait'})}
+      else if(k==='armory'){add({x:X(b-3)-.3,z:cz+back*2.1,ry:face+Math.PI,pose:'idle',act:'queue'});add({x:X(b-3)+.5,z:cz+back*3.3,ry:face+Math.PI,pose:'phone',act:'queue'})}
+      else if(k==='gear'){add({x:X(a+3)+1,z:cz-back*.6+back*1.1,ry:face+Math.PI,pose:'crouch',act:'work'});add({x:X(a+8)-1,z:cz-back*.6+back*1.1,ry:face+Math.PI,pose:'crouch',act:'work'});add({x:X(a+7),z:wz+back*1.3,ry:face+Math.PI,pose:'idle',act:'stand'})}
+      else if(k==='mess'){const T=[0,1,2].map(i=>X(a+4+i*5.5));let q=0;for(const tx of T){for(const [dx,s] of [[-1.3,1],[1.3,1],[-.45,-1],[.45,-1]]){const meal=q>=3;q++;add({x:tx+dx,z:cz+s*.85,ry:s>0?Math.PI:0,pose:'sit',act:'eat',meal:meal?1:0})}}
+        add({x:X(b-4)+2.2,z:wz+back*.45,ry:face,pose:'idle',act:'cook'});for(let i=0;i<4;i++)add({x:X(b-4)-2.2+i*1.2,z:wz+back*2.4,ry:face+Math.PI,pose:i%2?'phone':'idle',act:'queue',meal:1});
+        add({x:X(a+3),z:cz-back*1.9,ry:Math.PI/2,pose:'carry',act:'mop',wp:[[X(a+3),cz-back*1.9],[X(a+18),cz-back*1.9]],wi:1,pauseT:0,sp:.5})}
+      else if(k==='guard')add({x:cx,z:cz+back*-2.4,ry:face+Math.PI,pose:'idle',act:'stand'});
+      else if(k==='lobby'){const ex=X(RKI_ENT);add({x:ex-2.7,z:wz+back*1.1,ry:face,pose:'idle',act:'guard',armed:1});add({x:ex+2.7,z:wz+back*1.1,ry:face,pose:'idle',act:'guard',armed:1});add({x:ex+2.1,z:wz+back*2.9,ry:Math.PI/2,pose:'talk',act:'chatA'});add({x:ex+3.3,z:wz+back*3.4,ry:-Math.PI/2,pose:'listen',act:'chatB'});
+        add({x:X(a+6),z:cz,ry:0,pose:'carry',act:'mop',wp:[[X(a+5),cz-back*2.2],[X(b-3),cz-back*2.2]],wi:1,pauseT:0,sp:.5})}
+      else if(k==='bunk'){const bx=i=>X(a+1.8+i*2.4);add({x:bx(1),y:.74,z:wz+back*1.1+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',act:'lie'});add({x:bx(3),y:1.94,z:wz+back*1.1+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',act:'lie'});
+        add({x:bx(2),y:.74,z:wz+back*1.1+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',act:'lie',night:1});add({x:bx(4),y:.74,z:wz+back*1.1+back*.85,ry:back>0?0:Math.PI,lie:1,pose:'sleep',act:'lie',night:1});
+        add({x:bx(2)+.55,z:wz+back*1.1,ry:Math.PI/2,pose:'sit',act:'wait'});add({x:cx+1,z:cz,ry:face,pose:'crouch',act:'squat'});add({x:X(b-3.4)-1.5,z:side==='N'?-RKI_CW-1.5:RKI_CW+1.5,ry:face,pose:'idle',act:'stand'})}
+      else if(k==='comm')add({x:X(a+3),z:wz+back*1.7,ry:face+Math.PI,pose:'phone',act:'radio'});
+      else if(k==='coy'||k==='bn'){const dx=cx+1,dz=side==='N'?-RKI_CW-3.6:RKI_CW+3.6;add({x:dx-1.4,z:dz+back*1.1,ry:face+Math.PI,pose:'idle',act:'report'})}
+      else if(k==='cdr'){const dx=cx+2,dz=side==='N'?-RKI_CW-3.6:RKI_CW+3.6;add({x:dx+2.5,z:dz+back*-.2,ry:face,pose:'idle',act:'stand'})}
+      else if(k==='aide')add({x:cx+2.2,z:side==='N'?-RKI_CW-1.6:RKI_CW+1.6,ry:face+Math.PI,pose:'phone',act:'wait'});
+      else if(k==='meet'){for(const i of [0,2,4])for(const s of [-1,1])add({x:cx-2.4+i*1.2,z:cz+back*-.6+s*1.05,ry:s>0?Math.PI:0,pose:'sit',act:'listen',day:1});add({x:cx+3.6,z:wz+back*1.3,ry:face,pose:'talk',act:'present',day:1})}
+      else if(k==='brief'){for(let r2=0;r2<2;r2++)for(let i=0;i<6;i+=(r2?2:1)){if(r2===0&&i===5)continue;add({x:X(a+4+i*2.4),z:cz+back*(-1.2+r2*1.2)*-1,ry:face+Math.PI,pose:'sit',act:'listen',day:1})}
+        W.spots.push({id:'v163brief'+fl,k:'v163brief',fl,x:cx-2,z:cz+back*1.6,r:1.9,g:'🎓',n:'브리핑실 — 병법 교육',s:'손자병법 · 육도 한 강 · 문제 셋 · 턴마다 한 번'})}}
+    /* 복도: 걷는 병사 셋 · 전령 하나 */const hall=o=>v163Npc(W,D,fl,Object.assign({seed:sd++,room:'hall',say:V163_SAY.hall},o));const nw=low?2:3;for(let i=0;i<nw;i++){const z=(i%2?.75:-.75);const x0=X(6+i*22);hall({x:x0,z,ry:Math.PI/2,pose:'walk',act:'walk',sp:1.25+i*.1,wp:[[X(3),z],[X(77),z]],wi:i%2,pauseT:0})}
+    hall({x:X(40),z:.3,ry:Math.PI/2,pose:'run',act:'runner',sp:3.4,wp:[[X(3),.3],[X(77),.3]],wi:1,pauseT:8})});}
+(function(){const b=window.rkiBuild;if(typeof b!=='function')return;window.rkiBuild=function(){const W=b.apply(this,arguments);try{v163Furnish(W)}catch(e){v163Err(e)}return W}})();
+/* 들어설 때: 시간대에 맞춰 보이기 */
+function v163Apply(){const meal=v163Meal(),night=v163Night();let shown=0;for(const n of V163.in){let vis=true;if(n.meal&&!meal)vis=false;if(n.day&&night)vis=false;if(n.night&&!night)vis=false;n.off=!vis;try{n.h.root.visible=vis}catch(e){}if(vis)shown++}return shown}
+(function(){const v=SV3.views&&SV3.views.rkb;if(typeof v!=='function')return;SV3.views.rkb=function(){const r=v.apply(this,arguments);try{v163Apply();V163.ambT=5;V163.paT=v163R(40,70)}catch(e){v163Err(e)}return r}})();
+/* ---------- 본관 안: 걸음 ---------- */
+function v163Pose(n,p){try{if(n.h.pose!==p)n.h.setPose(p)}catch(e){}}
+function v163WalkStep(n,dt){if(!n.wp||!n.wp.length)return;if(n.wi==null||!n.wp[n.wi])n.wi=0;const q=n.h.root.position;if(n.pauseT>0){n.pauseT-=dt;if(n.pauseT<=0){v163Pose(n,n.act==='runner'?'run':n.pose0==='carry'?'carry':'walk')}return}const tp=n.wp[n.wi];const dx=tp[0]-q.x,dz=tp[1]-q.z,L=Math.hypot(dx,dz);
+  if(L<.25){n.wi=(n.wi+1)%n.wp.length;if(n.act==='walk'||n.act==='runner'){n.pauseT=n.act==='runner'?v163R(6,12):v163R(1.5,3.5);v163Pose(n,'idle');n.h.root.rotation.y=n.wp[n.wi][1]>0?0:Math.PI;return}if(n.act==='mop'){n.pauseT=v163R(.6,1.4);return}}
+  const s=Math.min(L,(n.sp||1.2)*dt);q.x+=dx/L*s;q.z+=dz/L*s;n.h.root.rotation.y=Math.atan2(dx,dz);
+  /* 걷는 병사는 가끔 방 문 앞에서 멈춘다 */if(n.act==='walk'&&Math.random()<dt*.05){n.pauseT=v163R(1.2,2.6);v163Pose(n,'idle');n.h.root.rotation.y=n.wp[n.wi][1]>0?Math.PI:0}}
+function v163Step(dt){if(typeof RKI==='undefined'||!RKI.on)return;const p=FP3.pos;const fl=RKI.fl;const officer=typeof rkOn==='function'&&rkOn();let near=[];
+  for(const n of V163.in){if(n.fl!==fl||n.off)continue;const q=n.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);n.t+=dt;if(d>46)continue;near.push(n);
+    try{switch(n.act){
+      case 'walk':case 'runner':case 'mop':v163WalkStep(n,dt);break;
+      case 'type':if(n.t>v163R(7,12)){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'phone':'sit')}break;
+      case 'chatA':case 'chatB':if(n.t>v163R(3,5)){n.t=0;n.alt=!n.alt;v163Pose(n,(n.act==='chatA')===!!n.alt?'talk':'listen')}break;
+      case 'point':if(n.t>4){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'idle':'talk')}break;
+      case 'radio':if(n.t>6){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'idle':'phone')}break;
+      case 'squat':if(n.t>1.2){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'idle':'crouch')}break;
+      case 'queue':if(n.t>9){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'phone':'idle')}break;
+      case 'report':if(n.t>14){n.t=0;try{if(typeof loySal==='function'){n.h.salT=n.h.salD=1.6}}catch(e){}}break;
+      case 'present':if(n.t>5){n.t=0;n.alt=!n.alt;v163Pose(n,n.alt?'idle':'talk')}break;
+      default:break}
+      /* 장교에겐 선 병사가 경례 */if(officer&&d<2.4&&!n.lie&&n.pose0!=='sit'&&n.act!=='eat'&&n.act!=='guard'&&!(n.salCd>0)){n.salCd=20;V163.n.sal++;try{loySal(n.h,p,null)}catch(e){}}if(n.salCd>0)n.salCd-=dt}catch(e){v163Err(e)}}
+  /* 12m 안 누군가 한마디 */V163.ambT-=dt;if(V163.ambT<=0&&!OUT.enc&&!OUT.busy){V163.ambT=v163R(8,14);const L=near.filter(n=>Math.hypot(n.h.root.position.x-p.x,n.h.root.position.z-p.z)<12&&n.say&&n.say.length&&!n.lie);if(L.length){const n=L[(Math.random()*L.length)|0];V163.n.amb++;try{bubSay(n.h,n.say[(Math.random()*n.say.length)|0],2.6,'')}catch(e){}}}
+  /* 📢 부대 방송 */V163.paT-=dt;if(V163.paT<=0&&!OUT.enc&&!OUT.busy){V163.paT=v163R(70,110);V163.n.pa++;try{outNote(`<b>${V163_PA[(Math.random()*V163_PA.length)|0]}</b>`,3600)}catch(e){}}}
+(function(){const b=window.rkiStep;if(typeof b!=='function')return;window.rkiStep=function(dt){const r=b.apply(this,arguments);try{v163Step(dt||0)}catch(e){v163Err(e)}return r}})();
+/* ---------- 기지 밖: 구보 분대 · 걷는 조 · 아침 체조 ---------- */
+const V163_CAD=['구보! 구보!','하나 둘! 셋 넷!','보폭 맞춰!','힘내라! 반 바퀴 남았다!','숨 고르고!'];
+function v163Out(sc){if(RKB.v163On||!RKB.site)return;RKB.v163On=1;const L=RKB_L;const pd=L.parade;const low=v163Low();
+  const add=o=>{let h=null;try{h=rkbSoldier(o.seed,o.armed?1:0,o.pose||'idle')}catch(e){h=null}if(!h)return null;const w=rkbToW(o.u,o.v);h.root.position.set(w.x,0,w.z);h.root.rotation.y=RKB.site.yaw+(o.ry||0);sc.add(h.root);const p=Object.assign({h,v163:1,t:0},o);RKB.ppl.push(p);V163.out.push(p);V163.n.outNpc++;return p};
+  /* 🏃 구보 — 연병장 바깥 둘레(3m 안쪽) */const run={t:0,pi:1,say:0,ci:0,path:[[pd.u0+3,pd.v0+3],[pd.u1-3,pd.v0+3],[pd.u1-3,pd.v1-3],[pd.u0+3,pd.v1-3]],pos:{u:pd.u0+3,v:pd.v0+3},sq:[],lead:null,sp:2.5};const nr=low?6:8;for(let i=0;i<nr;i++){const p=add({k:'v163run',seed:120+i,u:pd.u0+3,v:pd.v0+3,pose:'run',dr:Math.floor(i/4),dc:i%4});if(p)run.sq.push(p)}run.lead=add({k:'v163runL',seed:130,u:pd.u0+6,v:pd.v0+6,pose:'run'});V163.run=run;
+  /* 🚶 걷는 조 둘 */const ent=[L.bld.u,L.bld.v-L.bld.d/2-3.5];const W1=[ent,[pd.u1-2,pd.v1+4],[L.park.u0-4,L.park.v0+6],[L.park.u0-4,L.park.v1-4],ent];const W2=[[L.gate.u,-RKB_D/2+8],[L.gate.u+10,-RKB_D/2+26],ent,[L.bld.u+30,L.bld.v-L.bld.d/2-3.5],[L.gate.u,-RKB_D/2+8]];
+  const pairs=[W1,W2];pairs.forEach((Wp,i)=>{for(let j=0;j<2;j++){const p=add({k:'v163walk',seed:140+i*2+j,u:Wp[0][0]+j*.9,v:Wp[0][1],pose:'walk',path:Wp,pi:1,sp:1.25,off:j*.9,pauseT:0});if(p)p.t=i*7}});
+  /* 🤸 아침 체조조(새벽 턴만) */if(OUT.tod==='dawn'){const pt={t:0,sq:[],lead:null,say:0};for(let i=0;i<6;i++){const p=add({k:'v163pt',seed:150+i,u:pd.u0+22+(i%3)*2.2,v:pd.v1-16-Math.floor(i/3)*2.2,pose:'idle',ry:0});if(p)pt.sq.push(p)}pt.lead=add({k:'v163ptL',seed:157,u:pd.u0+24.2,v:pd.v1-11,pose:'idle',ry:Math.PI});V163.pt=pt}}
+function v163OutStep(dt){const P=FP3.pos;const S=RKB.site;if(!S)return;const R=V163.run;
+  if(R&&R.sq.length){const tp=R.path[R.pi];const du=tp[0]-R.pos.u,dv=tp[1]-R.pos.v,dl=Math.hypot(du,dv);if(dl<.4)R.pi=(R.pi+1)%R.path.length;else{const s=Math.min(dl,R.sp*dt);R.pos.u+=du/dl*s;R.pos.v+=dv/dl*s}const fu=dl>.01?du/dl:1,fv=dl>.01?dv/dl:0;const ru=-fv,rv=fu;
+    for(const p of R.sq){const u=R.pos.u-fu*(p.dr*1.6+1)+ru*(p.dc-1.5)*1.15,v=R.pos.v-fv*(p.dr*1.6+1)+rv*(p.dc-1.5)*1.15;const w=rkbToW(u,v);p.h.root.position.set(w.x,0,w.z);p.h.root.rotation.y=Math.atan2(fu,fv)+S.yaw}
+    if(R.lead){const u=R.pos.u+ru*3.2+fu*.5,v=R.pos.v+rv*3.2+fv*.5;const w=rkbToW(u,v);R.lead.h.root.position.set(w.x,0,w.z);R.lead.h.root.rotation.y=Math.atan2(fu,fv)+S.yaw;R.say-=dt;if(R.say<=0){R.say=1.5;R.ci=(R.ci+1)%V163_CAD.length;try{if(Math.hypot(w.x-P.x,w.z-P.z)<36)bubSay(R.lead.h,V163_CAD[R.ci],1.2,'')}catch(e){}}}}
+  for(const p of V163.out){if(p.k==='v163walk'&&p.path){p.t+=dt;if(p.pauseT>0){p.pauseT-=dt;if(p.pauseT<=0)try{p.h.setPose('walk')}catch(e){}continue}const q=p.h.root.position;const tp=p.path[p.pi];const w=rkbToW(tp[0]+p.off,tp[1]);const dx=w.x-q.x,dz=w.z-q.z,dl=Math.hypot(dx,dz);if(dl<.6){p.pi=(p.pi+1)%p.path.length;if(p.pi===0||Math.random()<.5){p.pauseT=v163R(1.5,4);try{p.h.setPose('idle')}catch(e){}}}else{const s=Math.min(dl,p.sp*dt);q.x+=dx/dl*s;q.z+=dz/dl*s;p.h.root.rotation.y=Math.atan2(dx,dz)}}}
+  const PT=V163.pt;if(PT&&PT.sq.length){PT.t+=dt;const ph=Math.floor(PT.t/1.1)%4;for(const p of PT.sq){const want=ph===1?'crouch':ph===3?'look':'idle';try{if(p.h.pose!==want)p.h.setPose(want)}catch(e){}}PT.say-=dt;if(PT.say<=0&&PT.lead){PT.say=2.2;PT.ci=((PT.ci|0)+1)%4;try{const w=PT.lead.h.root.position;if(Math.hypot(w.x-P.x,w.z-P.z)<36)bubSay(PT.lead.h,['하나!','둘!','셋!','넷!'][PT.ci],1,'')}catch(e){}}}}
+(function(){const b=window.rkbPplOn;if(typeof b!=='function')return;window.rkbPplOn=function(sc,tier){const r=b.apply(this,arguments);try{if((RKB.pplT|0)>=2&&!RKB.v163On)v163Out(sc)}catch(e){v163Err(e)}return r}})();
+(function(){for(const k of ['rkbPplOff','rkbPpl2Off']){const b=window[k];if(typeof b!=='function')continue;window[k]=function(){const r=b.apply(this,arguments);try{RKB.v163On=0;V163.out=[];V163.run=null;V163.pt=null}catch(e){}return r}}})();
+(function(){const b=window.rkbPplStep;if(typeof b!=='function')return;window.rkbPplStep=function(dt){const r=b.apply(this,arguments);try{if(RKB.v163On)v163OutStep(dt||0)}catch(e){v163Err(e)}return r}})();
+/* ---------- 새 콘텐츠 ---------- */
+const V163_NAMES=['김태오 상병','박세준 병장','이도윤 하사','최하람 중사','정민서 일병','한지호 상사','오세림 상병','윤건우 병장','서다온 하사','임재하 상병'];
+function v163Rank(){const F=G.flags;if(!F.v163rk){const r=rng3((G.seed|0)+77);F.v163rk=V163_NAMES.map(n=>({n,s:6+Math.floor(r()*19)}))}return F.v163rk}
+function v163RankCard(){let R={};try{R=store.get('sg.rkRange',{})||{}}catch(e){}const best=R.best|0;const L=v163Rank().map(q=>({n:q.n,s:q.s})).concat(best?[{n:'나',s:best,me:1}]:[]).sort((a,b)=>b.s-a.s);const me=L.findIndex(q=>q.me);V163.n.rank++;
+  let bonus='';if(me>=0&&me<3){const S=rkoS();if(S.v163top!==best){S.v163top=best;V163.n.rankWin++;try{if(typeof rkGain==='function')rkGain(5,'중대 사격 대회 입상')}catch(e){}try{rkoFx(()=>mor(2))}catch(e){}bonus=`<div style="margin-top:6px;color:#ffd27a">🏅 ${me+1}위 입상 — 공적 +5 · 사기 +2</div>`}else bonus=`<div style="margin-top:6px;color:#9fb">🏅 ${me+1}위 — 이 기록으로는 이미 받았다. 기록을 올리면 다시.</div>`}
+  const rows=L.slice(0,10).map((q,i)=>`<div style="display:flex;justify-content:space-between;${q.me?'color:#ffd27a;font-weight:800':''}"><span>${i+1}. ${q.n}</span><span>${q.s}점</span></div>`).join('');
+  outEncShow({id:'rkb-rank',cat:'국군 기지 · 중대장실',art:'trophy',tone:'',title:'🎖 중대장(대위) — 중대 사격 대회 순위',text:`<div style="font-size:12px;line-height:1.5">${rows}</div>${best?'':'<div style="margin-top:6px">아직 내 기록이 없다 — 사격장(연병장 북쪽)에서 30초 기록 도전.</div>'}${bonus}`,choices:[{t:'알겠다',s:'',ok:null,go:()=>'"3위 안에 들면 사령관님께 보고 올라갑니다."'}]})}
+function v163EduLecs(){try{const L=(typeof KYO_L!=='undefined'?KYO_L:[]).filter(l=>Array.isArray(l.Q)&&l.Q.length>=3);const M=L.filter(l=>l.b==='sunzi'||l.b==='liutao');return (M.length>=3?M:L).slice()}catch(e){return []}}
+function v163Edu(){const S=rkoS();if(S.v163edu===G.turn){toast('이번 턴엔 들었다 — 다음 턴에 다시',1600);return}const L=v163EduLecs();if(!L.length){toast('오늘 강의가 없다',1400);return}for(let i=L.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;const t=L[i];L[i]=L[j];L[j]=t}const pick=L.slice(0,3);V163.n.edu++;
+  outEncShow({id:'rkb-edu',cat:'국군 기지 · 브리핑실',art:'book',tone:'',title:'🎓 병법 교육 — 교관(소령): "앉게. 오늘은 한 강만."',text:'화면에 강의 제목 셋. 뒤쪽 의자에서 병사들이 필기 준비를 한다 — 문제 셋을 맞히면 공적과 기강이 오른다.',
+    choices:pick.map(l=>({t:'📖 '+l.t,s:`문제 ${l.Q.length} 중 셋`,ok:null,go:()=>{OUT.enc.after=()=>{try{v163Quiz(l,0,0)}catch(e){v163Err(e)}};return`"${l.t} — 시작하지."`}})).concat([{t:'나간다',s:'',ok:null,go:()=>'"다음에 꼭 듣게."'}])})}
+function v163Quiz(l,i,score){if(OUT.enc)return;const Qs=l.Q.slice(0,3);if(i>=Qs.length){const S=rkoS();S.v163edu=G.turn;let txt='';try{if(score===3){rkGain&&rkGain(4,'병법 교육 만점');rkDisc&&rkDisc(2,'병법 교육');txt='3/3 — 공적 +4 · 기강 +2'}else if(score===2){rkGain&&rkGain(2,'병법 교육');rkDisc&&rkDisc(1,'병법 교육');txt='2/3 — 공적 +2 · 기강 +1'}else{rkDisc&&rkDisc(1,'병법 교육 출석');txt=`${score}/3 — 기강 +1`}}catch(e){}if(score>=2)V163.n.eduOk++;try{if(typeof v98Log==='function')v98Log('edu',`병법 교육 「${l.t}」 ${score}/3`,score>=2)}catch(e){}
+    outNote(`<b>🎓 교육 끝 — ${txt}</b><div>교관: "${score===3?'좋아. 다음 강의도 듣게.':score===2?'나쁘지 않아. 복습해 두게.':'출석은 인정하지 — 다시 읽어 보게.'}"</div>`,5200);return}
+  const Q=Qs[i];const ch=Q[1].slice();const ans=ch[0];for(let k=ch.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;const t=ch[k];ch[k]=ch[j];ch[j]=t}
+  outEncShow({id:'rkb-edu-q'+i,cat:`🎓 ${l.t} · 문제 ${i+1}/3`,art:'book',tone:'',title:Q[0],text:'"천천히 생각하게."',choices:ch.map(c=>({t:c,s:'',ok:null,go:()=>{const ok=c===ans;OUT.enc.after=()=>{try{v163Quiz(l,i+1,score+(ok?1:0))}catch(e){v163Err(e)}};return (ok?'<b>정답.</b> ':'<b>아니다.</b> 정답은 「'+ans+'」. ')+(Q[2]||'')}}))})}
+/* 📻 통신실 — 거점 교신 · 국군 분대 파견 */
+function v163Holds(){try{if(typeof V159_DEF==='undefined')return [];const S=v159S();if(!S)return [];return V159_DEF.filter(D=>S.h[D.id]&&S.h[D.id].disc).map(D=>({D,st:S.h[D.id].st,own:v159Own(D)}))}catch(e){return []}}
+function v163CanDep(){const S=rkoS();if(typeof rkoSupN==='function'&&rkoSupN()>0)return 'ticket';try{if(typeof rokP==='function'&&rokP()&&rkS().r>=2&&S.v163dep!==G.turn)return 'officer'}catch(e){}return ''}
+function v163Deploy(o){const how=v163CanDep();if(!how)return'"지원 요청권이 없다 — 2층 사령관실에서 받거나, 국군 대위 이상이면 턴마다 한 번."';const S=rkoS();if(how==='ticket')rkoSupUse();else S.v163dep=G.turn;const D=o.D;const h=v159S().h[D.id];h.own='rok';h.rokT=(G.turn|0)+3;h.st='calm';h.k=0;h.ok=G.turn|0;h.disc=1;V163.n.dep++;
+  try{v159Spots()}catch(e){}try{if(typeof tjBigDirty==='function')tjBigDirty()}catch(e){}try{if(typeof v98Log==='function')v98Log('hold',`${D.n}에 국군 분대 파견 — 3턴 주둔`,1)}catch(e){}try{const H=(V159.H||[]).find(q=>q.D===D);if(H){for(const m of H.men)m.root.visible=true;for(const m of H.loot)m.root.visible=false;if(H.flag)H.flag.visible=false}}catch(e){}
+  return`통신병이 무전기를 든다. "${D.n}, 1개 분대 — 출발." 지도에 ${D.n}이(가) 파란 음영으로 바뀐다. 3턴 동안 국군이 지킨다(${how==='ticket'?'지원 요청권 1장':'대위 권한 · 이번 턴'}).`}
+function v163CommCard(){const L=v163Holds();V163.n.comm++;const stN=k=>V159_ST[k]?V159_ST[k].n:k;const rows=L.length?L.map(o=>`${o.D.ico} ${o.D.n} — <b style="color:${V159_ST[o.st].col}">${stN(o.st)}</b> · ${(V159_FAC[o.own]||{}).n||o.own}${o.own==='rok'?` (주둔 ${Math.max(0,(v159S().h[o.D.id].rokT|0)-(G.turn|0))}턴)`:''}`).join('<br>'):'발견한 거점이 없다 — 지도 글리프 가까이 가면 교신에 잡힌다.';
+  const trouble=L.filter(o=>(o.st==='tense'||o.st==='war')&&o.own!=='rok').slice(0,3);const how=v163CanDep();const sup=typeof rkoSupN==='function'?rkoSupN():0;
+  outEncShow({id:'rkb-comm',cat:'국군 기지 · 통신실',art:'radio',tone:'',title:'📻 통신실 — 거점 교신',text:`<div style="font-size:12px;line-height:1.55">${rows}</div><div style="margin-top:6px">지원 요청권 ${sup}장${(typeof rokP==='function'&&rokP())?' · 대위 이상 파견 권한 '+(rkoS().v163dep===G.turn?'(이번 턴 사용)':'(이번 턴 1회)'):''} — 긴장 · 교전인 거점에 분대를 보내면 3턴 동안 국군이 지킨다.</div>`,
+    choices:trouble.map(o=>({t:`🪖 ${o.D.n} — 국군 분대 파견`,s:`${stN(o.st)} · ${how==='ticket'?'지원 요청권 1장':how==='officer'?'대위 권한(이번 턴 1회)':'요청권 또는 대위 이상 필요'}`,ok:null,need:()=>!!v163CanDep(),go:()=>v163Deploy(o)})).concat([{t:'알겠다',s:'',ok:null,go:()=>'"감도 양호. 이상."'}])})}
+/* 주둔 끝 · 주둔 중 카드 */
+function v163Expire(){if(typeof V159_DEF==='undefined'||!G||!G.hold)return 0;const S=v159S();let n=0;for(const D of V159_DEF){const h=S.h[D.id];if(h&&h.own==='rok'&&(h.rokT|0)<=(G.turn|0)){delete h.own;delete h.rokT;h.st='calm';h.k=0;V163.n.ret++;n++;try{if(typeof v98Log==='function')v98Log('hold',`${D.n} — 국군 분대 철수 · 주인 복귀`,1)}catch(e){}try{if(typeof V159!=='undefined')V159.rum.push(`${D.ico} 소문 — ${D.n}에서 국군 분대가 철수했다. 다시 ${(V159_FAC[D.own||'life']||{}).n||''}의 몫이다.`)}catch(e){}}}if(n)try{v159Spots()}catch(e){}return n}
+(function(){const b=window.beginTurn;if(typeof b!=='function')return;window.beginTurn=function(){const r=b.apply(this,arguments);try{v163Expire()}catch(e){v163Err(e)}return r}})();
+try{if(typeof V159_FAC!=='undefined'){V159_FAC.rok={n:'국군 주둔',col:'90,150,255',en:'약탈자',stable:1};const prev=V159.cardHook;V159.cardHook=function(D,st,H){try{if(v159Own(D)==='rok'&&st.st!=='lost'){const left=Math.max(0,(st.rokT|0)-(G.turn|0));outEncShow({id:'hold-rok',cat:`${D.ico} ${D.n} · 국군 주둔`,art:'shield',tone:'',title:'분대장(중사): "충성. 여긴 저희가 맡고 있습니다."',text:`모래주머니 뒤에 국군 분대가 자리 잡았다. ${D.people[0].n} 일행은 안쪽에서 일을 한다. 주둔 ${left}턴 남음 — 그동안 압력이 쌓이지 않는다.`,choices:[{t:'소식을 듣는다',s:'',go:()=>{try{return v159Gossip(D)}catch(e){return'"조용합니다."'}}},{t:'나간다',s:'',go:()=>'"충성!"'}]});return true}}catch(e){v163Err(e)}return prev?prev(D,st,H):false}}}catch(e){v163Err(e)}
+/* 279 걸기 */
+(function(){const b=window.rkoSub;if(typeof b!=='function')return;window.rkoSub=function(c){try{if(c.k==='mess'){const once=rkoOnce('mess');if(!once)return '이번 턴엔 먹었다';return v163Meal()?'🍚 식사 시간 — 사기 +2 · 체력 +10':v163Hour()===23?'야식 — 사기 +1':'사기 +1 · 턴마다 한 번'}if(c.k==='coy'){let R={};try{R=store.get('sg.rkRange',{})||{}}catch(e){}const L=v163Rank().map(q=>q.s).concat(R.best?[R.best|0]:[]).sort((a,b)=>b-a);const me=R.best?L.indexOf(R.best|0)+1:0;return `중대 사격 대회 — ${me?`내 순위 ${me}위 · ${R.best}점`:'아직 기록 없음'}`}if(c.k==='comm')return `거점 교신 · 지원 요청권 ${typeof rkoSupN==='function'?rkoSupN():0}장`}catch(e){v163Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.rkoDo;if(typeof b!=='function')return;window.rkoDo=function(c){try{const k=c&&c.k;if(k==='mess'&&v163Meal()){if(!rkoOnce('mess')){toast('이번 턴엔 먹었다',1400);return true}rkoS().mess=G.turn;RKO.n.mess++;V163.n.meal++;rkoFx(()=>{mor(2);try{const me=M('me');me.hp=Math.min(100,me.hp+10)}catch(e){}});outNote('<b>🍚 식당 — 식사 시간</b><div>배식 줄에 서서 식판을 받았다. 장병들 틈에서 따뜻한 밥 — 사기 +2 · 체력 +10</div>',3200);return true}
+    if(k==='coy'){v163RankCard();return true}if(k==='v163brief'){v163Edu();return true}if(k==='comm'){v163CommCard();return true}}catch(e){v163Err(e)}return b.apply(this,arguments)}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 부대 생활감 · 새 콘텐츠(v22.25)','본관 안에 사람이 늘었다 — 방마다 일하는 병사 · 복도를 오가는 병사와 전령 · 장교에게 경례 · 12m 안 누군가의 한마디 · 부대 방송. 식사 시간(05 · 11 · 17시 턴)엔 배식 줄이 서고 밤엔 생활관에 자는 병사가 늘어난다. 기지 밖은 150m 안에서 모두 보이고, 연병장 둘레를 도는 구보 분대 · 걸어 다니는 조 · 새벽 체조조가 생겼다. 콘텐츠: 식당 식사 시간(사기 +2 · 체력 +10) · 중대장실 중대 사격 대회 순위(3위 안 공적 +5) · 브리핑실 병법 교육(손자병법 · 육도 문제 셋) · 통신실 거점 교신 — 긴장 · 교전인 거점에 국군 분대를 보내면 3턴 동안 국군이 지킨다(지원 요청권 1장 또는 국군 대위 이상 턴 1회).'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
