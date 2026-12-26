@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.28';
+const APP_VER='22.29';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73531,6 +73531,151 @@ function v164DrillEnd(){const J=V164.drill;if(!J)return;V164.drill=null;const S=
 (function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&/^v164/.test(c.k||'')&&!OUT.busy&&!OUT.enc){try{if(c.k==='v164run')v164RunStart();else if(c.k==='v164drill')v164DrillStart();else if(c.k==='v164cmd')v164DrillPick(c);else if(c.k==='v164pad'){V164.n.call++;if(typeof helPickMode==='function')helPickMode(true);else toast('헬기를 부를 수 없다',1400)}}catch(e){v164Err(e)}return}return b.apply(this,arguments)}})();
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on&&RKB.site){v164RunStep(dt||0);v164DrillStep(dt||0);if(V164.g){const vis=(RKB.d==null?0:RKB.d)<300&&!!(RKB.g&&RKB.g.parent);if(V164.g.visible!==vis)V164.g.visible=vis;if(vis&&V164.crew)for(const h of V164.crew)try{if(Math.hypot(h.root.position.x-FP3.pos.x,h.root.position.z-FP3.pos.z)<70)h.update(dt||0)}catch(e){}}}}catch(e){v164Err(e)}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 부대 콘텐츠 2 — 구보 · 제식 · 헬기장(v22.26)','연병장 서남 모서리의 🏃 표식에서 구보 분대 뒤에 붙어 한 바퀴(10m 안 70% 이상 — 사기 +2 · 기강 +2 · 체력 +15 · 공적 +2), 🪖 표식에서 제식 훈련(조교 구령 다섯에 맞는 아래 단추 — 4/5 이상 기강 +3 · 공적 +2), 기지 동쪽 헬기장(주기 헬기 · 승무원)에서 🚁 헬기 호출(큰 지도 헬기 모드). 모두 턴마다 한 번.'])}catch(e){}
+
+/* ===================== 522 · v22.29 🎖 적군 전방 사령관 — 정복 차림 우두머리(적 기지 지휘관실) ===================== */
+/* 사용자 요청(2026-12-26 23:01 · 사진 1장): "적군 특정 세력의 세력 우두머리를 위 모습으로 구현바랍니다" · "우측상단의 멋진 이미지만요"
+   ■ 누구: 🏚 적 기지 기습(CQB · 282/282a) '전방 지휘소' 2층 지휘관실 — 적군(가상)의 전방 사령관. 가상 인물 · 국적 · 국기 · 실제 군 휘장 없음(우리 디자인 — 팔방성 · 월계 줄무늬만) · 이름 없이 직함만
+   ■ 모습(사진을 참고한 우리 디자인): 짙은 녹색 정복(민간인 모델 m_20의 옷 질감을 흐려 큰 음영만 남기고 녹색으로 다시 칠한다 — 맨얼굴 · 군인 모델의 얼굴 위장색을 피한다)
+     · 금 견장(술 여섯 가닥) · 금 장식줄 두 가닥(오른어깨 → 가슴) · 약장 두 줄 · 훈장 둘 · 팔방성 훈장 · 금 단추 두 줄 · 금 깃 장식
+     · 정모(녹색 · 검은 띠 · 챙 위 금 월계 두 줄 · 금 턱끈 · 금 모표) · 검은 장갑(금 소매단) · 짙은 망토(진홍 안감 · 금 단 · 깃 · 앞가슴 금 사슬)
+     · 팔짱(2뼈 IK · 12g ikArm) — 손 들면(항복) 기존 'up' 자세
+   ■ 흐름: 지휘관실 책상 뒤에 팔짱 끼고 서 있다(경호 조장 · 소총수는 282가 두던 대로) · 쏘면 움찔(체력 6 · 머리 2) · 체력 3 아래 또는 지휘관실 경호병이 다 쓰러지고 내가 7m 안이면 손을 든다("그만. 항복한다")
+     · 손 든 뒤엔 총알이 닿아도 받지 않는다(✋ 교전 수칙 토스트) · 2.8m 안 '🎖 사령관 포박' → 카드:
+       포박해 데려간다(요인처럼 따라온다 · 현관 정산 때 공적 +15 · 국군 관계 +6 · 현금 봉투 +4 · 사기 +3) / 묶어 두고 무전(그 자리에서 공적 +8 · 국군 관계 +3 · 현금 봉투 +2) / 나중에
+     · 신문 · 고문 없음 — 말뿐 · 기지가 다시 점령되면 '(후임)' 사령관 · 쓰러져 끌려 나가면(down) 보상 없음
+   · 자동 점검(webdriver)은 __genTest · 설정 없음(적 기지 설정 sg.ebq를 따른다) */
+const V165_KEY='m_20',V165_SEED=8;/* soldAvatar: 민간인 차림표의 (seed*3)%10 = 4번째 → m_20 (허용 모델 · 가족 · 주인공 모델 아님) */
+const V165={err:0,h:null,a:null,tex:null,texOk:false,mats:{},geo:null,n:{spawn:0,dress:0,tex:0,hit:0,surr:0,card:0,cap:0,radio:0,settle:0,roe:0,cross:0}};
+function v165Err(e){V165.err++;if(V165.err<6)try{console.error('[522]',e)}catch(x){}}
+function v165On(){try{return !(navigator.webdriver&&!window.__genTest)}catch(e){return false}}
+const V165_C=(()=>{const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);const O={green:[.13,.19,.13],green2:[.1,.15,.1],dk:[.05,.055,.05],gold:[.88,.7,.3],gold2:[.72,.54,.2],red:[.58,.09,.1],blue:[.12,.22,.52],white:[.9,.9,.86],glove:[.04,.04,.045]};for(const k in O)O[k]=O[k].map(lin);return O})();
+function v165G(){if(V165.geo)return V165.geo;return V165.geo={box:new T.BoxGeometry(1,1,1),rbox:new T.RoundedBoxGeometry(1,1,1,2,.18),cyl:new T.CylinderGeometry(1,1,1,12),cyl8:new T.CylinderGeometry(1,1,1,8),sph:new T.SphereGeometry(1,8,6)}}
+function v165Mat(metal){const k=metal?'m':'f';if(V165.mats[k])return V165.mats[k];return V165.mats[k]=new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:metal?.3:.84,metalness:metal?.72:.03})}
+/* ---------- 몸 질감: 군복 그림의 밝기(주름 · 그늘)만 남기고 짙은 녹색 — 군화 · 띠는 검게 ---------- */
+function v165Recolor(img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return null;const c=cvs(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const O=x.getImageData(0,0,w,h).data;
+  /* 위장 얼룩은 지우고 큰 음영만: 1/6로 줄였다 다시 키운 그림의 밝기로 칠한다 */const sw=Math.max(6,Math.round(w/20)),sh=Math.max(6,Math.round(h/20));const c2=cvs(sw,sh),x2=c2.getContext('2d');x2.imageSmoothingEnabled=true;x2.drawImage(img,0,0,sw,sh);x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}x.clearRect(0,0,w,h);x.drawImage(c2,0,0,sw,sh,0,0,w,h);const D=x.getImageData(0,0,w,h),q=D.data;
+  /* 옷 · 살 · 신발 가릴 것 없이 녹색 정복(장갑 · 소매단은 따로 붙인다) */
+  for(let o=0;o<q.length;o+=4){const a=O[o+3];q[o+3]=a;if(a<10)continue;const r=q[o],g=q[o+1],b=q[o+2];const L=(r*.299+g*.587+b*.114)/255;
+    const f=Math.max(.55,Math.min(1.08,.8+(L-.45)*.55));q[o]=Math.min(255,34*f);q[o+1]=Math.min(255,50*f);q[o+2]=Math.min(255,36*f)}
+  x.putImageData(D,0,0);return c}
+function v165Tex(){if(V165.tex)return V165.tex;try{const src=RBX.texture(V165_KEY+'_0');const img=src&&src.image;if(!img||!(img.complete&&(img.naturalWidth||img.width)))return null;const c=v165Recolor(img);if(!c)return null;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.flipY=src.flipY;t.wrapS=src.wrapS;t.wrapT=src.wrapT;V165.n.tex++;return V165.tex=t}catch(e){v165Err(e);return null}}
+function v165BodyMat(m){const t=v165Tex();const o={color:t?'#ffffff':'#243a28',roughness:.82,metalness:0,map:t||m.map};const nm=new T.MeshStandardMaterial(o);nm.name=(m.name||'')+'_gen';nm.userData.v165=t?2:1;return nm}
+function v165Mats(h){const ms=h.mesh.material;if(!Array.isArray(ms))return;h.mesh.material=ms.map(m=>{const n=m.name||'';if(/helmet|equipment|knife/i.test(n)){const q=m.clone();q.visible=false;q.name=n;return q}if(/body/i.test(n)&&!(m.userData&&m.userData.v165===2))return v165BodyMat(m);return m});V165.texOk=!!V165.tex}
+/* ---------- 조각 붙이기(515와 같은 틀: 뼈마다 한 덩어리 · 꼭짓점 색 · 바인드 자세 모델 좌표) ---------- */
+function v165Attach(h,bi,parts,metal){if(!parts.length||typeof v158Merge!=='function')return null;const sk=h.mesh.skeleton,b=sk.bones[bi];if(!b)return null;const g=v158Merge(parts);if(!g)return null;const m=new T.Mesh(g,v165Mat(metal));m.matrixAutoUpdate=false;m.matrix.copy(sk.boneInverses[bi]);m.castShadow=false;m.receiveShadow=false;m.userData.lk=1;m.userData.gen=1;b.add(m);h._lkN=(h._lkN|0)+1;return m}
+const _v165={e:new T.Euler(),q:new T.Quaternion(),u:new T.Vector3(0,1,0),d:new T.Vector3(),v:[0,1,2,3,4,5,6,7].map(()=>new T.Vector3())};
+/* 장식줄: 2차 곡선을 따라 짧은 원기둥 */
+function v165Cord(list,P0,P1,P2,r,n){n=n||10;const C=V165_C;let px=P0[0],py=P0[1],pz=P0[2];for(let i=1;i<=n;i++){const t=i/n,s=1-t;const x=s*s*P0[0]+2*s*t*P1[0]+t*t*P2[0],y=s*s*P0[1]+2*s*t*P1[1]+t*t*P2[1],z=s*s*P0[2]+2*s*t*P1[2]+t*t*P2[2];
+    const dx=x-px,dy=y-py,dz=z-pz;const L=Math.hypot(dx,dy,dz)||.001;_v165.d.set(dx/L,dy/L,dz/L);_v165.q.setFromUnitVectors(_v165.u,_v165.d);_v165.e.setFromQuaternion(_v165.q);
+    list.push([v165G().cyl,C.gold,(x+px)/2,(y+py)/2,(z+pz)/2,r,L*1.08,r,_v165.e.x,_v165.e.y,_v165.e.z]);px=x;py=y;pz=z}}
+function v165Dress(h){const A=typeof folkAnc==='function'?folkAnc(h):null;if(!A||!h.mesh||!h.mesh.skeleton)return false;const G=v165G(),C=V165_C;const bx=G.box,rb=G.rbox,cy=G.cyl,c8=G.cyl8;const ix=n=>h.mesh.skeleton.bones.findIndex(b=>b.name===n);
+  try{v165Mats(h)}catch(e){v165Err(e)}
+  /* 정모(머리): 크라운 · 윗판 · 검은 띠 · 금 테 · 챙 · 챙 위 월계 두 줄 · 금 턱끈 · 모표 */
+  try{/* 머리 치수에는 숨긴 방탄모가 들어 있다 — 정수리는 약 4.5cm 아래 · 폭은 0.9배 */const T0=A.top-.03,cx=A.cx,cz=A.cz,rx=A.rx*.9,rz=A.rz*.92,fz=A.fz-.015;const H=[],HM=[];
+    H.push([cy,C.dk,cx,T0-.065,cz+.005,rx*1.12,.042,rz*1.1]);H.push([cy,C.green,cx,T0-.01,cz+.012,rx*1.2,.075,rz*1.16,-.08]);H.push([cy,C.green2,cx,T0+.03,cz+.03,rx*1.36,.012,rz*1.32,-.08]);
+    HM.push([cy,C.gold,cx,T0+.027,cz+.03,rx*1.385,.005,rz*1.345,-.08]);
+    H.push([bx,C.dk,cx,T0-.088,fz+.04,rx*2.1,.008,.075,.38]);HM.push([bx,C.gold,cx,T0-.084,fz+.028,rx*1.95,.004,.011,.38]);HM.push([bx,C.gold,cx,T0-.079,fz+.048,rx*1.85,.004,.011,.38]);
+    HM.push([bx,C.gold,cx,T0-.078,fz+.034,rx*1.9,.007,.007]);for(const s of [-1,1])HM.push([cy,C.gold,cx+s*rx*1.06,T0-.078,cz+.015,.009,.006,.009,0,0,Math.PI/2]);
+    HM.push([c8,C.gold,cx,T0-.012,cz+rz*1.17+.012,.022,.006,.022,Math.PI/2]);HM.push([c8,C.red,cx,T0-.012,cz+rz*1.17+.017,.01,.006,.01,Math.PI/2]);
+    v165Attach(h,A.iH,H,false);v165Attach(h,A.iH,HM,true)}catch(e){v165Err(e)}
+  /* 가슴(등뼈 2): 견장 · 깃 장식 · 단추 두 줄 · 약장 · 훈장 둘 · 팔방성 · 장식줄 두 가닥 */
+  try{const ty=A.ty1,cx=A.cx,tcz=A.cz,fz=tcz+.135,tw=A.tw;const F=[],FM=[];
+    for(const s of [-1,1]){F.push([rb,C.dk,cx+s*tw*.44,ty+.002,tcz-.005,.142,.008,.068,0,0,-s*.25]);FM.push([rb,C.gold,cx+s*tw*.44,ty+.011,tcz-.005,.136,.016,.062,0,0,-s*.25]);FM.push([cy,C.gold,cx+s*tw*.27,ty+.026,tcz-.005,.011,.008,.011]);
+      for(let k=0;k<6;k++)FM.push([cy,C.gold2,cx+s*(tw*.44+.072),ty-.042,tcz-.036+k*.014,.0035,.072,.0035])}
+    for(const s of [-1,1])FM.push([bx,C.gold,cx+s*.046,ty-.046,fz-.026,.038,.022,.008,0,0,s*.55]);
+    for(const s of [-1,1])for(let k=0;k<4;k++)FM.push([cy,C.gold,cx+s*.048,ty-.13-k*.072,fz+.008,.011,.006,.011,Math.PI/2]);
+    const RB=[C.red,C.blue,C.gold2,C.white,C.green,C.red];for(let i=0;i<6;i++)F.push([bx,RB[i],cx-.038-(i%3)*.024,ty-.1-Math.floor(i/3)*.015,fz+.006,.022,.012,.004]);
+    for(const dx of [-.052,-.082]){F.push([bx,C.red,cx+dx,ty-.152,fz+.006,.016,.03,.004]);FM.push([c8,C.gold,cx+dx,ty-.18,fz+.01,.015,.005,.015,Math.PI/2])}
+    FM.push([c8,C.gold,cx-.066,ty-.268,fz+.012,.033,.006,.033,Math.PI/2]);FM.push([c8,C.white,cx-.066,ty-.268,fz+.016,.017,.005,.017,Math.PI/2]);FM.push([c8,C.red,cx-.066,ty-.268,fz+.019,.008,.005,.008,Math.PI/2]);
+    const P0=[cx+tw*.44,ty+.006,tcz+.012];v165Cord(FM,P0,[cx+tw*.52,ty-.1,tcz+.115],[cx+.05,ty-.132,fz+.012],.0055);v165Cord(FM,P0,[cx+tw*.55,ty-.15,tcz+.1],[cx+.05,ty-.204,fz+.012],.0045);
+    v165Attach(h,A.iS2,F,false);v165Attach(h,A.iS2,FM,true)}catch(e){v165Err(e)}
+  /* 검은 장갑 · 금 소매단 */
+  try{for(const s of [-1,1]){const i=ix(s<0?'Bip01_L_Hand':'Bip01_R_Hand');if(i<0)continue;const p=v158Pt(h,i);v165Attach(h,i,[[rb,C.glove,p.x+s*.062,p.y-.004,p.z,.13,.05,.096]],false);v165Attach(h,i,[[bx,C.gold,p.x+s*.004,p.y,p.z,.012,.08,.108]],true)}}catch(e){v165Err(e)}
+  /* 망토(245 초안의 틀 · 짙은 녹색 겉 · 진홍 안감 · 금 단 · 깃 · 앞가슴 금 사슬) — 합치지 않는다 */
+  try{if(typeof agwFrame==='function'&&h.b&&h.b.chest){const p0=h.pose;try{h.setPose('idle',true);h.update(0,true);h.root.updateMatrixWorld(true)}catch(e){}
+      const cg=agwFrame(h,h.b.chest)(0,.17,-.015);const Hc=1.14,R0=.205,R1=.37,a0=Math.PI*.6,al=Math.PI*.8;const gold=mat('#d8b25c',{r:.3,m:.62,side:T.DoubleSide});
+      const geo=new T.CylinderGeometry(R0,R1,Hc,18,1,true,a0,al);MM(geo,mat('#182218',{r:.84}),0,-Hc/2,.02,{p:cg,cast:true,recv:false});const lin=MM(geo,mat('#6e1d26',{r:.9,side:T.BackSide}),0,-Hc/2,.02,{p:cg,cast:false,recv:false});lin.scale.set(.985,1,.985);
+      MM(new T.CylinderGeometry(R1+.004,R1+.004,.04,18,1,true,a0,al),gold,0,-Hc+.02,.02,{p:cg,cast:false,recv:false});
+      MM(new T.CylinderGeometry(R0+.012,R0+.004,.07,14,1,true,a0+al*.22,al*.56),mat('#182218',{r:.84,side:T.DoubleSide}),0,0,.02,{p:cg,cast:false,recv:false});
+      MM(new T.CylinderGeometry(R0+.0135,R0+.0125,.009,14,1,true,a0+al*.22,al*.56),gold,0,.032,.02,{p:cg,cast:false,recv:false});
+      /* 앞단 금 수(양쪽 가장자리): 위 가장자리 점 → 아래 가장자리 점을 잇는 가는 금 기둥 */for(const th of [a0,a0+al]){const tx=Math.sin(th)*R0,tz=Math.cos(th)*R0+.02,bx2=Math.sin(th)*R1,bz=Math.cos(th)*R1+.02;const L=Math.hypot(bx2-tx,-Hc,bz-tz);const e=MM(GG.cyl(.007,.007,L,6),gold,(tx+bx2)/2,-Hc/2,(tz+bz)/2,{p:cg,cast:false,recv:false});e.quaternion.setFromUnitVectors(_v165.u,_v165.d.set(bx2-tx,-Hc,bz-tz).normalize())}
+      const ch=new T.CatmullRomCurve3([new T.Vector3(-.15,-.03,.09),new T.Vector3(-.06,-.075,.15),new T.Vector3(.06,-.075,.15),new T.Vector3(.15,-.03,.09)]);const cm=new T.Mesh(new T.TubeGeometry(ch,24,.0055,6,false),gold);cm.castShadow=false;cg.add(cm);
+      for(const sx of [-1,1]){const cl=MM(GG.cyl(.02,.02,.008,14),gold,sx*.15,-.03,.092,{p:cg,cast:false});cl.rotation.x=Math.PI/2}
+      h.v165Cape=cg;if(p0&&p0!=='idle')try{h.setPose(p0,true)}catch(e){}}}catch(e){v165Err(e)}
+  /* 팔짱: 매 갱신 뒤 2뼈 IK */
+  h.v165=1;h.v165Arm='cross';const u=h.update;h.update=function(dt,snap){const r=u.call(this,dt,snap);try{if(h.v165Arm&&!h.skipped&&!h.dead)v165Arms(h)}catch(e){v165Err(e)}return r};
+  V165.n.dress++;return true}
+function v165Arms(h){const B=h.b;if(!B||!B.shR||!B.elR||!B.handR||!B.shL||!B.elL||!B.handL||!h.L1||typeof ikArm!=='function')return;const V=_v165.v;h.root.updateMatrixWorld(true);
+  const sR=B.shR.getWorldPosition(V[0]),sL=B.shL.getWorldPosition(V[1]);const U=V[2].set(0,1,0);const Rt=V[3].copy(sR).sub(sL);Rt.y=0;if(Rt.lengthSq()<1e-6)return;Rt.normalize();const Fw=V[4].crossVectors(U,Rt);const c=V[5].copy(sR).add(sL).multiplyScalar(.5);const tgt=V[6],pole=V[7];
+  if(h.v165Arm==='cross'){tgt.copy(c).addScaledVector(Rt,-.12).addScaledVector(U,-.15).addScaledVector(Fw,.2);pole.copy(sR).addScaledVector(U,-.5).addScaledVector(Fw,.32);ikArm(B.shR,B.elR,B.handR,tgt,pole,h.L1,h.L2);
+    tgt.copy(c).addScaledVector(Rt,.12).addScaledVector(U,-.12).addScaledVector(Fw,.165);pole.copy(sL).addScaledVector(U,-.5).addScaledVector(Fw,.32);ikArm(B.shL,B.elL,B.handL,tgt,pole,h.L1,h.L2);V165.n.cross++}}
+/* ---------- 지휘관실에 세우기 ---------- */
+function v165Spawn(){V165.h=null;V165.a=null;if(!v165On()||typeof EBI==='undefined'||!EBI.D||EBI.D.id!=='kpa'||!EBI.W)return;const W=EBI.W;const r=W.rooms.find(q=>q.fl===1&&q.k==='cmd');if(!r)return;const dz=ebiDoorZ(r);const back=r.side==='N'?r.z0+1.25:r.z1-1.25;const sg=r.side==='N'?1:-1;
+  let best=null;const fl0=EBI.fl;EBI.fl=1;try{for(const dzz of [0,.6,1.2]){for(const dx of [0,.8,-.8,1.6,-1.6,2.4,-2.4]){const x=r.cx+dx,z=back+sg*dzz;if(x>r.x0+.9&&x<r.x1-.9&&ebiFree(x,z,.45)){best={x,z};break}}if(best)break}}catch(e){v165Err(e)}EBI.fl=fl0;if(!best)best={x:r.cx,z:back};
+  let h=null;try{h=makeHuman({seed:V165_SEED,gun:null})}catch(e){v165Err(e)}if(!h)return;
+  try{v165Dress(h)}catch(e){v165Err(e)}
+  h.root.position.set(best.x,0,best.z);h.root.rotation.y=Math.atan2(r.cx-best.x,dz-best.z);h.lookKeep=true;W.sc.add(h.root);h.root.visible=EBI.fl===1;try{h.setPose('idle',true)}catch(e){}
+  let nth=0;try{const S=ebqS();nth=S&&S.kpa&&(S.kpa.gen|0)||0}catch(e){}const nm=`🎖 전방 사령관${nth?'(후임)':''}`;
+  const a={h,kind:'en',side:'en',ebi:1,v165boss:1,hp:6,hp0:6,nm,tagL:nm,fl:1,room:r,home:best,st:'boss',surr:0,cap:0,dead:0,flinch:0,t:0,roeT:0,sayT:4,spot:null};
+  OUT.npcs.push(a);try{GUN.hits=[]}catch(e){}V165.h=h;V165.a=a;V165.n.spawn++}
+(function(){const b=window.ebiSpawnFoes;if(typeof b!=='function')return;window.ebiSpawnFoes=function(){const r=b.apply(this,arguments);try{v165Spawn()}catch(e){v165Err(e)}return r}})();
+(function(){const b=window.ebiFloor;if(typeof b!=='function')return;window.ebiFloor=function(fl){const r=b.apply(this,arguments);try{const a=V165.a;if(a&&a.h&&!a.cap)a.h.root.visible=(a.fl===fl)}catch(e){v165Err(e)}return r}})();
+(function(){const b=window.ebiClearFoes;if(typeof b!=='function')return;window.ebiClearFoes=function(){try{const a=V165.a;if(a&&a.h){a.h.root.removeFromParent();try{RBX.live.delete(a.h)}catch(e){}}}catch(e){v165Err(e)}V165.h=null;V165.a=null;return b.apply(this,arguments)}})();
+/* ---------- 총알 · 항복 ---------- */
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){try{const a=t&&t.a;if(a&&a.v165boss){v165Hit(a,t,pt,W);return}}catch(e){v165Err(e)}return b.apply(this,arguments)}})();
+function v165Hit(a,t,pt,W){if(a.dead||!a.h)return;if(a.surr||a.cap){if(a.roeT<=0){a.roeT=3;V165.n.roe++;toast('✋ 손 든 사람은 쏘지 않는다 — 교전 수칙',1600)}return}
+  try{owcBlood(pt)}catch(e){}const head=t.part==='head';a.hp-=head?2:1;a.flinch=1;V165.n.hit++;try{if(a.sayT<=0){a.sayT=4;bubSay(a.h,['쏴라. 겁낼 줄 알았나.','…이 정도로는 안 넘어간다.'][V165.n.hit%2],2,'warn')}}catch(e){}
+  if(a.hp<=3)v165Surrender(a,'hit')}
+function v165Surrender(a,why){if(a.surr||a.cap)return;a.surr=1;a.why=why;V165.n.surr++;a.h.v165Arm=null;try{a.h.setPose('up')}catch(e){}try{bubSay(a.h,'…그만. 항복한다. 내 부하들은 건드리지 마라.',3.2,'warn')}catch(e){}
+  try{outNote('<b>🎖 전방 사령관이 손을 들었다</b><div>가까이 가서 포박한다 — 신문은 없다. 데려가 넘기거나 무전으로 알린다.</div>',3800)}catch(e){}
+  try{const P=a.h.root.position;a.spot={id:'v165cap',k:'v165cap',fl:1,x:P.x,z:P.z,r:2.8,g:'🎖',n:'사령관 포박',s:'손을 들었다 — 데려가거나 무전으로 넘긴다'};EBI.spots.push(a.spot);EBI.sig=''}catch(e){v165Err(e)}}
+function v165Step(dt){const a=V165.a;if(!a||!a.h||typeof EBI==='undefined'||!EBI.on)return;const h=a.h;a.t+=dt;if(a.roeT>0)a.roeT-=dt;if(a.sayT>0)a.sayT-=dt;const p=FP3.pos,P=h.root.position;const d=Math.hypot(P.x-p.x,P.z-p.z);
+  if(a.cap===1)return;/* 따라오는 중(282a ebiFollow가 움직이고 갱신한다) */
+  if(a.fl===EBI.fl&&d<30){try{if(a.surr||a.cap)owcFace(h,p.x,p.z,dt,3)}catch(e){}try{h.update(dt)}catch(e){}}
+  if(!a.surr&&!a.cap&&a.fl===EBI.fl&&d<7){let g=0;for(const q of EBI.en)if(q.room===a.room&&!q.dead&&!(q.h&&q.h.dead))g++;if(g===0)v165Surrender(a,'clear')}}
+(function(){const b=window.ebiStep;if(typeof b!=='function')return;window.ebiStep=function(dt){const r=b.apply(this,arguments);try{v165Step(dt||0)}catch(e){v165Err(e)}return r}})();
+/* ---------- 포박 카드 ---------- */
+function v165Card(){const a=V165.a;if(!a||!a.surr||a.cap||typeof outEncShow!=='function')return;V165.n.card++;
+  outEncShow({id:'v165-cap',cat:`${a.nm} · 항복`,art:'shield',tone:'',title:'사령관: "…내 부하들은 명령을 따랐을 뿐이다. 책임은 내가 진다."',
+    text:'짙은 녹색 정복에 금 견장 · 망토 — 적군 전방 사령관이 두 손을 들고 서 있다. 신문도 고문도 없다. 데려가 넘기거나, 묶어 두고 무전으로 알린다.',
+    choices:[{t:'포박해 데려간다 — 현관까지 함께',s:'요인처럼 따라온다 · 정산 때 공적 +15 · 국군 관계 +6 · 현금 봉투 +4 · 사기 +3',go:()=>{v165Capture(a);return '손목을 묶었다. "…걷지. 앞장서라." 사령관이 뒤를 따른다 — 현관으로 나가면 국군이 넘겨받는다.'}},
+      {t:'묶어 두고 무전으로 알린다',s:'그 자리에서 공적 +8 · 국군 관계 +3 · 현금 봉투 +2',go:()=>{v165Radio(a);return '의자에 묶고 무전을 쳤다. "전방 사령관 확보 — 2층 지휘관실." 국군이 받으러 온다. '+v165Reward('radio')}},
+      {t:'나중에',s:'그대로 둔다',go:()=>''}]})}
+function v165Capture(a){if(a.cap)return;a.cap=1;V165.n.cap++;a.h.v165Arm=null;try{a.h.setPose('idle')}catch(e){}try{EBI.vip.push({h:a.h,type:'boss',t:'전방 사령관',fl:a.fl,free:true,eti:null,eq:null,boss:1,sayT:9})}catch(e){v165Err(e)}v165SpotOff(a)}
+function v165Radio(a){if(a.cap)return;a.cap=2;V165.n.radio++;a.h.v165Arm=null;try{a.h.setPose('crouch')}catch(e){}v165SpotOff(a)}
+function v165SpotOff(a){try{if(a.spot){EBI.spots=EBI.spots.filter(q=>q!==a.spot);if(EBI.W)EBI.W.spots=EBI.spots;a.spot=null;EBI.sig='';const s=EBI.mk&&EBI.mk.get('v165cap');if(s){if(s.parent)s.parent.remove(s);EBI.mk.delete('v165cap')}}}catch(e){v165Err(e)}}
+(function(){const b=window.ebiDo;if(typeof b!=='function')return;window.ebiDo=function(c){try{if(c&&c.k==='v165cap'){v165Card();return}}catch(e){v165Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 보상(정산 · 무전) ---------- */
+function v165Reward(k){const big=k==='cap';try{const S=ebqS();if(S&&S.kpa){S.kpa.gen=(S.kpa.gen|0)+1;if(big)S.kpa.genCap=(S.kpa.genCap|0)+1}}catch(e){}
+  try{if(typeof rkGain==='function')rkGain(big?15:8,`적군 전방 사령관 ${big?'생포':'확보'}`)}catch(e){}try{if(typeof njRel==='function')njRel(big?6:3,`전방 사령관 ${big?'생포':'확보'}`)}catch(e){}
+  try{G.inv=G.inv||{};G.inv.cash=(G.inv.cash|0)+(big?4:2)}catch(e){}try{if(big)mor(3)}catch(e){}try{if(typeof v98Log==='function')v98Log('boss',`적군 전방 사령관 ${big?'생포 — 국군에 인계':'확보 — 무전으로 인계'}`,1)}catch(e){}V165.n.settle++;
+  return big?'🎖 전방 사령관 생포 — 공적 +15 · 국군 관계 +6 · 현금 봉투 +4 · 사기 +3':'🎖 전방 사령관 확보(무전) — 공적 +8 · 국군 관계 +3 · 현금 봉투 +2'}
+(function(){const b=window.ebqSettle;if(typeof b!=='function')return;window.ebqSettle=function(R){let cap=false;try{if(R&&Array.isArray(R.vip)){const i=R.vip.indexOf('전방 사령관');if(i>=0){R.vip.splice(i,1);cap=true}}}catch(e){v165Err(e)}let txt=b.apply(this,arguments);try{if(cap)txt=(txt?txt+' · ':'')+v165Reward('cap')}catch(e){v165Err(e)}return txt}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🎖 적군 전방 사령관(v22.29)','🏚 적 기지 기습(CQB) 전방 지휘소 2층 지휘관실에 적군의 전방 사령관이 팔짱을 끼고 서 있다 — 짙은 녹색 정복 · 금 견장 · 장식줄 · 망토 · 정모 · 검은 장갑(가상 인물 · 국기 · 실제 휘장 없음). 경호병이 다 쓰러지고 7m 안으로 가거나 체력이 절반 아래로 내려가면 손을 든다. 손 든 뒤엔 총알이 닿아도 받지 않는다(교전 수칙). 2.8m 안 \'🎖 사령관 포박\' → 포박해 데려가면(요인처럼 따라온다) 현관 정산 때 공적 +15 · 국군 관계 +6 · 현금 봉투 +4 · 사기 +3, 묶어 두고 무전으로 알리면 그 자리에서 공적 +8 · 국군 관계 +3 · 봉투 +2. 신문 · 고문은 없다. 기지가 다시 점령되면 후임 사령관이 온다.']);
+
+/* ===================== 523 · v22.29 🧘 차분한 강의 — 칠판 글씨만(아래 자막 띠 없음) ===================== */
+/* 사용자 요청(2026-12-26 23:42 · 사진 1장): "교육장은 only 칠판글씨만 적용합시다. 현재는 칠판과 그 하단의 검정배경에 흰 폰트의 글씨의 폰트차이로 눈이 너무 피로하게 아프네요"
+   ■ 447(v90) 차분한 강의의 아래 띠(검정 바탕 · 14px 흰 글씨)에 가던 글을 모두 칠판으로:
+     · 풀이 문장 가운데 칠판 판에 못 담던 나머지 → 새 판을 열어서라도 옅은 분필(44)로 이어 쓴다(v90Place — 안 들어가면 글씨를 줄이고 · 그래도 넘치면 줄마다 판을 넘긴다)
+     · 구절의 출전 〈책 · 편〉 → 풀이 끝에 옅은 분필로 · 마무리 단계의 '견주어 보기' → 칠판 줄(질문과 오늘의 한 줄 사이 · 안 들어가면 글씨를 줄이거나 판을 넘긴다)
+     · 강사의 인사말("오늘은 …입니다") · "풀이는 칠판에 적었어요" 같은 안내는 없앤다(칠판 제목이 이미 말한다)
+   ■ 아래 띠는 글 없이 진행 줄(2px)만 — 검정 바탕 · 테두리 없음 · 단추는 그대로 오른쪽 끝 · 직무 칠판 · 확인 문제의 띠도 같다
+   · 설정 sg.boardOnly(기본 켬 · 끄면 예전 띠) · 자동 점검(webdriver)은 v90과 같이 __v89Test */
+const V166={err:0,C:null,n:{build:0,more:0,src:0,cmp:0,sub:0}};
+function v166Err(e){V166.err++;if(V166.err<6)try{console.error('[523]',e)}catch(x){}}
+function v166On(){try{return store.get('sg.boardOnly',true)!==false}catch(e){return true}}
+(function(){const b=window.v90Build;if(typeof b!=='function')return;window.v90Build=function(C){V166.C=C||null;const r=b.apply(this,arguments);V166.C=null;try{if(v166On())V166.n.build++}catch(e){}return r}})();
+/* 풀이 나머지 + 출전 → 칠판에(새 판 허용) · 띠로는 아무것도 돌려주지 않는다 */
+(function(){const b=window.v90Notes;if(typeof b!=='function')return;window.v90Notes=function(V,st,text,x0,maxR){const r=b.apply(this,arguments);try{if(!v166On()||typeof v90Place!=='function')return r;let rest=String(r||'').trim();const C=V166.C;
+    if(C&&C.L&&C.B&&st>=1&&st<=3){const p=C.L.P[st-1];if(p&&p[4]){rest=(rest?rest+' ':'')+`〈${C.B.t} · ${p[4]}〉`;V166.n.src++}}
+    if(rest){v90Place(V,[{t:rest,k:'note',s:44,w:500,c:V90_C.note,x0:x0||0,ind:0}],st,6);V166.n.more++}return ''}catch(e){v166Err(e);return r}}})();
+/* 마무리 단계: 질문 · 견주어 보기 · 오늘의 한 줄 */
+(function(){const b=window.v90LecItems;if(typeof b!=='function')return;window.v90LecItems=function(C,st){const r=b.apply(this,arguments);try{if(v166On()&&st===4&&C&&C.L&&C.L.c&&Array.isArray(r)){r.splice(Math.min(1,r.length),0,{t:`견주어 보기 — ${C.L.c}`,k:'note',s:44,w:500,c:V90_C.note,ind:48});V166.n.cmp++}}catch(e){v166Err(e)}return r}})();
+(function(){const b=window.v90LecCaps;if(typeof b!=='function')return;window.v90LecCaps=function(){try{if(v166On())return ['']}catch(e){v166Err(e)}return b.apply(this,arguments)}})();
+/* 띠: 글 없이 진행 줄만 */
+(function(){const b=window.v90Sub;if(typeof b!=='function')return;window.v90Sub=function(C,txt,pr){try{if(v166On()){V166.n.sub++;return `<div class="v90-sub v166" style="margin-left:${v90Lay(C).sL}px"><i class="v90-pr"><b style="width:${Math.max(0,Math.min(100,+pr||0)).toFixed(1)}%"></b></i></div>`}}catch(e){v166Err(e)}return b.apply(this,arguments)}})();
+try{const st=document.createElement('style');st.id='v166Css';st.textContent=`.v90-sub.v166{background:transparent!important;border:0!important;padding:0!important;height:10px;min-height:0;pointer-events:none}.v90-sub.v166 .v90-pr{left:4px;right:4px;bottom:2px;background:rgba(255,255,255,.08)}`;document.head.appendChild(st)}catch(e){v166Err(e)}
+if(typeof HELP84!=='undefined')HELP84.push(['🧘 강의는 칠판 글씨만(v22.29)','차분한 강의의 아래 자막 띠가 없어졌다 — 풀이 · 출전 · 견주어 보기까지 모두 칠판에 분필로 쓴다(판이 차면 새 판). 아래에는 진행 줄만 남는다. 설정 sg.boardOnly를 끄면 예전 띠로 돌아간다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
