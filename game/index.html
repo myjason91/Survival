@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.33';
+const APP_VER='22.34';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73945,6 +73945,63 @@ function v170Step(dt){if(!v170Active()){v170Hide();if(V170.sq&&(!OUT.on||UI.scre
 /* CCTV 상황판(526)에 드론 특이사항 줄 */
 (function(){const b=window.v169CcCard;if(typeof b!=='function')return;window.v169CcCard=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('orgOv');const n=o&&o.querySelector('.org-nar');if(n){const L=V170.log.slice(-3).map(l=>`${l.t} ${l.txt}`).join(' · ');n.innerHTML+=`<br>🛰 정찰드론 — ${L||'보고 없음(기지 둘레 조용)'}${V170.sq?' · 수색대 작전 중':''}`}}catch(e){v170Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🛰 정찰드론 · 정찰수색대(v22.33)','집 구역에서 국군 기지 700m 안에 있으면 항공작전사령부(가상)의 정찰드론이 기지 위를 선회한다. 12초마다 기지 320m 안 감염체 · 적을 세어 둘 이상이면 보고하고(알림 · 일지 · CCTV 상황판 특이사항) 정찰수색대 4명이 정문을 나서 그 무리를 소탕한 뒤 돌아온다(복귀 토스트에 처치 수). 한 번에 한 조 · 복귀 25초 뒤 다시. 설정 sg.recon으로 끌 수 있다.']);
+
+/* ===================== 528 · v22.34 ⚔ 3자 쟁탈전 · 🔥 핫존 — WARDOGS 벤치마크(사용자 23:18 "벤치마크 할만한 것들… 잘 조합") ===================== */
+/* 벤치마크에서 가져온 것: ① 매 판 자리가 바뀌는 '통제 구역'을 세 편이 다투는 킹오브더힐(100점 선취) ② 보상 2배 '핫존'. 100인 멀티 · 건물 파괴는 들이지 않는다 · 현금 보상은 늘리지 않는다(공적 · 민심 2배)
+   ■ ⚔ 쟁탈전(외출마다 45% · 5턴부터 · 이 구역의 평온/긴장 거점 하나): 외출을 시작할 때 '⚔ 쟁탈 구역' 알림 + 지도 표식(⚔ · 점선 원 22m)
+     · 거점 45m 안에 들어서면 시작 — 원 둘레에 회색늑대 용병(496 차림 · 조장 · 용병 둘)과 약탈자(돌격조 · 약탈자 둘)가 먼저 서 있고(116 isHoldMk) 2파 · 3파가 더 온다(섞여서) — 116 제자리 교전 그대로(내 총 · 팀원 · 가족 규칙)
+     · 점수(1초마다): 원 안에 산 적이 없고 내가 원 안이면 자치회(주인) +2(거점 사람들만 있으면 +1) · 늑대가 살아 있으면 늑대 +1 · 약탈자가 살아 있으면 약탈자 +1 → 먼저 100점 또는 적을 모두 잡으면 자치회 승리
+       자치회 승리: 민심 +6 · 신뢰 +2 · 봉투 +2 · 공적 +10 · 거점 평온 / 늑대 100점: 거점 주인 → 회색늑대(517 v160Own · 봉투 4로 되찾기) / 약탈자 100점: 거점 빼앗김(lost) / 달아나면(fled) 점수 많은 쪽이 가져간다
+     · 들르지 않고 외출을 마치면 늑대 · 약탈자 가운데 한쪽이 거점을 가져간다(50:50) · 교전 윗 띠에 점수 '자치회 n · 늑대 n · 약탈 n' · 15초마다 토스트
+   ■ 🔥 핫존(외출마다 60% · 쟁탈 거점이 있으면 그 거점 · 아니면 이 구역 거점 하나 · 반지름 120m): 그 안에서 얻는 공적(173 rkGain)과 민심(516 v159Cre)이 2배 — 지도에 붉은 점선 원 + 🔥 · 외출을 마치면 끝
+   · 설정 sg.contest(기본 켬) · 자동 점검(webdriver)은 __ctTest */
+const V171={err:0,ct:null,hot:null,tick:0,toastT:0,n:{ct:0,start:0,win:0,wolf:0,loot:0,fled:0,pass:0,hot:0,x2:0,wave:0}};
+function v171Err(e){V171.err++;if(V171.err<6)try{console.error('[528]',e)}catch(x){}}
+function v171On(){try{if(navigator.webdriver&&!window.__ctTest)return false;return store.get('sg.contest',true)!==false&&typeof V159_DEF!=='undefined'&&typeof v159On==='function'&&v159On()}catch(e){return false}}
+function v171Hold(id){try{const D=V159_DEF.find(q=>q.id===id);const H=V159.H.find(q=>q.D===D);return D?{D,H,x:H?H.x:D.x,z:H?H.z:D.z}:null}catch(e){return null}}
+function v171Cands(){try{const S=v159S();return v159Here().filter(D=>{const h=S.h[D.id];const own=v159Own(D);return h&&(h.st==='calm'||h.st==='tense')&&!(V159_FAC[own]&&V159_FAC[own].stable)})}catch(e){return []}}
+/* ---------- 외출 시작: 쟁탈 구역 · 핫존 고르기 ---------- */
+function v171Pick(){V171.ct=null;V171.hot=null;if(!v171On()||(G.turn|0)<5)return;const C=v171Cands();const r=rng3(((G.turn|0)*31+(typeof ZN!=='undefined'&&ZN.k==='home'?0:7))|0);
+  if(C.length&&r()<.45){const D=C[Math.floor(r()*C.length)];V171.ct={id:D.id,pts:{own:0,wolf:0,loot:0},st:'wait',turn:G.turn|0,wave:0,ag:[]};V171.n.ct++;
+    try{outNote(`<b>⚔ 쟁탈 구역 — ${D.ico} ${D.n}</b><div>회색늑대 용병단과 약탈자가 같은 거점을 노린다. 먼저 100점을 채우는 쪽이 거점을 가진다 — 들르지 않으면 넘어간다. 지도의 ⚔.</div>`,6000)}catch(e){}try{if(typeof v98Log==='function')v98Log('hold',`쟁탈 구역 — ${D.n}`,1)}catch(e){}}
+  const all=v159Here();if(all.length&&r()<.6){const D=V171.ct?V159_DEF.find(q=>q.id===V171.ct.id):all[Math.floor(r()*all.length)];if(D){V171.hot={id:D.id,r:120};V171.n.hot++;try{toast(`🔥 핫존 — ${D.n} 둘레 120m: 이번 외출 동안 공적 · 민심 2배`,3600)}catch(e){}}}}
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){const r=b.apply(this,arguments);try{if(OUT.on)setTimeout(()=>{try{if(OUT.on)v171Pick()}catch(e){v171Err(e)}},1200)}catch(e){v171Err(e)}return r}})();
+function v171InHot(){const H=V171.hot;if(!H)return false;const o=v171Hold(H.id);if(!o)return false;return Math.hypot(FP3.pos.x-o.x,FP3.pos.z-o.z)<H.r&&typeof OUT!=='undefined'&&OUT.on&&UI.screen==='outside'}
+/* 핫존 2배: 공적(173) · 민심(516) */
+(function(){const b=window.rkGain;if(typeof b!=='function')return;window.rkGain=function(n,why){try{if(n>0&&V171.hot&&!/핫존/.test(why||'')&&v171InHot()){V171.n.x2++;arguments[0]=n*2;arguments[1]=(why||'')+' (🔥 핫존 2배)'}}catch(e){v171Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.v159Cre;if(typeof b!=='function')return;window.v159Cre=function(n){try{if(n>0&&V171.hot&&v171InHot()){V171.n.x2++;arguments[0]=n*2}}catch(e){v171Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 쟁탈전 시작(45m 안) ---------- */
+function v171Side(type){return (type==='rush'||type==='mark')?'loot':'wolf'}
+function v171Dress(h,type,seed){try{h._lk=null;if(v171Side(type)==='wolf'){if(typeof fa2Dress==='function'&&typeof FA2_DEF!=='undefined')fa2Dress(FA2_DEF.wolf,h,seed|0)}else if(typeof lkDo==='function')lkDo(h,'loot',{kind:'loot'})}catch(e){v171Err(e)}}
+function v171Start(){const C=V171.ct;if(!C||C.st!=='wait')return false;const o=v171Hold(C.id);if(!o||!o.H)return false;if(!(typeof v159Avail==='function'&&v159Avail()))return false;const D=o.D;
+  const opt={k:'ct'+D.id,ico:'⚔',nm:`쟁탈전 — ${D.n}`,arms:(typeof usArms==='function'?usArms('feud'):null)||undefined,waves:[['gun','rush'],['lead','rush','mark']],grace:1.6,dmin:30,dmax:50,more:'늑대와 약탈자가 더 온다',
+    stat:{gun:{n:'회색늑대 용병',hp:2,acc:.58,dmg:10},lead:{n:'용병 조장',hp:3,acc:.62,dmg:11},rush:{n:'약탈자 돌격조',hp:2},mark:{n:'약탈자 명사수',hp:2}},dress:v171Dress,
+    intro:`<b>⚔ 쟁탈전 — ${D.ico} ${D.n}</b><div>원 둘레에 회색늑대 용병과 약탈자가 섰다. 적이 없는 원 안에 서 있어야 자치회 점수가 오른다 — 먼저 100점.</div>`,onEnd:r=>v171End(r)};
+  const ag=[];const seedB=(D.x|0)+77;const put=(type,ang,i)=>{const x=o.x+Math.sin(ang)*16,z=o.z+Math.cos(ang)*16;let q={x,z};try{if(!owcFree(x,z,.6)){const n=typeof owcNearFree==='function'?owcNearFree(x,z,4):null;if(n)q=n}}catch(e){}const a=isHoldMk(type,q.x,q.z,seedB+i*7,opt);if(!a)return;a.h.root.rotation.y=Math.atan2(o.x-q.x,o.z-q.z);a.ctSide=v171Side(type);ag.push(a)};
+  const base=Math.atan2(FP3.pos.x-o.x,FP3.pos.z-o.z);[['lead',base+2.2,0],['gun',base+2.7,1],['gun',base+1.7,2],['rush',base-2.2,3],['mark',base-2.7,4],['rush',base-1.7,5]].forEach(([t,a,i])=>put(t,a,i));
+  if(ag.length<3){isHoldDrop(ag);return false}opt.agents=ag;C.ag=ag;const ok=isStart(opt);if(!ok){isHoldDrop(ag);C.ag=[];return false}C.st='live';C.t=0;V171.tick=1;V171.toastT=15;V171.n.start++;return true}
+function v171Alive(side){let n=0;try{for(const a of IS.en){if(a.dead||a.gone||a.h.dead||a.surr)continue;const s=a.ctSide||v171Side(a.type||'gun');if(s===side)n++}}catch(e){}return n}
+function v171Score(dt){const C=V171.ct;if(!C||C.st!=='live')return;if(!IS.on)return;C.t+=dt;V171.tick-=dt;if(V171.tick>0)return;V171.tick=1;const o=v171Hold(C.id);if(!o)return;const w=v171Alive('wolf'),l=v171Alive('loot');const inRing=Math.hypot(FP3.pos.x-o.x,FP3.pos.z-o.z)<22;
+  if(w===0&&l===0)C.pts.own+=inRing?2:1;if(w>0)C.pts.wolf++;if(l>0)C.pts.loot++;V171.toastT-=1;if(V171.toastT<=0){V171.toastT=15;try{toast(`⚔ 자치회 ${C.pts.own} · 늑대 ${C.pts.wolf} · 약탈 ${C.pts.loot}`,1800)}catch(e){}}
+  if(C.pts.own>=100){try{isEnd('win')}catch(e){v171Err(e)}}else if(C.pts.wolf>=100||C.pts.loot>=100){C.forced=C.pts.wolf>=100?'wolf':'loot';try{isEnd('fled',true)}catch(e){v171Err(e)}}}
+function v171End(r){const C=V171.ct;if(!C||C.st!=='live')return '';const o=v171Hold(C.id);const D=o&&o.D;if(!D)return '';C.st='done';let who='own';
+  if(C.forced)who=C.forced;else if(r&&r.why==='win')who='own';else{who=C.pts.wolf>=C.pts.loot?'wolf':'loot';V171.n.fled++}return v171Resolve(D,who,r&&r.st?(r.st.kills+r.st.tk)|0:0)}
+function v171Resolve(D,who,kills){const S=v159S();let txt='';
+  if(who==='own'){V171.n.win++;try{trust(2)}catch(e){}try{v159Cre(6)}catch(e){}try{G.inv.cash=((G.inv&&G.inv.cash)|0)+2}catch(e){}try{if(typeof rkGain==='function')rkGain(10,`쟁탈전 승리 — ${D.n}`)}catch(e){}try{v159Resolve(D,'calm')}catch(e){}txt=`<b>⚔ 쟁탈전 승리 — ${D.ico} ${D.n}</b> 늑대 · 약탈자 ${kills}명을 몰아냈다. 민심 +6 · 신뢰 +2 · 봉투 2장 · 공적 +10 — 거점은 자치회 것.`}
+  else if(who==='wolf'){V171.n.wolf++;try{if(typeof v160Own==='function')v160Own(D,'wolf','쟁탈전');else{S.h[D.id].own='wolf'}}catch(e){v171Err(e)}txt=`<b>⚔ 쟁탈전 — 회색늑대가 ${D.n}을(를) 가져갔다.</b> 용병단 경비가 들어선다 — 거래소처럼 봉투 4장으로 되찾을 수 있다.`}
+  else{V171.n.loot++;try{v159Set(D,'lost','contest')}catch(e){v171Err(e)}txt=`<b>⚔ 쟁탈전 — 약탈자가 ${D.n}을(를) 점거했다.</b> 거점 사람들이 흩어졌다 — 수복하면 되찾는다.`}
+  try{if(typeof v98Log==='function')v98Log('hold',txt.replace(/<[^>]+>/g,''),who==='own')}catch(e){}try{outNote(txt,6200)}catch(e){}try{if(typeof tjBigDraw==='function'&&TJB.on)tjBigDraw()}catch(e){}return txt}
+/* 들르지 않고 외출을 마치면 넘어간다 */
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(why){try{const C=V171.ct;if(C&&C.st==='wait'&&OUT.on){const o=v171Hold(C.id);if(o){C.st='done';V171.n.pass++;const who=rng3((G.turn|0)*17+3)()<.5?'wolf':'loot';v171Resolve(o.D,who,0)}}if(V171.ct&&V171.ct.st==='live'&&IS.on){try{isEnd('fled',true)}catch(e){}}}catch(e){v171Err(e)}const r=b.apply(this,arguments);V171.hot=null;return r}})();
+/* 매 프레임: 45m 안이면 시작 · 점수 */
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{const C=V171.ct;if(C&&OUT.on&&UI.screen==='outside'){if(C.st==='wait'){const o=v171Hold(C.id);if(o&&Math.hypot(FP3.pos.x-o.x,FP3.pos.z-o.z)<45&&!OUT.enc&&!OUT.busy)v171Start()}else if(C.st==='live')v171Score(dt||0)}}catch(e){v171Err(e)}return r}})();
+/* 교전 윗 띠에 점수 */
+(function(){const b=window.isUI;if(typeof b!=='function')return;window.isUI=function(){const r=b.apply(this,arguments);try{const C=V171.ct;const e=document.getElementById('isC');if(e&&C&&C.st==='live'&&IS.on){const t=`${e.textContent.replace(/ · 자치회.*$/,'')} · 자치회 ${C.pts.own} 늑대 ${C.pts.wolf} 약탈 ${C.pts.loot}`;if(e.textContent!==t)e.textContent=t}}catch(x){v171Err(x)}return r}})();
+/* 지도: ⚔ 쟁탈 원 · 🔥 핫존 원 */
+(function(){const b=window.tjMarkers;if(typeof b!=='function')return;window.tjMarkers=function(x,toS,scale){const r=b.apply(this,arguments);try{const mini=!!(x.canvas&&x.canvas.id==='tjMiniC');const [ax,ay]=toS(0,0),[bx,by]=toS(100,0);const ppm=Math.hypot(bx-ax,by-ay)/100;
+      if(V171.hot){const o=v171Hold(V171.hot.id);if(o){const [sx,sy]=toS(o.x,o.z);const R=V171.hot.r*ppm;x.strokeStyle='rgba(255,96,60,.75)';x.lineWidth=1.6*scale;x.setLineDash([6*scale,5*scale]);x.beginPath();x.arc(sx,sy,R,0,7);x.stroke();x.setLineDash([]);x.fillStyle='rgba(255,96,60,.08)';x.fill();if(!mini){x.font=`${Math.round(14*scale)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('🔥',sx,sy-R-9*scale)}}}
+      const C=V171.ct;if(C&&C.st!=='done'){const o=v171Hold(C.id);if(o){const [sx,sy]=toS(o.x,o.z);const R=Math.max(6*scale,22*ppm);x.strokeStyle='rgba(255,210,80,.9)';x.lineWidth=2*scale;x.setLineDash([4*scale,3*scale]);x.beginPath();x.arc(sx,sy,R,0,7);x.stroke();x.setLineDash([]);x.font=`${Math.round((mini?11:15)*scale)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('⚔',sx+R+7*scale,sy-R*.4)}}}catch(e){v171Err(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['⚔ 쟁탈전 · 🔥 핫존(v22.34)','5턴부터 외출을 시작할 때 가끔 이 구역의 거점 하나가 쟁탈 구역이 된다(알림 · 지도 ⚔ 점선 원). 45m 안에 들어서면 원 둘레의 회색늑대 용병과 약탈자가 덤비고 2파 · 3파가 더 온다. 1초마다 — 원 안에 산 적이 없고 내가 원 안이면 자치회 +2, 늑대 · 약탈자는 살아 있으면 각 +1. 먼저 100점(또는 적을 모두 잡으면 자치회)이 거점을 가진다: 자치회 승리 민심 +6 · 신뢰 +2 · 봉투 2 · 공적 +10, 늑대가 이기면 거점 주인이 회색늑대(봉투 4로 되찾기), 약탈자가 이기면 빼앗긴다. 들르지 않고 외출을 마치면 넘어간다. 🔥 핫존(붉은 점선 원 120m) 안에서는 이번 외출 동안 공적과 민심이 2배. 설정 sg.contest.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
