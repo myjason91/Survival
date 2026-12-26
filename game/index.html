@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.25';
+const APP_VER='22.26';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73477,6 +73477,58 @@ try{if(typeof V159_FAC!=='undefined'){V159_FAC.rok={n:'국군 주둔',col:'90,15
 (function(){const b=window.rkoDo;if(typeof b!=='function')return;window.rkoDo=function(c){try{const k=c&&c.k;if(k==='mess'&&v163Meal()){if(!rkoOnce('mess')){toast('이번 턴엔 먹었다',1400);return true}rkoS().mess=G.turn;RKO.n.mess++;V163.n.meal++;rkoFx(()=>{mor(2);try{const me=M('me');me.hp=Math.min(100,me.hp+10)}catch(e){}});outNote('<b>🍚 식당 — 식사 시간</b><div>배식 줄에 서서 식판을 받았다. 장병들 틈에서 따뜻한 밥 — 사기 +2 · 체력 +10</div>',3200);return true}
     if(k==='coy'){v163RankCard();return true}if(k==='v163brief'){v163Edu();return true}if(k==='comm'){v163CommCard();return true}}catch(e){v163Err(e)}return b.apply(this,arguments)}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 부대 생활감 · 새 콘텐츠(v22.25)','본관 안에 사람이 늘었다 — 방마다 일하는 병사 · 복도를 오가는 병사와 전령 · 장교에게 경례 · 12m 안 누군가의 한마디 · 부대 방송. 식사 시간(05 · 11 · 17시 턴)엔 배식 줄이 서고 밤엔 생활관에 자는 병사가 늘어난다. 기지 밖은 150m 안에서 모두 보이고, 연병장 둘레를 도는 구보 분대 · 걸어 다니는 조 · 새벽 체조조가 생겼다. 콘텐츠: 식당 식사 시간(사기 +2 · 체력 +10) · 중대장실 중대 사격 대회 순위(3위 안 공적 +5) · 브리핑실 병법 교육(손자병법 · 육도 문제 셋) · 통신실 거점 교신 — 긴장 · 교전인 거점에 국군 분대를 보내면 3턴 동안 국군이 지킨다(지원 요청권 1장 또는 국군 대위 이상 턴 1회).'])}catch(e){}
+
+/* ===================== 521 · v22.26 🪖 국군 부대 콘텐츠 2 — 🏃 연병장 구보 참여 · 🪖 제식 훈련 참여(구령 단추) · 🚁 헬기장(주기 헬기 · 승무원 · 헬기 호출) =====================
+   사용자(2026-12-26 21:50): "국군부대 내에 다양한 컨텐츠를 새벽별부대 그 이상으로 멋지고 다양하게 구현 바랍니다" — 520의 둘째 묶음
+   ■ 🏃 구보 참여(연병장 서남 모서리 표식 · 520 구보 분대가 있을 때 · 턴마다 한 번): 분대 가운데를 10m 안에서 따라 한 바퀴(모서리 넷) — 따라간 비율 70% 이상이면 사기 +2 · 기강 +2 · 체력 +15 · 공적 +2 · 45m 넘게 뒤처지면 끝
+   ■ 🪖 제식 참여(제식 분대 출발 모서리 표식 · 277 조교가 있을 때 · 턴마다 한 번): 조교가 구령 다섯(차렷 · 열중쉬어 · 경례 · 바로 · 뒤로 돌아)을 2.8초마다 — 아래 행동 단추 셋 가운데 맞는 것을 1.8초 안에 누른다
+       · 4/5 이상 기강 +3 · 공적 +2 · 사기 +1 / 그 밖 기강 +1 — 단추는 바깥 행동 단추 자리(6시 방향 · outCands)만 쓴다(가운데 알림창 없음)
+   ■ 🚁 헬기장(기지 동쪽 빈터 u 72 · v −22): H 원 · 모서리 등 넷 · 바람 자루 · 연료 드럼 · 주기 헬기(395 helMesh · 날개 정지) · 승무원 둘 · 표식 '🚁 헬기장 — 헬기 호출'(395 helPickMode — 큰 지도 헬기 모드) · 300m 밖이면 숨김
+   · 자동 점검(webdriver)은 __rkbTest */
+const V164={err:0,g:null,run:null,drill:null,n:{pad:0,runStart:0,runWin:0,runFail:0,drStart:0,drHit:0,drMiss:0,drWin:0,call:0}};
+function v164Err(e){V164.err++;if(V164.err<6)try{console.error('[521]',e)}catch(x){}}
+function v164S(){try{return G.flags.rko||(G.flags.rko={})}catch(e){return {}}}
+const V164_PAD={u:72,v:-22,r:9};
+/* ---------- 🚁 헬기장 ---------- */
+function v164PadTex(){try{return rkbTex('v164pad',256,256,(x,w,h)=>{x.fillStyle='#4b4f52';x.fillRect(0,0,w,h);x.strokeStyle='#e8e2c8';x.lineWidth=10;x.beginPath();x.arc(w/2,h/2,108,0,7);x.stroke();x.fillStyle='#e8e2c8';x.font='900 150px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('H',w/2,h/2+8)})}catch(e){return null}}
+function v164Pad(){if(V164.g||!RKB.site||!TJ.world)return;const S=RKB.site;const w=rkbToW(V164_PAD.u,V164_PAD.v);const g=new T.Group();g.position.set(w.x,0,w.z);g.rotation.y=S.yaw;TJ.world.add(g);V164.g=g;const M={pole:mat('#3d4247',{r:.6}),lamp:mat('#ffd36a',{r:.4,e:'#ffb000',ei:1.2}),drum:mat('#5c4630',{r:.7}),sock:mat('#ff6a1a',{r:.8}),blk:mat('#2a2d31',{r:.7})};
+  const tex=v164PadTex();const pad=new T.Mesh(new T.CircleGeometry(V164_PAD.r,36),tex?new T.MeshStandardMaterial({map:tex,roughness:.95}):mat('#4b4f52',{r:.95}));pad.geometry.userData.own=1;pad.rotation.x=-Math.PI/2;pad.position.y=.03;pad.receiveShadow=false;g.add(pad);
+  for(const a of [.785,2.356,3.927,5.498]){const x=Math.cos(a)*(V164_PAD.r+1.2),z=Math.sin(a)*(V164_PAD.r+1.2);MM(GG.box(.14,.5,.14),M.pole,x,.25,z,{p:g,cast:false});MM(GG.sph(.14,8),M.lamp,x,.58,z,{p:g,cast:false})}
+  MM(GG.box(.06,4,.06),M.pole,V164_PAD.r+4,2,-6,{p:g,cast:false});const sk=MM(GG.cyl(.28,.12,1.6,10),M.sock,V164_PAD.r+4.9,3.8,-6,{p:g,cast:false});sk.rotation.z=-Math.PI/2;
+  for(let i=0;i<3;i++)MM(GG.cyl(.3,.3,.9,10),M.drum,-V164_PAD.r-3+i*.7,.45,5+(i%2)*.5,{p:g,cast:false});MM(GG.box(1.6,.9,1.0),M.blk,-V164_PAD.r-3.5,.45,7.5,{p:g,cast:false});
+  try{if(typeof helMesh==='function'){const h=helMesh();h.position.set(0,0,0);h.rotation.y=-.6;h.scale.setScalar(1);g.add(h);V164.heli=h}}catch(e){v164Err(e)}
+  const crew=[];for(let i=0;i<2;i++){let h=null;try{h=rkbSoldier(170+i,0,i?'idle':'phone')}catch(e){h=null}if(!h)continue;h.root.position.set(V164_PAD.r+1.5,0,2+i*1.1);h.root.rotation.y=-Math.PI/2+(i?.4:-.3);g.add(h.root);crew.push(h)}V164.crew=crew;V164.n.pad++}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const r=b.apply(this,arguments);try{V164.g=null;V164.crew=[];if(typeof rkbOn==='function'&&rkbOn()&&RKB.site&&RKB.g&&TJ.world)v164Pad()}catch(e){v164Err(e)}return r}})();
+/* ---------- 표식 셋 ---------- */
+function v164Spots(){const L=[];try{if(!RKB.site||!RKB.g||!RKB.g.parent||OUT.drv||OUT.ride)return L;const pd=RKB_L.parade;const S=v164S();
+    const a=rkbToW(pd.u0+3,pd.v0+3);L.push({id:'v164run',k:'v164run',x:a.x,z:a.z,r:4.5,g:'🏃',n:'구보 참여 — 한 바퀴',s:S.v164run===G.turn?'이번 턴엔 뛰었다':(V163&&V163.run?'분대 뒤 10m · 사기 +2 · 기강 +2 · 체력 +15':'구보 분대가 쉬는 중 — 가까이 오면 모인다'),h:0,nomap:1});
+    const d=rkbToW(pd.u0+8,pd.v0+8);L.push({id:'v164drill',k:'v164drill',x:d.x,z:d.z,r:4.5,g:'🪖',n:'제식 훈련 참여 — 구령 다섯',s:S.v164drill===G.turn?'이번 턴엔 했다':(RKB.drill&&RKB.drill.lead?'구령에 맞는 단추 · 기강 +3':'조교가 쉬는 중 — 가까이 오면 모인다'),h:0,nomap:1});
+    const p=rkbToW(V164_PAD.u+V164_PAD.r+2,V164_PAD.v+4);L.push({id:'v164pad',k:'v164pad',x:p.x,z:p.z,r:4,g:'🚁',n:'헬기장 — 헬기 호출',s:'큰 지도에서 내릴 곳을 고른다',h:0,nomap:0});
+    if(V164.drill&&V164.drill.cands.length){const q=FP3.pos;V164.drill.cands.forEach((c,i)=>L.push({id:'v164c'+V164.drill.i+'_'+i,k:'v164cmd',cmd:c,x:q.x,z:q.z,r:8,g:'🪖',n:c,s:'구령에 맞게',h:0,nomap:1}))}}catch(e){v164Err(e)}return L}
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments);try{if(Array.isArray(L)&&typeof rkbOn==='function'&&rkbOn()&&OUT.on)for(const c of v164Spots())L.push(c)}catch(e){v164Err(e)}return L}})();
+/* ---------- 🏃 구보 ---------- */
+function v164RunStart(){const S=v164S();if(S.v164run===G.turn){toast('이번 턴엔 뛰었다',1400);return}const R=typeof V163!=='undefined'&&V163.run;if(!R||!R.sq.length){toast('구보 분대가 보이지 않는다 — 연병장 가까이에서',1600);return}if(V164.run){toast('이미 뛰고 있다',1200);return}
+  V164.run={t:0,inT:0,pass:0,lastPi:R.pi,nextNote:0};V164.n.runStart++;try{outNote('<b>🏃 구보 참여 — 한 바퀴</b><div>분대 가운데를 10m 안에서 따라간다. 모서리 넷을 돌면 끝 · 45m 넘게 뒤처지면 낙오.</div>',4200)}catch(e){}try{if(R.lead)bubSay(R.lead.h,'대열 뒤로 붙어! 구보!',1.6,'')}catch(e){}}
+function v164RunStep(dt){const J=V164.run;if(!J)return;const R=typeof V163!=='undefined'&&V163.run;if(!R||!R.sq.length){V164.run=null;return}J.t+=dt;const c=rkbToW(R.pos.u,R.pos.v);const d=Math.hypot(c.x-FP3.pos.x,c.z-FP3.pos.z);if(d<10)J.inT+=dt;
+  if(R.pi!==J.lastPi){J.lastPi=R.pi;J.pass++;if(J.pass<4)try{outNote(`<b>🏃 모서리 ${J.pass}/4</b><div>${d<10?'잘 붙어 있다':'조금 뒤처졌다 — 속도를 올려라'}</div>`,1800)}catch(e){}}
+  if(d>45||J.t>160){V164.run=null;V164.n.runFail++;try{outNote('<b>🏃 낙오 — 분대가 멀어졌다.</b><div>다음 턴에 다시.</div>',3000)}catch(e){}return}
+  if(J.pass>=4){const ratio=J.inT/Math.max(1,J.t);V164.run=null;const S=v164S();S.v164run=G.turn;if(ratio>=.7){V164.n.runWin++;try{FX=[];mor(2);try{const me=M('me');me.hp=Math.min(100,me.hp+15)}catch(e){}OUT.fx.push(...FX);outStat()}catch(e){}try{rkDisc&&rkDisc(2,'연병장 구보')}catch(e){}try{rkGain&&rkGain(2,'연병장 구보 완주')}catch(e){}try{if(typeof v98Log==='function')v98Log('base','국군 구보 분대와 연병장 한 바퀴',1)}catch(e){}try{if(R.lead)bubSay(R.lead.h,'수고했다! 숨 고르고!',2,'ok')}catch(e){}
+      try{outNote(`<b>🏃 완주 — 따라간 비율 ${Math.round(ratio*100)}%</b><div>사기 +2 · 기강 +2 · 체력 +15 · 공적 +2. 선두: "수고했다!"</div>`,4600)}catch(e){}}
+    else{V164.n.runFail++;try{rkDisc&&rkDisc(1,'구보 참여')}catch(e){}try{outNote(`<b>🏃 한 바퀴 — 따라간 비율 ${Math.round(ratio*100)}%</b><div>대열에서 자주 떨어졌다. 기강 +1 — 다음엔 10m 안에서.</div>`,4200)}catch(e){}}}}
+/* ---------- 🪖 제식 ---------- */
+const V164_CMD=['차렷','열중쉬어','경례','바로','뒤로 돌아'];
+function v164DrillStart(){const S=v164S();if(S.v164drill===G.turn){toast('이번 턴엔 했다',1400);return}const D=RKB.drill;if(!D||!D.lead){toast('조교가 보이지 않는다 — 연병장 가까이에서',1600);return}if(V164.drill){return}
+  V164.drill={i:0,hits:0,cur:null,t:0,wait:0,cands:[],done:0};V164.n.drStart++;try{outNote('<b>🪖 제식 훈련 — 구령 다섯</b><div>조교의 구령이 뜨면 아래 단추 셋 가운데 맞는 것을 1.8초 안에 누른다.</div>',3600)}catch(e){}try{bubSay(D.lead.h,'대열 끝에 붙어! 구령에 맞춰!',1.8,'')}catch(e){}V164.drill.wait=2.2}
+function v164DrillNext(){const J=V164.drill;if(!J)return;if(J.i>=5){v164DrillEnd();return}const cmd=V164_CMD[(Math.random()*V164_CMD.length)|0];const others=V164_CMD.filter(c=>c!==cmd).sort(()=>Math.random()-.5).slice(0,2);const C=[cmd].concat(others).sort(()=>Math.random()-.5);J.cur=cmd;J.cands=C;J.t=0;J.answered=0;try{OUT.sig=''}catch(e){}
+  try{const D=RKB.drill;if(D&&D.lead)bubSay(D.lead.h,cmd+'!',1.4,'')}catch(e){}try{outNote(`<b>🪖 구령 ${J.i+1}/5 — ${cmd}!</b><div>맞는 단추를 1.8초 안에</div>`,1700)}catch(e){}}
+function v164DrillPick(c){const J=V164.drill;if(!J||J.answered||!J.cur)return;J.answered=1;const ok=c.cmd===J.cur;if(ok){J.hits++;V164.n.drHit++}else V164.n.drMiss++;J.cands=[];try{OUT.sig=''}catch(e){}try{toast(ok?'✅ '+J.cur:'❌ '+J.cur+'이(가) 아니었다',900)}catch(e){}J.i++;J.wait=1.1}
+function v164DrillStep(dt){const J=V164.drill;if(!J)return;if(J.wait>0){J.wait-=dt;if(J.wait<=0)v164DrillNext();return}if(!J.cur)return;J.t+=dt;if(J.t>1.8&&!J.answered){J.answered=1;V164.n.drMiss++;J.cands=[];try{OUT.sig=''}catch(e){}try{toast('⌛ 늦었다 — '+J.cur,900)}catch(e){}J.i++;J.wait=1.1}}
+function v164DrillEnd(){const J=V164.drill;if(!J)return;V164.drill=null;const S=v164S();S.v164drill=G.turn;const win=J.hits>=4;if(win){V164.n.drWin++;try{rkDisc&&rkDisc(3,'제식 훈련')}catch(e){}try{rkGain&&rkGain(2,'제식 훈련 우수')}catch(e){}try{FX=[];mor(1);OUT.fx.push(...FX);outStat()}catch(e){}}else{try{rkDisc&&rkDisc(1,'제식 훈련 참여')}catch(e){}}
+  try{const D=RKB.drill;if(D&&D.lead)bubSay(D.lead.h,win?'좋아! 제식 우수!':'다시 연습해라!',2,win?'ok':'')}catch(e){}try{if(typeof v98Log==='function')v98Log('base',`제식 훈련 ${J.hits}/5`,win)}catch(e){}try{outNote(`<b>🪖 제식 끝 — ${J.hits}/5</b><div>${win?'기강 +3 · 공적 +2 · 사기 +1. 조교: "제식 우수!"':'기강 +1. 조교: "구령을 잘 들어라."'}</div>`,4200)}catch(e){}}
+/* ---------- 걸기 ---------- */
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&/^v164/.test(c.k||'')&&!OUT.busy&&!OUT.enc){try{if(c.k==='v164run')v164RunStart();else if(c.k==='v164drill')v164DrillStart();else if(c.k==='v164cmd')v164DrillPick(c);else if(c.k==='v164pad'){V164.n.call++;if(typeof helPickMode==='function')helPickMode(true);else toast('헬기를 부를 수 없다',1400)}}catch(e){v164Err(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on&&RKB.site){v164RunStep(dt||0);v164DrillStep(dt||0);if(V164.g){const vis=(RKB.d==null?0:RKB.d)<300&&!!(RKB.g&&RKB.g.parent);if(V164.g.visible!==vis)V164.g.visible=vis;if(vis&&V164.crew)for(const h of V164.crew)try{if(Math.hypot(h.root.position.x-FP3.pos.x,h.root.position.z-FP3.pos.z)<70)h.update(dt||0)}catch(e){}}}}catch(e){v164Err(e)}return r}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 부대 콘텐츠 2 — 구보 · 제식 · 헬기장(v22.26)','연병장 서남 모서리의 🏃 표식에서 구보 분대 뒤에 붙어 한 바퀴(10m 안 70% 이상 — 사기 +2 · 기강 +2 · 체력 +15 · 공적 +2), 🪖 표식에서 제식 훈련(조교 구령 다섯에 맞는 아래 단추 — 4/5 이상 기강 +3 · 공적 +2), 기지 동쪽 헬기장(주기 헬기 · 승무원)에서 🚁 헬기 호출(큰 지도 헬기 모드). 모두 턴마다 한 번.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
