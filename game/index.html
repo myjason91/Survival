@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.27';
+const APP_VER='22.28';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -18132,7 +18132,7 @@ if(typeof HELP84!=='undefined'){const i=HELP84.findIndex(h=>h[0]==='밖 탐색')
 /* 밖 탐색 중 한 번에 8 이상 다치면(공습 파편·드론 폭발·차 사고·격투 패배 등) 출혈이 시작된다.
    - 화면: 3D 캔버스만 점점 흐려진다(HUD는 선명) — 심박에 맞춰 흐림이 출렁이고 붉은 테두리가 짙어진다. '번쩍임·흔들림 줄이기'면 흐림·흔들림 없이 붉은 테두리만
    - 몸: 달리기·걷기 속도가 최대 45% 느려지고, 4초마다 체력 1씩 줄어든다(치료 전까지). 카메라가 천천히 기운다(어지러움)
-   - 지혈: 위쪽 '🩹 지혈·붕대' — 구급상자 1 또는 의약품 1을 쓰고 2.5초. 아무것도 없으면 대피소로 돌아가 응급처치. 교전(같은 배경) 중엔 교전 쪽 피격 연출이 맡는다
+   - 지혈: 위쪽 '🩹 지혈·붕대' — 구급상자 1 또는 의약품 1을 쓰고 2초(v22.28 — 예전 2.5). 아무것도 없으면 대피소로 돌아가 응급처치. 교전(같은 배경) 중엔 교전 쪽 피격 연출이 맡는다
    - 대피소로 돌아가면 연출은 꺼지고('부상' 상태는 그대로 — 응급처치 카드), 핵·화학 오염 피해(pol)나 출혈 자체는 출혈을 키우지 않는다 */
 const WND={on:false,lv:0,t:0,bleedT:0,treat:0,hudT:0,noteT:0,vis:0};
 function wndCalm(){try{return !!(typeof A11Y!=='undefined'&&A11Y.get().calm)}catch(e){return false}}
@@ -18140,7 +18140,7 @@ function wndActive(){return WND.on&&typeof OUT!=='undefined'&&OUT.on&&!(typeof O
 function wndHit(n){if(!OUT.on||OUT.ending)return;if(typeof OWC!=='undefined'&&OWC.on)return;const add=Math.min(.6,n/40);const was=WND.on;WND.on=true;WND.lv=Math.min(1,WND.lv+add+(was?0:.12));WND.t=0;WND.bleedT=4;
   if(!was){WND.noteT=0;outNote('<b>🩸 다쳤다 — 피가 난다</b><div>점점 어지러워지고 느려진다. 위쪽 \'지혈·붕대\'(구급상자·약) 또는 대피소에서 응급처치.</div>',4200);try{SND.heart()}catch(e){}vib([60,40,90])}}
 function wndTreat(){if(!WND.on||WND.treat>0)return false;const fa=(G.inv.firstaid||0)>0,md=(G.res.meds||0)>=1;if(!fa&&!md){outNote('<b>지혈할 것이 없다</b><div>구급상자·의약품이 없다 — 상처를 누르고 대피소로 돌아가 응급처치한다.</div>',3200);return false}
-  WND.treat=2.5;OUT.busy=true;FP3.mv.x=FP3.mv.y=0;WND.used=fa?'firstaid':'meds';try{OUT.me&&OUT.me.setPose('crouch')}catch(e){}outNote(`<b>🩹 지혈 중…</b><div>${fa?'구급상자':'의약품'}으로 상처를 누르고 붕대를 감는다 (2.5초).</div>`,2600);return true}
+  WND.treat=2;OUT.busy=true;FP3.mv.x=FP3.mv.y=0;WND.used=fa?'firstaid':'meds';try{OUT.me&&OUT.me.setPose('crouch')}catch(e){}outNote(`<b>🩹 지혈 중…</b><div>${fa?'구급상자':'의약품'}으로 상처를 누르고 붕대를 감는다 (2.5초).</div>`,2600);return true}
 function wndDone(){const u=WND.used;if(u==='firstaid')G.inv.firstaid=Math.max(0,(G.inv.firstaid||0)-1);else if(u==='meds'){FX=[];res('meds',-1);OUT.fx.push(...FX)}WND.on=false;WND.treat=0;OUT.busy=false;try{OUT.me&&OUT.me.setPose('idle')}catch(e){}outStat();
   FX=[];logDecision({id:'wnd-treat',title:'출혈 지혈',lesson:'출혈은 깨끗한 천으로 상처를 세게 눌러 지혈하고 붕대로 고정한다. 어지러우면 앉거나 누워 다리를 올린다.',src:SRC.bleed,guide:'now',choices:[{t:'지혈하고 붕대를 감았다',ok:true}]},{t:'지혈하고 붕대를 감았다'},true);
   outNote('<b>🩹 지혈했다</b><div>흐림이 걷히고 걸음이 돌아온다. 부상 자체는 대피소 응급처치로.</div>',3000);wndHud()}
@@ -28354,7 +28354,7 @@ function medDist(m){const P=m.h.root.position;return Math.hypot(P.x-FP3.pos.x,P.
 function medPick(){let L=[];try{L=tmLive().filter(medOk)}catch(e){return null}if(!L.length)return null;
   const med=L.filter(m=>m.d.role==='응급'&&medDist(m)<45).sort((a,b)=>(tlvLv(b.d)-tlvLv(a.d))||(medDist(a)-medDist(b)))[0];if(med)return {m:med,kit:false};
   const kit=(G.inv&&G.inv.firstaid||0)>0||(G.res&&G.res.meds||0)>=1;if(!kit)return null;const near=L.filter(m=>medDist(m)<30).sort((a,b)=>medDist(a)-medDist(b))[0];return near?{m:near,kit:true}:null}
-function medNeed(m,kit){if(kit)return 6;let lv=1,ms=0;try{lv=tlvLv(m.d);ms=typeof tlvM==='function'?tlvM(m.d):0}catch(e){}/* v20.42: Lv7~50 숙련 — 2.2초 → 1.0초 */return (Math.max(2.2,4.6-.4*lv)-1.2*ms)*((typeof IS!=='undefined'&&IS.on)?1.4:1)}
+function medNeed(m,kit){if(kit)return 2.5;let lv=1,ms=0;try{lv=tlvLv(m.d);ms=typeof tlvM==='function'?tlvM(m.d):0}catch(e){}/* v22.28(사용자 "구급상자 · 의약품 복용은 2초로 디폴트"): 구급상자 6 → 2.5초 · 응급 담당 Lv1 2.4초 → Lv8 1.0초(예전 4.6 → 2.2 · 숙련 −1.2) */return Math.max(1,Math.max(1.0,2.6-.2*lv)-.6*ms)*((typeof IS!=='undefined'&&IS.on)?1.4:1)}
 function medSay(m,t){try{if(typeof tlvSay==='function')tlvSay(m,t);else if(typeof bubSay==='function')bubSay(m.h,t,2.4,'ok')}catch(e){}}
 function medPose(m,n){try{if(m.h.pose!==n)m.h.setPose(n)}catch(e){}}
 function medRelease(why){const m=MED.m;if(!m)return;MED.m=null;MED.ph='';MED.t=0;if(why&&why!=='done')MED.n.abort++;try{m.medic=0;medPose(m,'idle')}catch(e){}MED.cool=why==='done'?4:2}
@@ -30238,17 +30238,17 @@ if(typeof HELP84!=='undefined')HELP84.push(['🔥 시가전 총공세(v19.1)','�
 /* ===================== 191 · v19.2 💊 자가 치료 — 밖에서 의약품으로 내 체력을 올린다 ===================== */
 /* 사용자 요청(2026-11-24 01:50): "스스로 치료할 수는 없나요..? 의약품도 많은데 ㅠ"
    · 밖(길거리 · 권역 · 교전 중 포함)에서 내 체력이 90 아래이고 의약품이 1회분 이상이면 오른쪽 '💊 치료' 단추(넣기 단추 위)
-   · 누르면 4초 무릎 꿇고 치료(그동안 움직이기·사격 멈춤 — 단추 둘레가 차오른다) → 의약품 1회분 · 체력 +30(최대 100)
-   · 응급 역할 팀원이 6m 안에 있으면 그가 돕는다: 2.5초 · +40(그 팀원이 말풍선)
+   · 누르면 2초(v22.28 사용자 "구급상자·의약품 복용은 2초로 디폴트" — 예전 4초) 무릎 꿇고 치료(그동안 움직이기·사격 멈춤 — 단추 둘레가 차오른다) → 의약품 1회분 · 체력 +30(최대 100)
+   · 응급 역할 팀원이 6m 안에 있으면 그가 돕는다: 1.5초(예전 2.5) · +40(그 팀원이 말풍선)
    · 치료 중에 맞으면(체력이 줄면) 멈춘다 — 약은 쓰지 않는다 · 다시 누르면 처음부터 · 출혈(63)은 '🩹 지혈'이 따로다
    · 차·탈것·카드·드론 조종 중엔 숨는다 · 설정 없음(쓰지 않으면 그만) */
-const HL={on:false,t:0,dur:4,add:30,hp0:0,who:null,n:{start:0,done:0,cut:0},err:0,uiT:0};
+const HL={on:false,t:0,dur:2,add:30,hp0:0,who:null,n:{start:0,done:0,cut:0},err:0,uiT:0};
 function hlErr(e){if(HL.err<5){HL.err++;try{console.error('[191]',e)}catch(x){}}}
 function hlMe(){try{return M('me')}catch(e){return null}}
 function hlMeds(){try{return Math.floor(G.res.meds||0)}catch(e){return 0}}
 function hlMedic(){try{const p=FP3.pos;return tmLive().find(m=>m.d.role==='응급'&&(m.d.st==='ok'||m.d.st==='hurt')&&m.h&&m.h.root.visible&&Math.hypot(m.h.root.position.x-p.x,m.h.root.position.z-p.z)<6)||null}catch(e){return null}}
 function hlCan(){try{const me=hlMe();if(!me||me.crit||!(me.hp<90)||hlMeds()<1)return false;if(!OUT.on||OUT.drv||OUT.ride||OUT.enc||OUT.mapOpen||OUT.ending)return false;if(OUT.busy&&!HL.on)return false;if(typeof DFR!=='undefined'&&DFR.B)return false;if(typeof TRI!=='undefined'&&TRI.on&&TRI.seat)return false;if(typeof KC!=='undefined'&&KC.on)return false;if(typeof GUN!=='undefined'&&GUN.ow)return false;return true}catch(e){return false}}
-function hlStart(){if(HL.on||!hlCan())return false;const me=hlMe();const md=hlMedic();HL.on=true;HL.t=0;HL.dur=md?2.5:4;HL.add=md?40:30;HL.hp0=me.hp;HL.who=md;HL.n.start++;
+function hlStart(){if(HL.on||!hlCan())return false;const me=hlMe();const md=hlMedic();HL.on=true;HL.t=0;HL.dur=md?1.5:2;HL.add=md?40:30;HL.hp0=me.hp;HL.who=md;HL.n.start++;
   try{if(GUN&&GUN.fire)GUN.fire=false;GUN.ads=false}catch(e){}try{OUT.me&&OUT.me.setPose('kneel')}catch(e){}try{vib(20)}catch(e){}
   if(md)try{bubSay(md.h,'제가 할게요 — 가만히요!',2,'ok')}catch(e){}hlUI();return true}
 function hlStop(cut){if(!HL.on)return;HL.on=false;if(cut){HL.n.cut++;outNote('<b>💊 치료가 끊겼다</b><div>맞았다 — 엄폐부터. 약은 쓰지 않았다.</div>',2200)}try{OUT.me&&OUT.me.setPose('idle')}catch(e){}hlUI()}
@@ -30267,7 +30267,7 @@ function hlAnx(){return typeof ANX!=='undefined'&&ANX.on}
 (function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{HL.on=false;const e=document.getElementById('hlBtn');if(e)e.remove()}catch(e){}return b.apply(this,arguments)}})();
 window.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-g3=hlgo]');if(!b)return;e.preventDefault();e.stopPropagation();if(HL.on)return;if(!hlStart())hlUI()},true);
 window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-g3=hlgo]');if(!b)return;e.preventDefault();e.stopPropagation()},true);
-if(typeof HELP84!=='undefined')HELP84.push(['💊 자가 치료(v19.2)','밖에서 내 체력이 90 아래이고 의약품이 있으면 오른쪽 넣기 단추 위에 \'💊 치료\'가 뜬다. 누르면 4초 동안 무릎 꿇고 치료 — 의약품 1회분으로 체력 +30(최대 100). 응급 역할 팀원이 6m 안이면 그가 도와 2.5초 · +40. 치료 중엔 움직이거나 쏠 수 없고, 맞으면 멈춘다(약은 그대로). 출혈은 \'🩹 지혈\'이 따로다.']);
+if(typeof HELP84!=='undefined')HELP84.push(['💊 자가 치료(v19.2)','밖에서 내 체력이 90 아래이고 의약품이 있으면 오른쪽 넣기 단추 위에 \'💊 치료\'가 뜬다. 누르면 2초 동안 무릎 꿇고 치료 — 의약품 1회분으로 체력 +30(최대 100). 응급 역할 팀원이 6m 안이면 그가 도와 2.5초 · +40. 치료 중엔 움직이거나 쏠 수 없고, 맞으면 멈춘다(약은 그대로). 출혈은 \'🩹 지혈\'이 따로다.']);
 
 /* ===================== 192 · v19.2 청정지역의 끝 — 🛡 탕정역 방어선(좀비 1,000마리 · 10파) · 🧟 아산역 권역 좀비 점령지 ===================== */
 /* 사용자 요청(2026-11-24 01:50~01:59): "아산역.탕정역 도착했는데 사실 넘 심심하네요 … 좀비 1,000마리 사냥" · "좀비는 감염된 군인들, 감염된 시민들, 감염된 새벽별 부대원들 컨셉"
@@ -69415,7 +69415,7 @@ V116.state=function(){return {n:Object.assign({},V116.n),err:V116.err,le:V116.le
    ② 백화점 팀원 사격(415 · 448)은 달려드는 감염체만 · 18m · 옷걸이(1.6m)에 시야가 막히고 · 불꽃 · 겨눔 동작(195)이 실내에선 멈춰 있어 서 있기만 하는 것처럼 보였다 → 25m 안 · 눈높이 시야 · 어깨에 견착 → 불꽃 · 총성 · 점사.
       나와 1.5~4m · 내 조준선은 비운다 · 주민 · 가족 · 항복한 사람은 쏘지 않는다. 밖(시내)에서도 팀원 · 국군 · 합류한 사수가 30m 안 감염체를 쏜다(탕정역 진지 수비대는 자기 규칙 그대로).
    ③ 버팀 체력(따로 100)을 없앴다: 백화점 · 본관 싸움에서 깎이는 것은 진짜 체력이다. 물리면 15~25.
-      0이 되면 10초 — 💊 한 번 자동(3초 → 30) · 없으면 8m 안 무장한 동료가 와서 일으킨다(25) · 아니면 죽는다(밖에서 죽는 것과 같은 길). 한 번 들어가서 되살아나기는 두 번까지, 세 번째는 죽음.
+      0이 되면 10초 — 💊 한 번 자동(2초 → 30 · v22.28 — 예전 3초) · 없으면 8m 안 무장한 동료가 와서 일으킨다(25) · 아니면 죽는다(밖에서 죽는 것과 같은 길). 한 번 들어가서 되살아나기는 두 번까지, 세 번째는 죽음.
       일어나면 탄약 −15% · 공적 −10 · 그 층에서 쓰러뜨린 수의 40%가 다시 몰려온다.
    점검 t3/v447-galcore.js */
 const V117={err:0,dn:null,rev:0,med:0,safe:0,biteT:-99,ent:0,hp0:100,killed:{},oT:0,on:null,n:{arm:0,shot:0,hit:0,kill:0,oShot:0,oHit:0,oKill:0,side:0,down:0,revMed:0,revAl:0,dead:0,bite:0,alBit:0}};
@@ -69452,7 +69452,7 @@ function v117Meds(){try{return Math.floor(G.res.meds||0)}catch(e){return 0}}
 function v117Down(ctx){if(V117.dn)return;V117.n.down++;const D=V117.dn={ctx,t:V117_DN,ph:'wait',pt:0,r:null,nw:!!FP3.noWalk};v117SetHp(1);/* 저장 · 다른 규칙이 0을 보고 먼저 끝내지 않게 안에서는 1로 둔다 */
   try{FP3.noWalk=true;FP3.mv.x=FP3.mv.y=0;GUN.fire=false;GUN.ads=false}catch(e){}if(ctx==='gal'){GAL.act=null;GAL.uiT=0;for(const a of GAL.en){a.burst=0;if(a.v91)a.v91.burst=0}}
   try{if(HL.on)hlStop(false)}catch(e){}try{SND.tone(60,.5,'sine',.25);if(SND.heart)SND.heart()}catch(e){}try{vib([200,80,200])}catch(e){}
-  if(V117.rev>=V117_MAX){D.ph='end';D.t=1.6}else if(!V117.med&&v117Meds()>0){D.ph='med';D.pt=3}
+  if(V117.rev>=V117_MAX){D.ph='end';D.t=1.6}else if(!V117.med&&v117Meds()>0){D.ph='med';D.pt=2}
   v117Band();try{acArmBtn()}catch(e){}}
 function v117Off(){for(const s of V117.tg||[])if(!GAL.on)s.removeFromParent();const D=V117.dn;V117.dn=null;V117.safe=0;if(D){try{FP3.noWalk=D.nw&&typeof GE!=='undefined'&&GE.on}catch(e){}v117Band()}}
 /* 일으킬 동료: 8m 안 · 무장 · 둘레 2.5m에 적이 없는 사람 */
@@ -70359,7 +70359,7 @@ V125.state=function(){return {n:Object.assign({},V125.n),err:V125.err,le:V125.le
    ⑦ 시너지: 관측 사격(486이 읽는다) · 돌격 소대 · 협공 — 저장마다 첫 알림 한 번
    함께 쓰는 함수(485 · 486): v126Br(d|{d}|h) v126Elig(d) v126Members() v126Has(br,{near}) v126Syn() V126_T
    자동 점검(webdriver)은 __brTest일 때만 · 점검 t3/v456-branch.js */
-const V126_T={fire:.7,armor:.8,wait:5,gap:14,max:2,hid:2,go:7,hold:2.5,drop:1.8,far:32,path:34,mark:110,markT:6,markN:6,cool:.5,rev:12,drag:.6,pill:50,pillS:2.5,pillR:12,rush:12,rushR:25,rushT:1,card:20,leave:6,step:.25};
+const V126_T={fire:.7,armor:.8,wait:5,gap:14,max:2,hid:2,go:7,hold:2.5,drop:1.8,far:32,path:34,mark:110,markT:6,markN:6,cool:.5,rev:12,drag:.6,pill:50,pillS:1.5,pillR:12,rush:12,rushR:25,rushT:1,card:20,leave:6,step:.25};
 const V126_B={inf:{n:'보병',ic:'🪖',role:'사격',s:'앞장 · 빠른 사격',d:'빠르게 쏘고 엄폐를 뚫는다',say:'제가 앞에 서겠습니다.'},ops:{n:'작전병',ic:'📻',role:'정찰',s:'먼저 보고 · 드론',d:'적을 먼저 표시하고 드론 · 헬기를 빨리 부른다',say:'먼저 보고 알리겠습니다.'},art:{n:'포병',ic:'🎇',role:'체력',s:'포격 세 발',d:'포격 세 발로 적을 몰아낸다',say:'포격은 맡겨 주십시오.'},med:{n:'의무병',ic:'⛑',role:'응급',s:'멀리서 구한다',d:'멀리서 달려와 일으키고 치료한다',say:'다치면 제가 갑니다.'}};
 const V126_R={사격:'inf',정찰:'ops',체력:'art',응급:'med'};
 const V126_S={obs:{n:'관측 사격',t:'포격이 정확해지고 빨라진다',need:[['ops','작전병'],['art','포병']]},rush:{n:'돌격 소대',t:'돌파하면 체력이 돌아온다',need:[['inf','보병'],['med','의무병']]},flank:{n:'협공',t:'보병 둘이 양옆에서 뚫는다',need:[['inf','보병 둘']]}};
@@ -70573,14 +70573,14 @@ V127.state=()=>({err:V127.err,le:V127.le,on:V127.on.size,geo:Object.keys(V127.ge
 
 /* ===================== 486 · 포병 '포격' — 단추 하나 · 세 발 · 사람 먼저 · 적을 엄폐에서 몰아낸다 =====================
    ① 단추(💊 왼쪽 46×46, 막히면 💊 아래): 포병이 25m 안에 살아 있고 밖이고 총을 받은 뒤이고 적이 120m 안일 때만. 두 자리가 다 막히면 숨는다
-   ② 겨눈 곳(적이 5도 안이면 그 적 자리)에 세 발 — 누르고 1.3초 뒤부터 0.7초 간격 · 흩어짐 3.5m(작전병이 있으면 '관측 사격' 1.2m) · 기다림 45초(30초 — v22.27 사용자 "포병 term이 넘 길어요 … 2배수 짧게"로 90/60에서 절반) · 외출마다 네 번
+   ② 겨눈 곳(적이 5도 안이면 그 적 자리)에 세 발 — 누르고 1.0초 뒤부터 0.45초 간격(세 발이 2초 안 — v22.28 사용자 "포격은 2초이내로") · 흩어짐 3.5m(작전병이 있으면 '관측 사격' 1.2m) · 기다림 6초(관측 사격 4초 — v22.28 사용자 "대기시간은 6초" · 처음 90/60 → v22.27 45/30) · 외출마다 네 번
    ③ 거절은 기다림을 쓰지 않는다: 18m 안 · 110m 밖 · 건물 · 40m 안 주민과 가족 · 10m 안 아군과 항복한 사람. 쏠 때와 닿기 직전에 9m를 다시 보고, 누가 들어왔으면 그 발은 거둔다
    ④ 피해: 2.5m 안 3 · 5m 안 1.5. 우두머리 · 항복 규칙이 있는 적은 0.6 밑으로 내려가지 않고, 한 번에 하나(관측 사격은 둘)까지만 쓰러지며, 마지막 적 하나는 남긴다(남는 적은 0.9)(이기는 단추가 아니라 몰아내는 단추).
       살아남은 적은 8m 안이면 엄폐를 버리고 1초 움찔한다. 피해는 '적'으로 판정된 사람에게만(불량배 · 약탈자 · 간첩 · 수배자 제외)
    ⑤ 옛 '📡 포격'은 '📡 포대'로 이름만 바뀐다(규칙 그대로). 둘 중 하나를 쓰면 다른 하나는 15초 잠긴다
    자동 점검(webdriver)은 __mortarTest일 때만 · 점검 t3/v457-mortar.js */
 const V128={err:0,le:'',cd:0,used:0,lock:0,acc:0,sh:[],art:null,pt:null,ring:null,geo:null,btn:null,pos:0,posT:-99,t:0,sc:null,log:[],kill:0,obs:0,n:{fire:0,ref:0,land:0,skip:0,hit:0,kill:0,drop:0,why:{}}};
-const V128_T={near:25,en:120,min:18,max:110,civ:40,ally:10,chk:9,rds:3,fly:1.3,gap:.7,sc:3.5,scO:1.2,r1:2.5,r2:5,d1:3,d2:1.5,floor:.6,drop:8,cd:45,cdO:30,max4:4,lock:15,kills:1,killsO:2,keep:.9,snap:.087};
+const V128_T={near:25,en:120,min:18,max:110,civ:40,ally:10,chk:9,rds:3,fly:1.0,gap:.45,sc:3.5,scO:1.2,r1:2.5,r2:5,d1:3,d2:1.5,floor:.6,drop:8,cd:6,cdO:4,max4:4,lock:15,kills:1,killsO:2,keep:.9,snap:.087};
 function v128Err(e){V128.err++;V128.le=String(e&&e.stack||e).slice(0,400);if(V128.err<6)try{console.warn('[486]',e)}catch(x){}}
 function v128On(){try{return !(navigator.webdriver&&!window.__mortarTest)&&typeof G!=='undefined'&&!!G}catch(e){return false}}
 function v128Wrap(n,f){const b=window[n];if(typeof b!=='function')return;window[n]=function(){if(!v128On())return b.apply(this,arguments);return f.call(this,b,arguments)}}
@@ -70665,7 +70665,7 @@ try{const st=document.createElement('style');st.textContent=`#v128Fire{position:
 #v128Fire i{position:absolute;inset:0;background:conic-gradient(rgba(255,110,70,.32) var(--k,0%),transparent 0)}#v128Fire.off{border-color:rgba(200,190,184,.55);background:rgba(24,22,20,.72);color:#e2dcd8}#v128Fire.pre{border-color:rgba(255,196,84,.7);background:rgba(40,30,12,.72)}#v128Fire.pre small{color:#ffd27a}#v128Fire.no{animation:v128no .32s}
 @keyframes v128no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .sv3.v105-on #v128Fire,.sv3.adr-on #v128Fire,.sv3.hel-fly #v128Fire,body.sv-cine #v128Fire{visibility:hidden}`;document.head.appendChild(st)}catch(e){v128Err(e)}
-try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 포병의 포격','포병이 25m 안에 있고 적이 120m 안이면 오른쪽 위에 포격 단추가 뜬다. 겨눈 곳에 세 발 — 적을 엄폐 밖으로 몰아낸다. 40m 안에 주민이 있으면 쏘지 않고, 단추 아래 작은 글이 까닭(주민 · 아군 · 멀다)을 미리 알린다. 45초마다 · 외출마다 네 번. 작전병이 함께 있으면(관측 사격) 더 정확하고 30초로 준다. 사령부 지원은 📡 포대라고 부른다.'])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🎯 포병의 포격','포병이 25m 안에 있고 적이 120m 안이면 오른쪽 위에 포격 단추가 뜬다. 겨눈 곳에 세 발 — 적을 엄폐 밖으로 몰아낸다. 40m 안에 주민이 있으면 쏘지 않고, 단추 아래 작은 글이 까닭(주민 · 아군 · 멀다)을 미리 알린다. 세 발이 2초 안에 떨어지고 6초마다 다시 · 외출마다 네 번. 작전병이 함께 있으면(관측 사격) 더 정확하고 4초로 준다. 사령부 지원은 📡 포대라고 부른다.'])}catch(e){}
 V128.state=()=>({err:V128.err,le:V128.le,cd:+V128.cd.toFixed(1),used:V128.used,lock:+V128.lock.toFixed(1),sh:V128.sh.length,n:JSON.parse(JSON.stringify(V128.n)),pos:V128.pos});
 
 /* ===================== 487 · 평론 69차 고침 A — 병과가 '고른 만큼 터지게' =====================
