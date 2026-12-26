@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.34';
+const APP_VER='22.35';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74002,6 +74002,71 @@ function v171Resolve(D,who,kills){const S=v159S();let txt='';
       if(V171.hot){const o=v171Hold(V171.hot.id);if(o){const [sx,sy]=toS(o.x,o.z);const R=V171.hot.r*ppm;x.strokeStyle='rgba(255,96,60,.75)';x.lineWidth=1.6*scale;x.setLineDash([6*scale,5*scale]);x.beginPath();x.arc(sx,sy,R,0,7);x.stroke();x.setLineDash([]);x.fillStyle='rgba(255,96,60,.08)';x.fill();if(!mini){x.font=`${Math.round(14*scale)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('🔥',sx,sy-R-9*scale)}}}
       const C=V171.ct;if(C&&C.st!=='done'){const o=v171Hold(C.id);if(o){const [sx,sy]=toS(o.x,o.z);const R=Math.max(6*scale,22*ppm);x.strokeStyle='rgba(255,210,80,.9)';x.lineWidth=2*scale;x.setLineDash([4*scale,3*scale]);x.beginPath();x.arc(sx,sy,R,0,7);x.stroke();x.setLineDash([]);x.font=`${Math.round((mini?11:15)*scale)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('⚔',sx+R+7*scale,sy-R*.4)}}}catch(e){v171Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['⚔ 쟁탈전 · 🔥 핫존(v22.34)','5턴부터 외출을 시작할 때 가끔 이 구역의 거점 하나가 쟁탈 구역이 된다(알림 · 지도 ⚔ 점선 원). 45m 안에 들어서면 원 둘레의 회색늑대 용병과 약탈자가 덤비고 2파 · 3파가 더 온다. 1초마다 — 원 안에 산 적이 없고 내가 원 안이면 자치회 +2, 늑대 · 약탈자는 살아 있으면 각 +1. 먼저 100점(또는 적을 모두 잡으면 자치회)이 거점을 가진다: 자치회 승리 민심 +6 · 신뢰 +2 · 봉투 2 · 공적 +10, 늑대가 이기면 거점 주인이 회색늑대(봉투 4로 되찾기), 약탈자가 이기면 빼앗긴다. 들르지 않고 외출을 마치면 넘어간다. 🔥 핫존(붉은 점선 원 120m) 안에서는 이번 외출 동안 공적과 민심이 2배. 설정 sg.contest.']);
+
+/* ===================== 529 · v22.35 ⚖ 치안대 보완 — 부관 카드 닫기 · 대령부터 팀원↔치안대 교전 · 🪖 부대장 성명으로 추적 해제 · 고용 용병 관통 · 💥 교전 중 폭발 부수 피해 '경위 조사' ===================== */
+/* 사용자 요청(2026-12-27 00:59): "부관지시 관련 닫기버튼이 없음. 그리고, 대령급 이상은 치안대원과 우리 팀원들간 살벌한 교전이 가능하고 특혜차원에서 국군기지에 치안대에 쫒기는 상태로 복귀하면
+   국군부대장 성명으로 치안대 추적해제 가능하도록 옵션 긴급으로 넣어주세요 / 내가 고용한 용병은 내가 사격해도 맞지않도록 / 적군과 교전 중에 근처 민간인이 내가 던진 수류탄 등으로 오사살되는 경우에 한하여
+   치안대가 출동 시, 우리팀 부팀장이 치안대에게 경위를 설명하여 치안대가 경위만 조사하고 복귀하도록 해 주시는 모션 구현을 검토"
+   ① 카드 닫기: 전속부관 '업무 지시' 카드(526 v169-order)와 선택지가 모두 꺼진 카드에 '✕ 물러가게 한다' 줄을 덧붙인다(outEncShow 감싸기 · data-g3=oencx = 기존 닫기 처리)
+   ② 팀원 ↔ 치안대(131 law 제자리 교전): 대령(계급 5) 미만이면 팀원·지원조가 총을 내린다(isFriends 건너뜀 · 교전마다 한 번 알림) · 대령부터 정면 교전 — 팀 명중 ×1.4(306 tnsK 'tmAcc')
+   ③ 🪖 부대장 성명: 수배(★) 상태로 국군 기지 울타리(277 rkbIn) 안에 들어서면 위병소 카드 — 대령부터 '부대장 성명 요청' → olClear(수배 해제) · 턴마다 한 번 · 그 아래 계급은 안내만(울타리 안에서도 수색은 계속)
+   ④ 고용 용병 관통: 제자리 교전 아군(116 IS.al · isAl)과 계약 중인 회색늑대 야영지 인원(496 · fa2S().wolf.contract · 적대 아님)은 내 총알·폭발의 명중 목록(65 gunHitList)에서 뺀다 — 맞지 않고 지나간다
+   ⑤ 💥 경위 조사: 적과 제자리 교전 중(IS.k≠law · 산 적 있음) 내 폭발(131 OL.boom)에 주민이 휘말리면 — 부팀장(189 vcOf)이 살아 있고 · 수배 0 · 이번 턴 처음이면 수배 점수를 올리지 않고(olAdd 감싸기)
+      교전이 끝난 뒤 치안대 2명이 걸어와 부팀장과 말을 주고받고(말풍선 8줄 · 수첩 기록) 돌아간다 · 신뢰 −5 · 사기 −10(원래 주민 피해 처리)은 그대로 · 두 번째부터는 원래대로 수배
+   ■ 모두 가상(계엄 치안대 · 부대장) · 가족·아이 없음 · 화면 가운데 띄우지 않음 · 명중 목록 필터는 0.4초 캐시와 무관(멱등) · 자동 점검은 V172.T로 걸음·말 속도만 당긴다 */
+const V172={n:{close:0,hold:0,fierce:0,hint:0,card:0,stmt:0,pass:0,inq:0,inqDone:0,inqDrop:0},err:0,waive:0,waived:0,inq:null,gate:0,holdSaid:0,fierceSaid:0,gT:0,T:{walk:1.7,line:3.1,far:26}};
+function v172Err(e){if(V172.err<6){V172.err++;try{console.error(e)}catch(x){}}}
+function v172On(){try{return !(typeof eduOn==='function'&&eduOn())}catch(e){return true}}
+function v172R(){try{return typeof rkR==='function'?rkR():0}catch(e){return 0}}
+function v172Hon(){try{if(typeof rkHon==='function'){const s=rkHon();if(s)return s}}catch(e){}return '장교님'}
+/* ---------- ① 카드 닫기 ---------- */
+(function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){const r=b.apply(this,arguments);try{if(E&&OUT.enc===E&&E.choices&&E.choices.length){let all=true;for(const c of E.choices){let ok=true;try{ok=!c.need||!!c.need()}catch(e){ok=true}if(ok){all=false;break}}
+  if(E.x||E.id==='v169-order'||all){const el=document.querySelector('#oEnc .choices');if(el&&!el.querySelector('.v172x')){const bt=document.createElement('button');bt.className='choice v172x';bt.dataset.g3='oencx';bt.innerHTML=`<span class="k">✕</span><span class="ct"><b>${E.xT||(E.id==='v169-order'?'물러가게 한다':'돌아선다')}</b><small>${E.xS||(all?'남은 선택지가 없다 · 닫기':'닫기 · 지시 없음')}</small></span>`;el.appendChild(bt);V172.n.close++}}}}catch(e){v172Err(e)}return r}})();
+/* ---------- ② 팀원 ↔ 치안대 ---------- */
+function v172Law(){try{return typeof IS!=='undefined'&&IS.on&&IS.k==='law'}catch(e){return false}}
+(function(){const b=window.isFriends;if(typeof b!=='function')return;window.isFriends=function(dt){try{if(v172Law()&&v172On()){if(v172R()<5){if(!V172.holdSaid){V172.holdSaid=1;V172.n.hold++;try{outNote('<b>👥 팀원들이 총을 내린다</b><div>치안대와는 싸우지 않는다 — 대령부터 팀이 함께 교전한다. 시야를 끊고 달아나라.</div>',3400)}catch(e){}}return}
+  if(!V172.fierceSaid){V172.fierceSaid=1;V172.n.fierce++;try{outNote('<b>⚔ 대령의 팀 — 치안대와 정면 교전</b><div>팀원들이 엄호 사격을 시작한다(명중 ×1.4). 치안대 증원이 온다 — 기지로 복귀하면 부대장 성명으로 풀 수 있다.</div>',3600)}catch(e){}}}
+  else{V172.holdSaid=0;V172.fierceSaid=0}}catch(e){v172Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.tnsK;if(typeof b!=='function')return;window.tnsK=function(k){const r=b.apply(this,arguments);try{if(k==='tmAcc'&&v172Law()&&v172R()>=5)return r*1.4}catch(e){}return r}})();
+/* ---------- ③ 🪖 부대장 성명(위병소 카드) ---------- */
+function v172StmtUsed(){try{return (G.flags.v172s|0)===(G.turn|0)}catch(e){return false}}
+function v172StmtCard(){if(typeof outEncShow!=='function'||typeof OL==='undefined')return;const st=OL.star|0;const can=!v172StmtUsed();V172.n.card++;const hon=v172Hon();
+  outEncShow({id:'v172-stmt',cat:'🪖 국군 탕정 방위사령부 · 위병소',art:'shield',tone:'',title:`위병: "치안대 추적 ${'★'.repeat(st)} — 울타리 안입니다. 부대장께 보고할까요?"`,
+    text:`당직사령이 뛰어나온다. "${hon} 명의면 부대장 성명이 바로 나갑니다 — '해당 장교는 사령부 작전 중이었다 · 치안대는 추적을 해제하라.' 턴마다 한 번입니다."`,
+    choices:[{t:'🪖 부대장 성명 요청 — 추적 해제',s:can?`수배 ${'★'.repeat(st)} 즉시 해제 · 이번 턴 한 번`:'이번 턴은 이미 썼다 — 다음 외출에',need:()=>can,go:()=>{try{G.flags.v172s=G.turn|0}catch(e){}V172.n.stmt++;try{olClear()}catch(e){v172Err(e)}
+        return '성명이 무전으로 나간다 — 「국군 탕정 방위사령부 부대장: 해당 장교는 사령부 작전 수행 중이었다. 치안대는 추적을 해제하고 복귀하라.」 위병소 밖의 순찰조가 차를 돌린다.'}},
+      {t:'그냥 들어간다',s:'수색은 계속된다 — 울타리 안에서 시간을 끈다',go:()=>'위병이 경례만 한다. 치안대는 울타리 밖에서 맴돈다 — 수색 시간이 다 가면 풀린다.'}]})}
+function v172Gate(){try{if(!OUT.on||OUT.enc||OUT.drv||OUT.ride||!v172On()||typeof OL==='undefined'||!(OL.star>0)||typeof rkbIn!=='function'||!olOn()){if(typeof OL!=='undefined'&&!(OL.star>0))V172.gate=0;return}const p=FP3.pos;if(!rkbIn(p.x,p.z,2)){V172.gate=0;return}if(V172.gate)return;V172.gate=1;
+  if(v172R()<5){V172.n.hint++;try{outNote('<b>🪖 위병소 — 치안대가 뒤따른다</b><div>대령 이상이면 부대장 성명으로 추적을 풀 수 있다. 지금 계급으로는 울타리 안이라도 수색은 계속된다.</div>',3800)}catch(e){}return}v172StmtCard()}catch(e){v172Err(e)}}
+/* ---------- ④ 고용 용병 관통 ---------- */
+function v172Pass(a){try{if(!a)return false;if(a.isAl)return true;if(a.fa2&&typeof FA2!=='undefined'&&FA2.hold&&FA2.hold.F&&FA2.hold.F.k==='wolf'&&FA2.hold.ag&&FA2.hold.ag.includes(a)){const S=fa2S();return !!(S&&S.wolf&&S.wolf.contract&&!S.wolf.hostile)}}catch(e){}return false}
+(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(force){const r=b.apply(this,arguments);try{if(GUN.hits&&GUN.hits.length&&GUN.hitMap){const drop=[];GUN.hitMap.forEach((t,m)=>{if(t&&v172Pass(t.a))drop.push(m)});if(drop.length){const D=new Set(drop);GUN.hits=GUN.hits.filter(m=>!D.has(m));drop.forEach(m=>GUN.hitMap.delete(m));V172.n.pass+=drop.length}}}catch(e){v172Err(e)}return r}})();
+/* ---------- ⑤ 💥 경위 조사 ---------- */
+const V172_LINES=[['a','치안대다. 폭발 피해 신고 — 책임자 나와라.','bad'],['v','제가 부팀장입니다. 교전 중이었습니다 — 적이 먼저 쐈습니다.',''],['b','주민이 쓰러졌다. 누가 던졌나.',''],['v','우리 쪽 유탄입니다. 적 {N}명이 주민 뒤로 붙었고, 파편이 튀었습니다.',''],
+  ['a','(수첩에 적는다) 시각 · 지점 · 적 수. 교전 기록은 넘겨라.',''],['v','무전 기록 그대로 넘기겠습니다. 다친 주민은 저희가 옮깁니다.',''],['a','조사만 하고 복귀한다. 다음부턴 주민 근처에선 폭발물 쓰지 마라 — 두 번째는 수배다.','bad'],['v','알겠습니다.','']];
+function v172Fight(){try{if(typeof IS==='undefined'||!IS.on||IS.k==='law')return false;return isLive().length>0}catch(e){return false}}
+function v172CanInq(){try{if(!v172On()||!OUT.on||V172.inq||typeof OL==='undefined'||!OL.boom||OL.star>0||!olOn())return false;if(!v172Fight())return false;const v=typeof vcOf==='function'?vcOf():null;if(!v||!v.h||v.h.dead)return false;if((G.flags.v172q|0)===(G.turn|0))return false;return true}catch(e){return false}}
+(function(){const b=window.gunCivShot;if(typeof b!=='function')return;window.gunCivShot=function(t,d,head){let w=false;try{w=!!(t&&t.a&&!t.a.surr&&t.kind!=='oldrone'&&v172CanInq())}catch(e){}if(!w)return b.apply(this,arguments);V172.waive=1;V172.waived=0;let n=0;try{n=isLive().length}catch(e){}
+  try{return b.apply(this,arguments)}finally{V172.waive=0;try{if(V172.waived){V172.waived=0;G.flags.v172q=G.turn|0;V172.n.inq++;V172.inq={ph:'wait',t:0,n};outNote('<b>💥 폭발에 주민이 휘말렸다 — 교전 중 부수 피해</b><div>부팀장이 치안대에 경위를 설명할 것이다. 교전이 끝나면 조사조가 온다 — 총을 내리고 기다려라. 이번 외출 한 번뿐.</div>',4400)}}catch(e){v172Err(e)}}}})();
+(function(){const b=window.olAdd;if(typeof b!=='function')return;window.olAdd=function(v,why,o){if(V172.waive){V172.waived=1;return null}return b.apply(this,arguments)}})();
+function v172Man(i){let h=null;try{h=makeHuman(Object.assign(olLook('gun',40+i),{gun:'k1a'}))}catch(e){v172Err(e)}if(!h)return null;try{olDress(h,'gun',40+i)}catch(e){}h.lookKeep=true;return h}
+function v172InqEnd(quiet){const Q=V172.inq;V172.inq=null;if(!Q)return;try{for(const m of Q.o||[])try{m.h.root.removeFromParent()}catch(e){}}catch(e){}if(quiet){V172.n.inqDrop++;return}V172.n.inqDone++;
+  try{outNote('<b>📋 경위 조사 끝 — 치안대 복귀</b><div>「교전 중 폭발 피해 · 고의 없음」으로 기록됐다. 수배 없음 — 이번 외출에 한 번뿐이었다.</div>',4200)}catch(e){}}
+function v172InqStep(dt){const Q=V172.inq;if(!Q||!OUT.on)return;Q.t+=dt;const p=FP3.pos;
+  if(Q.ph==='wait'){if(typeof IS!=='undefined'&&IS.on)return;if(Q.t<1.5)return;const v=typeof vcOf==='function'?vcOf():null;if(!v||!v.h||v.h.dead){v172InqEnd(true);return}Q.v=v;const vp=v.h.root.position;const ang=Math.atan2(vp.x-p.x,vp.z-p.z)+1.1;const o=[];
+    for(let i=0;i<2;i++){const sx=vp.x+Math.sin(ang+i*.22)*V172.T.far,sz=vp.z+Math.cos(ang+i*.22)*V172.T.far;let s={x:sx,z:sz};try{if(!owcFree(sx,sz,.6)){const q=owcNearFree(sx,sz,5);if(q)s=q}}catch(e){}const h=v172Man(i);if(!h)continue;h.root.position.set(s.x,0,s.z);OUT.scene.add(h.root);try{h.setPose('walk',true)}catch(e){}o.push({h,i})}
+    if(!o.length){v172InqEnd(true);return}Q.o=o;Q.ph='go';Q.t=0;try{outNote('<b>🚔 치안대 조사조 2명이 온다</b><div>부팀장이 나선다 — 경위 설명. 총을 내리고 기다려라.</div>',3000)}catch(e){}return}
+  const v=Q.v;const vp=v&&v.h&&v.h.root.position;if(!vp||v.h.dead||Math.hypot(vp.x-p.x,vp.z-p.z)>70||Q.t>90){v172InqEnd(true);return}
+  if(Q.ph==='go'){let arrived=true;for(const m of Q.o){const r=m.h.root;const ry=Math.atan2(p.x-vp.x,p.z-vp.z);const tx=vp.x+Math.sin(ry+(m.i?.55:-.35))*2.4,tz=vp.z+Math.cos(ry+(m.i?.55:-.35))*2.4;const dx=tx-r.position.x,dz=tz-r.position.z;const d=Math.hypot(dx,dz);
+      if(d>.4){arrived=false;const s=Math.min(d,V172.T.walk*dt);r.position.x+=dx/d*s;r.position.z+=dz/d*s;r.rotation.y=Math.atan2(dx,dz)}else{r.rotation.y=Math.atan2(vp.x-r.position.x,vp.z-r.position.z);try{if(m.h.pose!=='idle')m.h.setPose('idle')}catch(e){}}try{m.h.update(dt)}catch(e){}}
+    if(arrived||Q.t>20){Q.ph='talk';Q.t=0;Q.li=0;try{v.h.root.rotation.y=Math.atan2(Q.o[0].h.root.position.x-vp.x,Q.o[0].h.root.position.z-vp.z)}catch(e){}}return}
+  if(Q.ph==='talk'){const L=V172_LINES;const i=Math.floor(Q.t/V172.T.line);if(i>=Q.li&&i<L.length){Q.li=i+1;const [who,txt,cls]=L[i];const h=who==='v'?v.h:(Q.o[who==='b'?1:0]||Q.o[0]).h;try{bubSay(h,txt.replace('{N}',String(Q.n|0)),Math.max(2.2,V172.T.line),cls||'')}catch(e){}try{if(who==='v')v.h.setPose('talk')}catch(e){}}
+    for(const m of Q.o)try{m.h.update(dt)}catch(e){}
+    if(Q.t>L.length*V172.T.line+.8){Q.ph='back';Q.t=0;try{v.h.setPose('idle')}catch(e){}for(const m of Q.o){try{m.h.setPose('walk',true)}catch(e){}const r=m.h.root;const ang=Math.atan2(r.position.x-vp.x,r.position.z-vp.z);m.tx=r.position.x+Math.sin(ang)*V172.T.far;m.tz=r.position.z+Math.cos(ang)*V172.T.far}}return}
+  if(Q.ph==='back'){let gone=true;for(const m of Q.o){const r=m.h.root;const dx=m.tx-r.position.x,dz=m.tz-r.position.z;const d=Math.hypot(dx,dz);if(d>.5){gone=false;const s=Math.min(d,V172.T.walk*dt);r.position.x+=dx/d*s;r.position.z+=dz/d*s;r.rotation.y=Math.atan2(dx,dz)}try{m.h.update(dt)}catch(e){}}if(gone||Q.t>30)v172InqEnd(false)}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{V172.gT-=dt||0;if(V172.gT<=0){V172.gT=.5;v172Gate()}v172InqStep(dt||0)}catch(e){v172Err(e)}return r}})();
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{if(V172.inq)v172InqEnd(true);V172.gate=0;V172.holdSaid=0;V172.fierceSaid=0}catch(e){}return b.apply(this,arguments)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['⚖ 치안대 보완(v22.35)','전속부관 지시 카드에 \'✕ 물러가게 한다\'. 계엄 치안대(가상)와의 교전: 대령 미만이면 팀원이 총을 내리고, 대령부터 함께 교전한다(명중 ×1.4). 수배 중 국군 기지 울타리에 들어서면 위병소 카드 — 대령부터 \'부대장 성명 요청\'으로 추적 해제(턴마다 한 번). 제자리 교전 아군과 계약 중인 회색늑대 인원은 내 총알이 지나간다. 적과 교전 중 내 폭발에 주민이 휘말리면(부팀장 있음 · 수배 0 · 외출마다 한 번) 수배 대신 치안대 2명이 와서 부팀장의 경위 설명을 듣고 돌아간다 — 신뢰 −5 · 사기 −10은 그대로.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
