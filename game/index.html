@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.15';
+const APP_VER='22.16';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -72394,6 +72394,72 @@ function v152Sync(){const el=SV3&&SV3.el;const u=document.getElementById('zbHud'
 /* 권역을 나가거나 장면을 내리면 띠도 치운다(192 anxLeave는 판을 직접 지운다) */
 for(const n of ['anxLeave','sv3Unmount']){(function(n){const b=window[n];if(typeof b!=='function')return;window[n]=function(){const r=b.apply(this,arguments);try{v152Sync()}catch(e){v152Err(e)}return r}})(n)}
 try{if(typeof HELP84!=='undefined')HELP84.push(['🛡 권역 현황 띠(v22.15)','탕정역 권역의 방어 현황(단계 · 처치 · 누계 · 방벽 · 수비대 · 면 내구)은 왼쪽 위 체력 칩 아래의 얇은 띠에 한 줄로 보인다 — 오른손 엄지 자리(오른쪽 아래)는 비워 둔다.'])}catch(e){}
+
+/* ===================== 511 · v22.16 🚁 헬기 강하 투입 — 권역 전장 상공을 날아 들어가 내린다 =====================
+   사용자(2026-12-26 17:30~17:33 · 드론 시점 사진 2장 + 지상 1장): "탕정역에 국군과 함께 기지를 방어하는 것 있잖아요? 안에 드론도 있고 미사일터렛도 있구요"
+     · "구체적으로 플레이하는 그 전장을 헬기에서 바라보고, 헬기에서 내려서 바로 합류할 수 있게 구현해 주세요. 헬기 아래 그 광활한 전장을 보고 바로 투입할 수 있도록"
+   원인: 권역(155 · 192 · 210 — 방벽 · 국군 수비대 · 설비 · 드론 · 공병 열차가 있는 '탕정역 방어' 전장)은 시내와 다른 장면이라, 헬기(395)는 시내 땅에 내린 뒤
+     502가 장면을 바꿔 지휘소 앞에 '순간이동'시켰다 — 헬기 위에서 그 전장은 한 번도 보이지 않았다.
+   ■ 이제(502 v144Enter 뒤): 장면이 권역으로 바뀐 순간 나는 아직 기내 — 카메라가 전장 상공 80m(방어선 뒤 300m · 시내 쪽)에서 기지 위를 가로질러 지휘소 앞으로
+     14초 동안 날아 들어간다(197 권역 드론과 같은 방식: 권역 걸음 뒤 카메라를 덮어씀) · 화면을 끌어 둘러볼 수 있다(처음엔 비행 방향 · 아래 35°)
+     · 상시 공세 · 방어는 비행이 시작될 때 바로 시작 — 위에서 보이는 것이 진짜 싸움 · 날아가는 동안 내 몸은 지휘소 앞에 두고 다치지 않는다
+     · 지휘소 위 14m에서 2.4초 내려앉고 → 착륙: 내 자리 · 시선은 방벽 쪽 · 팀 · 가족 곁으로 · 수비대 한마디 · 로터 소리는 395 helSnd
+     · 아래 가운데 띠 '🚁 방어선 상공 — n초 뒤 착륙 · 화면을 끌어 둘러본다' · 오른쪽 아래 '⤓ 지금 내림'(기지 안 빈 땅이면 그 자리로 바로 — 적진 한가운데도 가능)
+     · 아산역 권역(B)도 같은 방식(역 광장 상공으로)
+   지킨 선: 502의 알약 · 도착 판정 · 복귀 카드 그대로 · 197 드론 · 501 문 기관총은 손대지 않음(기내 사격은 다음 판) · 자동 점검(webdriver)은 __helinsTest일 때만 · 끄기 window.__v153Off */
+const V153={err:0,B:null,n:{start:0,land:0,now:0,abort:0}};
+function v153Err(e){V153.err++;if(V153.err<6)try{console.error('[511]',e)}catch(x){}}
+function v153On(){return !window.__v153Off&&!(navigator.webdriver&&!window.__helinsTest)}
+(function(){try{const st=document.createElement('style');st.id='v153Css';st.textContent=`
+#v153Bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;padding:5px 12px;border-radius:12px;background:rgba(10,14,18,.78);border:1px solid rgba(255,210,122,.45);color:#fff;font:700 12px/1.3 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+#v153Bar b{color:#ffd27a}
+#v153Now{position:absolute;right:16px;bottom:16px;z-index:31;min-width:92px;height:46px;padding:0 14px;border-radius:23px;border:2px solid rgba(255,255,255,.35);background:rgba(10,14,18,.6);color:#fff;font:800 12.5px/1 system-ui,sans-serif}
+.sv3.v153-fly #gunUI,.sv3.v153-fly .fr-acts,.sv3.v153-fly .sv3-hint,.sv3.v153-fly #sv3Jump,.sv3.v153-fly #sv3Punch,.sv3.v153-fly .owc-items{visibility:hidden!important}`;document.head.appendChild(st)}catch(e){}})();
+/* 비행 길: 시내 쪽 300m · 80m 상공 → 기지 위 → 지휘소 위 14m */
+function v153Path(k,lz){const V=T.Vector3;const P=[];
+  if(k==='A'){const L=zdLine();const w=(u,o,y)=>{const q=zdW(L,u,o);return new V(q.x,y,q.z)};P.push(w(-300,70,80),w(-190,-25,66),w(-80,30,46),new V(lz.x,14,lz.z))}
+  else{const a=lz;P.push(new V(a.x+230,80,a.z+150),new V(a.x+130,64,a.z+60),new V(a.x+40,42,a.z-40),new V(a.x,14,a.z))}
+  /* 권역 상자 안으로(가장자리 20m 안쪽) */try{const bx=anxZ().box;for(const v of P){v.x=Math.min(bx[2]-20,Math.max(bx[0]+20,v.x));v.z=Math.min(bx[3]-20,Math.max(bx[1]+20,v.z))}}catch(e){}
+  return new T.CatmullRomCurve3(P,false,'centripetal',.5)}
+function v153Start(k){try{if(V153.B||!ANX.on||!v153On())return false;const lz=V144.at?{x:V144.at.x,z:V144.at.z,yaw:FP3.yaw}:{x:FP3.pos.x,z:FP3.pos.z,yaw:FP3.yaw};const cv=v153Path(k,lz);const p0=cv.getPoint(0);
+    const yaw=Math.atan2(-(lz.x-p0.x),-(lz.z-p0.z));let hp0=100;try{hp0=M('me').hp}catch(e){}const c=SV3.cam;
+    let meVis=false;try{meVis=!!(OUT.me&&OUT.me.root.visible)}catch(e){}
+    V153.B={k,t:0,T:14,ph:'fly',cv,lz,yaw0:yaw,hp0,fov0:c.fov,ord0:c.rotation.order,uiT:0,now:null,meVis};
+    FP3.yaw=yaw;FP3.pitch=-.62;FP3.mv.x=FP3.mv.y=0;FP3.nav=null;V153.n.start++;
+    /* 방어는 지금 시작 — 위에서 보이는 것이 진짜 싸움 */V144.startIn=0;try{if(k==='A'&&typeof zdCan==='function'&&zdCan()&&zdStart())V144.n.start++}catch(e){v153Err(e)}
+    try{SV3.el.classList.add('v153-fly')}catch(e){}try{if(typeof helSnd==='function')helSnd(true,.5)}catch(e){}v153Ui();return true}catch(e){v153Err(e);V153.B=null;return false}}
+function v153Cam(){const B=V153.B;if(!B)return;const c=SV3.cam;let p;if(B.ph==='fly'){const u=Math.min(1,B.t/B.T);const s=u*u*(3-2*u);p=B.cv.getPoint(s)}
+  else{const u=Math.min(1,B.t/2.4);const y=14-(14-1.62)*(u*u);p=new T.Vector3(B.lz.x,y,B.lz.z)}
+  c.position.copy(p);c.rotation.order='YXZ';c.rotation.set(FP3.pitch,FP3.yaw,0);if(Math.abs(c.fov-74)>.05){c.fov=74;c.updateProjectionMatrix()}}
+function v153Step(dt){const B=V153.B;if(!B)return;B.t+=dt;
+  if(!ANX.on||OUT.ending){v153End(true);return}
+  /* 기내: 다치지 않고 · 총 모형 없음 · 내 몸은 보이지 않음 */try{const me=M('me');if(me.hp<B.hp0)me.hp=B.hp0}catch(e){}try{if(typeof GUN!=='undefined'){GUN.rf=0;GUN.fire=false}if(OUT.me)OUT.me.root.visible=false}catch(e){}
+  if(B.ph==='fly'&&B.t>=B.T){B.ph='down';B.t=0}
+  else if(B.ph==='down'&&B.t>=2.4){v153End(false);return}
+  v153Cam();B.uiT-=dt;if(B.uiT<=0){B.uiT=.25;v153Ui()}}
+function v153Ui(){const B=V153.B;const el=SV3&&SV3.el;let bar=document.getElementById('v153Bar'),btn=document.getElementById('v153Now');if(!B||!el){if(bar)bar.remove();if(btn)btn.remove();return}
+  if(!bar||bar.parentNode!==el){if(bar)bar.remove();bar=document.createElement('div');bar.id='v153Bar';el.appendChild(bar)}
+  if(!btn||btn.parentNode!==el){if(btn)btn.remove();btn=document.createElement('button');btn.id='v153Now';btn.type='button';btn.dataset.g3='v153now';btn.textContent='⤓ 지금 내림';el.appendChild(btn)}
+  const left=B.ph==='fly'?Math.max(0,B.T-B.t)+2.4:Math.max(0,2.4-B.t);const h=B.ph==='fly'?`<b>🚁 ${B.k==='A'?'방어선 상공':'아산역 상공'}</b> — ${Math.ceil(left)}초 뒤 착륙 · 화면을 끌어 둘러본다`:`<b>🚁 내려앉는 중</b> — ${Math.ceil(left)}초`;if(bar._h!==h){bar._h=h;bar.innerHTML=h}
+  const show=B.ph==='fly';if(btn.hidden===show)btn.hidden=!show}
+/* '지금 내림': 기체 바로 아래가 기지 안 빈 땅이면 그 자리로 */
+function v153Now(){const B=V153.B;if(!B||B.ph!=='fly')return false;try{const c=SV3.cam;const W=ANX.W;const box=anxZ().box;let gx=c.position.x,gz=c.position.z;const inBox=gx>box[0]+4&&gx<box[2]-4&&gz>box[1]+4&&gz<box[3]-4;let ok=inBox&&(!W.occG||anxFree(W.occG,gx,gz,.9));
+    if(!ok){for(let r=2;r<=10&&!ok;r+=2)for(let a=0;a<6.2&&!ok;a+=.785){const x=gx+Math.cos(a)*r,z=gz+Math.sin(a)*r;if(x>box[0]+4&&x<box[2]-4&&z>box[1]+4&&z<box[3]-4&&(!W.occG||anxFree(W.occG,x,z,.9))){gx=x;gz=z;ok=true}}}
+    if(!ok){try{outNote('<b>여기는 내릴 수 없다</b><div>기지 안 빈 땅 위에서 누른다.</div>',1600)}catch(e){}return false}
+    B.lz={x:gx,z:gz,yaw:FP3.yaw};B.ph='down';B.t=0;B.now=1;V153.n.now++;try{const q=c.position;const dy=Math.max(1,q.y-1.62);B.downFrom=q.y}catch(e){}try{outNote('<b>⤓ 지금 내린다</b>',1200)}catch(e){}v153Ui();return true}catch(e){v153Err(e);return false}}
+function v153End(abort){const B=V153.B;if(!B)return;V153.B=null;try{SV3.el.classList.remove('v153-fly')}catch(e){}try{if(typeof helSnd==='function')helSnd(false)}catch(e){}v153Ui();
+  try{const c=SV3.cam;c.rotation.order=B.ord0||'YXZ';if(B.fov0&&Math.abs(c.fov-B.fov0)>.05){c.fov=B.fov0;c.updateProjectionMatrix()}}catch(e){}
+  if(abort){V153.n.abort++;try{if(OUT.me)OUT.me.root.visible=!!B.meVis}catch(e){}return}
+  try{FP3.pos.set(B.lz.x,0,B.lz.z);FP3.yaw=B.now?FP3.yaw:(B.lz.yaw!=null?B.lz.yaw:FP3.yaw);FP3.pitch=-.04;FP3.nav=null;FP3.mv.x=FP3.mv.y=0;if(OUT.me){OUT.me.root.position.set(B.lz.x,0,B.lz.z);OUT.me.root.rotation.y=FP3.yaw+Math.PI;OUT.me.root.visible=!!B.meVis}V144.at={x:B.lz.x,z:B.lz.z}}catch(e){v153Err(e)}
+  try{tmRegroup()}catch(e){}try{if(typeof alkFamPlace==='function')alkFamPlace()}catch(e){}try{ANX.spots=anxSpots(ANX.W);ANX.sig=''}catch(e){}
+  V153.n.land++;try{outNote(B.k==='A'?'<b>🪖 수비대</b><div>"헬기 착륙 확인 — 지원 감사합니다. 방벽 쪽으로!"</div>':'<b>🚁 착륙 — 아산역 광장</b><div>사방이 감염체 · 22m 안이면 달려든다 · 🚁 복귀는 내린 자리</div>',2800)}catch(e){}}
+/* 502 v144Enter 뒤에 시작 · 권역 걸음 뒤 카메라 덮어쓰기(197 방식) · 떠나면 끝 */
+(function(){const b=window.v144Enter;if(typeof b!=='function')return;window.v144Enter=function(k){const r=b.apply(this,arguments);try{if(r&&ANX.on)v153Start(k==='B'?'B':'A')}catch(e){v153Err(e)}return r}})();
+(function(){const b=window.anxStep;if(typeof b!=='function')return;window.anxStep=function(dt){if(!V153.B)return b.apply(this,arguments);const mv={x:FP3.mv.x,y:FP3.mv.y};FP3.mv.x=FP3.mv.y=0;let r;try{r=b.apply(this,arguments)}finally{FP3.mv.x=FP3.mv.y=0}try{v153Step(dt||0)}catch(e){v153Err(e);try{v153End(true)}catch(x){}}return r}})();
+(function(){const b=window.gunShoot;if(typeof b!=='function')return;window.gunShoot=function(){if(V153.B)return false;return b.apply(this,arguments)}})();
+for(const n of ['anxLeave','sv3Unmount']){(function(n){const b=window[n];if(typeof b!=='function')return;window[n]=function(){try{if(V153.B)v153End(true)}catch(e){}return b.apply(this,arguments)}})(n)}
+document.addEventListener('click',e=>{try{const t=e.target&&e.target.closest&&e.target.closest('[data-g3=v153now]');if(!t)return;e.preventDefault();e.stopPropagation();v153Now()}catch(x){v153Err(x)}},true);
+try{if(typeof HELP84!=='undefined')HELP84.push(['🚁 헬기 강하 투입(v22.16)','헬기로 탕정역 방어선 · 아산역 권역에 가면 장면이 바뀐 뒤에도 기내 — 전장 상공 80m에서 기지 위를 가로질러 14초 동안 날아 들어간다(화면을 끌어 둘러보기 · 방어는 바로 시작) · 지휘소 위에서 내려앉아 합류 · 오른쪽 아래 \'⤓ 지금 내림\'이면 기지 안 빈 땅 아무 데나 바로.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
