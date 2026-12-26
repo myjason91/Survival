@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.31';
+const APP_VER='22.32';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73828,6 +73828,76 @@ loopEvery(()=>{try{if(V168.tm.length&&!(typeof RKI!=='undefined'&&RKI.on))v168Tm
 (function(){const b=window.rkiLeave;if(typeof b!=='function')return;window.rkiLeave=function(){try{v168Close();if(RKI.on)v168TmOut()}catch(e){v168Err(e)}return b.apply(this,arguments)}})();
 try{const st=document.createElement('style');st.id='v168Css';st.textContent=`.v168-row{display:flex;align-items:center;gap:10px}.v168-row .v168-t{flex:1;min-width:0;display:flex;flex-direction:column}.v168-row .v168-t b{font-size:13.5px}.v168-row .v168-t small{opacity:.7;font-size:11px}.v168-row .btn{flex:none;width:auto!important;min-width:0!important;min-height:36px!important;height:36px;padding:0 12px!important;margin:0!important;font-size:12.5px!important}.v168-lk{flex:none;font:700 11.5px system-ui,sans-serif;opacity:.6;padding:0 6px}`;document.head.appendChild(st)}catch(e){v168Err(e)}
 if(typeof HELP84!=='undefined')HELP84.push(['🔫 총기고 · 🔬 특수무기 · 🔒 영창 · 👥 팀원 동행(v22.31)','국군 본관 1층 무기고의 \'총기고 — 총 고르기\'에서 권총 · 소총 · 기관단총 · 산탄총 · 지정사수 · 저격 · 분대 기관총 · 유탄발사기를 고른다. 소령 이상이면 무료(서명만), 그 아래는 현금 봉투(권총 1 · 소총류 2 · 저격 3 · 기관총 · 발사기 4). 같은 총은 턴마다 한 번, 탄창 3개분이 함께 나온다. 국방연구소(가상) 시험 배치 특수무기(.50 대물 저격총 · 화염방사기 · 판저파우스트3)는 준장부터 해금. 위병 접수 뒷벽에 영창 · 구금실이 생겼다 — 생포해 넘긴 적군 전방 사령관이 거기 앉아 있다(면회는 말뿐). 팀원은 본관 안까지 따라 들어와 내 뒤를 따른다.']);
+
+/* ===================== 526 · v22.32 🪖 국군 본관 — 🎖 전속부관(영접 · 수행 · 업무 지시) · 📹 CCTV 상황판(기지 카메라 4대) ===================== */
+/* 사용자 요청(2026-12-27 00:07): "국군사령부에서 전속부관이 나를 영접하고 나를 따라다니게 해 주시고 저는 부관에게 업무지시를 하게 해 주세요"
+     "그리고 벽에 cctv를 설치해서 새벽별부대처럼 상황판을 보게해 주시고"
+   ■ 🎖 전속부관(계급 소령 이상 · 가상 인물 · 직함만 '전속부관 중위'): 본관에 들어서면 현관 로비에서 경례하며 맞는다 → 내 뒤를 따라다닌다(팀원 동행 525와 같은 발자국 따르기 · 층을 바꾸면 곁으로 · 나가면 로비에 남는다)
+     · 금 장식줄(왼어깨) · 2.6m 안이면 '🎖 부관 — 업무 지시' 단추 → 카드(턴마다 각 한 번): 📦 보급 요청(쥔 총 탄 +60 · 의약품 +1) · 🚁 헬기 대기(정비 대기 즉시 해제) · 🔭 정찰 보고(기지 둘레 300m 위협 · 거점 요약) · 📋 부대 점검(군기 +2 · 사기 +1)
+   ■ 📹 CCTV 상황판(1층 상황실 뒷벽 · 모니터 4대 + 표식): 본관에 들어설 때 기지 카메라 4대(정문 · 연병장 · 헬기장 · 본관 앞)를 한 장씩 찍어(213 ds5Snap — 새벽별 아지트와 같은 틀 · CCTV 색 · 주사선 · REC · 시각) 벽 모니터에 띄운다
+     · 표식 '📹 CCTV 상황판' → 카드: 네 화면 크게 + 특이사항(기지 300m 안 감염체 · 적 · 거점 상태 · 다음 판의 정찰드론 보고가 이어진다)
+   · 자동 점검(webdriver)은 __rkbTest · 설정 없음 */
+const V169={err:0,aide:null,trail:[],fl:0,cc:[],ccT:-1,n:{greet:0,order:0,sup:0,heli:0,recon:0,insp:0,snap:0,snapFail:0,cc:0,mon:0}};
+function v169Err(e){V169.err++;if(V169.err<6)try{console.error('[526]',e)}catch(x){}}
+function v169Rank(){try{if(typeof rkOn==='function'&&!rkOn())return -1;return rkS().r|0}catch(e){return -1}}
+function v169Has(){return v169Rank()>=3}
+/* ---------- 전속부관 ---------- */
+function v169Make(W){if(V169.aide||!W)return null;let h=null;try{h=civHuman(641,'idle','rok')}catch(e){v169Err(e)}if(!h)return null;h.lookKeep=true;
+  /* 금 장식줄(왼어깨 → 가슴) — 522의 틀 */try{const A=typeof folkAnc==='function'?folkAnc(h):null;if(A&&typeof v165Cord==='function'&&typeof v165Attach==='function'){const L=[];const P0=[A.cx-A.tw*.44,A.ty1+.006,A.cz+.012];v165Cord(L,P0,[A.cx-A.tw*.52,A.ty1-.1,A.cz+.115],[A.cx-.05,A.ty1-.132,A.cz+.147],.005);v165Attach(h,A.iS2,L,true)}}catch(e){v169Err(e)}
+  const ex=rkiX(1,RKI_ENT);h.root.position.set(ex-1.6,0,RKI_HD-4.2);h.root.rotation.y=Math.PI*.5;W.floors[0].D.add(h.root);try{h.update(0,true)}catch(e){}
+  const n={h,fl:1,sayT:9e9,title:'전속부관 중위',line:['지시하실 일이 있으면 말씀하십시오.','보고 사항은 정리해 두었습니다.'],v169:1};W.ppl.push(n);V169.aide={h,n,follow:false,fl:1};return V169.aide}
+function v169Greet(){const A=V169.aide;if(!A||A.greeted)return;A.greeted=1;V169.n.greet++;try{if(typeof loySal==='function')loySal(A.h,FP3.pos,null)}catch(e){}
+  let rn='';try{rn=rkName()}catch(e){}try{bubSay(A.h,`충성! 전속부관 중위입니다. ${rn?rn+'님, ':''}모시겠습니다.`,3.4,'ok')}catch(e){}try{outNote('<b>🎖 전속부관이 맞는다</b><div>"충성! 모시겠습니다." — 뒤를 따라다니며, 가까이서 \'업무 지시\'를 받는다.</div>',3600)}catch(e){}A.followIn=1.8}
+function v169Step(dt){const A=V169.aide;if(!A||!RKI.on)return;const h=A.h;const p=FP3.pos;const P=h.root.position;if(!A.follow&&A.followIn!=null){A.followIn-=dt;if(A.followIn<=0){A.followIn=null;A.follow=true}}
+  if(V169.fl!==RKI.fl){V169.fl=RKI.fl;V169.trail=[];if(A.follow){const D=RKI.W.floors[RKI.fl-1].D;if(h.root.parent!==D)D.add(h.root);P.set(p.x+.9,0,p.z+1.0);A.fl=RKI.fl;A.n.fl=RKI.fl}}
+  if(!A.follow){try{if(Math.hypot(P.x-p.x,P.z-p.z)<30)h.update(dt)}catch(e){}return}
+  const T0=V169.trail;const last=T0[T0.length-1];if(!last||Math.hypot(last.x-p.x,last.z-p.z)>.35){T0.push({x:p.x,z:p.z});if(T0.length>120)T0.shift()}const busy=OUT.enc||OUT.busy;
+  const w=T0[Math.max(0,T0.length-1-5)];const dMe=Math.hypot(P.x-p.x,P.z-p.z);let moving=false;
+  if(w&&!busy){const dw=Math.hypot(w.x-P.x,w.z-P.z);if(dw>.3&&dMe>1.4){const s=Math.min(dw,(dMe>5?4.4:3.0)*dt);P.x+=(w.x-P.x)/dw*s;P.z+=(w.z-P.z)/dw*s;h.root.rotation.y=Math.atan2(w.x-P.x,w.z-P.z);moving=true}}
+  const want=moving?'run':'idle';if(h.pose!==want)try{h.setPose(want)}catch(e){}if(!moving){const a=Math.atan2(p.x-P.x,p.z-P.z);h.root.rotation.y+=Math.atan2(Math.sin(a-h.root.rotation.y),Math.cos(a-h.root.rotation.y))*Math.min(1,dt*4)}
+  try{if(dMe<30)h.update(dt)}catch(e){}}
+function v169Near(){const A=V169.aide;if(!A||!A.follow||!RKI.on)return false;const P=A.h.root.position;return Math.hypot(P.x-FP3.pos.x,P.z-FP3.pos.z)<2.6}
+function v169Once(k){try{const S=rkoS();const T=S.v169||(S.v169={});return T[k]!==(G.turn|0)}catch(e){return true}}
+function v169Mark(k){try{const S=rkoS();(S.v169||(S.v169={}))[k]=G.turn|0}catch(e){}}
+function v169Threat(){let zb=0,en=0;try{const S=RKB.site;if(S&&OUT.npcs)for(const a of OUT.npcs){if(!a||!a.h||a.dead||(a.h&&a.h.dead))continue;const P=a.h.root.position;const d=Math.hypot(P.x-S.x,P.z-S.z);if(d>300)continue;if(a.zb||a.kind==='zb')zb++;else if(a.side==='en'||a.kind==='en')en++}}catch(e){}return {zb,en}}
+function v169Holds(){try{if(typeof v163Holds==='function')return v163Holds().map(o=>`${o.D.ico} ${o.D.n.slice(0,10)} ${V159_ST[o.st].n}`).join(' · ')}catch(e){}return ''}
+function v169Orders(){if(typeof outEncShow!=='function')return;V169.n.order++;const T=v169Threat();
+  outEncShow({id:'v169-order',cat:'🎖 전속부관 중위 · 업무 지시',art:'shield',tone:'',title:'부관: "지시하십시오."',text:`수첩을 편 부관이 기다린다. 턴마다 각 한 번.${T.zb+T.en?` 기지 300m 안 — 감염체 ${T.zb} · 적 ${T.en}.`:' 기지 둘레는 조용하다.'}`,
+    choices:[{t:'📦 보급 요청',s:'쥔 총 탄 +60 · 의약품 +1',need:()=>v169Once('sup'),go:()=>{v169Mark('sup');V169.n.sup++;let am='556';try{am=q13Am()}catch(e){}try{gunAmmoAdd(am,60);if(typeof gunAmmoUI==='function')gunAmmoUI()}catch(e){}try{res('meds',1)}catch(e){}return '"보급계에 바로 넣겠습니다." 10분 뒤 탄 상자와 의약품이 올라온다.'}},
+      {t:'🚁 헬기 대기 지시',s:'헬기 정비 대기 즉시 해제',need:()=>v169Once('heli')&&typeof HEL!=='undefined',go:()=>{v169Mark('heli');V169.n.heli++;try{HEL.coolT=0}catch(e){}return '"항공작전사령부에 전달했습니다 — 헬기 대기 완료." 다음 호출은 바로 뜬다.'}},
+      {t:'🔭 정찰 보고',s:'기지 둘레 위협 · 거점 요약',need:()=>v169Once('recon'),go:()=>{v169Mark('recon');V169.n.recon++;const H=v169Holds();return `"보고드립니다." 기지 300m 안 감염체 ${T.zb} · 적 ${T.en}.${H?` 거점 — ${H}.`:''}${T.en>=3?' 적이 모이고 있습니다 — 경계 강화를 건의합니다.':T.zb>=6?' 감염체가 담장 쪽으로 몰립니다.':' 특이사항 없음.'}`}},
+      {t:'📋 부대 점검',s:'군기 +2 · 사기 +1',need:()=>v169Once('insp'),go:()=>{v169Mark('insp');V169.n.insp++;try{rkDisc(2,'부대 점검')}catch(e){}try{mor(1)}catch(e){}return '"점검 결과 이상 없음 — 생활관 · 무기고 · 위병소 모두 정위치입니다."'}}]})}
+/* ---------- CCTV: 기지 카메라 4대 ---------- */
+const V169_CAM=[{k:'gate',n:'CAM 1 · 정문 위병소',p:[-59,-RKB_D/2+9,6.5],l:[-69,-RKB_D/2-8,1]},{k:'parade',n:'CAM 2 · 연병장',p:[-32,-8,7],l:[-70,-31,1]},{k:'pad',n:'CAM 3 · 헬기장',p:[58,-12,7],l:[72,-22,1]},{k:'bld',n:'CAM 4 · 본관 앞',p:[-28,-21,6],l:[-58,-4,2]}];
+function v169CcCam(){return V169.cam||(V169.cam=new T.PerspectiveCamera(58,16/9,.3,220))}
+function v169Feed(i){let f=V169.cc[i];if(!f){const c=cvs(512,288);f=V169.cc[i]={cv:c,tex:mkTex(c),ok:0,t:-1};const x=c.getContext('2d');x.fillStyle='#0a1118';x.fillRect(0,0,512,288);x.fillStyle='#4f7a9a';x.font='700 22px system-ui,sans-serif';x.fillText(V169_CAM[i].n+' — 신호 없음',14,150);f.tex.needsUpdate=true}return f}
+function v169Post(f,i,night){const x=f.cv.getContext('2d');x.save();x.globalCompositeOperation='saturation';x.fillStyle='rgba(128,128,128,.42)';x.fillRect(0,0,512,288);x.globalCompositeOperation='multiply';x.fillStyle=night?'#cfe6d2':'#e6eef4';x.fillRect(0,0,512,288);x.restore();
+  x.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<288;y+=3)x.fillRect(0,y,512,1);const vg=x.createRadialGradient(256,144,90,256,144,300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=vg;x.fillRect(0,0,512,288);
+  x.font='800 19px system-ui,sans-serif';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.7)';x.fillStyle='#f1f4f6';x.strokeText(V169_CAM[i].n,14,30);x.fillText(V169_CAM[i].n,14,30);x.fillStyle='#ff3b30';x.beginPath();x.arc(452,23,7,0,7);x.fill();x.font='900 17px system-ui,sans-serif';x.strokeText('REC',464,29);x.fillStyle='#f1f4f6';x.fillText('REC',464,29);
+  let tm='';try{tm=`${dayOf(G.turn|0)}일차 ${clockAt(G.turn|0)}`}catch(e){}x.font='700 15px ui-monospace,monospace';x.strokeText(tm,14,274);x.fillText(tm,14,274);f.tex.needsUpdate=true}
+function v169Snap(){if(typeof ds5Snap!=='function'||typeof RKB==='undefined'||!RKB.site||!OUT.scene)return 0;let n=0;const cam=v169CcCam();const night=OUT.tod==='night'||OUT.tod==='dawn';
+  for(let i=0;i<V169_CAM.length;i++){try{const K=V169_CAM[i];const f=v169Feed(i);const a=rkbToW(K.p[0],K.p[1]),b=rkbToW(K.l[0],K.l[1]);cam.position.set(a.x,K.p[2],a.z);cam.up.set(0,1,0);cam.lookAt(new T.Vector3(b.x,K.l[2],b.z));cam.updateMatrixWorld(true);
+      if(ds5Snap(OUT.scene,cam,f.cv)){v169Post(f,i,night);f.ok=1;f.t=G.turn|0;n++}else V169.n.snapFail++}catch(e){v169Err(e)}}V169.n.snap+=n;V169.ccT=G.turn|0;return n}
+function v169Monitors(W){if(V169.mon||typeof rkiRoom!=='function')return;const R=rkiRoom('sit');if(!R)return;const D=W.floors[R.fl-1].D;const wz=R.back>0?R.z0:R.z1;const z=wz+R.back*.24;/* 바깥벽 창(흰 하늘 판 · z +.12)보다 안쪽에 */const x0=R.X(R.a+1.0);
+  for(let i=0;i<4;i++){const f=v169Feed(i);const m=new T.MeshBasicMaterial({map:f.tex});const px=x0+(i%2)*1.25+.55,py=2.25-Math.floor(i/2)*.72;MM(GG.box(1.18,.66,.05),mat('#15181c',{r:.5,m:.2}),px,py,z,{p:D,cast:false});const s=MM(GG.pl(1.1,.6),m,px,py,z+R.back*.03,{p:D,cast:false,ry:R.back>0?0:Math.PI});s.userData.v169=1}
+  W.spots.push({id:'v169cc',k:'v169cc',fl:R.fl,x:x0+1.2,z:wz+R.back*2.0,r:1.9,g:'📹',n:'CCTV 상황판',s:'기지 카메라 4대 · 특이사항'});V169.mon=1;V169.n.mon++}
+function v169CcCard(){V169.n.cc++;let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}o.dataset.v169='1';const T=v169Threat();const H=v169Holds();let tm='';try{tm=`${dayOf(V169.ccT|0)}일차 ${clockAt(V169.ccT|0)}`}catch(e){}
+  const tiles=V169_CAM.map((K,i)=>{const f=v169Feed(i);let url='';try{url=f.cv.toDataURL('image/jpeg',.7)}catch(e){}return `<div class="v169-tile"><img src="${url}" alt=""><small>${K.n}${f.ok?'':' · 신호 없음'}</small></div>`}).join('');
+  o.firstElementChild.innerHTML=`<div class="org-h"><i>📹</i><div><small>${RKB_NAME} · 상황실</small><b>CCTV 상황판 — ${tm||'기록 없음'}</b></div></div><div class="v169-grid">${tiles}</div>
+    <div class="org-nar">특이사항 — 기지 300m 안 감염체 ${T.zb} · 적 ${T.en}${H?`<br>거점 — ${H}`:''}<br>${T.en>=3?'⚠ 적이 모이고 있다 — 경계 강화':T.zb>=6?'⚠ 감염체가 담장 쪽으로 몰린다':'이상 없음'} · 화면은 본관에 들어설 때 찍은 것</div>
+    <div class="org-row" style="justify-content:flex-end"><button type="button" class="btn" data-v169="x">닫기</button></div>`}
+document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-v169]');if(!t)return;if(t.dataset.v169==='x'){e.preventDefault();e.stopPropagation();const o=document.getElementById('orgOv');if(o&&o.dataset.v169)o.remove()}}catch(x){v169Err(x)}},true);
+/* ---------- 걸기 ---------- */
+(function(){const b=window.rkiEnter;if(typeof b!=='function')return;window.rkiEnter=function(){let r;try{r=b.apply(this,arguments)}finally{try{if(r)v169Snap()}catch(e){v169Err(e)}}return r}})();
+(function(){const b=window.rkiBuild;if(typeof b!=='function')return;window.rkiBuild=function(){const W=b.apply(this,arguments);try{if(W)v169Monitors(W)}catch(e){v169Err(e)}return W}})();
+(function(){const V=typeof SV3!=='undefined'&&SV3.views;if(!V||typeof V.rkb!=='function')return;const b=V.rkb;V.rkb=function(){const r=b.apply(this,arguments);try{if(RKI.W&&v169Has()){if(!V169.aide)v169Make(RKI.W);const A=V169.aide;if(A){A.follow=false;A.followIn=null;A.greeted=0;V169.trail=[];V169.fl=RKI.fl;const D=RKI.W.floors[0].D;if(A.h.root.parent!==D)D.add(A.h.root);A.h.root.position.set(rkiX(1,RKI_ENT)-1.6,0,RKI_HD-4.2);A.h.root.rotation.y=Math.PI*.5;A.n.fl=1;try{A.h.setPose('idle',true)}catch(e){}setTimeout(()=>{try{if(RKI.on)v169Greet()}catch(e){v169Err(e)}},900)}}}catch(e){v169Err(e)}return r}})();
+(function(){const b=window.rkiStep;if(typeof b!=='function')return;window.rkiStep=function(dt){const r=b.apply(this,arguments);try{v169Step(dt||0)}catch(e){v169Err(e)}return r}})();
+(function(){const b=window.rkiLeave;if(typeof b!=='function')return;window.rkiLeave=function(){try{const A=V169.aide;if(A){A.follow=false}const o=document.getElementById('orgOv');if(o&&o.dataset.v169)o.remove()}catch(e){v169Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.rkiDo;if(typeof b!=='function')return;window.rkiDo=function(c){try{if(c&&c.k==='v169cc'&&RKI.on&&!OUT.enc){RKI.n.act++;v169CcCard();return}if(c&&c.k==='v169aide'&&RKI.on&&!OUT.enc){RKI.n.act++;v169Orders();return}}catch(e){v169Err(e)}return b.apply(this,arguments)}})();
+/* 부관 곁이면 '업무 지시' 단추(표식 목록에 잠깐 끼워 넣는다) */
+(function(){const b=window.rkiUI;if(typeof b!=='function')return;window.rkiUI=function(){try{if(RKI.spots){const i=RKI.spots.findIndex(q=>q.k==='v169aide');const near=v169Near();if(near){const P=V169.aide.h.root.position;if(i<0)RKI.spots.push({id:'v169aide',k:'v169aide',fl:RKI.fl,x:P.x,z:P.z,r:2.8,g:'🎖',n:'부관 — 업무 지시',s:'보급 · 헬기 대기 · 정찰 보고 · 부대 점검'});else{const s=RKI.spots[i];s.x=P.x;s.z=P.z;s.fl=RKI.fl}}else if(i>=0){RKI.spots.splice(i,1);RKI.sig='~'}}}catch(e){v169Err(e)}return b.apply(this,arguments)}})();
+try{const st=document.createElement('style');st.id='v169Css';st.textContent=`.v169-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.v169-tile{background:#0a0d11;border:1px solid rgba(190,205,220,.2);border-radius:8px;overflow:hidden}.v169-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.v169-tile small{display:block;padding:3px 6px;font:700 10.5px system-ui,sans-serif;opacity:.8}`;document.head.appendChild(st)}catch(e){v169Err(e)}
+if(typeof HELP84!=='undefined')HELP84.push(['🎖 전속부관 · 📹 CCTV 상황판(v22.32)','소령부터 국군 본관에 들어서면 전속부관(중위)이 로비에서 경례하며 맞고 뒤를 따라다닌다. 가까이서 \'부관 — 업무 지시\'를 누르면 턴마다 각 한 번: 📦 보급 요청(쥔 총 탄 +60 · 의약품 +1) · 🚁 헬기 대기(정비 대기 해제) · 🔭 정찰 보고(기지 둘레 위협 · 거점 요약) · 📋 부대 점검(군기 +2 · 사기 +1). 1층 상황실 뒷벽에는 기지 카메라 4대(정문 · 연병장 · 헬기장 · 본관 앞)의 CCTV 모니터가 걸려 있고 \'CCTV 상황판\'을 누르면 네 화면과 특이사항을 크게 본다 — 화면은 본관에 들어설 때 찍는다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
