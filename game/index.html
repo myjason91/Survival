@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.29';
+const APP_VER='22.30';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73676,6 +73676,83 @@ function v166On(){try{return store.get('sg.boardOnly',true)!==false}catch(e){ret
 (function(){const b=window.v90Sub;if(typeof b!=='function')return;window.v90Sub=function(C,txt,pr){try{if(v166On()){V166.n.sub++;return `<div class="v90-sub v166" style="margin-left:${v90Lay(C).sL}px"><i class="v90-pr"><b style="width:${Math.max(0,Math.min(100,+pr||0)).toFixed(1)}%"></b></i></div>`}}catch(e){v166Err(e)}return b.apply(this,arguments)}})();
 try{const st=document.createElement('style');st.id='v166Css';st.textContent=`.v90-sub.v166{background:transparent!important;border:0!important;padding:0!important;height:10px;min-height:0;pointer-events:none}.v90-sub.v166 .v90-pr{left:4px;right:4px;bottom:2px;background:rgba(255,255,255,.08)}`;document.head.appendChild(st)}catch(e){v166Err(e)}
 if(typeof HELP84!=='undefined')HELP84.push(['🧘 강의는 칠판 글씨만(v22.29)','차분한 강의의 아래 자막 띠가 없어졌다 — 풀이 · 출전 · 견주어 보기까지 모두 칠판에 분필로 쓴다(판이 차면 새 판). 아래에는 진행 줄만 남는다. 설정 sg.boardOnly를 끄면 예전 띠로 돌아간다.']);
+
+/* ===================== 524 · v22.30 🏳 세력 디자인 체계 — 문장(紋章) · 지도 세력 표식 · 세력 판도 · 거점 깃발 · 우두머리 표식 ===================== */
+/* 사용자 요청(2026-12-26 23:02): "전체적으로 미니맵에 다양한 세력과 각 세력의 특성에 맞는 디자인들을 최대한 구현하시어 게임 속에 플레이 몰입되도록 해 주세요"
+   ■ 세력 등록부 V167_FAC(모두 이 게임이 지어낸 가상 세력 · 실제 단체 · 국기 · 휘장 없음): 열쇠 · 이름 · 문장 글자(그림 글자) · 색 둘 · 입장(우호 · 중립 · 적대) · 구역 · 본거지 자리(동적) · 한 줄 성격 · 우두머리 직함
+     국군 · 새벽별 · 주민 자치회(생활 연합) · 시민 피난소 자치회 · 창고조 · 야전병원 연합 · 농민회 · 노동자단 · 번영회 · 곡교천 연맹 · 불당 자경단 · 회색늑대 용병단 · 7층 새 세력 · 적군 · 극야결사 · 불량배 · 약탈자
+   ■ 문장: 캔버스 원형 — 세력 색 테 · 짙은 바탕 · 가운데 그림 글자 · 입장 점(초록 · 회색 · 빨강) — 크기별 캐시(지도 · 깃발 · 범례 모두 같은 문장)
+   ■ 지도(미니맵 · 큰 지도 — tjMarkers 사슬): 이 구역에 본거지가 있는 세력의 문장을 그 자리에(큰 지도에선 이름도) · 큰 지도 '세력' 단추 → 세력 판도 판(입장별 묶음 · 문장 · 이름 · 구역 · 거리 · 우두머리 · 성격 · 누르면 그 자리로)
+   ■ 3D: 9개 거점 깃대에 주인 문장 깃발(주인이 바뀌면 1초 안에 깃발이 바뀐다 · 빼앗기면 기존 검은 깃발) · 용병단 · 연맹 현수막 왼쪽에 문장 · 야영지 단장 · 연맹 사무소 연맹장에 가슴 문장 패치(연맹장은 파란 띠)
+   · 설정 sg.facId(기본 켬) · 자동 점검(webdriver)은 __facTest */
+const V167={err:0,em:{},url:{},fm:{},flags:[],leg:false,n:{em:0,map:0,leg:0,flag:0,sync:0,banner:0,lead:0}};
+function v167Err(e){V167.err++;if(V167.err<6)try{console.error('[524]',e)}catch(x){}}
+function v167On(){try{if(navigator.webdriver&&!window.__facTest)return false;return store.get('sg.facId',true)!==false}catch(e){return false}}
+function v167Hold(id){try{const D=V159_DEF.find(q=>q.id===id);return D?{x:D.x,z:D.z}:null}catch(e){return null}}
+const V167_ST={friend:{n:'우호',col:'#3ad17c'},neutral:{n:'중립',col:'#b8c0c8'},foe:{n:'적대',col:'#ff5a50'}};
+const V167_FAC=[
+  {k:'rok',n:'국군 탕정 방위사령부',ico:'🪖',col:'#5a8dd6',col2:'#1b2b44',st:'friend',zone:'home',hq:()=>typeof RKB!=='undefined'&&RKB.site?{x:RKB.site.x,z:RKB.site.z}:null,desc:'정규군 — 방벽 · 보급로 · 헬기 · 포병',lead:'사령관(소장)'},
+  {k:'dawn',n:'새벽별',ico:'🌟',col:'#ffd34d',col2:'#2a2420',st:'friend',zone:'home',hq:()=>typeof AJT!=='undefined'&&AJT.site?{x:AJT.site.x,z:AJT.site.z}:null,desc:'우리 부대 — 민간 방위 조직 · 아지트',lead:'새벽별 대장'},
+  {k:'life',n:'주민 자치회(생활 연합)',ico:'🏘',col:'#ffc850',col2:'#2b2416',st:'friend',zone:'home',hq:()=>v167Hold('plant'),desc:'단지 사람들의 살림 연합 — 정수장 · 공장 · 캠퍼스',lead:'자치회장'},
+  {k:'civ',n:'시민 피난소 자치회',ico:'🏬',col:'#ff9646',col2:'#2b1f14',st:'friend',zone:'east',hq:()=>v167Hold('mall'),desc:'쇼핑몰 피난소 — 배급 · 아이들',lead:'피난소 대표'},
+  {k:'coop',n:'주민 자치회 창고조',ico:'📦',col:'#ffaa3c',col2:'#2b2114',st:'friend',zone:'east',hq:()=>v167Hold('trader'),desc:'물자 창고 — 거래 · 중재',lead:'창고조장'},
+  {k:'med',n:'온천 야전병원 연합',ico:'⛑',col:'#46d7c8',col2:'#122826',st:'friend',zone:'west',hq:()=>v167Hold('hosp'),desc:'야전병원 — 치료 · 격리 · 약',lead:'병원장'},
+  {k:'farm',n:'배방 농민회',ico:'🌾',col:'#bedc5a',col2:'#1f2612',st:'neutral',zone:'south',hq:()=>v167Hold('farm'),desc:'농민들 — 식량 · 품앗이',lead:'농민회장'},
+  {k:'crew',n:'건설 노동자단',ico:'⚒',col:'#cda06e',col2:'#2a2016',st:'neutral',zone:'north',hq:()=>v167Hold('site'),desc:'공사장 사람들 — 부품 · 크레인',lead:'십장'},
+  {k:'vill',n:'길목 마을 번영회',ico:'🏮',col:'#78beff',col2:'#13202e',st:'neutral',zone:'tjn',hq:()=>v167Hold('vill'),desc:'봉쇄선 길목 마을 — 통행 · 밀수꾼 골치',lead:'번영회장'},
+  {k:'river',n:'곡교천 연맹',ico:'🌉',col:'#2d5fb0',col2:'#101a2c',st:'neutral',zone:'west',hq:()=>({x:-386,z:900}),desc:'다리 통행세 · 소식 장사 · 중립',lead:'연맹장'},
+  {k:'bul',n:'불당 자경단',ico:'🛡',col:'#f07f2a',col2:'#2a1a0e',st:'neutral',zone:'north',hq:()=>({x:720,z:60}),desc:'단지 후원금으로 도는 동네 조직 — 길 정리',lead:'자경단장'},
+  {k:'wolf',n:'회색늑대 용병단',ico:'🐺',col:'#ef8a1a',col2:'#2c2f34',st:'foe',zone:'south',hq:()=>({x:880,z:300}),desc:'계약하면 손님 · 아니면 적 — 재단 창고 경비',lead:'단장'},
+  {k:'seven',n:'7층 새 세력',ico:'♟',col:'#e150aa',col2:'#2a1222',st:'foe',zone:'east',hq:()=>typeof GAL_SITE!=='undefined'?{x:GAL_SITE.door.x,z:GAL_SITE.door.z}:null,desc:'백화점 위층을 차지한 자들',lead:'위층의 보스'},
+  {k:'kpa',n:'적군(북쪽 군)',ico:'🎖',col:'#b43a2e',col2:'#1e2a1e',st:'foe',zone:'home',hq:()=>typeof EBQ!=='undefined'&&EBQ.site&&EBQ.site.kpa?{x:EBQ.site.kpa.x,z:EBQ.site.kpa.z}:null,desc:'전방 지휘소 · 기습 부대 · 포격',lead:'전방 사령관'},
+  {k:'cult',n:'극야결사',ico:'🌑',col:'#7a5cc8',col2:'#160f26',st:'foe',zone:null,hq:()=>null,desc:'로봇을 부리는 비밀 결사 — 소재 불명',lead:'불명'},
+  {k:'thug',n:'불량배 · 약탈자',ico:'🔪',col:'#ff5a50',col2:'#2a1212',st:'foe',zone:null,hq:()=>null,desc:'거점과 피난 행렬을 노리는 무리',lead:'두목(선로 약탈단)'}];
+function v167Fac(k){return V167_FAC.find(f=>f.k===k)||null}
+function v167Zn(k){return ({home:'집 구역',east:'동쪽 구역',north:'북쪽 구역',west:'서쪽 구역',south:'남쪽 구역',tjn:'탕정역 북쪽 구역'})[k]||'소재 불명'}
+/* ---------- 문장 ---------- */
+function v167Emblem(k,S){S=S|0||64;const key=k+'|'+S;if(V167.em[key])return V167.em[key];let F=v167Fac(k);if(!F){let col='#9aa4ae',ico='⚑';try{const q=V159_FAC&&V159_FAC[k];if(q){col='rgb('+q.col+')';ico=k==='loot'||k==='lost'?'🏴':'⚑'}}catch(e){}F={k,ico,col,col2:'#1a1d22',st:'neutral'}}
+  const c=cvs(S,S),x=c.getContext('2d');const r=S/2;x.clearRect(0,0,S,S);x.beginPath();x.arc(r,r,r-1,0,7);x.fillStyle=F.col;x.fill();x.beginPath();x.arc(r,r,r*.8,0,7);x.fillStyle=F.col2||'#1a1d22';x.fill();
+  x.beginPath();x.arc(r,r,r*.8,0,7);x.lineWidth=Math.max(1,S*.025);x.strokeStyle='rgba(255,255,255,.22)';x.stroke();
+  x.font=`${Math.round(S*.5)}px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(F.ico,r,r+S*.03);
+  const st=V167_ST[F.st]||V167_ST.neutral;x.beginPath();x.arc(S-r*.3,r*.3,Math.max(2,S*.09),0,7);x.fillStyle=st.col;x.fill();x.lineWidth=Math.max(1,S*.02);x.strokeStyle='#0b0d10';x.stroke();
+  V167.n.em++;return V167.em[key]=c}
+function v167Url(k){if(V167.url[k])return V167.url[k];try{return V167.url[k]=v167Emblem(k,56).toDataURL()}catch(e){return ''}}
+/* ---------- 지도: 이 구역 세력 본거지 문장(tjMarkers 사슬) ---------- */
+function v167Here(){const L=[];if(typeof ZN==='undefined')return L;for(const F of V167_FAC){if(F.zone!==ZN.k)continue;let p=null;try{p=F.hq()}catch(e){}if(p)L.push({F,x:p.x,z:p.z})}return L}
+(function(){const b=window.tjMarkers;if(typeof b!=='function')return;window.tjMarkers=function(x,toS,scale){const r=b.apply(this,arguments);try{if(v167On()){const mini=!!(x.canvas&&x.canvas.id==='tjMiniC');const [ax,ay]=toS(0,0),[bx,by]=toS(100,0);const ppm=Math.hypot(bx-ax,by-ay)/100;const big=!mini&&ppm>.25;const R=(mini?6.5:big?12:8)*scale;
+      for(const o of v167Here()){const [sx,sy]=toS(o.x,o.z);const em=v167Emblem(o.F.k,mini?40:64);x.drawImage(em,sx-R,sy-R-(big?10:0)*scale,R*2,R*2);
+        if(big){x.font=`700 ${Math.round(9.5*scale)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='top';x.lineWidth=3*scale;x.strokeStyle='rgba(10,12,16,.85)';x.strokeText(o.F.n,sx,sy+R-8*scale);x.fillStyle=o.F.col;x.fillText(o.F.n,sx,sy+R-8*scale)}}V167.n.map++}}catch(e){v167Err(e)}return r}})();
+/* ---------- 큰 지도 '세력' 단추 · 세력 판도 ---------- */
+function v167LegHtml(){const p=FP3.pos;const order=['friend','neutral','foe'];let h='';for(const st of order){const L=V167_FAC.filter(F=>F.st===st);if(!L.length)continue;h+=`<div class="v167-grp" style="color:${V167_ST[st].col}">${V167_ST[st].n}</div>`;
+    for(const F of L){let q=null;try{q=F.hq()}catch(e){}const here=typeof ZN!=='undefined'&&F.zone===ZN.k;const where=F.zone?(here&&q?`이 구역 · ${Math.round(Math.hypot(q.x-p.x,q.z-p.z))}m`:v167Zn(F.zone)):'소재 불명';
+      h+=`<button type="button" class="v167-row" data-v167="go" data-k="${F.k}"><img src="${v167Url(F.k)}" alt="" width="28" height="28"><span class="v167-t"><b>${F.n}</b><small>${where} · 우두머리 ${F.lead}</small><small>${F.desc}</small></span></button>`}}return h}
+function v167LegToggle(on){const big=document.getElementById('tjBig');if(!big)return;let e=document.getElementById('v167Leg');if(on==null)on=!e;if(!on){if(e)e.remove();V167.leg=false;return}if(!e){e=document.createElement('div');e.id='v167Leg';big.appendChild(e)}e.innerHTML=`<div class="v167-h"><b>🏳 세력 판도</b><span>문장을 누르면 그 자리로</span><button type="button" class="btn sm" data-v167="x">닫기</button></div><div class="v167-list">${v167LegHtml()}</div>`;V167.leg=true;V167.n.leg++}
+(function(){const b=window.tjBigOpen;if(typeof b!=='function')return;window.tjBigOpen=function(){const r=b.apply(this,arguments);try{if(v167On()){const t=document.querySelector('#tjBig .tjb-tools');if(t&&!t.querySelector('[data-v167=leg]')){const bt=document.createElement('button');bt.dataset.v167='leg';bt.textContent='세력';t.appendChild(bt)}}}catch(e){v167Err(e)}return r}})();
+(function(){const b=window.tjBigClose;if(typeof b!=='function')return;window.tjBigClose=function(){V167.leg=false;return b.apply(this,arguments)}})();
+document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-v167]');if(!t)return;const k=t.dataset.v167;if(k==='leg'){e.preventDefault();e.stopPropagation();v167LegToggle();return}if(k==='x'){e.preventDefault();e.stopPropagation();v167LegToggle(false);return}
+    if(k==='go'){e.preventDefault();e.stopPropagation();const F=v167Fac(t.dataset.k);if(!F)return;let q=null;try{q=F.hq()}catch(x){}if(F.zone&&typeof ZN!=='undefined'&&F.zone===ZN.k&&q){TJB.cx=q.x;TJB.cz=q.z;if(TJB.mpp>1.6)TJB.mpp=1.6;v167LegToggle(false);try{tjBigDraw()}catch(x){}}else toast(F.zone?`${F.n} — ${v167Zn(F.zone)}에 있다`:`${F.n} — 어디 있는지 모른다`,1600)}}catch(x){v167Err(x)}},true);
+try{const st=document.createElement('style');st.id='v167Css';st.textContent=`
+#v167Leg{position:absolute;right:8px;top:46px;bottom:34px;width:min(330px,58%);background:rgba(10,13,17,.94);border:1px solid rgba(190,205,220,.25);border-radius:12px;color:#e8edf1;font:500 12px/1.35 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;z-index:6;pointer-events:auto}
+#v167Leg .v167-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(190,205,220,.18)}#v167Leg .v167-h b{font-size:13px}#v167Leg .v167-h b{flex:none;white-space:nowrap}#v167Leg .v167-h span{flex:1;min-width:0;opacity:.6;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v167Leg .v167-h .btn{flex:none;width:auto!important;min-width:0!important;min-height:30px!important;height:30px;padding:0 10px!important;margin:0!important;font-size:12px!important}
+#v167Leg .v167-list{overflow:auto;padding:4px 6px 8px;-webkit-overflow-scrolling:touch}#v167Leg .v167-grp{font-weight:800;font-size:11px;letter-spacing:.04em;padding:6px 4px 2px}
+#v167Leg .v167-row{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:5px 7px;margin:3px 0;color:inherit;font:inherit}#v167Leg .v167-row img{flex:none;border-radius:50%}
+#v167Leg .v167-t{display:flex;flex-direction:column;min-width:0}#v167Leg .v167-t b{font-size:12.5px}#v167Leg .v167-t small{opacity:.72;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)}catch(e){v167Err(e)}
+/* ---------- 3D 깃발: 거점 깃대에 주인 문장 ---------- */
+function v167FlagTex(k){if(V167.fm[k])return V167.fm[k];const F=v167Fac(k);const c=cvs(256,160),x=c.getContext('2d');let col='#9aa4ae',col2='#20242a';if(F){col=F.col;col2=F.col2||col2}else{try{const q=V159_FAC&&V159_FAC[k];if(q)col='rgb('+q.col+')'}catch(e){}}
+  x.fillStyle=col2;x.fillRect(0,0,256,160);x.fillStyle=col;x.beginPath();x.moveTo(0,0);x.lineTo(70,0);x.lineTo(0,70);x.closePath();x.fill();x.beginPath();x.moveTo(256,160);x.lineTo(186,160);x.lineTo(256,90);x.closePath();x.fill();x.fillRect(0,150,256,10);
+  x.drawImage(v167Emblem(k,96),80,32,96,96);const m=new T.MeshStandardMaterial({map:mkTex(c),roughness:.85,side:T.DoubleSide});V167.n.flag++;return V167.fm[k]=m}
+function v167FlagKey(H){try{const st=v159S().h[H.D.id];if(st.st==='lost')return null;return v159Own(H.D)}catch(e){return null}}
+function v167Flags(){V167.flags=[];if(!v167On()||typeof V159==='undefined'||!V159.H)return;for(const H of V159.H){try{if(!H.flag||H.v167)continue;const k=v167FlagKey(H);const m=MM(GG.box(1.2,.7,.03),v167FlagTex(k||'life'),0,3.1,H.flag.position.z+.06,{p:H.root,cast:false});m.visible=!!k;H.v167={m,k};V167.flags.push(H)}catch(e){v167Err(e)}}}
+function v167FlagSync(){if(!V167.flags.length)return 0;let n=0;for(const H of V167.flags){try{const k=v167FlagKey(H);const o=H.v167;if(!o)continue;if(k!==o.k){o.k=k;if(k)o.m.material=v167FlagTex(k);o.m.visible=!!k;n++}}catch(e){v167Err(e)}}if(n)V167.n.sync+=n;return n}
+(function(){const b=window.v159Build;if(typeof b!=='function')return;window.v159Build=function(){const r=b.apply(this,arguments);try{v167Flags()}catch(e){v167Err(e)}return r}})();
+(function(){const b=window.v159Clear;if(typeof b!=='function')return;window.v159Clear=function(){V167.flags=[];return b.apply(this,arguments)}})();
+loopEvery(()=>{try{if(V167.flags.length&&typeof OUT!=='undefined'&&OUT.on)v167FlagSync()}catch(e){v167Err(e)}},1000);
+/* ---------- 현수막 문장(용병단 · 연맹) · 우두머리 표식 ---------- */
+(function(){const b=window.fa2Banner;if(typeof b!=='function')return;window.fa2Banner=function(txt,col){const m=b.apply(this,arguments);try{if(v167On()&&m&&m.map&&m.map.image){const k=/곡교천/.test(txt||'')?'river':'wolf';const c=m.map.image;const x=c.getContext('2d');x.drawImage(v167Emblem(k,96),14,16,96,96);m.map.needsUpdate=true;V167.n.banner++}}catch(e){v167Err(e)}return m}})();
+function v167Patch(h,k,o){try{if(typeof agwFrame!=='function'||!h||!h.b||!h.b.chest)return;o=o||{};const em=v167Emblem(k,96);const mt=new T.MeshStandardMaterial({map:mkTex(em),transparent:true,alphaTest:.3,roughness:.7});const fr=agwFrame(h,h.b.chest)(o.x==null?-.085:o.x,o.y==null?.075:o.y,o.z==null?.158:o.z);const s=o.s||.1;const p=MM(GG.pl(s,s),mt,0,0,0,{p:fr,cast:false,recv:false});if(o.back){const bf=agwFrame(h,h.b.chest)(0,.06,-.165);const q=MM(GG.pl(.24,.24),mt,0,0,0,{p:bf,cast:false,recv:false});q.rotation.y=Math.PI}h.v167Lead=k}catch(e){v167Err(e)}}
+(function(){const b=window.fa2Man;if(typeof b!=='function')return;window.fa2Man=function(F,P,i){const h=b.apply(this,arguments);try{if(v167On()&&h&&i===0&&P&&(P.k==='camp'||P.k==='hq')){v167Patch(h,F.k,{back:true});
+      if(F.k==='river'&&typeof agwFrame==='function'&&h.b&&h.b.chest){const fr=agwFrame(h,h.b.chest)(0,.02,.0);const sb=MM(GG.box(.09,.62,.02),mat('#2d5fb0',{r:.85}),0,0,.165,{p:fr,cast:false});sb.rotation.z=.62}V167.n.lead++}}catch(e){v167Err(e)}return h}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🏳 세력 문장 · 세력 판도(v22.30)','세력마다 문장(紋章)이 생겼다 — 원형 테 색이 세력, 모서리 점이 입장(초록 우호 · 회색 중립 · 빨강 적대). 미니맵과 큰 지도에 이 구역 세력 본거지의 문장이 보이고, 큰 지도의 \'세력\' 단추를 누르면 세력 판도(입장별 · 구역 · 거리 · 우두머리 · 성격)가 열린다 — 누르면 그 자리로 지도가 간다. 9개 거점 깃대에는 주인 문장 깃발이 걸리고 주인이 바뀌면 깃발도 바뀐다(빼앗기면 검은 깃발). 용병단 · 연맹 현수막과 단장 · 연맹장 가슴 · 등에도 문장이 붙는다. 모두 가상 세력의 가상 문장이다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
