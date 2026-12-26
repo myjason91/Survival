@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.30';
+const APP_VER='22.31';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73753,6 +73753,81 @@ function v167Patch(h,k,o){try{if(typeof agwFrame!=='function'||!h||!h.b||!h.b.ch
 (function(){const b=window.fa2Man;if(typeof b!=='function')return;window.fa2Man=function(F,P,i){const h=b.apply(this,arguments);try{if(v167On()&&h&&i===0&&P&&(P.k==='camp'||P.k==='hq')){v167Patch(h,F.k,{back:true});
       if(F.k==='river'&&typeof agwFrame==='function'&&h.b&&h.b.chest){const fr=agwFrame(h,h.b.chest)(0,.02,.0);const sb=MM(GG.box(.09,.62,.02),mat('#2d5fb0',{r:.85}),0,0,.165,{p:fr,cast:false});sb.rotation.z=.62}V167.n.lead++}}catch(e){v167Err(e)}return h}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🏳 세력 문장 · 세력 판도(v22.30)','세력마다 문장(紋章)이 생겼다 — 원형 테 색이 세력, 모서리 점이 입장(초록 우호 · 회색 중립 · 빨강 적대). 미니맵과 큰 지도에 이 구역 세력 본거지의 문장이 보이고, 큰 지도의 \'세력\' 단추를 누르면 세력 판도(입장별 · 구역 · 거리 · 우두머리 · 성격)가 열린다 — 누르면 그 자리로 지도가 간다. 9개 거점 깃대에는 주인 문장 깃발이 걸리고 주인이 바뀌면 깃발도 바뀐다(빼앗기면 검은 깃발). 용병단 · 연맹 현수막과 단장 · 연맹장 가슴 · 등에도 문장이 붙는다. 모두 가상 세력의 가상 문장이다.']);
+
+/* ===================== 525 · v22.31 🪖 국군 본관 — 🔫 총기고(고르기) · 🔬 국방연구소 특수무기(준장 해금) · 🔒 영창·구금실 · 👥 팀원 동행(실내) ===================== */
+/* 사용자 요청(2026-12-27 00:07): "국군부대 안에서, 다양한 총기를 내가 직접 고르고 무료로 구비할 수 있게해 주세요 (단, 소령 이상부터) 그 전까지는 현금봉투로 구매하도록"
+     "준장 이상되면 국방연구소에서 개발하는 특수무기를 사용하도록 제약을 풀어주세요" · "국군사령부에 영창.구금실도 넣어주세요" · "내 팀원들이 나를 따라다니게 해 주시고"
+   ■ 🔫 총기고(1층 무기고 · 기존 '탄약 보급' 옆 표식): 목록 카드 — 권총 · 소총 · 기관단총 · 산탄총 · 지정사수 · 저격 · 분대 기관총 · 유탄발사기(64 ARMS 가운데 국군 보급 품목)
+     · 계급이 소령 이상이면 무료(rkS().r ≥ 3) · 그 아래는 현금 봉투(권총 1 · 소총류 2 · 저격 3 · 기관총 · 발사기 4) · 같은 총은 턴마다 한 번 · 탄은 탄창 3개분(발사기 2발) · 가방 자리가 없으면 안내
+     · 🔬 국방연구소 시험 배치(가상 연구소 · 가상 배치): .50 대물 저격총 · 휴대용 화염방사기 · 판저파우스트3 — 준장(r ≥ 6)부터 해금 · 그 아래는 🔒 표시만
+   ■ 🔒 영창 · 구금실(1층 위병 접수 뒷벽): 쇠창살 감방 둘 · 긴 의자 · 현판 — 생포해 넘긴 적군 전방 사령관(522 · ebqS().kpa.genCap)이 정복 차림으로 앉아 있다 · 표식 '🔒 영창' → 수감자 명부 · 면회(말뿐 · 신문 없음)
+   ■ 👥 팀원 동행: 본관에 들어오면 팀원(st ok · hurt)이 현관 뒤로 따라 들어와 내 발자국을 따라 걷는다(층을 바꾸면 곁으로) · 나가면 연병장에서 다시 대형(54 tmRegroup) · 카드 · 대화 중엔 멈춘다
+   · 자동 점검(webdriver)은 __rkbTest(278과 같이) · 설정 없음 */
+const V168={err:0,ov:null,tm:[],trail:[],fl:0,cell:null,n:{menu:0,get:0,buy:0,lock:0,noRoom:0,cell:0,visit:0,tmIn:0,tmOut:0}};
+function v168Err(e){V168.err++;if(V168.err<6)try{console.error('[525]',e)}catch(x){}}
+function v168Rank(){try{if(typeof rkOn==='function'&&!rkOn())return -1;return rkS().r|0}catch(e){return -1}}
+/* 국군 보급 품목(64 ARMS) — 값은 현금 봉투 장수 */
+const V168_LIST=[['k5','pst',1],['p9','pst',1],['k2c1','ar',2],['k1a','ar',2],['m4','ar',2],['k7','smg',2],['mp9','smg',2],['sgp','sg',2],['sga','sg',3],['k2dmr','ar',3],['k14','sr',3],['m24','sr',3],['k3','lmg',4],['gl40','lch',4]];
+const V168_LAB=[['amr','sr',0],['fth','fl',0],['pzf','lch',0]];
+const V168_CAT={pst:'권총',ar:'소총',smg:'기관단총',sg:'산탄총',sr:'저격',lmg:'기관총',lch:'발사기',fl:'화염'};
+function v168Ammo(W){if(!W)return 0;if(W.cat==='lch')return 2;if(W.cat==='fl')return 100;return Math.max(30,(W.mag|0)*3)}
+function v168Taken(id){try{const S=rkoS();return S.v168&&S.v168[id]===(G.turn|0)}catch(e){return false}}
+function v168Mark(id){try{const S=rkoS();(S.v168||(S.v168={}))[id]=G.turn|0}catch(e){}}
+function v168Cash(){try{return (G.inv&&G.inv.cash)|0}catch(e){return 0}}
+function v168Close(){const o=document.getElementById('orgOv');if(o&&o.dataset.v168){o.remove()}V168.ov=null}
+function v168Menu(){if(typeof ARMS==='undefined')return;V168.n.menu++;let o=document.getElementById('orgOv');if(!o){o=document.createElement('div');o.className='overlay org-ov';o.id='orgOv';o.innerHTML='<div class="sheet org-sheet"></div>';document.body.appendChild(o)}o.dataset.v168='1';V168.ov=o;
+  const r=v168Rank();const free=r>=3;const lab=r>=6;const cash=v168Cash();const have=new Set((typeof gunArms==='function'?gunArms():[]).map(a=>a.id));const rn=(()=>{try{return rkName()}catch(e){return ''}})();
+  const row=([id,cat,price],isLab)=>{const W=ARMS[id];if(!W)return '';const took=v168Taken(id);const locked=isLab&&!lab;let btn='',sub='';
+    if(locked){btn=`<span class="v168-lk">🔒 준장 이상</span>`;sub='국방연구소 시험 배치 — 준장부터 해금'}
+    else if(took){btn=`<span class="v168-lk">이번 턴 받음</span>`;sub='같은 총은 턴마다 한 번'}
+    else if(free||isLab){btn=`<button type="button" class="btn sm pri" data-v168="get" data-id="${id}">받는다 · 무료</button>`;sub=`${V168_CAT[cat]||cat} · 탄 ${v168Ammo(W)}${have.has(id)?' · 가진 총(탄만)':''}`}
+    else{const ok=cash>=price;btn=`<button type="button" class="btn sm${ok?' pri':''}" data-v168="buy" data-id="${id}" data-p="${price}" ${ok?'':'disabled'}>산다 · 봉투 ${price}</button>`;sub=`${V168_CAT[cat]||cat} · 탄 ${v168Ammo(W)}${have.has(id)?' · 가진 총(탄만)':''}`}
+    return `<div class="org-row v168-row"><div class="v168-t"><b>${W.n}</b><small>${sub}</small></div>${btn}</div>`};
+  o.firstElementChild.innerHTML=`<div class="org-h"><i>🔫</i><div><small>국군 탕정 방위사령부 · 1층 무기고</small><b>총기고 — ${rn?rn+' · ':''}${free?'소령 이상 무상 지급':`소령 미만은 현금 봉투로 산다 (지금 ${cash}장)`}</b></div></div>
+    <div class="org-nar">${free?'소령부터는 서명만 하고 가져간다. ':'소령이 되면 무상이다. '}같은 총은 턴마다 한 번 · 탄창 3개분(발사기 2발)이 함께 나온다 · 이미 가진 총은 탄만 채운다.</div>
+    ${V168_LIST.map(q=>row(q,false)).join('')}
+    <div class="org-h" style="margin-top:12px"><i>🔬</i><div><small>국방연구소(가상) 시험 배치</small><b>특수무기 — ${lab?'준장 이상 · 해금':'준장부터 해금'}</b></div></div>
+    ${V168_LAB.map(q=>row(q,true)).join('')}
+    <div class="org-row" style="justify-content:flex-end"><button type="button" class="btn" data-v168="x">닫기</button></div>`}
+function v168Give(id,price){const W=ARMS[id];if(!W)return;if(price>0){if(v168Cash()<price){toast('현금 봉투가 모자란다',1400);return}}
+  const r=gunAdd(id,{ammo:v168Ammo(W)});if(r===false){V168.n.noRoom++;toast('🎒 가방 자리가 없다 — 총을 버리거나 넣고 다시',1800);return}
+  if(price>0){G.inv.cash=v168Cash()-price;V168.n.buy++}else V168.n.get++;v168Mark(id);try{if(typeof gunAmmoUI==='function')gunAmmoUI()}catch(e){}
+  toast(`${W.n} — ${r==='dup'?'탄을 채웠다':'받았다'}${price>0?` · 봉투 −${price}`:''}`,1800);try{if(typeof v98Log==='function')v98Log('rok',`총기고 — ${W.n}${price>0?` 구매(봉투 ${price})`:' 수령'}`,1)}catch(e){}v168Menu()}
+document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-v168]');if(!t)return;const k=t.dataset.v168;if(k==='x'){e.preventDefault();e.stopPropagation();v168Close();return}
+    if(k==='get'||k==='buy'){e.preventDefault();e.stopPropagation();if(t.disabled)return;v168Give(t.dataset.id,k==='buy'?(+t.dataset.p||0):0);return}
+    if(k==='visit'){e.preventDefault();e.stopPropagation();v168Visit();return}}catch(x){v168Err(x)}},true);
+/* ---------- 영창 · 구금실(위병 접수 뒷벽) ---------- */
+function v168Cells(W){if(V168.cell||typeof rkiRoom!=='function'||typeof q20Kit!=='function')return;const R=rkiRoom('guard');if(!R)return;const D=W.floors[R.fl-1]&&W.floors[R.fl-1].D;if(!D)return;const K=q20Kit(D,W.boxes);const X=R.X;const back=R.back;const wz=back>0?R.z0:R.z1;/* 뒷벽(바깥벽) */
+  const bar=mat('#3a3f44',{r:.4,m:.6}),fr=mat('#2a2e32',{r:.5,m:.5}),bench=mat('#6b5436',{r:.85}),sign=mat('#ffffff',{map:rkbTex('v168sign',256,64,(x,w,h)=>{x.fillStyle='#1d2229';x.fillRect(0,0,w,h);x.strokeStyle='#c8ced6';x.lineWidth=3;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#f2f5f8';x.font='800 28px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('영창 · 구금실',w/2,h/2+1)}),r:.6});
+  const d=3.2;/* 감방 깊이(뒷벽에서 복도 쪽으로 · back = 방 안쪽 방향) */for(let i=0;i<2;i++){const cx=X(R.a+2.3+i*3.4);const w=3.0;
+    /* 앞 창살(복도 쪽) · 옆 창살(바깥쪽 하나씩) */for(let j=0;j<9;j++)K.box(.05,2.6,.05,bar,cx-w/2+.15+j*((w-.3)/8),1.3,wz+back*d);for(const y of [.1,1.3,2.55])K.box(w,.06,.06,fr,cx,y,wz+back*d);
+    const s=i===0?-1:1;for(let j=0;j<7;j++)K.box(.05,2.6,.05,bar,cx+s*w/2,1.3,wz+back*(.2+j*(d-.4)/6));
+    K.box(w,.05,d,mat('#5a5650',{r:.9}),cx,.025,wz+back*d/2);K.box(w-.6,.42,.5,bench,cx,.21,wz+back*.5,{solid:1});K.solid(cx-w/2,Math.min(wz,wz+back*d),cx+w/2,Math.max(wz,wz+back*d),2.6)}
+  MM(GG.pl(2.2,.55),sign,X(R.a+4.0),2.5,wz+back*(d+.04),{p:D,cast:false,ry:back>0?0:Math.PI});
+  const spot={id:'v168cell',k:'v168cell',fl:R.fl,x:X(R.a+4.0),z:wz+back*(d+1.6),r:2.0,g:'🔒',n:'영창 · 구금실',s:'수감자 명부 · 면회'};W.spots.push(spot);V168.cell={R,D,spot,x0:X(R.a+2.3),cz:wz+back*1.2,back,inmate:null};V168.n.cell++;v168Inmate(W)}
+function v168Inmate(W){const C=V168.cell;if(!C)return;let cap=0;try{const S=ebqS();cap=S&&S.kpa&&(S.kpa.genCap|0)||0}catch(e){}if(!cap||C.inmate)return;
+  try{let h=null;if(typeof V165_SEED!=='undefined'&&typeof v165Dress==='function'){h=makeHuman({seed:V165_SEED,gun:null});if(h){v165Dress(h);h.v165Arm=null}}if(!h)h=civHuman(777,'crouch','civ');if(!h)return;h.root.position.set(C.x0,0,C.cz);h.root.rotation.y=C.back>0?0:Math.PI;h.lookKeep=true;C.D.add(h.root);try{h.setPose('crouch',true)}catch(e){}W.ppl.push({h,fl:C.R.fl,sayT:6,title:'수감자 — 적군 전방 사령관',line:['…내 부하들은 무사한가.','전쟁이 끝나면 책임은 내가 진다.']});C.inmate=h}catch(e){v168Err(e)}}
+function v168Visit(){const C=V168.cell;let cap=0;try{const S=ebqS();cap=S&&S.kpa&&(S.kpa.genCap|0)||0}catch(e){}V168.n.visit++;const L=[];if(cap)L.push(`🎖 적군 전방 사령관 — 생포 ${cap}회 · 국군 인계 · 신문 없음(국제 규범대로 대우)`);
+  outEncShow({id:'v168-cell',cat:'🔒 영창 · 구금실 · 위병 접수',art:'lock',tone:'',title:L.length?'위병: "면회는 창살 밖에서, 말만 하십시오."':'위병: "지금은 수감자가 없습니다."',text:L.length?L.join('<br>')+'<br><br>창살 안의 사령관은 등을 곧게 펴고 앉아 있다. 묻는 말에만 짧게 답한다.':'감방 둘은 비어 있다. 생포해 넘긴 포로가 여기 온다 — 적 기지 기습에서 전방 사령관을 포박해 데려오면.',
+    choices:L.length?[{t:'"부하들은 무사하다. 의무실에 있다."',s:'말뿐 · 신문 없음',go:()=>{return '"…고맙다." 사령관이 잠시 눈을 감는다. 그뿐이다.'}},{t:'돌아선다',s:'',go:()=>''}]:[{t:'돌아선다',s:'',go:()=>''}]})}
+/* ---------- 팀원 동행(실내) ---------- */
+function v168TmIn(W){V168.tm=[];V168.trail=[];V168.fl=RKI.fl;try{const L=(typeof tmLive==='function'?tmLive():[]).filter(m=>m&&m.h&&m.h.root&&m.d&&(m.d.st==='ok'||m.d.st==='hurt'));const p=FP3.pos;L.forEach((m,k)=>{try{W.sc.add(m.h.root);m.h.root.visible=true;m.h.root.position.set(p.x+(k%2?.6:-.6),0,p.z+1.2+Math.floor(k/2)*.7);m.h.root.rotation.y=0;try{m.h.setPose(m.d.st==='hurt'?'limp':'idle')}catch(e){}V168.tm.push(m)}catch(e){v168Err(e)}});V168.n.tmIn+=V168.tm.length}catch(e){v168Err(e)}}
+function v168TmOut(){const L=V168.tm;V168.tm=[];if(!L.length)return;try{const B=RKI.back||{x:FP3.pos.x,z:FP3.pos.z,yaw:0};L.forEach((m,k)=>{try{OUT.scene.add(m.h.root);m.h.root.position.set(B.x+(k%2?1:-1)*(1+Math.floor(k/2)*.8),0,B.z+1.5+Math.floor(k/2)*.6)}catch(e){v168Err(e)}});V168.n.tmOut+=L.length;setTimeout(()=>{try{if(UI.screen==='outside'&&typeof tmRegroup==='function')tmRegroup()}catch(e){}},700)}catch(e){v168Err(e)}}
+function v168TmStep(dt){const L=V168.tm;if(!L.length||!RKI.on)return;const p=FP3.pos;if(V168.fl!==RKI.fl){V168.fl=RKI.fl;V168.trail=[];L.forEach((m,k)=>{m.h.root.position.set(p.x+(k%2?.6:-.6),0,p.z+1.3+Math.floor(k/2)*.7);try{if(m.h.pose!=='idle')m.h.setPose('idle')}catch(e){}})}
+  const T0=V168.trail;const last=T0[T0.length-1];if(!last||Math.hypot(last.x-p.x,last.z-p.z)>.35){T0.push({x:p.x,z:p.z});if(T0.length>160)T0.shift()}const busy=OUT.enc||OUT.busy;
+  L.forEach((m,k)=>{const h=m.h;const P=h.root.position;const bi=Math.max(0,T0.length-1-(3+k*3));const w=T0[bi];const dMe=Math.hypot(P.x-p.x,P.z-p.z);let moving=false;
+    if(w&&!busy){const dw=Math.hypot(w.x-P.x,w.z-P.z);if(dw>.3&&dMe>1.1){const sp=dMe>5?4.4:3.2;const s=Math.min(dw,sp*dt);P.x+=(w.x-P.x)/dw*s;P.z+=(w.z-P.z)/dw*s;h.root.rotation.y=Math.atan2(w.x-P.x,w.z-P.z);moving=true}}
+    const want=moving?(m.d.st==='hurt'?'limp':'run'):'idle';if(h.pose!==want)try{h.setPose(want)}catch(e){}if(!moving){const a=Math.atan2(p.x-P.x,p.z-P.z);h.root.rotation.y+=Math.atan2(Math.sin(a-h.root.rotation.y),Math.cos(a-h.root.rotation.y))*Math.min(1,dt*4)}
+    try{if(dMe<30)h.update(dt)}catch(e){}})}
+/* ---------- 걸기 ---------- */
+(function(){const b=window.rkiBuild;if(typeof b!=='function')return;window.rkiBuild=function(){const W=b.apply(this,arguments);try{if(W&&typeof rkiRoom==='function'){const R=rkiRoom('armory');if(R)W.spots.push({id:'v168arm',k:'v168arm',fl:R.fl,x:R.X(R.a+8.5),z:R.cz+R.back*1.3,r:1.9,g:'🔫',n:'총기고 — 총 고르기',s:'소령 이상 무료 · 그 아래 현금 봉투'});v168Cells(W)}}catch(e){v168Err(e)}return W}})();
+(function(){const b=window.rkiDo;if(typeof b!=='function')return;window.rkiDo=function(c){try{if(c&&c.k==='v168arm'&&RKI.on&&!OUT.enc){RKI.n.act++;v168Menu();return}if(c&&c.k==='v168cell'&&RKI.on&&!OUT.enc){RKI.n.act++;v168Visit();return}}catch(e){v168Err(e)}return b.apply(this,arguments)}})();
+(function(){const V=typeof SV3!=='undefined'&&SV3.views;if(!V||typeof V.rkb!=='function')return;const b=V.rkb;V.rkb=function(){const r=b.apply(this,arguments);try{if(RKI.W){v168Inmate(RKI.W);v168TmIn(RKI.W)}}catch(e){v168Err(e)}return r}})();
+(function(){const b=window.rkiStep;if(typeof b!=='function')return;window.rkiStep=function(dt){const r=b.apply(this,arguments);try{v168TmStep(dt||0)}catch(e){v168Err(e)}return r}})();
+loopEvery(()=>{try{if(V168.tm.length&&!(typeof RKI!=='undefined'&&RKI.on))v168TmOut()}catch(e){v168Err(e)}},2000);
+(function(){const b=window.rkiLeave;if(typeof b!=='function')return;window.rkiLeave=function(){try{v168Close();if(RKI.on)v168TmOut()}catch(e){v168Err(e)}return b.apply(this,arguments)}})();
+try{const st=document.createElement('style');st.id='v168Css';st.textContent=`.v168-row{display:flex;align-items:center;gap:10px}.v168-row .v168-t{flex:1;min-width:0;display:flex;flex-direction:column}.v168-row .v168-t b{font-size:13.5px}.v168-row .v168-t small{opacity:.7;font-size:11px}.v168-row .btn{flex:none;width:auto!important;min-width:0!important;min-height:36px!important;height:36px;padding:0 12px!important;margin:0!important;font-size:12.5px!important}.v168-lk{flex:none;font:700 11.5px system-ui,sans-serif;opacity:.6;padding:0 6px}`;document.head.appendChild(st)}catch(e){v168Err(e)}
+if(typeof HELP84!=='undefined')HELP84.push(['🔫 총기고 · 🔬 특수무기 · 🔒 영창 · 👥 팀원 동행(v22.31)','국군 본관 1층 무기고의 \'총기고 — 총 고르기\'에서 권총 · 소총 · 기관단총 · 산탄총 · 지정사수 · 저격 · 분대 기관총 · 유탄발사기를 고른다. 소령 이상이면 무료(서명만), 그 아래는 현금 봉투(권총 1 · 소총류 2 · 저격 3 · 기관총 · 발사기 4). 같은 총은 턴마다 한 번, 탄창 3개분이 함께 나온다. 국방연구소(가상) 시험 배치 특수무기(.50 대물 저격총 · 화염방사기 · 판저파우스트3)는 준장부터 해금. 위병 접수 뒷벽에 영창 · 구금실이 생겼다 — 생포해 넘긴 적군 전방 사령관이 거기 앉아 있다(면회는 말뿐). 팀원은 본관 안까지 따라 들어와 내 뒤를 따른다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
