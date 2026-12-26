@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.32';
+const APP_VER='22.33';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -73898,6 +73898,53 @@ document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.clo
 (function(){const b=window.rkiUI;if(typeof b!=='function')return;window.rkiUI=function(){try{if(RKI.spots){const i=RKI.spots.findIndex(q=>q.k==='v169aide');const near=v169Near();if(near){const P=V169.aide.h.root.position;if(i<0)RKI.spots.push({id:'v169aide',k:'v169aide',fl:RKI.fl,x:P.x,z:P.z,r:2.8,g:'🎖',n:'부관 — 업무 지시',s:'보급 · 헬기 대기 · 정찰 보고 · 부대 점검'});else{const s=RKI.spots[i];s.x=P.x;s.z=P.z;s.fl=RKI.fl}}else if(i>=0){RKI.spots.splice(i,1);RKI.sig='~'}}}catch(e){v169Err(e)}return b.apply(this,arguments)}})();
 try{const st=document.createElement('style');st.id='v169Css';st.textContent=`.v169-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.v169-tile{background:#0a0d11;border:1px solid rgba(190,205,220,.2);border-radius:8px;overflow:hidden}.v169-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.v169-tile small{display:block;padding:3px 6px;font:700 10.5px system-ui,sans-serif;opacity:.8}`;document.head.appendChild(st)}catch(e){v169Err(e)}
 if(typeof HELP84!=='undefined')HELP84.push(['🎖 전속부관 · 📹 CCTV 상황판(v22.32)','소령부터 국군 본관에 들어서면 전속부관(중위)이 로비에서 경례하며 맞고 뒤를 따라다닌다. 가까이서 \'부관 — 업무 지시\'를 누르면 턴마다 각 한 번: 📦 보급 요청(쥔 총 탄 +60 · 의약품 +1) · 🚁 헬기 대기(정비 대기 해제) · 🔭 정찰 보고(기지 둘레 위협 · 거점 요약) · 📋 부대 점검(군기 +2 · 사기 +1). 1층 상황실 뒷벽에는 기지 카메라 4대(정문 · 연병장 · 헬기장 · 본관 앞)의 CCTV 모니터가 걸려 있고 \'CCTV 상황판\'을 누르면 네 화면과 특이사항을 크게 본다 — 화면은 본관에 들어설 때 찍는다.']);
+
+/* ===================== 527 · v22.33 🛰 항공작전사령부 연동 — 정찰드론 선회 · 특이사항 보고 · 🪖 정찰수색대 자동 출동 ===================== */
+/* 사용자 요청(2026-12-27 00:07): "항공작전사령부와 소통해서 공중에서 정찰드론이 국군부대 근처를 선회하면서 특이사항을 수집 및 자동으로 정찰수색부대가 출동하여 부대 주위에 적들을 항시 소탕하게 해 주세요"
+   ■ 🛰 정찰드론(가상 · 고정익 무인기): 집 구역에서 기지 700m 안에 있을 때 기지 위 38m를 반지름 150m로 선회한다(초속 22m · 기울어 돌기 · 붉은 점멸등) — 밖(시내) 화면에서만 · 본관 안 · 다른 구역에선 쉰다
+   ■ 특이사항 수집: 12초마다 기지 320m 안 감염체 · 적(409 rkhFoes — 감염체 틀의 적만)을 센다 → 둘 이상(또는 군인형 하나)이면 보고(알림 · 일지 · 상황판 특이사항)하고 정찰수색대를 띄운다
+   ■ 🪖 정찰수색대(4명 · 하사 · 병장 · 상병 · 일병 — 409 rkhMan · 사격은 409 rkhFire = 192 zbFire 아군 판정): 정문에서 달려 나가(4.6m/s) 가장 가까운 무리 쪽으로 → 30m 안에 들어오면 멈춰 서서 1.4~2.2초마다 쏜다(70m)
+     · 80m 안에 적이 없으면 5초 뒤 다음 무리로, 기지 320m 안에 더 없으면 정문으로 복귀 · 돌아오면 처치 수 토스트 · 25초 뒤 다시 출동 가능 · 한 번에 한 조 · 최대 150초
+   · 가족 3m 안의 적은 쏘지 않는다(409 그대로) · 주민 · 무장 괴한은 대상이 아니다 · 설정 sg.recon(기본 켬) · 자동 점검(webdriver)은 __reconTest */
+const V170={err:0,dr:null,ang:0,scanT:4,sq:null,cool:0,log:[],last:null,quiet:0,n:{scan:0,rep:0,dis:0,ret:0,kill:0,fight:0}};
+function v170Err(e){V170.err++;if(V170.err<6)try{console.error('[527]',e)}catch(x){}}
+function v170On(){try{if(navigator.webdriver&&!window.__reconTest)return false;return store.get('sg.recon',true)!==false}catch(e){return false}}
+function v170Base(){try{return typeof RKB!=='undefined'&&RKB.site?{x:RKB.site.x,z:RKB.site.z}:null}catch(e){return null}}
+function v170Active(){try{const B=v170Base();if(!B||!v170On()||typeof OUT==='undefined'||!OUT.on||!OUT.scene||UI.screen!=='outside')return false;if(typeof RKI!=='undefined'&&RKI.on)return false;if(typeof ZN!=='undefined'&&ZN.k!=='home')return false;return Math.hypot(FP3.pos.x-B.x,FP3.pos.z-B.z)<700}catch(e){return false}}
+/* ---------- 드론 모형 ---------- */
+function v170Mk(){const g=new T.Group();g.name='v170Drone';const body=mat('#c9cfd6',{r:.45,m:.3}),dk=mat('#2d3238',{r:.6,m:.2}),red=mat('#ff3b30',{e:'#ff3b30',ei:1.6});
+  const fu=MM(GG.cyl(.17,.12,2.6,10),body,0,0,0,{p:g,cast:false});fu.rotation.x=Math.PI/2;MM(GG.sph(.17,10),body,0,0,1.3,{p:g,cast:false});
+  MM(GG.box(4.4,.05,.55,.01),body,0,.05,.1,{p:g,cast:false});MM(GG.box(1.3,.04,.4),body,0,.02,-1.25,{p:g,cast:false});for(const s of [-1,1])MM(GG.box(.04,.5,.4),body,s*.6,.25,-1.25,{p:g,cast:false});
+  const pod=MM(GG.sph(.14,8),dk,0,-.2,.6,{p:g,cast:false});pod.scale.set(1,.7,1);const lamp=MM(GG.sph(.07,6),red,0,-.1,-1.1,{p:g,cast:false});g.userData.lamp=lamp;const prop=MM(GG.box(.9,.02,.08),dk,0,0,-1.42,{p:g,cast:false});g.userData.prop=prop;return g}
+function v170Drone(dt){const B=v170Base();if(!B)return;let g=V170.dr;if(!g){g=V170.dr=v170Mk()}if(g.parent!==OUT.scene)OUT.scene.add(g);g.visible=true;const R=150,H=38,sp=22;V170.ang+=dt*sp/R;const a=V170.ang;const x=B.x+Math.cos(a)*R,z=B.z+Math.sin(a)*R;g.position.set(x,H+Math.sin(a*3)*1.2,z);
+  /* 진행 방향(접선) · 안쪽으로 기울여 돈다 */g.rotation.set(0,Math.atan2(-Math.sin(a),Math.cos(a)),0);g.rotateZ(.38);try{g.userData.prop.rotation.z+=dt*40;g.userData.lamp.visible=(Math.floor(performance.now()/500)%2)===0}catch(e){}}
+function v170Hide(){const g=V170.dr;if(g)g.visible=false}
+/* ---------- 정찰 · 보고 ---------- */
+function v170Foes(){const B=v170Base();if(!B||typeof rkhFoes!=='function')return [];const L=[];for(const a of rkhFoes()){const q=a.h.root.position;const d=Math.hypot(q.x-B.x,q.z-B.z);if(d<320)L.push({a,d})}return L}
+function v170Dir(x,z){const B=v170Base();const a=Math.atan2(x-B.x,-(z-B.z));const k=((Math.round(a/(Math.PI/4))%8)+8)%8;return ['북','북동','동','남동','남','남서','서','북서'][k]}
+function v170Log(t){try{V170.log.push({t:clockAt(G.turn|0),txt:t});if(V170.log.length>6)V170.log.shift()}catch(e){}}
+function v170Scan(){V170.n.scan++;const F=v170Foes();V170.last={n:F.length,at:performance.now()};if(!F.length){V170.quiet++;return}F.sort((p,q)=>p.d-q.d);const sol=F.some(o=>o.a.type==='sol');if(F.length<2&&!sol)return;
+  /* 가장 가까운 무리(앞 6명)의 가운데 */const T=F.slice(0,6);let cx=0,cz=0;for(const o of T){cx+=o.a.h.root.position.x;cz+=o.a.h.root.position.z}cx/=T.length;cz/=T.length;const B=v170Base();const dist=Math.round(Math.hypot(cx-B.x,cz-B.z));const zb=F.filter(o=>o.a.type!=='sol').length,en=F.length-zb;
+  const txt=`${v170Dir(cx,cz)} ${dist}m 감염체 ${zb}${en?` · 적 ${en}`:''}`;if(V170.sq&&txt===V170.lastTxt)return;/* 작전 중 같은 보고는 되풀이하지 않는다 */V170.lastTxt=txt;V170.n.rep++;v170Log(txt);
+  if(!V170.sq&&V170.cool<=0){v170Dispatch(cx,cz,txt)}else{try{toast(`🛰 정찰드론 — ${txt}`,2200)}catch(e){}}}
+function v170Dispatch(tx,tz,txt){if(typeof rkhMan!=='function'||typeof rkbToW!=='function')return;const g=rkbToW(RKB_L.gate.u,-RKB_D/2-4);const men=[];const rk=['하사','병장','상병','일병'];
+  for(let i=0;i<4;i++){const m=rkhMan(8800+i*7,rk[i],'run');if(!m)continue;m.h.root.position.set(g.x+(i%2?1.1:-1.1),0,g.z+(i<2?0:1.4));OUT.scene.add(m.h.root);m.pose='idle';m.off={x:(i%2?1.4:-1.4),z:(i<2?0:1.6)};try{m.h.setPose('run',true)}catch(e){}men.push(m)}
+  if(!men.length)return;V170.sq={men,ph:'go',tx,tz,t:0,idleT:0,seen:new Set(),gate:g};V170.n.dis++;
+  try{outNote(`<b>🛰 정찰드론 보고 — ${txt}</b><div>항공작전사령부 → 기지: 정찰수색대 4명이 정문을 나선다. 부대 둘레를 소탕한다.</div>`,5200)}catch(e){}try{if(typeof v98Log==='function')v98Log('rok',`정찰드론 보고 — ${txt} · 정찰수색대 출동`,1)}catch(e){}}
+function v170SqEnd(){const S=V170.sq;if(!S)return;let k=0;S.seen.forEach(a=>{if(a.dead)k++});V170.n.kill+=k;V170.lastTxt=null;for(const m of S.men)try{rkhOff(m.h)}catch(e){}V170.sq=null;V170.cool=25;V170.n.ret++;v170Log(`수색대 복귀 · 처치 ${Math.max(0,k)}`);try{toast(`🪖 정찰수색대 복귀 — 처치 ${Math.max(0,k)}`,2400)}catch(e){}}
+function v170SqStep(dt){const S=V170.sq;if(!S)return;S.t+=dt;if(S.t>150&&S.ph!=='back'){S.ph='back'}const B=v170Base();const F=v170Foes();const cen={x:0,z:0};for(const m of S.men){cen.x+=m.h.root.position.x;cen.z+=m.h.root.position.z}cen.x/=S.men.length;cen.z/=S.men.length;
+  const near=F.filter(o=>{const q=o.a.h.root.position;return Math.hypot(q.x-cen.x,q.z-cen.z)<70}).map(o=>o.a);const closest=F.length?F.reduce((p,q)=>{const a=q.a.h.root.position;const d=Math.hypot(a.x-cen.x,a.z-cen.z);return d<p.d?{d,o:q}:p},{d:1e9,o:null}):{d:1e9,o:null};
+  const run=(m,tx,tz,sp)=>{const P=m.h.root.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<.4)return true;const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;m.h.root.rotation.y=Math.atan2(dx,dz);if(m.h.pose!=='run')try{m.h.setPose('run')}catch(e){}return false};
+  if(S.ph==='go'){if(closest.d<30&&closest.o){S.ph='fight';V170.n.fight++;for(const m of S.men){try{m.h.setPose('idle')}catch(e){}m.aimT=0}}else{let all=true;for(const m of S.men)if(!run(m,S.tx+m.off.x,S.tz+m.off.z,4.6))all=false;if(all){if(closest.o){const q=closest.o.a.h.root.position;S.tx=q.x;S.tz=q.z}else S.ph='back'}}}
+  else if(S.ph==='fight'){if(near.length){S.idleT=0;for(const a of near)S.seen.add(a);for(const m of S.men){if(m.aimT<=0&&m.h.pose==='run')try{m.h.setPose('idle')}catch(e){}try{rkhManStep(m,dt,near,70,false)}catch(e){v170Err(e)}}}
+    else{S.idleT+=dt;for(const m of S.men){if(m.h.pose!=='idle'&&m.aimT<=0)try{m.h.setPose('idle')}catch(e){}}if(S.idleT>5){if(closest.o&&closest.d<320){const q=closest.o.a.h.root.position;S.tx=q.x;S.tz=q.z;S.ph='go';S.idleT=0}else S.ph='back'}}}
+  else if(S.ph==='back'){let all=true;for(const m of S.men)if(!run(m,S.gate.x+m.off.x,S.gate.z+m.off.z*.5,4.6))all=false;if(all)return v170SqEnd()}
+  const p=FP3.pos;for(const m of S.men){try{const P=m.h.root.position;if(Math.hypot(P.x-p.x,P.z-p.z)<220)m.h.update(dt)}catch(e){}}}
+function v170Step(dt){if(!v170Active()){v170Hide();if(V170.sq&&(!OUT.on||UI.screen!=='outside'))v170SqEnd();return}v170Drone(dt);if(V170.cool>0)V170.cool-=dt;V170.scanT-=dt;if(V170.scanT<=0){V170.scanT=12;try{v170Scan()}catch(e){v170Err(e)}}try{v170SqStep(dt)}catch(e){v170Err(e)}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{v170Step(dt||0)}catch(e){v170Err(e)}return r}})();
+/* CCTV 상황판(526)에 드론 특이사항 줄 */
+(function(){const b=window.v169CcCard;if(typeof b!=='function')return;window.v169CcCard=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('orgOv');const n=o&&o.querySelector('.org-nar');if(n){const L=V170.log.slice(-3).map(l=>`${l.t} ${l.txt}`).join(' · ');n.innerHTML+=`<br>🛰 정찰드론 — ${L||'보고 없음(기지 둘레 조용)'}${V170.sq?' · 수색대 작전 중':''}`}}catch(e){v170Err(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🛰 정찰드론 · 정찰수색대(v22.33)','집 구역에서 국군 기지 700m 안에 있으면 항공작전사령부(가상)의 정찰드론이 기지 위를 선회한다. 12초마다 기지 320m 안 감염체 · 적을 세어 둘 이상이면 보고하고(알림 · 일지 · CCTV 상황판 특이사항) 정찰수색대 4명이 정문을 나서 그 무리를 소탕한 뒤 돌아온다(복귀 토스트에 처치 수). 한 번에 한 조 · 복귀 25초 뒤 다시. 설정 sg.recon으로 끌 수 있다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
