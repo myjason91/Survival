@@ -15092,7 +15092,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.20';
+const APP_VER='22.21';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -72724,6 +72724,70 @@ body.v157 .v157-day{opacity:0;animation:v157day 5.1s steps(1) infinite;animation
 body.v157.calm .v157-c,body.v157.calm .v157-s,body.v157.calm .v157-txt.out,body.v157.calm .v157-pic.out{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 `;(document.head||document.documentElement).appendChild(st)})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['✨ 첫 화면 특색 띠 · 배경(v22.20)','첫 화면 왼쪽 위에 이 게임의 특색 일곱 장면(사이렌 60초 · 진짜 탕정 지도 · 분대 교전 · 헬기 상공 투입 · 탕정역 방어선 · 갤러리아 CQB · 탕정 연대기)이 5초마다 바뀐다 — 누르면 다음. 배경은 더 넓게 보이고 헬기가 지나가며 거리 끝엔 거대감염체가 걷는다. \'⛶ 전장 보기\'를 누르면 글자 · 단추를 잠시 걷고 배경만 본다(아무 데나 누르면 돌아옴).'])}catch(e){}
+
+/* ===================== 515 · v22.21 국군 현대식 전투 장구 — 일부 병사(약 45%)에게 픽셀 위장 · 레일 방탄모 · 전술조끼 · 핸드셋 =====================
+   사용자 요청(2026-12-26 19:23 · 사진 1장): "이런식으로 일부 군인들은 이런 형태의 전투복을 장착해 주세요"
+   ■ 누가: civHuman(…,'rok')로 만들어지는 국군(201 방벽 초병 · 기관총 진지 · 210 초소 · 301 헬기 레펠 증원 · 219 검문소 · 220 열차 작전 · 103/116 계엄군) 가운데 seed로 정한 약 45% — 한 번 정해지면 같은 병사는 늘 같다
+   ■ 무엇(우리 디자인 · 국기 · 부대 마크 · 글자 없음):
+     · 픽셀 위장: 기존 군복 질감(RBX military_m_1 몸 · 방탄모 · 장비)을 한 번 읽어 다섯 색(흑갈 · 짙은 녹 · 카키 · 회녹 · 갈색) 네모 무늬로 다시 칠한다 — 주름 · 그늘(밝기)은 원본에서 가져오고 색만 바꾼다 · 손(살색) · 군화 · 검은 띠 · 쇠붙이는 그대로 · 세 질감만 만들어 모두가 나눠 쓴다
+     · 방탄모: 양옆 레일 · 앞 야간장비 마운트(마운트만 — 장비는 없음) · 뒤 배터리 주머니 · 턱끈(양 볼 + 턱 밑)
+     · 전술조끼: 가슴 판 · 어깨 멜빵 · 탄창 주머니 셋 · 옆 주머니 둘 · 왼쪽 가슴 무전 핸드셋 + 코일선 · 가슴 벨크로 자리(무지) · 등판
+     · 무릎 보호대 둘 · 양팔 무지 패치
+     · 그리기: 뼈마다 한 덩어리(머리 · 등뼈 · 골반 · 양 팔 · 양 종아리 — 꼭짓점 색으로 색 구분)라 병사 한 명에 6~7 그리기(조각 25개가 아니라)
+   · 자동 점검(webdriver)은 __kitTest일 때만 · 설정 '인물 다양화'(148)와 무관하게 켜진다 */
+const V158={n:{dress:0,skip:0,tex:0,mesh:0},err:0,tex:{},mats:{},mat:null,geo:{},pend:[]};
+const V158_PAL=[[43,42,34],[79,90,60],[140,138,101],[111,122,90],[61,58,46]],V158_W=[.1,.27,.28,.2,.15];
+function v158Err(e){V158.err++;try{if(V158.err<6)console.error('[515]',e)}catch(x){}}
+function v158On(){try{return !(navigator.webdriver&&!window.__kitTest)}catch(e){return false}}
+function v158Pick(seed){return ((Math.abs(seed|0)*7919+13)%100)<45}
+/* ---------- 픽셀 위장 질감: 원본의 밝기(주름 · 그늘) × 새 색 ---------- */
+function v158Hash(x,y,s){let h=(x*374761393+y*668265263+s*982451653)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967296}
+function v158PalAt(x,y,kind){const mc=kind==='helm'?10:22,sc=kind==='helm'?3:5;const a=v158Hash((x/mc)|0,(y/mc)|0,7);let i=0,acc=0;for(;i<V158_W.length-1;i++){acc+=V158_W[i];if(a<acc)break}
+  const b=v158Hash((x/sc)|0,(y/sc)|0,11);if(b<.38){const j=(i+1+((b*997)|0)%(V158_PAL.length-1))%V158_PAL.length;return V158_PAL[j]}return V158_PAL[i]}
+function v158Camo(img,kind){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)return null;const c=cvs(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const D=x.getImageData(0,0,w,h),q=D.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(j*w+i)*4;const r=q[o],g=q[o+1],b=q[o+2],a=q[o+3];if(a<10)continue;const L=(r*.299+g*.587+b*.114)/255;
+    if(L<.13)continue;/* 검은 띠 · 그늘 */if(kind==='body'&&r>g+14&&g>b+10&&L>.26){const f0=Math.max(.35,Math.min(1.3,L/.55));q[o]=62*f0;q[o+1]=48*f0;q[o+2]=36*f0;continue}/* 황갈색 군화 → 짙은 갈색 */if(Math.abs(r-g)<5&&Math.abs(g-b)<5&&L>.46)continue;/* 쇠붙이 · 흰 띠 */
+    const P=v158PalAt(i,j,kind);const f=Math.max(.3,Math.min(1.55,L/.5));q[o]=Math.min(255,P[0]*f);q[o+1]=Math.min(255,P[1]*f);q[o+2]=Math.min(255,P[2]*f)}
+  x.putImageData(D,0,0);return c}
+function v158Tex(key,kind){if(V158.tex[key]!==undefined)return V158.tex[key];let t=null;try{const src=RBX.texture(key);const img=src&&src.image;if(!img||!(img.complete&&(img.naturalWidth||img.width)))return null;/* 아직 안 읽혔으면 다음 병사 때 */const c=v158Camo(img,kind);if(c){t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.flipY=src.flipY;t.wrapS=src.wrapS;t.wrapT=src.wrapT;V158.n.tex++}}catch(e){v158Err(e);t=null}if(t)V158.tex[key]=t;return t}
+/* 몸 · 방탄모 · 장비 재질을 픽셀 위장 판으로(공유 캐시) */
+function v158Mats(h){const ms=h.mesh.material;if(!Array.isArray(ms))return false;let ch=0;const out=ms.map(m=>{const n=m.name||'';let key=null,kind='body';if(/body/.test(n)){key='military_m_1_0';kind='body'}else if(/helmet/.test(n)){key='military_m_1_2';kind='helm'}else if(/equipment/.test(n)){key='military_m_1_3';kind='gear'}if(!key||!RBX_DATA.tex[key])return m;
+    const ck=n+'|'+key;if(V158.mats[ck]){ch++;return V158.mats[ck]}const t=v158Tex(key,kind);if(!t)return m;const o={color:'#ffffff',roughness:.9,metalness:0,map:t};if(m.alphaMap){o.alphaMap=m.alphaMap;o.alphaTest=m.alphaTest;o.side=m.side}const nm=new T.MeshStandardMaterial(o);nm.name=n;V158.mats[ck]=nm;ch++;return nm});
+  if(ch){h.mesh.material=out;return true}return false}
+/* ---------- 장구: 뼈마다 한 덩어리 ---------- */
+function v158G(){if(V158.geo.box)return V158.geo;V158.geo={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,10),rbox:new T.RoundedBoxGeometry(1,1,1,2,.18)};return V158.geo}
+function v158Material(){if(V158.mat)return V158.mat;V158.mat=new T.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:.86,metalness:.05});return V158.mat}
+const V158_C=(()=>{const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);const O={dk:[.11,.12,.13],rail:[.16,.18,.17],vest:[.3,.33,.25],vest2:[.26,.29,.22],pouch:[.34,.36,.27],strap:[.2,.22,.17],velcro:[.42,.42,.38],hand:[.08,.09,.1],cable:[.06,.06,.07],pad:[.15,.16,.14]};for(const k in O)O[k]=O[k].map(lin);return O})();
+function v158Bone(h,name){const B=h.mesh.skeleton.bones;return B.findIndex(b=>b.name===name)}
+function v158Pt(h,i){const inv=new T.Matrix4().copy(h.mesh.skeleton.boneInverses[i]).invert();return new T.Vector3().setFromMatrixPosition(inv)}
+/* 조각 모으기: parts = [geo, col, px,py,pz, sx,sy,sz, rx,ry,rz] → 한 BufferGeometry(꼭짓점 색) */
+function v158Merge(parts){const E=new T.Euler(),Q=new T.Quaternion(),M=new T.Matrix4(),P=new T.Vector3(),S=new T.Vector3();const L=[];for(const p of parts){const g=p[0].clone();const c=p[1];E.set(p[8]||0,p[9]||0,p[10]||0);Q.setFromEuler(E);M.compose(P.set(p[2],p[3],p[4]),Q,S.set(p[5],p[6],p[7]));g.applyMatrix4(M);
+    const n=g.attributes.position.count;const col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2]}g.setAttribute('color',new T.BufferAttribute(col,3));for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&k!=='color')g.deleteAttribute(k);if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));L.push(g)}
+  if(!L.length)return null;const mg=L.length===1?L[0]:T.mergeGeometries(L,false);if(mg!==L[0])L.forEach(g=>g.dispose());if(!mg)return null;mg.userData.own=1;return mg}
+function v158Attach(h,bi,parts){const sk=h.mesh.skeleton,b=sk.bones[bi];if(!b)return null;const g=v158Merge(parts);if(!g)return null;const m=new T.Mesh(g,v158Material());m.matrixAutoUpdate=false;m.matrix.copy(sk.boneInverses[bi]);m.castShadow=false;m.receiveShadow=false;m.userData.lk=1;m.userData.kit=1;b.add(m);h._lkN=(h._lkN|0)+1;V158.n.mesh++;return m}
+function v158Dress(h){const A=typeof folkAnc==='function'?folkAnc(h):null;if(!A)return false;const G=v158G(),C=V158_C;const bx=G.box,rb=G.rbox,cy=G.cyl;const ix=n=>v158Bone(h,n);
+  /* 방탄모: 레일 · 마운트 · 뒤 주머니 · 턱끈 */const hy=A.top,rx=A.rx*1.22,rz=A.rz*1.18,hcz=A.cz+.004;const H=[];
+  for(const s of [-1,1]){H.push([rb,C.rail,A.cx+s*rx,hy-.1,hcz+.01,.012,.028,.15]);H.push([bx,C.dk,A.cx+s*rx*.98,hy-.16,hcz+.04,.01,.012,.03])}
+  H.push([rb,C.dk,A.cx,hy-.05,A.fz+.028,.036,.03,.02]);H.push([bx,C.rail,A.cx,hy-.028,A.fz+.03,.024,.012,.022]);/* 마운트 */
+  H.push([rb,C.pouch,A.cx,hy-.07,hcz-rz-.01,.07,.05,.028]);/* 뒤 주머니 */
+  for(const s of [-1,1])H.push([bx,C.strap,A.cx+s*A.rx*.93,hy-.215,A.fz-.07,.008,.1,.012,0,0,s*.22]);H.push([bx,C.strap,A.cx,hy-.3,A.fz-.055,A.rx*1.4,.011,.012]);/* 턱끈: 양 볼에서 턱 밑으로 */
+  H.push([cy,C.dk,A.cx+rx+.012,hy-.1,hcz+.07,.011,.03,.011,Math.PI/2]);/* 오른 레일 앞 손전등 */
+  v158Attach(h,A.iH,H);
+  /* 전술조끼(등뼈 2): 가슴 판 · 멜빵 · 탄창 주머니 셋 · 옆 주머니 · 핸드셋 · 벨크로 · 등판 */const tw=A.tw,ty=A.ty1,tcz=A.cz-.02,fz=tcz+.145,bz=tcz-.14;const V=[];
+  V.push([rb,C.vest,A.cx,ty-.19,fz+.012,tw*1.02,.27,.05]);V.push([rb,C.vest2,A.cx,ty-.2,bz-.01,tw*1.0,.26,.04]);
+  for(const s of [-1,1])V.push([rb,C.strap,A.cx+s*tw*.3,ty-.01,tcz,.07,.022,.3]);
+  for(const dx of [-.085,0,.085])V.push([rb,C.pouch,A.cx+dx,ty-.36,fz+.045,.075,.125,.06]);
+  for(const s of [-1,1])V.push([rb,C.pouch,A.cx+s*(tw*.52+.03),ty-.3,tcz+.02,.065,.11,.1]);
+  V.push([rb,C.velcro,A.cx+.02,ty-.1,fz+.04,.1,.045,.006]);
+  V.push([rb,C.hand,A.cx-tw*.33,ty-.07,fz+.03,.036,.07,.028,0,0,.2]);V.push([bx,C.cable,A.cx-tw*.38,ty-.17,fz+.028,.01,.13,.01,0,0,.35]);for(let k=0;k<4;k++)V.push([cy,C.cable,A.cx-tw*.36-k*.012,ty-.12-k*.03,fz+.03,.012,.004,.012,Math.PI/2]);
+  v158Attach(h,A.iS2,V);
+  /* 양팔 무지 패치(위팔 바깥) · 무릎 보호대 */for(const s of [-1,1]){const iU=ix(s<0?'Bip01_L_UpperArm':'Bip01_R_UpperArm');if(iU>=0){const p=v158Pt(h,iU);v158Attach(h,iU,[[rb,C.velcro,p.x+s*.11,p.y+.052,p.z-.004,.06,.012,.05]])}
+    const iC=ix(s<0?'Bip01_L_Calf':'Bip01_R_Calf');if(iC>=0){const p=v158Pt(h,iC);v158Attach(h,iC,[[rb,C.pad,p.x,p.y-.035,p.z+.065,.1,.1,.05],[bx,C.strap,p.x,p.y-.035,p.z+.02,.12,.03,.1]])}}
+  try{if(!v158Mats(h)){V158.pend.push(h);V158.n.pend=(V158.n.pend|0)+1}}catch(e){v158Err(e)}h.kit=1;V158.n.dress++;return true}
+loopEvery(()=>{try{if(!V158.pend.length)return;const L=V158.pend;V158.pend=[];for(const h of L){let ok=false;try{ok=!h.mesh||!h.mesh.parent?true:v158Mats(h)}catch(e){v158Err(e);ok=true}if(!ok&&(h._kitW=(h._kitW|0)+1)<30)V158.pend.push(h)}}catch(e){v158Err(e)}},600);
+(function(){const b=window.civHuman;if(typeof b!=='function')return;window.civHuman=function(i,pose,kind){const h=b.apply(this,arguments);try{if(h&&kind==='rok'&&h.rbx&&h.key==='military_m_1'&&v158On()&&!h.kit){if(v158Pick(i))v158Dress(h);else V158.n.skip++}}catch(e){v158Err(e)}return h}})();
+(function(){const b=window.makeSoldierRBX;if(typeof b!=='function')return;window.makeSoldierRBX=function(sp){const h=b.apply(this,arguments);try{if(h&&sp&&sp.camo==='rok'&&h.key==='military_m_1'&&v158On()&&!h.kit){if(v158Pick(sp.seed||1))v158Dress(h);else V158.n.skip++}}catch(e){v158Err(e)}return h}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['🪖 국군 현대식 장구(v22.21)','국군 병사 가운데 절반쯤은 픽셀 위장 전투복에 레일 달린 방탄모(야간장비 마운트 · 턱끈), 탄창 주머니와 무전 핸드셋이 달린 전술조끼, 무릎 보호대를 갖췄다 — 국기 · 부대 마크는 없는 우리 디자인. 같은 병사는 늘 같은 차림이다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
