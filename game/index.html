@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.50';
+const APP_VER='22.51';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74944,6 +74944,32 @@ function v186Fix(){if(!V186.on())return;const c=document.getElementById('rkChip'
   /* 그래도 겹치면(드묾) 셋째 줄 왼쪽값으로 — 단추를 덮는 둘째 줄보단 낫다 */set('--v101-l',l0||'590px');V186.last='row3x'}
 (function(){const b=window.v101Rk;if(typeof b!=='function')return;window.v101Rk=function(){const r=b.apply(this,arguments);try{v186Fix()}catch(e){v186Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🎖 계급 칩 자리(v22.50)','국군 길에서 계급 칩이 \'🚨 상황\' 단추를 덮고 있던 것을 고쳤습니다 — 겹치면 셋째 줄로 내려가 앉습니다.']);
+
+/* 543 V187 — 거리 상점 소품 합치기(성능 다듬기 ② · v22.51 · 새 기능 없음)
+   왜: 집 앞 거리 한 화면이 902그리기인데 그중 총포사(95) 75 · 드론 공방(93) 92 · 영웅 사무소(75) 23 = 190그리기가 움직이지 않는 소품이다.
+       총포사 진열창의 총 셋은 부품 22개짜리 그대로(65그리기 · 2만 정점), 드론 공방 진열 드론 셋은 작은 부품 65개, 사무소는 23개.
+       외출을 시작할 때마다 눈앞에 있는 것들이라 매 프레임 그대로 비용이 든다.
+   무엇: 세 건물이 지어진 직후, 안의 정적인 Mesh(스킨·인스턴스·다중 재질 제외)를 재질별로 합쳐 같은 무리(g) 안에 되돌려 넣는다(원래 부품은 뗌).
+        위치·회전·크기는 세계 행렬로 구워 넣으니 보기엔 그대로. 문·작업대·착륙판 같은 '자리'는 좌표로 계산해 둔 값이라 영향 없고, 조명(PointLight)은 Mesh가 아니라 그대로.
+        둥근 상자(900정점)는 541처럼 민 상자로 먼저 바꾼다. 다음 외출에서 다시 지어질 때 지난번 합친 기하는 버린다(누수 없음).
+   아닌 것: 사람(NPC) · 탈것 · 들고 다니는 물건은 손대지 않는다 · 끄기: window.__v187Off=1 · 검사: t3/v515-propmerge.js */
+const V187={live:{},n:{grp:0,before:0,after:0,swap:0},err:0,on(){return !window.__v187Off&&typeof T!=='undefined'&&!!T.mergeGeometries}};
+function v187Err(e){V187.err++;if(V187.err<4)console.warn('v187',e&&e.message||e)}
+function v187Static(g,key){if(!g||!V187.on())return null;try{
+  /* 지난번 것 정리 */const old=V187.live[key];if(old){for(const m of old){try{if(m.parent)m.removeFromParent();m.geometry&&m.geometry.dispose()}catch(e){}}}V187.live[key]=[];
+  try{if(typeof v185Swap==='function')V187.n.swap+=v185Swap(g)}catch(e){v187Err(e)}
+  g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert();const by={};let before=0;
+  g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||Array.isArray(o.material)||!o.material||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;if(o.userData&&(o.userData.v187Merged||o.userData.v187Keep||o.userData.hit))return;let vis=true,human=false;for(let q=o;q&&q!==g;q=q.parent){if(q.visible===false)vis=false;if(q.userData&&(q.userData.rbxH||q.userData.human||q.isSkinnedMesh))human=true}if(!vis||human)return;/* 사람(NPC)과 그 손에 든 것은 건드리지 않는다 */if(o.morphTargetInfluences&&o.morphTargetInfluences.length)return;before++;(by[o.material.uuid]=by[o.material.uuid]||{m:o.material,list:[],cast:false,recv:false}).list.push(o)});
+  const made=[];const rel=new T.Matrix4();
+  for(const k in by){const B=by[k];if(B.list.length<2)continue;const allIdx=B.list.every(m=>!!m.geometry.index);const gs=[];for(const m of B.list){let ge=m.geometry.clone();rel.multiplyMatrices(inv,m.matrixWorld);ge.applyMatrix4(rel);if(ge.index&&!allIdx)ge=ge.toNonIndexed();for(const an in ge.attributes)if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);if(!ge.attributes.uv)ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(ge.attributes.position.count*2),2));if(!ge.attributes.normal)ge.computeVertexNormals();gs.push(ge);if(m.castShadow)B.cast=true;if(m.receiveShadow)B.recv=true}
+    let mg=null;try{mg=T.mergeGeometries(gs,false)}catch(e){mg=null}gs.forEach(x=>{if(x!==mg)x.dispose()});if(!mg)continue;mg.computeBoundingSphere();mg.computeBoundingBox();
+    const e=new T.Mesh(mg,B.m);e.castShadow=B.cast;e.receiveShadow=B.recv;e.frustumCulled=true;e.userData.v187Merged=1;e.name='v187-'+key;g.add(e);made.push(e);for(const m of B.list)m.removeFromParent()}
+  V187.live[key]=made;let after=0;g.traverse(o=>{if(o.isMesh)after++});V187.n.grp++;V187.n.before+=before;V187.n.after+=after;return {before,after,made:made.length}}catch(e){v187Err(e);return null}}
+/* 세 건물: 지어진 직후 */
+(function(){const b=window.gsBuild;if(typeof b!=='function')return;window.gsBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof GSH!=='undefined'&&GSH.grp)v187Static(GSH.grp,'gs')}catch(e){v187Err(e)}return r}})();
+(function(){const b=window.dfBuild;if(typeof b!=='function')return;window.dfBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof DF!=='undefined'&&DF.grp)v187Static(DF.grp,'df')}catch(e){v187Err(e)}return r}})();
+(function(){const b=window.hoffBuild;if(typeof b!=='function')return;window.hoffBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof HOFF!=='undefined'&&HOFF.grp)v187Static(HOFF.grp,'hoff')}catch(e){v187Err(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🏪 거리 상점 소품 합치기(v22.51)','총포사 · 드론 공방 · 영웅 사무소의 움직이지 않는 부품을 재질별로 합쳐 그리기 190회를 20회 남짓으로 줄였습니다 — 모양은 같습니다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
