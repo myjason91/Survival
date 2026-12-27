@@ -15136,7 +15136,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.46';
+const APP_VER='22.47';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74595,6 +74595,10 @@ function v181Html(txt){const X=(typeof HEL!=='undefined'&&HEL.xz)||{};const kind
   /* 말하는 사람 불빛: 줄마다 불빛 요소 하나(한 요소에 애니메이션을 여럿 걸면 마지막 것의 채움값이 앞을 덮는다) */const glow=sp=>L.map((q,i)=>{const w=q[0]==='p'?'p':String(q[0]%seats);return w===sp?`<i class="v181-glow" style="animation:v181glow ${gap}s linear ${(d0+i*gap).toFixed(2)}s both"></i>`:''}).join('');
   const seatsHtml=Array.from({length:seats},(_,i)=>`<div class="v181-seat">${glow(String(i))}${v181Fig('t',i,team[i]&&team[i].nm)}</div>`).join('');
   V181.last={kind,n:L.length,seats,seed};V181.n.lines+=L.length;
+  const tail=`<div class="v181-lines">${lines}</div>
+    <div class="v181-top">🚁 ${v181Esc((typeof ZN_NM!=='undefined'&&ZN_NM[X.to])||'다음 구역')} 상공으로 — ${v181Esc(X.ic||'')} ${v181Esc(V.dest)}</div>
+    <div class="v181-bot"><i class="v181-bar"><b></b></i><span>구역 지도를 불러오는 중 · 지도 데이터 © OpenStreetMap 기여자</span></div></div>`;
+  /* v22.47(540): 비행 중 찍어 둔 실제 기내 사진이 있으면 필름 덮개 */try{if(typeof v184FilmHtml==='function'){const f=v184FilmHtml(L,seats,who,gap,d0);if(f){V181.last.film=1;return f+tail}}}catch(e){v181Err(e)}
   return `<div class="v181-cabin"><div class="v181-door"><div class="v181-sky"></div><div class="v181-cl a"></div><div class="v181-cl b"></div><div class="v181-gnd"><i></i><i></i><i></i></div><div class="v181-rot"></div></div><div class="v181-frame"></div>
     <div class="v181-pilot">${glow('p')}${v181Fig('p',0,'')}<span class="v181-nm">조종사 · 수송 2호</span></div><div class="v181-seats">${seatsHtml}</div>
     <div class="v181-lines">${lines}</div>
@@ -74747,6 +74751,98 @@ function v183Engaged(m){try{const S=m&&m.v117;if(!S||!S.a)return false;const a=S
 (function(){const b=window.galSpawnFloor;if(typeof b!=='function')return;window.galSpawnFloor=function(fi){const k=window.__galZbK;const had=k!=null;window.__galZbK=(had?k:1)*2;V183.n.zb2++;try{return b.apply(this,arguments)}finally{if(had)window.__galZbK=k;else delete window.__galZbK}}})();
 try{if(typeof V118_K!=='undefined'){V118_K.cap=24;V118_K.capL=30;V118_K.size=[8,11];V118_K.sizeL=[9,12];V118_K.lowS=[4,6]}}catch(e){v183Err(e)}
 if(typeof HELP84!=='undefined')HELP84.push(['🏬 백화점 아군 교전 · 감염체 2배(v22.46)','백화점 지하 1층~4층에서 팀원은 감염체가 보이면 그 자리에 서서 쏜다(더 빠르고 더 잘 맞춘다) — 표적이 없어지면 다시 따라온다. 층마다 감염체 수가 두 배로 늘었다(안내판의 남은 수도).']);
+
+/* ===================== 540 · v22.47 🚁 기내 상황극 2 — 실제 3D 기내(조종사 · 내 팀원 아바타)를 비행 중 미리 찍어 두고 구역 전환 중 컷으로 보여 준다 =====================
+   사용자 요청(2026-12-27 13:25 · 캡처): "해당 부문 스토리는 좋은데 이곳보다 훨씬 리얼리티하게 구현해 주면 best" — 537의 평면 실루엣 대신
+   ■ 방식: 지도를 짓는 동안 자바스크립트가 멈추므로(537과 같은 제약) 실시간 3D는 못 그린다 → 구역을 넘는 비행(408 HEL.xz)의 1구간에서
+     따로 지은 기내 장면(수송 헬기 객실 · 조종석 · 열린 문 너머 하늘)에 실제 아바타(조종사 · 부조종사 · 팀원 — 팀원은 자기 얼굴 · 국군이면 계급장)를 앉히고
+     장면 몇 장을 렌더러로 찍어(R3.r.render → toDataURL JPEG) 둔다: 기본 1장 + 조종사가 말하는 장 + 팀원마다 말하는 장(최대 4) = 최대 6장 · 한 틱에 한 장(멈칫 없음)
+     · 찍을 때: 말하는 사람은 몸을 앞으로(sitF) · 나머지는 그를 본다(RBX look) · 조종사는 뒤를 돌아본다 · 카메라 손떨림 · 문 밖 구름은 장마다 조금 흘러간다
+   ■ 덮개(537 v181Html이 v184FilmHtml을 먼저 부른다): 기본 장 위에 말하는 사람의 장이 그 대사 시간에만 보인다(CSS opacity · fill none · 대사마다 애니메이션 하나) · 손떨림 확대 · 비네트 · 로터 그림자
+     · 이름표는 찍을 때 머리 자리를 화면 좌표로 투영해 둔 자리에 · 말하는 동안 금빛 테 · 미리 디코드한 <img>를 그대로 옮겨 붙여 멈춤 중에도 바로 보인다
+   ■ 장면이 없으면(짧은 비행 · 찍기 실패 · WebGL 없음) 537 실루엣 그대로 · 덮개가 내려가거나 비행이 끝나면 장면 · 사진을 비운다
+   지킨 선: 국기 · 부대 표지 없음 · 호출부호 '수송 2호'(가상) · 팀원 이름은 데이터에서만 · 자동 점검(webdriver)은 __v184Test일 때만 */
+const V184={err:0,W:null,cam:null,frames:null,imgs:null,tags:null,plan:[],seats:0,n:{build:0,snap:0,film:0,fail:0,free:0,plan:0}};
+function v184Err(e){V184.err++;if(V184.err<6)try{console.error('[540]',e)}catch(x){}}
+function v184On(){try{if(navigator.webdriver&&!window.__v184Test)return false;if(store.get('sg.v181',true)===false)return false;return !!(typeof R3!=='undefined'&&R3.r&&typeof makeHumanRBX==='function'&&typeof RBX!=='undefined'&&RBX.ok)}catch(e){return false}}
+function v184Key(d){try{if(typeof gw2Key==='function'){const k=gw2Key(d);if(k)return k}}catch(e){}try{if((d.lk||'civ')==='civ'){const L=RBX_LOOK.civ;return L[(d.li|0)%L.length]}return RBX_LOOK[d.lk]||RBX_LOOK.civ[0]}catch(e){return null}}
+/* 537과 같은 좌석 수 · 순서(팀원 → 모자라면 '대원 n') */
+function v184Team(){const L=[];try{for(const m of (typeof tmLive==='function'?tmLive():[])){if(!m||!m.d||m.d.st==='crit')continue;let seed=1;try{seed=(tmHash(String(m.d.id)+'|cab')%1000)+1}catch(e){seed=L.length*7+3}L.push({nm:String(m.d.nm||'').slice(0,8),rk:m.d.rk||'',rok:!!(m.d.rokSub||m.d.lk==='rok'),key:v184Key(m.d),seed});if(L.length>=4)break}}catch(e){v184Err(e)}
+  const seats=Math.max(2,Math.min(4,L.length||3));while(L.length<seats)L.push({nm:`대원 ${L.length+1}`,rk:'',rok:true,key:null,seed:500+L.length*11});return L.slice(0,seats)}
+function v184SkyTex(){if(V184.sky)return V184.sky;const c=cvs(256,512),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#5f86bd');g.addColorStop(.42,'#a9c3de');g.addColorStop(.6,'#e6e2d6');g.addColorStop(.62,'#6b7a55');g.addColorStop(.8,'#4a5a3c');g.addColorStop(1,'#33402b');x.fillStyle=g;x.fillRect(0,0,256,512);
+  /* 땅의 길 · 밭 무늬 */x.strokeStyle='rgba(230,225,205,.35)';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,330+i*18);x.lineTo(256,336+i*20);x.stroke()}return V184.sky=mkTex(c)}
+function v184Human(key,seed,pose){let h=null;try{if(key&&!/^(m_10|m_12|f_5|mc_1|fc_1)$/.test(key))h=makeHumanRBX(key,{pose:pose||'sit',seed})}catch(e){h=null}if(!h)try{h=civHuman(seed,pose||'sit','rok')}catch(e){h=null}return h}
+function v184Build(){const T0=performance.now();const sc=new T.Scene();sc.background=new T.Color('#0b0d12');const W={sc,hum:[],team:[],clouds:[],t:0};
+  sc.add(new T.HemisphereLight('#cfd8e3','#2e2f28',.95));const sun=new T.DirectionalLight('#fff1dc',1.0);sun.position.set(14,6,-2);sc.add(sun);const lamp=new T.PointLight('#ffe2b8',.55,7,1.6);lamp.position.set(0,1.85,.4);sc.add(lamp);const cock=new T.PointLight('#ffe9c8',.8,6.5,1.5);cock.position.set(0,1.7,-3.0);sc.add(cock);
+  const wall=mat('#3b4039',{r:.9}),wallD=mat('#2c302b',{r:.9}),floor=mat('#23251f',{r:.95}),rib=mat('#595f55',{r:.6,m:.35}),seatM=mat('#4f5a3f',{r:.9}),frame=mat('#1d1f1c',{r:.5,m:.4}),panel=mat('#15171b',{r:.5}),strap=mat('#8a8060',{r:.95}),red=mat('#b8362d',{r:.6}),white=mat('#e9e6dc',{r:.7}),orange=mat('#e4852a',{r:.7}),glass=mat('#9fb6cc',{r:.1,m:.2,t:1,op:.28});
+  const X0=1.85,H=1.95,Z0=-2.3,Z1=2.7;/* 객실 상자 */MM(GG.box(X0*2,.08,Z1-Z0),floor,0,-.04,(Z0+Z1)/2,{p:sc});MM(GG.box(X0*2,.08,Z1-Z0),wallD,0,H+.04,(Z0+Z1)/2,{p:sc});MM(GG.box(.08,H,Z1-Z0),wall,-X0,H/2,(Z0+Z1)/2,{p:sc});MM(GG.box(X0*2,H,.08),wall,0,H/2,Z1,{p:sc});
+  /* 오른쪽 벽 — 문(z −0.95~0.95 · y 0.15~1.6) 둘레만 */MM(GG.box(.08,H,Z0*-1-.95),wall,X0,H/2,(Z0-.95)/2,{p:sc});MM(GG.box(.08,H,Z1-.95),wall,X0,H/2,(Z1+.95)/2,{p:sc});MM(GG.box(.08,.15,1.9),wall,X0,.075,0,{p:sc});MM(GG.box(.08,H-1.6,1.9),wall,X0,(H+1.6)/2,0,{p:sc});
+  for(const z of [-.95,.95])MM(GG.box(.1,1.5,.06),frame,X0-.02,.9,z,{p:sc});MM(GG.box(.1,.06,1.96),frame,X0-.02,1.62,0,{p:sc});
+  /* 천장 갈비 · 손잡이 · 끈 */for(let z=Z0+.4;z<Z1;z+=.55){MM(GG.box(X0*2-.1,.05,.06),rib,0,H-.03,z,{p:sc});for(const x of [-X0+.06,X0-.06])MM(GG.box(.05,H-.1,.06),rib,x,H/2,z,{p:sc})}
+  for(let z=Z0+.6;z<Z1-.4;z+=.7)MM(GG.box(.03,.5,.03),strap,0,H-.3,z,{p:sc});
+  /* 좌석: 왼쪽 벽 셋(안쪽을 본다) · 오른쪽 벽 둘(문 앞뒤) */const seats=[[-1.42,-1.05,Math.PI/2],[1.42,-1.6,-Math.PI/2],[-1.42,0,Math.PI/2],[1.42,1.6,-Math.PI/2],[-1.42,1.05,Math.PI/2]];
+  W.seatPos=seats;for(const [x,z,ry] of seats){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;MM(GG.box(.5,.06,.48),seatM,0,.45,.1,{p:g});MM(GG.box(.5,.56,.06),seatM,0,.74,-.14,{p:g});MM(GG.box(.05,.45,.05),frame,-.2,.22,.1,{p:g});MM(GG.box(.05,.45,.05),frame,.2,.22,.1,{p:g});sc.add(g)}
+  /* 짐 · 소화기 · 구급함(주황 띠 — 적십자 표지 아님) */MM(GG.box(.5,.32,.36),mat('#4d5440',{r:.95}),-1.2,.16,2.2,{p:sc});MM(GG.box(.42,.26,.3),mat('#3e4436',{r:.95}),-.6,.13,2.3,{p:sc});MM(GG.cyl(.07,.07,.42,10),red,1.55,.95,2.45,{p:sc});MM(GG.box(.3,.22,.1),white,-1.78,1.3,-1.9,{p:sc,ry:Math.PI/2});MM(GG.box(.3,.05,.11),orange,-1.78,1.3,-1.9,{p:sc,ry:Math.PI/2});
+  /* 조종석: 칸막이(허리 높이) · 좌석 둘 · 계기판 · 앞유리 */MM(GG.box(X0*2,.9,.06),wallD,0,.45,Z0,{p:sc});for(const x of [-.55,.55]){const g=new T.Group();g.position.set(x,0,Z0-.75);g.rotation.y=Math.PI;MM(GG.box(.52,.06,.5),mat('#2f3237',{r:.8}),0,.47,.1,{p:g});MM(GG.box(.52,.7,.07),mat('#2f3237',{r:.8}),0,.85,-.16,{p:g});sc.add(g)}
+  MM(GG.box(X0*2-.3,.5,.35),panel,0,1.05,Z0-1.55,{p:sc});for(let i=0;i<8;i++){MM(GG.box(.16,.11,.02),mat(i%3?'#2a8a4a':'#d9a13a',{e:i%3?'#36c26a':'#ffbf4a',ei:.9}),-1.1+i*.3,1.18,Z0-1.37,{p:sc,cast:false})}
+  const sky=new T.Mesh(new T.PlaneGeometry(40,24),new T.MeshBasicMaterial({map:v184SkyTex(),toneMapped:false,fog:false}));sky.position.set(0,2.5,Z0-9);sc.add(sky);MM(new T.PlaneGeometry(X0*2-.2,1.0),glass,0,1.55,Z0-1.7,{p:sc,cast:false});
+  /* 문 밖: 하늘 · 땅 · 구름 셋 */const sky2=new T.Mesh(new T.PlaneGeometry(40,26),new T.MeshBasicMaterial({map:v184SkyTex(),toneMapped:false,fog:false}));sky2.position.set(X0+9,2.2,0);sky2.rotation.y=-Math.PI/2;sc.add(sky2);
+  for(let i=0;i<4;i++){const s=PK.sprite(glowTex(),'#ffffff',2.2+i*.6,sc,{});s.position.set(X0+6.5+i*.4,2.4+(i%2)*.9,-3.5+i*2.1);s.material.opacity=.85;W.clouds.push(s)}
+  /* 사람: 조종사 둘 · 팀원 */const put=(h,x,z,ry)=>{h.root.position.set(x,0,z);h.root.rotation.y=ry;h.root.userData.lodKeep=1;sc.add(h.root);W.hum.push(h);try{h.update(0,true)}catch(e){}};
+  const dressPilot=h=>{try{if(typeof lkTint==='function')lkTint(h,'#2f3338');const A=typeof lkA==='function'?lkA(h):null;if(A){if(typeof lkCap==='function')lkCap(h,A,'#3b3f3b');if(typeof lkShades==='function')lkShades(h,A)}}catch(e){}};
+  const p1=v184Human(null,811,'sit');if(p1){dressPilot(p1);put(p1,-.55,Z0-.75,Math.PI);W.pilot=p1}const p2=v184Human(null,823,'sit');if(p2){dressPilot(p2);put(p2,.55,Z0-.75,Math.PI);W.copilot=p2}
+  const team=v184Team();V184.seats=team.length;team.forEach((q,i)=>{const h=v184Human(q.key,q.seed,'sit');if(!h)return;const s=seats[i];put(h,s[0],s[1],s[2]);try{if(q.rok&&typeof rkuDress==='function')rkuDress(h,q.rk||'중사')}catch(e){}W.team.push({h,nm:q.nm,i})});
+  /* 카메라: 뒤쪽 벽 가운데에서 앞(조종석)을 본다 — 양쪽 좌석 · 오른쪽 문 · 조종사 */const cam=new T.PerspectiveCamera(66,2,.05,80);W.cam0={p:new T.Vector3(.12,1.4,2.35),l:new T.Vector3(-.08,1.02,-1.9)};V184.cam=cam;V184.W=W;V184.n.build++;W.ms=performance.now()-T0;return W}
+function v184Head(h){const P=h.root.position;return new T.Vector3(P.x,1.22,P.z)}
+function v184Pose(W,sp){const spk=sp==='p'?W.pilot:(typeof sp==='number'&&W.team[sp])?W.team[sp].h:null;const tgt=spk?v184Head(spk):null;
+  for(const t of W.team){const h=t.h;const me=spk===h;try{h.setPose(me?'sitF':'sit')}catch(e){}h.faceHold=null;h.look=me?new T.Vector3(.1,1.3,2.2):(tgt?tgt.clone():new T.Vector3(1.85+3,1.6,0));}
+  for(const h of [W.pilot,W.copilot]){if(!h)continue;const me=spk===h;try{h.setPose(me?'sitF':'sit')}catch(e){}h.faceHold=null;h.look=me?new T.Vector3(.95,1.42,-2.3):new T.Vector3(0,1.2,-12)}
+  if(W.copilot&&spk&&spk!==W.copilot)W.copilot.look=new T.Vector3(0,1.2,-12);for(const c of W.clouds)c.position.z+=.45;for(const h of W.hum)try{h.update(0,true);for(let k=0;k<3;k++)h.update(.06)}catch(e){}}
+/* 장마다 카메라: 기본 = 뒤쪽에서 넓게 · 조종사 = 조종석 쪽 가까이(뒤돌아보는 얼굴) · 팀원 = 맞은편에서 그 사람을 중간 샷으로(오른쪽 벽 사람 뒤엔 문 밖 하늘) */
+function v184CamFor(W,sp){const B=W.cam0;if(sp==='p'){/* 부조종사 어깨 너머에서 조종사 쪽 — 조종사는 오른쪽 뒤(카메라)로 고개를 돌려 말한다 */return {p:new T.Vector3(.95,1.42,-2.3),l:new T.Vector3(-.5,1.2,-3.0),fov:56}}if(typeof sp==='number'&&W.seatPos&&W.seatPos[sp]){const s=W.seatPos[sp];const left=s[0]<0;return {p:new T.Vector3(left?.95:-.95,1.28,s[1]+1.05),l:new T.Vector3(s[0]*.92,1.14,s[1]),fov:54}}return {p:B.p.clone(),l:B.l.clone(),fov:66}}
+function v184Snap(j,sp){const r=R3.r,W=V184.W,cam=V184.cam;if(!r||!W||!cam)return null;const cv=r.domElement;let w=cv.width,h=cv.height;if(!(w>0&&h>0))return null;if(w<h){const t=w;w=h;h=t}cam.aspect=w/h;
+  const C=v184CamFor(W,sp);cam.fov=C.fov;cam.updateProjectionMatrix();cam.position.set(C.p.x+(Math.random()-.5)*.04*j,C.p.y+(Math.random()-.5)*.03*j,C.p.z+(Math.random()-.5)*.03*j);cam.lookAt(C.l.x+(Math.random()-.5)*.05*j,C.l.y+(Math.random()-.5)*.04*j,C.l.z);cam.updateMatrixWorld(true);W.sc.updateMatrixWorld(true);
+  const ac=r.autoClear,ex=r.toneMappingExposure;let url=null;try{r.autoClear=true;r.toneMappingExposure=1.08;try{RBX.frame(cam)}catch(e){}r.render(W.sc,cam);url=cv.toDataURL('image/jpeg',.82)}catch(e){v184Err(e);url=null}finally{r.autoClear=ac;r.toneMappingExposure=ex}return url}
+function v184Project(W){const cam=V184.cam,L=[];const one=(h,nm,k)=>{if(!h)return;const v=v184Head(h);v.y+=.2;v.project(cam);if(v.z>1)return;const x=(v.x+1)/2*100,y=(1-v.y)/2*100;if(x<3||x>97||y<4||y>90)return;L.push({k,nm,x:+x.toFixed(1),y:+y.toFixed(1)})};one(W.pilot,'조종사','p');for(const t of W.team)one(t.h,t.nm,String(t.i));return L}
+function v184Free(){const W=V184.W;V184.W=null;V184.plan=[];if(W){for(const h of W.hum)try{h.root.removeFromParent();RBX.live.delete(h)}catch(e){}V184.n.free++}}
+function v184Drop(){v184Free();V184.frames=null;V184.imgs=null;V184.tags=null;V184.tagsBy=null}
+function v184Img(url){const im=new Image();im.decoding='sync';im.src=url;try{if(im.decode)im.decode().catch(()=>{})}catch(e){}return im}
+/* 비행 중 한 틱에 한 장 */
+function v184Tick(){const H=HEL;if(!v184On())return;if(!H.on){if(V184.W)v184Free();return}if(!H.xz||H.xz.leg!==1){if(V184.W&&H.xz&&H.xz.leg!==1)v184Free();return}/* 경계로 가는 1구간에서만 찍는다(2구간에서 다시 찍지 않게) */
+  if(!V184.W&&!V184.frames&&!V184.plan.length&&(H.ph==='in'||H.ph==='board'||H.ph==='up'||H.ph==='fly')){try{v184Build();V184.plan=['base','p'].concat(V184.W.team.map(t=>t.i));V184.frames={};V184.imgs={};V184.n.plan++}catch(e){v184Err(e);v184Free()}return}
+  if(!V184.W||!V184.plan.length)return;if(!(H.ph==='fly'||H.ph==='orbit'||H.ph==='up'))return;if(window.__noRender&&!window.__v184Test)return;
+  const sp=V184.plan.shift();try{v184Pose(V184.W,sp==='base'?'idle':sp);const url=v184Snap(sp==='base'?0:1,sp==='base'?'idle':sp);const key=sp==='base'?'base':String(sp);if(url){V184.frames[key]=url;V184.imgs[key]=v184Img(url);V184.n.snap++;(V184.tagsBy||(V184.tagsBy={}))[key]=v184Project(V184.W);if(sp==='base')V184.tags=V184.tagsBy.base}else V184.n.fail++}catch(e){v184Err(e)}
+  if(!V184.plan.length)v184Free()}
+(function(){const b=window.helPost;if(typeof b!=='function')return;window.helPost=function(){const r=b.apply(this,arguments);try{v184Tick()}catch(e){v184Err(e)}return r}})();
+/* 537이 부른다: 사진이 있으면 필름 덮개(기본 장 + 말하는 사람 장 + 이름표) — 없으면 null(실루엣) */
+function v184FilmHtml(L,seats,who,gap,d0){const F=V184.frames,I=V184.imgs;if(!F||!F.base||!I)return null;V184.n.film++;const spk=q=>q[0]==='p'?'p':String(q[0]%seats);
+  const anim=key=>{const ds=[];L.forEach((q,i)=>{if(spk(q)===key)ds.push(`v184show ${gap}s linear ${(d0+i*gap).toFixed(2)}s`)});return ds.join(',')};
+  const keys=['p'].concat(Array.from({length:seats},(_,i)=>String(i)));const parts=[];for(const k of keys){if(!F[k])continue;const a=anim(k);if(!a)continue;parts.push([k,a])}
+  const tagOf=t=>`<span class="v184-tag${t.lit?' lit':''}" style="left:${t.x}%;top:${t.y}%"><i class="v184-tg"${t.lit?' style="opacity:1"':''}></i>${v181Esc(t.k==='p'?'조종사 · 수송 2호':t.nm)}</span>`;
+  const TB=V184.tagsBy||{};const allA=L.map((q,i)=>`v184hide ${gap}s linear ${(d0+i*gap).toFixed(2)}s`).join(',');
+  let tags=`<div class="v184-tags base" style="animation:${allA}">${(TB.base||[]).map(tagOf).join('')}</div>`;for(const [k,a] of parts){tags+=`<div class="v184-tags" style="animation:${a}">${(TB[k]||[]).map(t=>tagOf(Object.assign({},t,{lit:t.k===k}))).join('')}</div>`}
+  /* 이미지는 미리 디코드한 요소를 그대로 옮긴다(멈춤 중에도 바로 보이게) */V184.pend={parts};
+  return `<div class="v181-cabin v184-film"><div class="v184-fs" id="v184Fs"></div><div class="v184-vig"></div><div class="v184-rot"></div>${tags}`}
+function v184Mount(o){try{const fs=o&&o.querySelector('#v184Fs');const P=V184.pend;const I=V184.imgs;if(!fs||!P||!I)return;V184.pend=null;const base=I.base;if(base){base.className='v184-f base';base.style.animation='';fs.appendChild(base)}for(const [k,a] of P.parts){const im=I[k];if(!im)continue;im.className='v184-f';im.style.animation=a;fs.appendChild(im)}}catch(e){v184Err(e)}}
+/* 덮개가 내려가면(구역을 다 지었으면) 사진을 비운다 — 다음 비행에서 새로 찍는다 */
+(function(){const b=window.znOverlay;if(typeof b!=='function')return;window.znOverlay=function(on){const r=b.apply(this,arguments);try{if(on){const o=document.getElementById('znOv');if(o&&o.querySelector('#v184Fs'))v184Mount(o)}else if(V184.frames)setTimeout(()=>{try{if(!(typeof ZN!=='undefined'&&ZN.busy))v184Drop()}catch(e){}},400)}catch(e){v184Err(e)}return r}})();
+(function(){const b=window.hlzSwitch;if(typeof b!=='function')return;window.hlzSwitch=function(){const r=b.apply(this,arguments);try{const o=document.getElementById('znOv');if(o&&o.querySelector('#v184Fs')&&!o.querySelector('#v184Fs img'))v184Mount(o)}catch(e){v184Err(e)}return r}})();
+(function(){try{const st=document.createElement('style');st.id='v184Css';st.textContent=`
+.v184-film{background:#0b0d12}
+.v184-fs{position:absolute;inset:-2.5%;animation:v184hand 5s ease-in-out infinite alternate;will-change:transform}
+@keyframes v184hand{from{transform:translate(0,0) scale(1.02)}to{transform:translate(.7%,-.5%) scale(1.045)}}
+.v184-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity;pointer-events:none}
+.v184-f.base{opacity:1}
+@keyframes v184show{0%,100%{opacity:1}}
+.v184-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(0,0,0,.5) 100%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 24%,transparent 70%,rgba(0,0,0,.62))}
+.v184-rot{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 30%);animation:v181rot .11s steps(2,end) infinite;will-change:opacity}
+.v184-tag{position:absolute;transform:translate(-50%,-125%);padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);color:#f1ede3;font:700 11px/1.2 var(--sans,system-ui);white-space:nowrap;z-index:2}
+.v184-tag .v184-tg{position:absolute;inset:-2px;border-radius:999px;box-shadow:0 0 0 2px #ffd27a,0 0 14px #ffc46a;opacity:0}
+.v184-tags{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}.v184-tags.base{opacity:1}
+@keyframes v184hide{0%,100%{opacity:0}}
+.v184-film .v181-lines{left:4%;right:4%;bottom:3%}
+.v184-film .v181-top,.v184-film .v181-bot{text-shadow:0 1px 3px #000}`;document.head.appendChild(st)}catch(e){v184Err(e)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🚁 기내 상황극 2(v22.47)','구역을 넘는 헬기 비행 중에 실제 기내(조종사 · 내 팀원 아바타)를 미리 찍어 두었다가, 지도를 짓는 동안 그 장면을 컷으로 보여 준다 — 말하는 사람이 몸을 앞으로 내밀고 다른 사람들이 그쪽을 본다. 비행이 아주 짧으면 예전 실루엣이 나온다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
