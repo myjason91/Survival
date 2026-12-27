@@ -73992,7 +73992,7 @@ function v171Resolve(D,who,kills){const S=v159S();let txt='';
   else{V171.n.loot++;try{v159Set(D,'lost','contest')}catch(e){v171Err(e)}txt=`<b>⚔ 쟁탈전 — 약탈자가 ${D.n}을(를) 점거했다.</b> 거점 사람들이 흩어졌다 — 수복하면 되찾는다.`}
   try{if(typeof v98Log==='function')v98Log('hold',txt.replace(/<[^>]+>/g,''),who==='own')}catch(e){}try{outNote(txt,6200)}catch(e){}try{if(typeof tjBigDraw==='function'&&TJB.on)tjBigDraw()}catch(e){}return txt}
 /* 들르지 않고 외출을 마치면 넘어간다 */
-(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(why){try{const C=V171.ct;if(C&&C.st==='wait'&&OUT.on){const o=v171Hold(C.id);if(o){C.st='done';V171.n.pass++;const who=rng3((G.turn|0)*17+3)()<.5?'wolf':'loot';v171Resolve(o.D,who,0)}}if(V171.ct&&V171.ct.st==='live'&&IS.on){try{isEnd('fled',true)}catch(e){}}}catch(e){v171Err(e)}const r=b.apply(this,arguments);V171.hot=null;return r}})();
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(why){try{const C=V171.ct;if(C&&C.st==='wait'&&OUT.on){const o=v171Hold(C.id);if(o){C.st='done';V171.n.pass++;const who=rng3((G.turn|0)*17+3)()<.5?'wolf':'loot';v171Resolve(o.D,who,0)}}if(V171.ct&&V171.ct.st==='live'&&IS.on){try{isEnd('fled',true)}catch(e){}}}catch(e){v171Err(e)}const r=b.apply(this,arguments);V171.hot=null;V171.ct=null;/* v22.39: 외출 밖에선 지도에 ⚔를 남기지 않는다 */return r}})();
 /* 매 프레임: 45m 안이면 시작 · 점수 */
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{const C=V171.ct;if(C&&OUT.on&&UI.screen==='outside'){if(C.st==='wait'){const o=v171Hold(C.id);if(o&&Math.hypot(FP3.pos.x-o.x,FP3.pos.z-o.z)<45&&!OUT.enc&&!OUT.busy)v171Start()}else if(C.st==='live')v171Score(dt||0)}}catch(e){v171Err(e)}return r}})();
 /* 교전 윗 띠에 점수 */
@@ -74021,6 +74021,7 @@ function v172R(){try{return typeof rkR==='function'?rkR():0}catch(e){return 0}}
 function v172Hon(){try{if(typeof rkHon==='function'){const s=rkHon();if(s)return s}}catch(e){}return '장교님'}
 /* ---------- ① 카드 닫기 ---------- */
 (function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){const r=b.apply(this,arguments);try{if(E&&OUT.enc===E&&E.choices&&E.choices.length){let all=true;for(const c of E.choices){let ok=true;try{ok=!c.need||!!c.need()}catch(e){ok=true}if(ok){all=false;break}}
+  try{const ks=document.querySelectorAll('#oEnc .choice .k');ks.forEach((k,i)=>{if(k.textContent==='undefined')k.textContent='EFGHIJ'[Math.max(0,i-4)]||'·'})}catch(e){}/* 5번째부터 글자 */
   if(E.x||E.id==='v169-order'||all){const el=document.querySelector('#oEnc .choices');if(el&&!el.querySelector('.v172x')){const bt=document.createElement('button');bt.className='choice v172x';bt.dataset.g3='oencx';bt.innerHTML=`<span class="k">✕</span><span class="ct"><b>${E.xT||(E.id==='v169-order'?'물러가게 한다':'돌아선다')}</b><small>${E.xS||(all?'남은 선택지가 없다 · 닫기':'닫기 · 지시 없음')}</small></span>`;el.appendChild(bt);V172.n.close++}}}}catch(e){v172Err(e)}return r}})();
 /* ---------- ② 팀원 ↔ 치안대 ---------- */
 function v172Law(){try{return typeof IS!=='undefined'&&IS.on&&IS.k==='law'}catch(e){return false}}
@@ -74071,7 +74072,7 @@ if(typeof HELP84!=='undefined')HELP84.push(['⚖ 치안대 보완(v22.35~37)','�
 /* ===================== 530 · v22.38 🧱 거점 보강 · 🚁 보급 투하 — WARDOGS 벤치마크 2차 (사용자 23:18 벤치마크 검토 ③④ · 01:23 "남은 계획") =====================
    ■ 🧱 거점 보강: 우호 거점(주인이 늑대가 아니고 함락 아님) 입구 밖에 '방어선' 스팟(k v173fort) — 카드에서 현금 봉투로 3단계 보강(2 · 3 · 4장): 모래주머니 선 → 바리케이드 → 감시탑(등불)
       · 효과: 턴마다 쌓이는 압력으로 상태가 내려갈 때(516 v159Press → v159Set 'press') 단계만큼 '버티는 턴'을 더 준다(h.fk 소모 · 의뢰를 마치면 리셋) · 거점 방어전(516 hold*)과 쟁탈전(528 ct*)의 파에서 단계만큼 적을 뺀다(파마다 1명은 남김) · 함락되면 단계 −1
-      · 보이는 것: 입구 각(울타리 틈 5.55rad) 밖 r+3.5 자리에 직선 방어선(가운데 2.6m 통로) — 모래주머니 6단 / 차단벽 2 + 타이어 / 4기둥 감시탑 + 지붕 + 등불 · 장식(통행 막지 않음)
+      · 보이는 것: 입구 각(울타리 틈 5.55rad) 밖 r+3.5 자리에 직선 방어선(가운데 2.6m 통로) — 모래주머니 6단 / 차단벽 2 + 타이어 / 4기둥 감시탑 + 지붕 + 등불(발광 구 · 점광원 없음) · 장식(통행 막지 않음) · 주인이 바뀌어도 소품은 남고 함락이면 치움(v22.39)
    ■ 🚁 보급 투하: ① 4턴부터 외출마다 40%(턴 시드) 60~150초 뒤 — 이 구역의 긴장 · 교전 우호 거점이 있으면 그 입구, 없으면 나에게서 140~240m 빈자리 ② 방어선 카드 '🚁 보급 투하 요청'(대위부터 · 거점 긴장 · 교전일 때 · 외출마다 한 번)
       · 395 helMesh 헬기가 내 뒤 300m에서 고도 70m로 날아와 목표 위에서 상자를 떨어뜨리고 지나간다(회전 날개 직접 회전) · 상자는 낙하산(주황 반구 + 줄 4)으로 3.6m/s 하강 · 착지하면 낙하산이 주저앉고 주황 연기 기둥(46 misPillar) + 지도 📦 + 스팟 '📦 보급 상자 — 연다'
       · 착지 6초 뒤 내가 130m 안이면 약탈자 3(rush · gun · rush · lkDo loot)이 연기를 보고 달려온다(116 isStart k v173drop · 2파) · 150초 안에 60m 안에 오지 않으면 약탈자가 가져간다
@@ -74091,13 +74092,13 @@ function v173Mats(){if(V173.mats)return V173.mats;const M={};M.bag=mat('#9a8a62'
 function v173Line(H){if(H.v173L)return H.v173L;const D=H.D;const rf=D.kind==='plant'?11.5:12;let best=null;for(const A of [5.55,4.1,0.9,2.5]){for(const ex of [3.5,6.5]){const r=rf+ex;const cx=Math.cos(A)*r,cz=Math.sin(A)*r;let ok=true;try{ok=typeof owcFree==='function'&&TJ.occ?owcFree(H.x+cx,H.z+cz,2.2):true}catch(e){ok=true}if(ok){best={A,cx,cz};break}}if(best)break}
   if(!best)best={A:5.55,cx:Math.cos(5.55)*(rf+3.5),cz:Math.sin(5.55)*(rf+3.5)};H.v173L=best;return best}
 function v173Bags(g,M,off,n){for(let i=0;i<n;i++){const y=.16+i*.3;const w=1.15-i*.12;MM(GG.box(w,.3,.62,.08),i%2?M.bag2:M.bag,off,y,0,{p:g,cast:true,recv:true})}}
-function v173Build(H){try{if(H.v173g){H.v173g.removeFromParent();H.v173g=null}const L=v173Lv(H.D);if(!L||!v173Friendly(H.D))return;const M=v173Mats();const P=v173Line(H);const g=grp(P.cx,0,P.cz,H.root);g.rotation.y=-P.A+Math.PI/2;/* 선은 반지름 방향에 직각 */H.v173g=g;V173.n.build++;
+function v173Build(H){try{if(H.v173g){H.v173g.removeFromParent();H.v173g=null}const L=v173Lv(H.D);const h=v173St(H.D);if(!L||!h||h.st==='lost')return;/* 주인이 바뀌어도 소품은 남는다(효과는 우호일 때만) · 함락이면 치움 */const M=v173Mats();const P=v173Line(H);const g=grp(P.cx,0,P.cz,H.root);g.rotation.y=-P.A+Math.PI/2;/* 선은 반지름 방향에 직각 */H.v173g=g;V173.n.build++;
   for(const off of [-7.4,-4.9,-2.5,2.5,4.9,7.4])v173Bags(g,M,off,L>=2?3:2);
   if(L>=2){for(const sx of [-1,1]){const b=grp(sx*2.1,0,-.9,g);MM(GG.box(1.9,.95,.5),M.con,0,.48,0,{p:b,cast:true,recv:true});MM(GG.box(1.9,.12,.52),M.str,0,.62,0,{p:b,cast:false,recv:false});MM(GG.box(1.9,.12,.52),M.str,0,.3,0,{p:b,cast:false,recv:false})}
     for(let i=0;i<4;i++)MM(GG.cyl(.42,.42,.24,14),M.tire,-9.3,.12+i*.24,.2,{p:g,cast:true,recv:true});for(let i=0;i<3;i++)MM(GG.cyl(.42,.42,.24,14),M.tire,-8.4,.12+i*.24,-.5,{p:g,cast:true,recv:true})}
   if(L>=3){const t=grp(9.6,0,-1.2,g);for(const [px,pz] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])MM(GG.box(.14,3.4,.14),M.wood,px,1.7,pz,{p:t,cast:true,recv:false});MM(GG.box(2,.12,2),M.wood,0,3.4,0,{p:t,cast:true,recv:true});
     for(const [px,pz,w,d] of [[0,-.97,2,.06],[0,.97,2,.06],[-.97,0,.06,2],[.97,0,.06,2]])MM(GG.box(w,.9,d),M.wood,px,3.9,pz,{p:t,cast:false,recv:false});for(const [px,pz] of [[-.97,-.97],[.97,-.97],[-.97,.97],[.97,.97]])MM(GG.box(.1,2.2,.1),M.wood,px,4.5,pz,{p:t,cast:false,recv:false});
-    MM(GG.box(2.5,.1,2.5),M.roof,0,5.65,0,{p:t,cast:true,recv:false});MM(GG.sph(.17,10),M.lamp,0,5.3,0,{p:t,cast:false,recv:false});const lp=new T.PointLight(0xffb347,.9,11,2);lp.position.set(0,5.2,0);t.add(lp);
+    MM(GG.box(2.5,.1,2.5),M.roof,0,5.65,0,{p:t,cast:true,recv:false});MM(GG.sph(.17,10),M.lamp,0,5.3,0,{p:t,cast:false,recv:false});/* 점광원은 두지 않는다 — 조명 수가 바뀌면 셰이더가 다시 컴파일돼 끊긴다(안정화 사이클 4) · 발광 구만 */
     for(let i=0;i<7;i++)MM(GG.box(.5,.05,.05),M.wood,-1.1,.45+i*.45,.0,{p:t,cast:false,recv:false});MM(GG.box(.06,3.3,.06),M.wood,-1.1,1.65,-.24,{p:t,cast:false,recv:false});MM(GG.box(.06,3.3,.06),M.wood,-1.1,1.65,.24,{p:t,cast:false,recv:false})}}catch(e){v173Err(e)}}
 function v173BuildAll(){try{for(const H of V159.H)v173Build(H)}catch(e){v173Err(e)}}
 (function(){const b=window.v159Build;if(typeof b!=='function')return;window.v159Build=function(){const r=b.apply(this,arguments);try{if(v173On())v173BuildAll()}catch(e){v173Err(e)}return r}})();
@@ -74116,7 +74117,7 @@ function v173Card(D){const H=v173Hold(D.id);const h=v173St(D);if(!H||!h||OUT.enc
 (function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='v173fort'&&!OUT.busy&&!OUT.enc){try{const D=v159Def(c.hold);if(D)v173Card(D)}catch(e){v173Err(e)}return}if(c&&c.k==='v173crate'&&!OUT.busy&&!OUT.enc){try{v173CrateCard()}catch(e){v173Err(e)}return}return b.apply(this,arguments)}})();
 /* ---------- 효과: 버티는 턴 · 방어전 적 수 ---------- */
 (function(){const b=window.v159Set;if(typeof b!=='function')return;window.v159Set=function(D,st,why){try{if(why==='press'&&v173On()){const h=v173St(D);const L=v173Lv(D);if(h&&L>0&&(h.fk|0)<L){h.fk=(h.fk|0)+1;V173.n.absorb++;try{V159.rum.push(`🧱 ${D.n} — 방어선이 버텼다(${V173_LV[L-1].n} · 남은 여유 ${L-h.fk}턴). 그래도 손을 보지 않으면 내려간다.`)}catch(e){}return}}}catch(e){v173Err(e)}
-  const r=b.apply(this,arguments);try{const h=v173St(D);if(h&&(why==='press'||st==='calm'))h.fk=0;/* 단계마다 다시 L턴 */if(st==='lost'){if(h&&(h.fort|0)>0){h.fort=(h.fort|0)-1;h.fk=0;const H=v173Hold(D.id);if(H)v173Build(H)}}else if(st==='calm'){const H=v173Hold(D.id);if(H&&!H.v173g&&v173Lv(D))v173Build(H)}}catch(e){v173Err(e)}return r}})();
+  const r=b.apply(this,arguments);try{const h=v173St(D);if(h&&(why==='press'||st==='calm'))h.fk=0;/* 단계마다 다시 L턴 */if(st==='lost'){if(h&&(h.fort|0)>0){h.fort=(h.fort|0)-1;h.fk=0;const H=v173Hold(D.id);if(H)v173Build(H)}}else{const H=v173Hold(D.id);if(H&&!H.v173g&&v173Lv(D))v173Build(H)}}catch(e){v173Err(e)}return r}})();
 (function(){const b=window.v159Resolve;if(typeof b!=='function')return;window.v159Resolve=function(D){try{const h=v173St(D);if(h)h.fk=0}catch(e){}return b.apply(this,arguments)}})();
 (function(){const b=window.v160Own;if(typeof b!=='function')return;window.v160Own=function(D){const r=b.apply(this,arguments);try{const H=v173Hold(D.id);if(H){v173Build(H);v159Spots()}}catch(e){}return r}})();
 (function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){let cut=0,D=null;try{if(o&&typeof o.k==='string'&&Array.isArray(o.waves)&&v173On()&&!o.v173){const m=o.k.match(/^(hold|ct)(.+)$/);if(m){D=typeof v159Def==='function'?v159Def(m[2]):null;const L=D?v173Lv(D):0;if(L>0&&v173Friendly(D)){o.v173=1;let left=L;for(let w=o.waves.length-1;w>=0&&left>0;w--){while(o.waves[w].length>1&&left>0){o.waves[w].pop();left--;cut++}}}}}}catch(e){v173Err(e)}
@@ -74142,7 +74143,7 @@ function v173Step(dt){const Q=V173.drop;if(!Q||!OUT.on)return;Q.t+=dt;const M=v1
   if(Q.ph==='fall'&&Q.crate){const g=Q.crate;g.position.y-=V173.T.fall*dt;g.position.x+=Math.sin(Q.t*1.3+Q.sw)*.35*dt;g.position.z+=Math.cos(Q.t*1.1+Q.sw)*.35*dt;g.rotation.z=Math.sin(Q.t*1.3+Q.sw)*.08;g.rotation.y+=dt*.25;
     if(g.position.y<=0){g.position.y=0;g.rotation.set(0,g.rotation.y,0);Q.ph='ground';Q.landT=0;try{Q.chute.scale.set(1.15,.14,1.15);Q.chute.position.set(1.6,0,-1.1)}catch(e){}try{Q.pil=misPillar(OUT.scene,g.position.x,g.position.z,'#ff8a3c',16)}catch(e){}v173Spot(true);V173.n.land++;try{if(typeof tjBigDirty==='function')tjBigDirty()}catch(e){}
       try{outNote(`<b>📦 보급 상자 착지 — 주황 연기</b><div>${Q.D?`${Q.D.n} 방어선 앞. `:''}지도에 📦. 150초 안에 가라 — 약탈자가 먼저 닿으면 빼앗긴다.</div>`,4200)}catch(e){}}return}
-  if(Q.ph==='ground'&&Q.crate){Q.landT+=dt;const c=Q.crate.position;const d=Math.hypot(FP3.pos.x-c.x,FP3.pos.z-c.z);if(!Q.fight&&Q.landT>V173.T.fight&&d<V173.T.near){Q.fight=1;v173Looters(Q)}
+  if(Q.ph==='ground'&&Q.crate){Q.landT+=dt;const c=Q.crate.position;const d=Math.hypot(FP3.pos.x-c.x,FP3.pos.z-c.z);if(!Q.fight&&Q.landT>(Q.nextTry||V173.T.fight)&&d<V173.T.near){if(v173Looters(Q))Q.fight=1;else Q.nextTry=Q.landT+10/* 교전 중 · 카드 중이면 10초 뒤 다시 */}
     if(Q.landT>V173.T.wait&&d>60&&!(typeof IS!=='undefined'&&IS.on&&IS.k==='v173drop')){V173.n.loot++;try{outNote('<b>📦 보급 상자 — 약탈자가 먼저 가져갔다</b><div>연기가 가라앉는다. 다음엔 더 빨리.</div>',3600)}catch(e){}v173Clear()}}}
 function v173Guns(){const L=['k2c1','m4','k7','sgp','k14','k3','gl40'];return L.filter(id=>{try{return typeof ARMS!=='undefined'&&ARMS[id]&&!gunHas(id)}catch(e){return false}})}
 function v173CrateCard(){const Q=V173.drop;if(!Q||Q.ph!=='ground'||!Q.crate||OUT.enc)return;let live=0;try{live=isLive().length}catch(e){}if(live>0){try{toast('📦 적을 먼저 정리하라',1800)}catch(e){}return}const D=Q.D;
@@ -74158,6 +74159,71 @@ function v173CrateCard(){const Q=V173.drop;if(!Q||Q.ph!=='ground'||!Q.crate||OUT
     if(Q.ph!=='ground'){x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.5*scale;x.setLineDash([3*scale,3*scale]);x.beginPath();x.arc(sx,sy,8*scale,0,7);x.stroke();x.setLineDash([])}else{const pulse=.5+.5*Math.sin(performance.now()/300);x.strokeStyle=`rgba(255,138,60,${.4+.5*pulse})`;x.lineWidth=2*scale;x.beginPath();x.arc(sx,sy,(7+4*pulse)*scale,0,7);x.stroke()}
     x.font=`${Math.round((mini?12:16)*scale)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('📦',sx,sy-11*scale);x.restore()}catch(e){v173Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🧱 거점 보강 · 🚁 보급 투하(v22.38)','우호 거점 입구 밖의 🧱 방어선 스팟에서 현금 봉투로 3단계까지 보강한다(모래주머니 2장 → 바리케이드 3장 → 감시탑 4장). 단계만큼 상태가 내려갈 때 한 턴씩 더 버티고, 방어전 · 쟁탈전에서 적이 그만큼 빠진다. 함락되면 단계 −1. 4턴부터 외출마다 가끔 국군 헬기가 보급 상자를 떨어뜨린다(긴장 · 교전 거점이 있으면 그 앞, 아니면 지도 📦 점선 자리) — 주황 연기 쪽으로 150초 안에 가라. 착지 6초 뒤 약탈자 셋이 달려오고, 열면 탄 +90 · 의약품 +1 · 봉투 +2, 가끔 총 한 자루. 거점 앞 상자는 거점도 평온으로 돌아온다. 방어선 카드에서 대위부터 긴장 · 교전 거점에 보급 투하를 요청할 수 있다(외출마다 한 번). 설정 sg.fortdrop.']);
+
+/* ===================== 531 · v22.39 ⚔ 탕정역 앞(동쪽 구역) → 방어선 권역 — 헬기로 내리면 반드시 전장으로 · 역 앞 상시 입구 표식 · 못 들어가면 이유를 말한다 =====================
+   사용자(2026-12-27 10:17 · 사진): "탕정지중해마을 → 헬기타고 바로 탕정역 이동 시 왜 자꾸 이 모드가 나오나요? 저는 탕정역 권역에서 치열하게 전투하는 그 전장에 도착하고싶어요"
+     — 사진: 동쪽 구역 탕정역 앞 거리(국군 탕정역 부대 · 상가 · 상황판 알약) = 502 v144의 '내리면 권역으로'가 이어지지 않은 상태. 자동 점검(집 구역 → 동쪽 구역 → 권역 A)은 통과하므로 상황 의존 실패(권역 진입 조건 · 비행 표지 유실)로 본다
+   ■ 세 겹 보강(502 · 408 · 155는 그대로):
+     ① helOut 사슬(최외곽): 동쪽 구역에 내렸는데 권역에 못 들어갔고(ANX 꺼짐) 내린 자리가 탕정역 앞 320m 안이면 — 비행 표지(HEL.v144)가 없어도 — v144Arrive('A')로 방어선 권역에 들어간다(탕정역 = 전장)
+     ② 동쪽 구역 탕정역 앞에 상시 표식 '⚔ 탕정역 방어선(권역)으로 들어간다'(k v175tj · OUT.spots) — 걸어 와도 · 자동 진입이 빗나가도 한 번 눌러 들어간다(v144Enter('A') · 돌아올 자리는 그 자리)
+     ③ anxEnter 사슬: 거절 이유를 적어 두고(ANX 켜짐 · 밖이 아님 · 권역 설정 꺼짐 · 입구 없음 · 남은 시간 부족) 헬기 도착 · 표식 진입이 실패하면 알림으로 이유를 보여 준다 · V175.n에 집계
+   지킨 선: 권역(155) · 헬기(395 · 408 · 502) 그대로 · 화면 가운데 띄우지 않음(알림은 #oNote) · 자동 점검 __anxTest + __helTest */
+const V175={err:0,why:'',n:{force:0,spot:0,enter:0,fail:0,why:0}};
+function v175Err(e){V175.err++;if(V175.err<6)try{console.error('[531]',e)}catch(x){}}
+function v175On(){try{return typeof v144On==='function'&&v144On()&&typeof v144Enter==='function'}catch(e){return false}}
+function v175TjPt(){try{if(ZN.k!=='east'||typeof hlzDests!=='function')return null;const d=hlzDests().find(q=>q.k==='tj');return d?{x:d.x,z:d.z}:null}catch(e){return null}}
+function v175Why(){const w=[];try{if(ANX.on)w.push('이미 권역 안');if(!OUT.on)w.push('밖이 아님');if(typeof anxOn==='function'&&!anxOn())w.push('권역 설정이 꺼짐(설정 › 권역)');if(typeof anxEdge==='function'&&!anxEdge())w.push('입구 자리를 못 찾음');if(OUT.timed&&OUT.h<.4)w.push(`남은 시간 ${(OUT.h*60)|0}분 — 40분은 있어야 한다`)}catch(e){}return w.join(' · ')}
+/* ③ 이유 */
+(function(){const b=window.anxEnter;if(typeof b!=='function')return;window.anxEnter=function(){let why='';try{why=v175Why()}catch(e){}const r=b.apply(this,arguments);try{if(!r){V175.why=why||'알 수 없음';V175.n.why++}else V175.why=''}catch(e){}return r}})();
+function v175Note(prefix){try{outNote(`<b>⚠ ${prefix} — 권역에 들어가지 못했다</b><div>${V175.why||'알 수 없는 이유'} · 역 앞 ⚔ 표식에서 다시 들어갈 수 있다.</div>`,5200)}catch(e){}}
+/* ② 역 앞 표식 */
+function v175Spots(){try{if(!Array.isArray(OUT.spots))return;OUT.spots=OUT.spots.filter(s=>s.id!=='v175tj');if(!v175On()||ANX.on)return;const P=v175TjPt();if(!P)return;let q={x:P.x,z:P.z};try{if(!owcFree(q.x,q.z,.8)){const f=owcNearFree(q.x,q.z,10);if(f)q=f}}catch(e){}
+  OUT.spots.push({id:'v175tj',k:'v175tj',x:q.x,z:q.z,r:4,g:'⚔',n:'⚔ 탕정역 방어선(권역)으로 들어간다',s:'방벽 · 10파 방어 · 수비대 — 헬기로 오던 그 전장 · 돌아올 자리는 여기',h:0,warn:true});V175.n.spot++}catch(e){v175Err(e)}}
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){const r=b.apply(this,arguments);try{v175Spots()}catch(e){v175Err(e)}return r}})();
+function v175Enter(){if(!v175On()||ANX.on||OUT.busy||OUT.enc)return false;try{if(typeof HEL!=='undefined'&&HEL.on)return false}catch(e){}let ok=false;try{HEL.v144=null;ok=v144Enter('A')}catch(e){v175Err(e)}if(ok){V175.n.enter++}else{V175.n.fail++;v175Note('탕정역 앞')}return ok}
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){if(c&&c.k==='v175tj'){try{v175Enter()}catch(e){v175Err(e)}return}return b.apply(this,arguments)}})();
+/* ① 헬기로 역 앞에 내렸는데 권역에 못 들어갔으면 — 표지 없이도 전장으로 */
+(function(){const b=window.helOut;if(typeof b!=='function')return;window.helOut=function(){const r=b.apply(this,arguments);try{if(!v175On()||ANX.on||!OUT.on||ZN.k!=='east')return r;const P=v175TjPt();if(!P)return r;const d=Math.hypot(P.x-FP3.pos.x,P.z-FP3.pos.z);if(d>320)return r;
+    const had=!!V175.pendK;V175.pendK=0;/* 502가 표지를 들고 시도하면 그쪽이 먼저(비동기 700ms) — 여기선 그 뒤에 한 번 더 확인만 · 표지가 없었으면 직접 들어간다 */
+    if(!had){V175.n.force++;try{outNote('<b>🚁 탕정역 앞 — 방어선으로</b><div>헬기는 돌아간다. 권역으로 들어간다…</div>',1400)}catch(e){}}
+    const go=()=>{try{if(ANX.on||!OUT.on)return;const ok=v144Enter('A');if(!ok){V175.n.fail++;v175Note('헬기 도착')}else V175.n.enter++}catch(e){v175Err(e)}};if(window.__znSync||navigator.webdriver)go();else setTimeout(go,had?1600:700)}catch(e){v175Err(e)}return r}})();
+/* 502의 표지가 있었는지 — helOut 직전 값 */
+(function(){const b=window.helOut;if(typeof b!=='function')return;window.helOut=function(){try{V175.pendK=typeof HEL!=='undefined'&&HEL.v144?1:0}catch(e){}return b.apply(this,arguments)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['⚔ 탕정역 = 전장(v22.39)','헬기로 탕정역에 내리면 어떤 알약으로 왔든 방어선 권역으로 들어간다. 동쪽 구역 탕정역 앞에는 \'⚔ 탕정역 방어선(권역)으로 들어간다\' 표식이 늘 있어 걸어 와도 들어갈 수 있고(돌아올 자리는 그 자리), 들어가지 못하면 이유(남은 시간 · 설정 등)를 알림으로 보여 준다.']);
+
+/* ===================== 532 · v22.39 🚁 비행 중 지도 — 큰 지도 · 미니맵에 움직이는 기체 표식(회전 날개 · 맥동 고리 · 궤적 · 남은 길 점선 흐름 · 도착 예상) · 큰 지도가 기체를 따라간다 =====================
+   사용자(2026-12-27 10:25 · 사진): "헬기타고 이동 시 미니맵 클릭하면 제가 이동하는 표식을 미니맵에 모션구현해 주세요"
+   원인: 큰 지도(25 tjBigDraw)는 열 때 · 끌 때 · 확대할 때만 다시 그린다 — 비행 중에 열면 ▲ 하나가 멈춰 있고(순간 사진) 움직임이 없다
+   ■ 비행 중(HEL.on · 기내)이고 큰 지도가 열려 있으면 0.15초마다 다시 그린다 · 3초 안에 끌지 않았으면 지도 가운데가 기체를 따라간다(TJB.cx/cz)
+   ■ tjMarkers 사슬(큰 지도 · 미니맵): 기체 자리에 — 궤적(최근 60점 · 옅어지는 하늘색 선) · 남은 길(기체 → 내릴 곳 · 흐르는 점선) · 내릴 곳 고리 · 기체 아이콘(동체 · 꼬리 · 돌아가는 날개 2 · 맥동 고리 · 머리 방향) · 큰 지도엔 '🚁 ○km/h · 도착 약 n초'
+     · 구역을 넘는 구간(408 leg 1 · 경계로 비행)은 내릴 곳 대신 경계 출구점(HEL.xz.exL)까지 점선
+   지킨 선: 지도 데이터 © OpenStreetMap 표기 그대로 · 25 · 395 · 408 그대로(그리기만 덧붙임) · 자동 점검 __helTest */
+const V176={err:0,trail:[],trT:0,dragT:0,n:{draw:0,mark:0,follow:0}};
+function v176Err(e){V176.err++;if(V176.err<6)try{console.error('[532]',e)}catch(x){}}
+function v176Fly(){try{return typeof HEL!=='undefined'&&HEL.on&&HEL.boarded&&/^(up|fly|orbit|down)$/.test(HEL.ph||'')}catch(e){return false}}
+function v176Pos(){try{if(HEL.g&&HEL.g.parent)return {x:HEL.g.position.x,z:HEL.g.position.z};return {x:FP3.pos.x,z:FP3.pos.z}}catch(e){return {x:0,z:0}}}
+function v176Target(){try{const X=HEL.xz;if(X&&X.leg===1&&X.exL)return {x:X.exL.x,z:X.exL.z,edge:true};const L=HEL.land;if(L)return {x:L.x,z:L.z,edge:false}}catch(e){}return null}
+/* 궤적 표본 · 지도 따라가기 · 다시 그리기 */
+(function(){try{loopEvery(()=>{try{if(!v176Fly()){if(V176.trail.length&&!(typeof HEL!=='undefined'&&HEL.on))V176.trail=[];return}const P=v176Pos();const now=performance.now();if(now-V176.trT>250){V176.trT=now;const L=V176.trail;if(!L.length||Math.hypot(L[L.length-1][0]-P.x,L[L.length-1][1]-P.z)>1.5)L.push([P.x,P.z]);if(L.length>60)L.shift()}
+    if(typeof TJB==='undefined'||!TJB.on)return;if(TJB.drag)V176.dragT=now;if(now-V176.dragT>3000&&!TJB.pin){const dx=P.x-TJB.cx,dz=P.z-TJB.cz;if(Math.abs(dx)>.5||Math.abs(dz)>.5){TJB.cx+=dx*.35;TJB.cz+=dz*.35;V176.n.follow++}}try{tjBigDraw();V176.n.draw++}catch(e){v176Err(e)}}catch(e){v176Err(e)}},150)}catch(e){v176Err(e)}})();
+/* 새 구역에서 이어 날 때 궤적은 새 좌표계 — 비운다 */
+(function(){const b=window.hlzResume;if(typeof b!=='function')return;window.hlzResume=function(){V176.trail=[];return b.apply(this,arguments)}})();
+function v176Draw(x,toS,scale,mini){const P=v176Pos();const [sx,sy]=toS(P.x,P.z);const t=performance.now()/1000;const yaw=HEL.yaw||0;const ang=Math.atan2(Math.cos(yaw),Math.sin(yaw));/* 화면: +x 오른쪽 = 세계 x · +y 아래 = 세계 z */
+  x.save();
+  /* 궤적 */const L=V176.trail;if(L.length>1){x.lineCap='round';x.lineJoin='round';for(let i=1;i<L.length;i++){const a=i/L.length;const [ax,ay]=toS(L[i-1][0],L[i-1][1]),[bx,by]=toS(L[i][0],L[i][1]);x.strokeStyle=`rgba(120,220,255,${(.08+.5*a).toFixed(2)})`;x.lineWidth=(mini?1.2:2.2)*scale;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()}}
+  /* 남은 길 · 내릴 곳 */const T=v176Target();if(T){const [tx,ty]=toS(T.x,T.z);x.strokeStyle=T.edge?'rgba(255,214,120,.9)':'rgba(120,220,255,.95)';x.lineWidth=(mini?1.3:2)*scale;x.setLineDash([7*scale,6*scale]);x.lineDashOffset=-((t*40)%13)*scale;x.beginPath();x.moveTo(sx,sy);x.lineTo(tx,ty);x.stroke();x.setLineDash([]);
+    const pr=(mini?5:9)*scale,pu=.5+.5*Math.sin(t*4);x.strokeStyle=T.edge?'rgba(255,214,120,.9)':'rgba(120,220,255,.9)';x.lineWidth=2*scale;x.beginPath();x.arc(tx,ty,pr+pu*4*scale,0,7);x.stroke();if(!mini){x.font=`${Math.round(12*scale)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='bottom';x.fillStyle='#fff';x.fillText(T.edge?'구역 경계':'내릴 곳',tx,ty-pr-6*scale)}}
+  /* 맥동 고리 */const R0=(mini?9:16)*scale;const pu=(t*1.6)%1;x.strokeStyle=`rgba(120,220,255,${(1-pu)*.8})`;x.lineWidth=2*scale;x.beginPath();x.arc(sx,sy,R0*(0.6+pu*.9),0,7);x.stroke();
+  /* 기체 */x.translate(sx,sy);x.rotate(ang);const s=(mini?.55:1)*scale;x.fillStyle='rgba(8,14,20,.85)';x.beginPath();x.arc(0,0,11*s,0,7);x.fill();x.strokeStyle='rgba(120,220,255,.95)';x.lineWidth=1.5*s;x.stroke();
+  x.fillStyle='#e9f7ff';x.beginPath();x.ellipse(1.5*s,0,6*s,3.2*s,0,0,7);x.fill();x.fillRect(-10*s,-.9*s,8*s,1.8*s);x.fillRect(-11*s,-3.5*s,1.6*s,7*s);/* 동체 · 꼬리 · 꼬리 날개 */
+  x.save();x.rotate(t*22);x.strokeStyle='rgba(233,247,255,.85)';x.lineWidth=1.2*s;x.beginPath();x.moveTo(-9*s,0);x.lineTo(9*s,0);x.moveTo(0,-9*s);x.lineTo(0,9*s);x.stroke();x.restore();
+  x.fillStyle='#ffd27a';x.beginPath();x.moveTo(9.5*s,0);x.lineTo(6*s,-2.4*s);x.lineTo(6*s,2.4*s);x.closePath();x.fill();/* 머리 방향 */
+  x.restore();
+  if(!mini){let txt='🚁 비행 중';try{const v=Math.max(0,HEL.v||0);const d=T?Math.hypot(T.x-P.x,T.z-P.z):0;const eta=v>1?Math.round(d/v):0;txt=`🚁 ${Math.round(v*3.6)}km/h${T?` · ${T.edge?'경계':'도착'}까지 ${d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}${eta?` · 약 ${eta}초`:''}`:''}`}catch(e){}
+    x.save();x.font=`700 ${Math.round(12*scale)}px system-ui,sans-serif`;x.textAlign='left';x.textBaseline='middle';const w=x.measureText(txt).width+14*scale;x.fillStyle='rgba(10,16,22,.78)';x.fillRect(sx+16*scale,sy-11*scale,w,22*scale);x.fillStyle='#e9f7ff';x.fillText(txt,sx+23*scale,sy);x.restore()}
+  V176.n.mark++}
+(function(){const b=window.tjMarkers;if(typeof b!=='function')return;window.tjMarkers=function(x,toS,scale){const r=b.apply(this,arguments);try{if(v176Fly()){const mini=!!(x.canvas&&x.canvas.id==='tjMiniC');v176Draw(x,toS,scale||1,mini)}}catch(e){v176Err(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🚁 비행 중 지도(v22.39)','헬기를 타고 가는 동안 미니맵을 눌러 큰 지도를 열면 기체 표식이 움직인다 — 돌아가는 날개 · 맥동 고리 · 지나온 궤적 · 내릴 곳까지 흐르는 점선 · 속도와 도착 예상. 3초 동안 지도를 끌지 않으면 지도가 기체를 따라간다. 미니맵에도 작은 기체 표식이 뜬다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
