@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.53';
+const APP_VER='22.54';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75273,6 +75273,75 @@ loopEvery(()=>{try{v190Tick()}catch(e){v190Err(e)}},100);
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v190"')<0){h+=s4Seg('v190','🎚 소리 감독 2','장면 전환 겹침 정리 · 총성 · 폭발 · 헬기 · 엔진 · 사이렌 · 좀비 소리 사실감 · 피격 · 카드 · 무전 새 소리(끄면 예전 소리)',[[1,'켬'],[0,'끔']],store.get('sg.v190',true)!==false?1:0)}}catch(e){v190Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v190')return;try{store.set('sg.v190',b.dataset.v==='1')}catch(x){v190Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🎚 소리 감독 2(v22.53)','화면이 바뀌면 앞 화면의 소리 고리를 정리하고 곡을 자연스럽게 바꾼다(밖은 옅은 패드 · 백화점은 긴장 곡). 총성 · 폭발 · 헬기 · 엔진 · 사이렌 · 좀비 소리를 폰 스피커에서 또렷하게 다시 만들었고, 피격 신음 · 카드 열림 · 구역 이동 · 무전 스켈치 소리를 더했다. 설정·정보에서 끌 수 있다.']);
+
+/* ===================== 547 · v22.54 🎬 영상 감독 — 전수 캡처 점검으로 찾은 어색한 장면 손질 · 몰입감(빛 · 색 · 바닥 · 피격 · 장면 전환) =====================
+   사용자 요청(2026-12-28 01:39): "50년차 영상감독 … 전수검사 하시어 영상 어색한 부문 개선 및 전수조사를 통해 지금보다 몰입감이 배가 되도록 영상 재정비·개선"
+   ■ 전수 캡처(t3/zz-visaudit.js · 낮 · 노을 · 밤 · 새벽 × 거리 · 걷기 · 소총 · 조준 · 사격 · 폭발 · 피격 · 운전 · 헬기 탑승 · 비행 2 — 36장 · 실제 프레임 · HUD 포함)에서 찾은 것:
+     ① 사격 순간 화면 아래 절반이 하얗게 날아간다(낮 · 밤 모두) — 총구 섬광 빛(49 owcFlash)이 카메라 자리에 거리 14 · 세기 3/10 점광이라 발밑 바닥이 과노출
+     ② 밤 손전등이 바닥에 가장자리 딱딱한 흰 타원을 그린다 — 스포트라이트 세기 85/46 · 반그림자 .6 · 감쇠 1.3
+     ③ 낮은 해가 거의 머리 위(고도 ~57°)이고 반구광이 해의 0.75배라 그림자가 짧고 입체감이 없다(건축 모형 같은 평평한 빛)
+     ④ 노을은 안개 · 하늘 · 반구광이 모두 같은 갈색이라 화면 전체가 세피아 한 색 — 하늘 쪽 차가운 보조광이 없어 색 대비가 사라진다
+     ⑤ 바닥 결(25 tjDetail)이 있긴 하나 대비가 약해 폰 화면에서는 민무늬로 보인다 · 포장면에 줄눈이 없다
+     ⑥ 자유 이동 중 피격(hurt('me'))에 화면 반응이 없다(교전 모드 OWC에만 붉은 테두리 · 흔들림)
+     ⑦ 장면 전환(대피소 ↔ 밖 · 백화점 · 헬기 탑승 등)이 딱 끊어지는 컷 — 짧은 검은 페이드가 없다
+   ■ 처방(모두 그리기 비용 거의 0 · 설정 sg.v191으로 끔):
+     A 총구 섬광 빛: 세기 낮 1.1 · 밤 2.4 · 거리 9 · 총구 앞 0.9m(발밑이 아니라 앞을 비춘다) / B 손전등: 세기 18/11 · 반그림자 .9 · 감쇠 1.15 · 보조 점광 절반
+     C 빛(outLight 뒤): 낮 해 고도 37°(120,105,70) · 세기 3.3 · 반구광 .85(×1.9 = 1.6 — 키:필 ≈ 2:1) · 하늘빛 차갑게 · 땅빛 따뜻하게 / 노을 하늘빛 #8f9dc4(차가운 필) · 안개 채도 낮춤 · 해 더 낮게 / 새벽 따뜻한 해 · 차가운 하늘
+     D 바닥: 결 대비 ×1.5 · 포장면 0.6m 줄눈(fwidth 안티에일리어싱) / E 피격: 붉은 테두리 번쩍(피해량 비례) + 흔들림 / F 장면 전환: sv3Mount 뒤 0.35초 검은 페이드 인
+   검사: t3/v519-cine.js */
+const V191={err:0,n:{flash:0,torch:0,light:0,det:0,hit:0,fade:0},hitT:0};
+function v191Err(e){V191.err++;if(V191.err<8)try{console.error('[547]',e)}catch(x){}}
+function v191On(){try{return store.get('sg.v191',true)!==false}catch(e){return true}}
+/* A 총구 섬광 빛 */
+(function(){if(typeof window.owcFlash!=='function')return;const b=window.owcFlash;window.owcFlash=function(){const r=b.apply(this,arguments);try{if(!v191On()||typeof OWC==='undefined'||!OWC.lights||!SV3.cam)return r;const cam=SV3.cam;const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
+    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;l.intensity=OUT.tod==='day'?1.1:2.4;l.distance=9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
+(function(){if(typeof window.gunFlash!=='function')return;const b=window.gunFlash;window.gunFlash=function(){const r=b.apply(this,arguments);try{if(!v191On()||typeof OWC==='undefined'||!OWC.lights||!SV3.cam)return r;const cam=SV3.cam;const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
+    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;l.intensity=OUT.tod==='day'?1.1:2.4;l.distance=9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
+/* B 손전등 */
+function v191Torch(){try{if(!v191On()||typeof OUT==='undefined'||!OUT.torch||OUT.torch.userData.v191)return;const tl=OUT.torch;tl.userData.v191=1;const strong=tl.intensity>60;tl.intensity=strong?22:13;tl.angle=.66;tl.penumbra=.9;tl.decay=1.15;tl.distance=strong?36:24;
+    if(OUT.me&&OUT.me.root)OUT.me.root.traverse(o=>{if(o.isPointLight&&!o.userData.v191){o.userData.v191=1;o.intensity*=.55}});V191.n.torch++}catch(e){v191Err(e)}}
+(function(){if(typeof window.startOutside!=='function')return;const b=window.startOutside;window.startOutside=function(){const r=b.apply(this,arguments);try{v191Torch()}catch(e){v191Err(e)}return r}})();
+/* 손전등은 밖 장면을 지을 때(25 vOutside3TJ · 27 등) 만들어지므로 0.5초마다 한 번 더 살핀다(표시된 것은 건너뜀) */loopEvery(()=>{try{v191Torch()}catch(e){}},500);
+/* C 빛 — outLight 뒤에서 해 · 반구광 · 안개 색을 손질(tjLook이 그 뒤 반구광 ×1.9 · 해 자리를 sunOff로 기억한다) */
+const V191_L={day:{sp:[120,105,70],si:3.3,sun:'#fff1d8',sky:'#d6e4f7',gnd:'#6a6250',hi:.85},
+  dusk:{sp:[-170,30,-40],si:2.7,sun:'#ff9a52',sky:'#8f9dc4',gnd:'#6b4a38',hi:.92,fog:'#9a7a6a',bg:'#86604f'},
+  dawn:{sp:[140,45,30],si:1.9,sun:'#ffd9b0',sky:'#bfd0f0',gnd:'#4e4c48',hi:.82,fog:'#7e889e',bg:'#6e7c94'}};
+(function(){if(typeof window.outLight!=='function')return;const b=window.outLight;window.outLight=function(sc){const r=b.apply(this,arguments);try{if(!v191On()||!sc)return r;const tod=typeof outTod==='function'?outTod():'day';const P=V191_L[tod];if(!P)return r;
+    sc.traverse(o=>{if(o.isDirectionalLight){o.color.set(P.sun);o.intensity=P.si;o.position.set(P.sp[0],P.sp[1],P.sp[2])}else if(o.isHemisphereLight){o.color.set(P.sky);o.groundColor.set(P.gnd);o.intensity=P.hi}});
+    if(P.fog&&sc.fog&&sc.fog.color)sc.fog.color.set(P.fog);if(P.bg&&sc.background&&sc.background.isColor)sc.background.set(P.bg);V191.n.light++}catch(e){v191Err(e)}return r}})();
+/* D 바닥 결 — tjDetail이 거는 셰이더 조각에 대비와 줄눈을 더한다(세계가 지어지기 전에 감싸 둔다) */
+(function(){if(typeof window.tjDetail!=='function')return;const b=window.tjDetail;window.tjDetail=function(m){const r=b.apply(this,arguments);try{if(!v191On()||!m||typeof m.onBeforeCompile!=='function')return r;const inner=m.onBeforeCompile;
+    m.onBeforeCompile=function(s){inner.call(this,s);try{const k='diffuseColor.rgb*=lum;';if(s.fragmentShader.indexOf(k)>=0&&s.fragmentShader.indexOf('v191')<0){s.fragmentShader=s.fragmentShader.replace(k,'/* v191 */lum=1.0+(lum-1.0)*1.5;{vec2 gq=vWxz*1.6667;vec2 gf=abs(fract(gq)-.5);vec2 gw=fwidth(gq)*1.1+1e-4;vec2 gl=smoothstep(gw,gw*2.6,gf);float jnt=1.0-min(gl.x,gl.y);lum*=1.0-jnt*.14*pav*smoothstep(.3,.5,br);}'+k);V191.n.det++}}catch(e){v191Err(e)}};
+    m.customProgramCacheKey=()=>'tjdet2v191'}catch(e){v191Err(e)}return r}})();
+/* E 피격 반응(자유 이동 · 권역 · 백화점 — 교전 모드 OWC는 제 것이 있다) */
+function v191HitEl(){const el=typeof SV3!=='undefined'&&SV3.el;if(!el)return null;let h=el.querySelector('#cineHit');if(!h){h=document.createElement('div');h.id='cineHit';h.className='cine-hit';el.appendChild(h)}return h}
+(function(){if(typeof window.hurt!=='function')return;const b=window.hurt;window.hurt=function(t,n){const r=b.apply(this,arguments);try{if(!v191On()||t!=='me'||!(n>0))return r;if(typeof OWC!=='undefined'&&OWC.on)return r;if(!(typeof SV3!=='undefined'&&SV3.el&&typeof SV3.on==='function'&&SV3.on()))return r;const now=performance.now();if(now-V191.hitT<120)return r;V191.hitT=now;
+    const h=v191HitEl();if(h){const k=Math.min(1,.45+n/30);h.style.setProperty('--k',k.toFixed(2));h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}try{if(typeof sv3Shake==='function')sv3Shake(Math.min(.35,.12+n/70))}catch(e){}V191.n.hit++}catch(e){v191Err(e)}return r}})();
+/* F 장면 전환 페이드 인 */
+(function(){if(typeof window.sv3Mount!=='function')return;const b=window.sv3Mount;window.sv3Mount=function(kind){const r=b.apply(this,arguments);try{if(!v191On()||!SV3.el)return r;if(navigator.webdriver&&!window.__cineTest)return r;/* 장면 요소는 마운트 뒤에도 안이 다시 그려질 수 있어 문서 위에 고정으로 얹는다 */const f=document.createElement('div');f.className='cine-fade';document.body.appendChild(f);/* 장면을 짓는 동안(수백 ms) 멈춰 있을 수 있어, 첫 프레임이 그려진 뒤부터 페이드 · 제거를 센다 */requestAnimationFrame(()=>{requestAnimationFrame(()=>{f.classList.add('out');setTimeout(()=>{try{f.remove()}catch(e){}},480)})});setTimeout(()=>{try{f.remove()}catch(e){}},4000);V191.n.fade++}catch(e){v191Err(e)}return r}})();
+/* G 얼굴 앞에 뜬 흰 상자(18 civProps의 KF94 — 6×3×10cm 둥근 상자) → 92 folk의 곡면 마스크로 바꿔 낀다(팀원 · 행인 · 거점 사람 모두 civProps를 쓴다) */
+(function(){if(typeof window.civProps!=='function')return;const b=window.civProps;window.civProps=function(h,i){const r=b.apply(this,arguments);try{if(!v191On()||!h||!h.rbx||!h.b||!h.b.head||typeof folkWear!=='function')return r;const hd=h.b.head;const box=[];hd.children.forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.folk)return;const P=m.geometry.parameters||{};const w=P.width!=null?P.width:0,hh=P.height!=null?P.height:0,d=P.depth!=null?P.depth:0;if(Math.abs(w-.06)<.005&&Math.abs(hh-.03)<.005&&Math.abs(d-.1)<.01)box.push(m)});if(!box.length)return r;for(const m of box)hd.remove(m);
+    try{folkWear(h,{mask:'#f1f1ee'})}catch(e){}V191.n.mask=(V191.n.mask|0)+1}catch(e){v191Err(e)}return r}})();
+/* H 영결식(536) 하늘·그림자 — 단색 하늘(#b7c1cd)과 그림자 없는 햇빛을 흐린 하늘 그라데이션 + 긴 그림자로 */
+(function(){if(typeof window.v180Build!=='function')return;const b=window.v180Build;window.v180Build=function(){const W=b.apply(this,arguments);try{if(!v191On()||!W||!W.sc)return W;const sc=W.sc;
+    const c=cvs(16,256),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#8599b6');g.addColorStop(.3,'#aebccd');g.addColorStop(.47,'#d9dcde');g.addColorStop(.53,'#d3d6d9');g.addColorStop(1,'#cfd0cc');x.fillStyle=g;x.fillRect(0,0,16,256);
+    const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.mapping=T.EquirectangularReflectionMapping;sc.background=tx;sc.backgroundIntensity=1;if(sc.fog)sc.fog.color.set('#d3d6d9');
+    let sun=null,hemi=null;sc.traverse(o=>{if(o.isDirectionalLight&&!sun)sun=o;if(o.isHemisphereLight&&!hemi)hemi=o});
+    if(sun){sun.position.set(-30,18,22);sun.intensity=1.25;sun.color.set('#ffe9cf');sun.castShadow=true;const s=sun.shadow;s.mapSize.set(1024,1024);s.camera.left=-22;s.camera.right=22;s.camera.top=22;s.camera.bottom=-22;s.camera.near=1;s.camera.far=90;s.bias=-.0008;s.normalBias=.02;sun.target.position.set(0,0,0);sc.add(sun.target)}
+    if(hemi){hemi.intensity=.8;hemi.color.set('#cdd6e2');hemi.groundColor.set('#3a4530')}
+    sc.traverse(o=>{if(o.isMesh){if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.rotation.x<-1.5)o.receiveShadow=true;else if(!o.isInstancedMesh)o.castShadow=true}});
+    W.v191=1;V191.n.fun=(V191.n.fun|0)+1}catch(e){v191Err(e)}return W}})();
+/* ---------- 스타일 ---------- */
+(function(){try{const st=document.createElement('style');st.id='v191Css';st.textContent=`
+.cine-hit{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 38%,rgba(190,16,8,calc(.78*var(--k,1))) 100%)}
+.cine-hit.on{animation:cineHit .5s ease-out}
+@keyframes cineHit{0%{opacity:1}100%{opacity:0}}
+.cine-fade{position:fixed;inset:0;pointer-events:none;background:#000;opacity:1;z-index:120;transition:opacity .38s ease-out}
+.cine-fade.out{opacity:0}`;document.head.appendChild(st)}catch(e){v191Err(e)}})();
+/* 설정·정보 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v191"')<0){h+=s4Seg('v191','🎬 영상 감독','낮 해 각도 · 노을 색 대비 · 바닥 결 · 총구 섬광 · 손전등 · 피격 테두리 · 장면 페이드(끄면 예전 화면)',[[1,'켬'],[0,'끔']],store.get('sg.v191',true)!==false?1:0)}}catch(e){v191Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v191')return;try{store.set('sg.v191',b.dataset.v==='1')}catch(x){v191Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🎬 영상 감독(v22.54)','사격 때 바닥이 하얗게 날아가던 섬광 빛 · 밤 손전등의 딱딱한 흰 타원을 손질하고, 낮 해를 낮춰 그림자와 입체감을, 노을에는 차가운 하늘빛을 더해 색 대비를 살렸다. 바닥 결과 포장 줄눈이 또렷해지고, 맞으면 화면 가장자리가 붉게 번쩍이며, 장면이 바뀔 때 짧게 페이드 인한다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
