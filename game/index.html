@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.52';
+const APP_VER='22.53';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75105,6 +75105,174 @@ html body.v157.v189-on.v157-cine.opn-on #opnBg .opn-grad{opacity:.1}
       h+=seg}}catch(e){v189Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v189')return;try{store.set('sg.v189',b.dataset.v==='1');if(typeof UI!=='undefined'&&(UI.screen==='title'||UI.screen==='setup'||UI.screen==='family'||UI.screen==='records'))render()}catch(x){v189Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🌑 인트로 4.0(v22.52)','첫 화면이 밤 교전 장면 위의 어두운 상황판으로 바뀌었다 — 위 40%는 장면, 아래는 제목 · 이어하기(호박색) · 새 훈련 · 모드 카드(선 아이콘) · 보조 칩(가족 · 기록 · 설정). 복싱 모드 단추는 뺐다. 설정·정보에서 끄면 밝은 첫 화면으로.']);
+
+/* ===================== 546 · v22.53 🎚 소리 감독 2 — 장면 전환 겹침 정리 · 효과음 사실감 · 새 소리 (음향감독 관점 정밀 점검) =====================
+   사용자 요청(2026-12-28 00:26): "화면이 바뀌었지만 음악효과음이 예전 것과 오버랩되거나 … 전체적으로 음향을 정밀분석해서 오버랩 개선 뿐만 아니라
+     각 효과음을 더욱 리얼리티하게 전체적으로 세밀하게 분석 및 개선 … 사운드 추가도 필요 시 많이"
+   ■ 정밀 점검(t3/zz-sndrec · 289 한계기 뒤를 녹음해 장면별로 잰 것 · v22.52):
+     · 스펙트럼 무게중심 75~600Hz · 3kHz 위 에너지 0~6% — 거의 모든 소리가 저역에만 있다. 폰 스피커는 300~400Hz 아래를 못 내므로 총성 · 폭발 · 헬기가 '멀리서 웅웅'으로 들린다
+     · 헬기: 회전 날개 박자가 거의 없다(0.4초 창 RMS 90%·10% 차이 0.6dB) — 진공청소기처럼 들린다 · 터빈 소리 없음
+     · 엔진: 가장 큰 지속음(−17.5dBFS) — 총성보다 2배 크다 · 미끄러짐 잡음 고리(skid)는 엔진을 꺼도 멈추지 않는다(누수 · 대피소 · 첫 화면까지 살아 있음)
+     · 음악: 15 MUS.auto는 '아는 화면'만 곡을 바꾼다 — 밖 · 백화점 · 아파트 · 교도소 · 아지트는 앞 화면 곡이 그대로 남는다(백화점 좀비 속에서 대피소 '조용한 곡') · 곡 바뀜은 크로스페이드 없이 즉시
+     · 사이렌: 톱니파 한 줄 — 도시 확성기의 메아리 · 기계 회전 떨림 없음 · UI 소리: 사각파 · 톱니파 날것
+   ■ 이 모듈
+     A 장면 전환 정리: ① SND.engineStop이 skid 고리도 멈춤 ② 장면 감독(0.1초마다): 화면 묶음(title · menu · intro · shelter · indoor · outside · battle · end)이 바뀌면
+         음악 표를 완성해 곡을 정한다(밖 = 아주 옅은 'field' 패드 · 백화점 = 'tense' · 실내 · 아파트 · 교도소 = calm 작게 · 헬기 탑승 중 음악 덕) + 곡 바뀜 크로스페이드(0.35초 내림 → 0.7초 올림)
+         ③ 떠돌이 고리 청소: 모든 소리 원(oscillator · bufferSource)에 만든 장면을 표시해 두고, 다른 묶음으로 넘어간 뒤 1.6초가 지나도 살아 있는 앞 묶음의 고리(반복 · 멈춤 예약 없음)를 끈다
+            (음악 · 환경음 관리자(15 · 10 · 13b · 347 · 136 · 287 · 34 · 326 · 134)가 만든 것은 '보존' 표시 — 그들이 직접 관리) ④ 밖으로 나가거나 첫 화면으로 가면 음성 방송(TTS) 끊기
+     B 사실감(같은 함수 이름으로 바꿔 끼움 — 부르는 곳 500여 곳은 그대로):
+         총성(SFX.shot) 3kHz 존재감 층 + 발마다 ±6% 변주 + 내 소총 노리쇠 왕복 · 탄피 떨어지는 소리 / 폭발(SND.boom) 균열 · 몸통 스윕 · 파편 · 꼬리 · 땅울림 5층 /
+         헬기(helSnd) 날개 박자(펄스 AM) · 꼬리 날개 · 터빈 / 엔진(SND.engine*) 실린더 박동 · 배기 · 타이어 · 6dB 낮춤 / 사이렌(SND.siren) 두 줄 디튠 · 회전 떨림 · 도시 메아리 /
+         좀비(zbGroan) 성도 공명(포먼트) 으르렁 · 숨소리 · 좌우 정위 / UI(tick · pick · ok · bad) 부드러운 톤
+     C 새 소리: 피격 신음(hurt me) · 카드 열림 종이 톡(outEncShow) · 구역 이동 휘익(znGo) · 기내 무전 스켈치(537 대사 줄마다) · 전투 무전(radio) 스켈치 · 백화점 입장 저음 스팅
+   끄기: 설정 sg.v190(끄면 모두 원래 함수) · 검사: t3/v518-sound2.js */
+const V190={err:0,scene:'',grp:'',chT:0,keep:0,reg:[],n:{sw:0,swN:0,mus:0,shot:0,boom:0,hel:0,eng:0,siren:0,zb:0,hurt:0,card:0,zn:0,sq:0,tts:0},hurtT:0,cardT:0,duck:false,orig:{}};
+function v190Err(e){V190.err++;if(V190.err<8)try{console.error('[546]',e)}catch(x){}}
+function v190On(){try{return store.get('sg.v190',true)!==false}catch(e){return true}}
+function v190Ctx(){try{if(!SND.on)return null;return SND.ac()}catch(e){return null}}
+function v190Bus(c){try{if(typeof SFX!=='undefined'&&SFX.bus){const b=SFX.bus();if(b)return b}}catch(e){}return c.destination}
+/* 잡음 조각: 필터 + 포락선 (한 번 소리) — 반환: gain 노드(뒤에 연결됨) */
+function v190Noise(c,to,o){const s=c.createBufferSource();s.buffer=SND.noise();const f=c.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.value=o.fq||1000;f.Q.value=o.q||.8;const g=c.createGain();const t=o.t!=null?o.t:c.currentTime;const a=o.a!=null?o.a:.003;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.1,t+a);if(o.hold)g.gain.setValueAtTime(o.v||.1,t+a+o.hold);g.gain.exponentialRampToValueAtTime(.0006,t+a+(o.hold||0)+(o.d||.1));if(o.f2){f.frequency.setValueAtTime(o.fq||1000,t);f.frequency.exponentialRampToValueAtTime(o.f2,t+(o.d||.1))}s.connect(f);f.connect(g);g.connect(to);s.start(t,Math.random()*1.4);s.stop(t+a+(o.hold||0)+(o.d||.1)+.06);return g}
+function v190Tone(c,to,o){const x=c.createOscillator(),g=c.createGain();x.type=o.type||'sine';const t=o.t!=null?o.t:c.currentTime;x.frequency.setValueAtTime(o.f,t);if(o.f2)x.frequency.exponentialRampToValueAtTime(o.f2,t+(o.d||.1));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.05,t+(o.a!=null?o.a:.006));g.gain.exponentialRampToValueAtTime(.0006,t+(o.d||.1));let last=g;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;x.connect(f);f.connect(g)}else x.connect(g);g.connect(to);x.start(t);x.stop(t+(o.d||.1)+.05);return g}
+/* ---------- A 장면 감독 ---------- */
+const V190_MENU={setup:1,family:1,records:1,bhub:1,bload:1,bbrief:1,barm:1,bdex:1,binf:1,stu:1,v100q:1};
+const V190_INTRO={alert:1,grab:1,move:1,descent:1};
+const V190_IN={apt:1,shop:1,dsb:1,shz:1,shzj:1,rkb:1,ebq:1,npx:1,asn:1,gw:1,brg:1,fab:1,tun:1,prz:1,gal:1,shct:1,street:1};
+function v190Grp(s){if(s==='title')return 'title';if(V190_MENU[s])return 'menu';if(V190_INTRO[s])return 'intro';if(s==='shelter')return 'shelter';if(s==='bfight')return 'battle';if(s==='end'||s==='bres')return 'end';if(s==='outside'||s==='anx')return 'outside';if(V190_IN[s])return 'indoor';return s||'?'}
+/* 음악 표(없던 화면까지) — 15 MUS.auto가 아는 화면은 건드리지 않는다 */
+function v190Music(s,grp){try{if(typeof MUS==='undefined'||!MUS.on||!SND.on)return;const known={title:1,setup:1,family:1,records:1,bhub:1,bload:1,bbrief:1,barm:1,bdex:1,binf:1,grab:1,move:1,descent:1,shelter:1,bfight:1,alert:1,end:1,bres:1};if(known[s])return;
+    if(s==='gal'){if(MUS.theme!=='tense'){MUS.play('tense',.5);V190.n.mus++}return}
+    if(grp==='outside'){/* 교전 곡(329 등)이 돌고 있으면 그대로 */if(MUS.theme==='battle'||MUS.theme==='boss')return;if(MUS.theme!=='field'){MUS.play('field',.2);V190.n.mus++}return}
+    if(grp==='indoor'||grp==='menu'){if(MUS.theme!=='calm'&&MUS.theme!=='battle'&&MUS.theme!=='boss'){MUS.play('calm',.15);V190.n.mus++}}}catch(e){v190Err(e)}}
+function v190Sweep(oldGrp,newGrp){const c=SND.ctx;if(!c)return;const now=c.currentTime;let n=0;for(const r of V190.reg){try{if(r.end||r.keep||r.grp===newGrp||r.t>V190.chT)continue;const x=r.n;const live=x.loop||x.__v190Stop==null||x.__v190Stop>now+1.5;if(!live)continue;x.stop(now+.03);x.__v190Killed=true;r.end=true;n++}catch(e){}}if(n){V190.n.sw++;V190.n.swN+=n}V190.reg=V190.reg.filter(r=>!r.end)}
+function v190Tick(){try{if(!v190On())return;const s=(typeof UI!=='undefined'&&UI.screen)||'';const grp=v190Grp(s);V190.tk=(V190.tk|0)+1;
+    /* 2초마다 곡 재점검(교전 곡이 끝나 calm으로 내려온 뒤 밖이면 field로) */if(s===V190.scene&&V190.tk%20===0)v190Music(s,grp);
+    if(s!==V190.scene){const oldGrp=V190.grp;V190.scene=s;V190.grp=grp;V190.chT=performance.now();v190Music(s,grp);
+      if(oldGrp&&oldGrp!==grp){/* 앞 묶음의 떠돌이 고리는 1.6초 뒤에 끈다(관리자들이 스스로 끌 틈) */setTimeout(()=>{try{if(V190.grp===grp)v190Sweep(oldGrp,grp)}catch(e){v190Err(e)}},1600);
+        /* 음성 방송은 밖 · 첫 화면으로 나가면 끊는다 */if((grp==='outside'||grp==='title')&&typeof hush==='function'){try{if('speechSynthesis' in window&&speechSynthesis.speaking){hush();V190.n.tts++}}catch(e){}}}}
+    /* 헬기 탑승 중 음악 덕 */const hel=typeof HEL!=='undefined'&&HEL.on&&HEL.ph&&HEL.ph!=='gone';if(hel!==V190.duck){V190.duck=hel;try{if(typeof MUS!=='undefined')MUS.duck(hel)}catch(e){}}
+  }catch(e){v190Err(e)}}
+/* 소리 원 등록(만든 장면 묶음 표시) · 멈춤 예약 기록 */
+(function(){try{const P=AudioContext.prototype;for(const k of ['createBufferSource','createOscillator']){const f=P[k];if(!f||f.__v190)continue;const w=function(){const n=f.apply(this,arguments);try{if(v190On()&&this===SND.ctx){V190.reg.push({n,grp:V190.grp,keep:V190.keep>0,t:performance.now(),end:false});n.addEventListener('ended',function(){const i=V190.reg.findIndex(r=>r.n===n);if(i>=0)V190.reg[i].end=true},{once:true});if(V190.reg.length>900)V190.reg=V190.reg.filter(r=>!r.end)}}catch(e){}return n};w.__v190=1;P[k]=w}
+  const S=window.AudioScheduledSourceNode&&AudioScheduledSourceNode.prototype;if(S&&S.stop&&!S.stop.__v190){const st=S.stop;const w=function(when){if(this.__v190Killed)return;/* 감독이 이미 끈 것 — 모듈이 뒤늦게 stop을 불러도 예외 없이 */try{this.__v190Stop=when==null?(this.context?this.context.currentTime:0):when}catch(e){}return st.apply(this,arguments)};w.__v190=1;S.stop=w}}catch(e){v190Err(e)}})();
+/* 관리자들이 만드는 소리는 '보존' */
+function v190Keep(obj,names){for(const k of names){try{const f=obj[k];if(typeof f!=='function'||f.__v190k)continue;const w=function(){V190.keep++;try{return f.apply(this,arguments)}finally{V190.keep--}};w.__v190k=1;obj[k]=w}catch(e){}}}
+(function(){try{if(typeof MUS!=='undefined')v190Keep(MUS,Object.keys(MUS).filter(k=>typeof MUS[k]==='function'));if(typeof AMB!=='undefined')v190Keep(AMB,['start']);if(typeof SFX!=='undefined')v190Keep(SFX,['ambStart']);
+  v190Keep(window,['audAmbSet','audLoop','audInsert','immAmbStart','wxSound','opfHiss','crowdSound','pzsAmb','cityJetSnd'])}catch(e){v190Err(e)}})();
+/* 새 곡 둘: field(밖 — 아주 옅은 패드 · 가끔 종) · tense(백화점 — 심장 · 째깍 · 떨림) */
+(function(){try{if(typeof THEMES!=='undefined'){if(!THEMES.field)THEMES.field={bpm:58,vol:.045,prog:[38,34,36,33],pad:1,bell:1,soft:1};if(!THEMES.tense)THEMES.tense={bpm:84,vol:.11,prog:[38,37,34,33],pad:1,heart:1,tick:1,trem:1}}}catch(e){v190Err(e)}})();
+/* 곡 바뀜 크로스페이드 */
+(function(){try{if(typeof MUS==='undefined'||typeof MUS.play!=='function')return;const b=MUS.play;MUS.play=function(theme,lv){try{if(v190On()&&this.iv&&this.theme&&theme!==this.theme&&this.out&&SND.ctx){const c=SND.ctx;this.out.gain.cancelScheduledValues(c.currentTime);this.out.gain.setTargetAtTime(0,c.currentTime,.12);const self=this,args=arguments;setTimeout(()=>{try{b.apply(self,args)}catch(e){v190Err(e)}},340);return}}catch(e){v190Err(e)}return b.apply(this,arguments)}}catch(e){v190Err(e)}})();
+/* A① 엔진을 꺼도 남던 skid 고리 */
+(function(){try{const b=SND.engineStop;SND.engineStop=function(){const E=this.eng;try{if(E&&E.sk){const c=this.ctx;E.sk.gain.setTargetAtTime(0,c.currentTime,.1);const sk=E.sk;setTimeout(()=>{try{sk.disconnect()}catch(e){}},600)}}catch(e){}return b.apply(this,arguments)}}catch(e){v190Err(e)}})();
+/* ---------- B 사실감 ---------- */
+/* 총성: 균열(2.6k) + 존재감(3.2k · 폰 스피커가 내는 대역) + 파열 + 몸통 + 꼬리 + 둥 · 발마다 ±6% 변주 · 내 소총이면 노리쇠 왕복 + 탄피 */
+(function(){try{if(typeof SFX==='undefined'||typeof SFX.shot!=='function')return;V190.orig.shot=SFX.shot;SFX.shot=function(kind,o){if(!v190On())return V190.orig.shot.apply(this,arguments);try{if(!SND.on)return;const c=SND.ac();if(!c)return;const bus=this.bus();o=o||{};const mine=!!o.mine;const d=mine?0:(o.d||20);const t0=c.currentTime+(mine?0:d/340);
+    /* 289 동시 총성 제한(이 함수가 사슬의 맨 안쪽 합성을 대신하므로 같은 규칙을 여기서) */try{if(typeof SDG!=='undefined'&&typeof sdgSlot==='function'&&typeof SDG_CAP!=='undefined'){const now=c.currentTime;if(!mine){const cap=d<=15?SDG_CAP.near:d<=60?SDG_CAP.mid:SDG_CAP.far;if(!sdgSlot(SDG.vq,now,cap)){SDG.n.drop++;return}}else sdgSlot(SDG.vq,now,99);SDG.vq.push(now+d/340+(kind==='sniper'?.75:.5));SDG.n.shot++}}catch(e){}
+    /* 347 내 총: 배경 덕 + 건물 메아리 */try{if(mine&&typeof AUD!=='undefined'&&AUD.on){if(typeof audDuck==='function')audDuck(.5);if(typeof audSlap==='function')audSlap(kind)}}catch(e){}
+    const att=mine?1:Math.min(1,16/Math.max(6,d));const lp=mine?15000:Math.max(700,10000-d*55);const vr=1+(Math.random()-.5)*.12;
+    const pan=c.createStereoPanner?c.createStereoPanner():null;if(pan)pan.pan.value=clamp(o.az||0,-1,1);const out=c.createGain();out.gain.value=1;if(pan){out.connect(pan);pan.connect(bus)}else out.connect(bus);
+    const lpf=c.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=lp;lpf.connect(out);if(this.rev){const send=c.createGain();send.gain.value=mine?.5:.85;lpf.connect(send);send.connect(this.rev)}
+    const big=kind==='sniper',mg=kind==='mg',pi=kind==='pistol';const L=(ft,fq,q,v,dur,when)=>v190Noise(c,lpf,{ft,fq:fq*vr,q,v:v*att,d:dur,t:t0+(when||0),a:.002});
+    L('highpass',pi?2800:2600,.5,mine?.6:.5,.02,0);                                  /* 균열(탁) — 아주 짧게 */
+    L('bandpass',pi?3600:3200,1.1,mine?.5:.4,.04,.002);                                /* 존재감(폰 스피커 대역) */
+    L('bandpass',1600,1,mine?.45:.4,.06,.003);                                         /* 중역 스냅 */
+    L('bandpass',pi?1900:big?900:1400,1.1,mine?.45:.44,big?.15:.08,.004);              /* 파열(캉) */
+    L('lowpass',big?520:460,.8,mine?.36:.42,big?.3:mg?.14:.12,.008);                   /* 몸통(둥) */
+    if(!mine||big)L('lowpass',300,.6,.2,big?.6:.4,.03);                                /* 꼬리 */
+    v190Tone(c,lpf,{type:'sine',f:big?90:pi?150:110,f2:40,v:(mine?.22:.26)*att,d:.13,a:.002,t:t0});
+    if(mine&&!pi){/* 노리쇠 왕복(기계) + 탄피 */const mt=t0+.055;v190Noise(c,bus,{ft:'bandpass',fq:1900,q:3,v:.045,d:.025,t:mt});v190Noise(c,bus,{ft:'bandpass',fq:1100,q:3,v:.04,d:.04,t:mt+.045});
+      const ct=t0+.2+Math.random()*.16;const cf=5200+Math.random()*1500;v190Tone(c,bus,{type:'sine',f:cf,v:.028,d:.035,a:.001,t:ct});v190Tone(c,bus,{type:'sine',f:cf*1.31,v:.014,d:.022,a:.001,t:ct+.09+Math.random()*.05})}
+    V190.n.shot++}catch(e){v190Err(e)}}}catch(e){v190Err(e)}})();
+/* 폭발: 균열 → 몸통(900→120Hz 스윕) → 파편 똑딱 → 꼬리 우르릉 → 땅울림(55→28Hz) · 멀면(v<1) 균열 없이 둔하게 */
+(function(){try{V190.orig.boom=SND.boom;SND.boom=function(big,v){if(!v190On())return V190.orig.boom.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c)return;v=v||1;
+    /* 사슬 규칙 재현: 347 배경 덕 → 318 되풀이 폭음 줄임 → 289 동시 폭발 제한 */try{if(typeof AUD!=='undefined'&&AUD.on&&typeof audDuck==='function')audDuck(big?.2:.4)}catch(e){}
+    try{if(typeof PCX!=='undefined'){const now=performance.now()/1000;let k=1;if(!big){if(now-PCX.lastBoom<8){k*=.4;PCX.n.boomQ++}if(!(typeof IS!=='undefined'&&IS.on)&&!(typeof OWC!=='undefined'&&OWC.on))k*=.6}PCX.lastBoom=now;v=v*k}}catch(e){}
+    try{if(typeof SDG!=='undefined'&&typeof sdgSlot==='function'&&typeof SDG_CAP!=='undefined'){const now=c.currentTime;const must=!!big&&(v>=.9);if(!sdgSlot(SDG.bq,now,must?99:SDG_CAP.boom)){SDG.n.bdrop++;return}SDG.bq.push(now+(big?2.7:1.6))}}catch(e){}
+    const far=v<1;const to=c.destination;const t=c.currentTime;
+    if(!far){v190Noise(c,to,{ft:'highpass',fq:1700,q:.5,v:(big?.7:.5)*v,d:.04,t});v190Noise(c,to,{ft:'bandpass',fq:1500,q:.8,v:(big?.4:.3)*v,d:.14,t:t+.004})}
+    v190Noise(c,to,{ft:'lowpass',fq:big?1100:900,f2:110,q:.9,v:(big?.9:.6)*v,d:big?1.9:1.1,hold:.04,t,a:.004});
+    if(!far){const n=big?9:6;for(let i=0;i<n;i++){const dt=.18+Math.random()*(big?1.4:.9);v190Noise(c,to,{ft:'bandpass',fq:1200+Math.random()*2200,q:4,v:.05+Math.random()*.05,d:.02+Math.random()*.03,t:t+dt})}}
+    v190Noise(c,to,{ft:'lowpass',fq:far?140:190,q:.6,v:(big?.32:.2)*v,d:big?2.8:1.6,t:t+.05,a:.03});
+    v190Tone(c,to,{type:'sine',f:55,f2:28,v:(big?.36:.22)*v,d:big?1.1:.7,a:.004,t});
+    V190.n.boom++}catch(e){v190Err(e)}}}catch(e){v190Err(e)}})();
+/* 헬기: 날개 박자(펄스 AM 15~19Hz) · 회전 바람(380Hz 대역) · 저음 쿵 · 꼬리 날개(1.7kHz · 54Hz 떨림) · 터빈(1.45k · 2.17k 사인) */
+(function(){try{if(typeof window.helSnd!=='function')return;V190.orig.helSnd=window.helSnd;window.helSnd=function(on,vol){if(!v190On())return V190.orig.helSnd.apply(this,arguments);try{
+    if(!on){const S=HEL.snd;HEL.snd=null;if(S&&S.v190){S.g.gain.setTargetAtTime(0,S.c.currentTime,.4);setTimeout(()=>{try{for(const x of S.all)x.stop()}catch(e){}},1400)}else if(S)return V190.orig.helSnd.apply(this,arguments);return}
+    let S=HEL.snd;if(S&&!S.v190){try{V190.orig.helSnd(false)}catch(e){}S=null}
+    if(!S){if(!SND.on||typeof SND.ac!=='function')return;const c=SND.ac();if(!c||typeof SND.noise!=='function')return;const all=[];const g=c.createGain();g.gain.value=0;g.connect(c.destination);
+      const mk=(ft,fq,q)=>{const s=c.createBufferSource();s.buffer=SND.noise();s.loop=true;const f=c.createBiquadFilter();f.type=ft;f.frequency.value=fq;f.Q.value=q;const gg=c.createGain();gg.gain.value=0;s.connect(f);f.connect(gg);gg.connect(g);s.start(0,Math.random()*1.5);all.push(s);return {s,f,gg}};
+      const wash=mk('bandpass',380,.8),low=mk('lowpass',170,.7),tail=mk('bandpass',1700,2.2);
+      /* 날개 박자: 톱니 LFO → 펄스 곡선 */const lfo=c.createOscillator();lfo.type='sawtooth';lfo.frequency.value=16.5;const ws=c.createWaveShaper();const cur=new Float32Array(256);for(let i=0;i<256;i++){const x=i/255;cur[i]=Math.pow(x,4)}ws.curve=cur;const lg=c.createGain();lg.gain.value=0;lfo.connect(ws);ws.connect(lg);lg.connect(wash.gg.gain);const lg2=c.createGain();lg2.gain.value=0;ws.connect(lg2);lg2.connect(low.gg.gain);lfo.start();all.push(lfo);
+      /* 꼬리 날개 떨림 */const tl=c.createOscillator();tl.type='square';tl.frequency.value=54;const tg=c.createGain();tg.gain.value=0;tl.connect(tg);tg.connect(tail.gg.gain);tl.start();all.push(tl);
+      /* 터빈 */const tb=c.createGain();tb.gain.value=0;tb.connect(g);const tv=c.createOscillator();tv.frequency.value=.3;const tvg=c.createGain();tvg.gain.value=9;tv.connect(tvg);tv.start();all.push(tv);for(const fr of [1450,2170]){const o=c.createOscillator();o.type='sine';o.frequency.value=fr;tvg.connect(o.frequency);const og=c.createGain();og.gain.value=fr>2000?.5:1;o.connect(og);og.connect(tb);o.start();all.push(o)}
+      S=HEL.snd={c,src:wash.s,lfo,lg,g,f:wash.f,wash,low,tail,tg,lg2,tb,all,v190:1};V190.n.hel++}
+    const v=Math.max(0,Math.min(1,vol||0));const t=S.c.currentTime;S.g.gain.setTargetAtTime(.05+.12*v,t,.25);S.wash.gg.gain.setTargetAtTime(.1+.12*v,t,.25);S.lg.gain.setTargetAtTime(.8+.6*v,t,.25);S.low.gg.gain.setTargetAtTime(.14+.16*v,t,.25);S.lg2.gain.setTargetAtTime(.9+.6*v,t,.25);S.tail.gg.gain.setTargetAtTime(.04+.08*v,t,.25);S.tg.gain.setTargetAtTime(.04+.06*v,t,.25);S.tb.gain.setTargetAtTime(.004+.012*v,t,.3);S.f.frequency.setTargetAtTime(330+330*v,t,.3);S.lfo.frequency.setTargetAtTime(15.5+3*v,t,.5)}catch(e){v190Err(e)}}}catch(e){v190Err(e)}})();
+/* 엔진: 실린더 박동(AM) · 배기(900Hz) · 타이어(속도) · 전체 −6dB — 필드 이름(o1 · o2 · ns · sk)은 289가 쓰는 그대로 */
+(function(){try{V190.orig.engineStart=SND.engineStart;V190.orig.engine=SND.engine;V190.orig.skid=SND.skid;V190.orig.engineStop=SND.engineStop;
+  SND.engineStart=function(){if(!v190On())return V190.orig.engineStart.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c||this.eng)return;const to=c.destination;const g=c.createGain();g.gain.value=0;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.Q.value=1.1;
+      const o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator();o1.type='sawtooth';o2.type='square';o3.type='sine';o1.frequency.value=55;o2.frequency.value=110.5;o3.frequency.value=27.5;const g2=c.createGain();g2.gain.value=.3;const g3=c.createGain();g3.gain.value=.5;
+      /* 실린더 박동: 회전수의 절반 주기로 1번 오실레이터를 깜빡인다 */const am=c.createGain();am.gain.value=.7;const lfo=c.createOscillator();lfo.type='square';lfo.frequency.value=27.5;const lg=c.createGain();lg.gain.value=.3;lfo.connect(lg);lg.connect(am.gain);o1.connect(am);am.connect(f);o2.connect(g2);g2.connect(f);o3.connect(g3);g3.connect(f);f.connect(g);g.connect(to);o1.start();o2.start();o3.start();lfo.start();
+      const ns=c.createBufferSource();ns.buffer=this.noise();ns.loop=true;const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=900;nf.Q.value=.9;const ng=c.createGain();ng.gain.value=0;ns.connect(nf);nf.connect(ng);ng.connect(to);ns.start();
+      const tr=c.createBufferSource();tr.buffer=this.noise();tr.loop=true;const tf=c.createBiquadFilter();tf.type='lowpass';tf.frequency.value=260;const tg=c.createGain();tg.gain.value=0;tr.connect(tf);tf.connect(tg);tg.connect(to);tr.start();
+      this.eng={g,f,o1,o2,o3,ns,ng,nf,lfo,lg,tr,tg,v190:1};V190.n.eng++}catch(e){v190Err(e)}};
+  SND.engine=function(v,th){if(!this.eng||!this.eng.v190)return V190.orig.engine.apply(this,arguments);try{const c=this.ctx,E=this.eng,t=c.currentTime;const sp=Math.abs(v||0);/* 127 기어 느낌: 9m/s 위는 단마다 7~17로 되감아 음높이가 다시 오른다 */let ve=sp;if(sp>9){const Gr=[9,17,25,33,45];let i=0;while(i<Gr.length-1&&sp>Gr[i+1])i++;const lo=Gr[i],hi=Gr[i+1]||45;const f=Math.max(0,Math.min(1,(sp-lo)/(hi-lo)));ve=7+f*10}const rpm=.25+Math.min(1,ve/17)*.75+Math.max(0,th)*.15;const f0=46+rpm*118;E.o1.frequency.setTargetAtTime(f0,t,.08);E.o2.frequency.setTargetAtTime(f0*2.01,t,.08);E.o3.frequency.setTargetAtTime(f0*.5,t,.08);E.lfo.frequency.setTargetAtTime(f0*.5,t,.08);E.f.frequency.setTargetAtTime(320+rpm*1000,t,.1);
+      E.g.gain.setTargetAtTime(.018+rpm*.03+Math.max(0,th)*.016,t,.1);E.ng.gain.setTargetAtTime(Math.min(.06,.012+sp*sp*.00022+Math.max(0,th)*.02),t,.15);E.nf.frequency.setTargetAtTime(700+rpm*500,t,.2);E.tg.gain.setTargetAtTime(Math.min(.07,sp*.0045),t,.2)}catch(e){v190Err(e)}};
+  SND.skid=function(k){if(!this.eng||!this.eng.v190)return V190.orig.skid.apply(this,arguments);try{const c=this.ctx,t=c.currentTime;if(!this.eng.sk){const s=c.createBufferSource();s.buffer=this.noise();s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=2.2;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(c.destination);s.start();this.eng.sk=g;this.eng.skS=s}this.eng.sk.gain.setTargetAtTime(Math.min(.1,k*.1),t,.05)}catch(e){v190Err(e)}};
+  SND.engineStop=function(){const E=this.eng;if(!E||!E.v190)return V190.orig.engineStop.apply(this,arguments);try{const c=this.ctx,t=c.currentTime;E.g.gain.setTargetAtTime(0,t,.2);E.ng.gain.setTargetAtTime(0,t,.2);E.tg.gain.setTargetAtTime(0,t,.2);if(E.sk)E.sk.gain.setTargetAtTime(0,t,.1);setTimeout(()=>{try{for(const x of [E.o1,E.o2,E.o3,E.lfo,E.ns,E.tr,E.skS])if(x)x.stop()}catch(e){}},650)}catch(e){v190Err(e)}this.eng=null}}catch(e){v190Err(e)}})();
+/* 사이렌: 두 줄 디튠 톱니 → 저역통과 2.4k → 회전 떨림(0.9Hz) → 도시 메아리(0.13s · 0.29s) · 끝은 부드럽게 */
+(function(){try{V190.orig.siren=SND.siren;V190.orig.stopSiren=SND.stopSiren;
+  SND.siren=function(sec){if(!v190On())return V190.orig.siren.apply(this,arguments);try{if(!this.on)return;/* 318 규칙 그대로: 소리 크기 설정(off · low · norm) · 밖에서는 7초 · 6초 뒤 30%로 */const md=typeof pcSirenV==='function'?pcSirenV():'low';this.stopSiren();try{if(typeof PCX!=='undefined')PCX.n.siren++}catch(e){}if(md==='off')return;const c=this.ac();if(!c)return;sec=sec||10;if(typeof OUT!=='undefined'&&OUT.on&&sec>7&&sec<=14)sec=7;const V=md==='norm'?.034:.017;const to=c.destination;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;f.Q.value=.6;const g=c.createGain();g.gain.value=0;f.connect(g);g.connect(to);
+      /* 메아리 */const d1=c.createDelay(1),d2=c.createDelay(1);d1.delayTime.value=.13;d2.delayTime.value=.29;const e1=c.createGain(),e2=c.createGain();e1.gain.value=.2;e2.gain.value=.1;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=1200;g.connect(d1);g.connect(d2);d1.connect(e1);d2.connect(e2);e1.connect(ef);e2.connect(ef);ef.connect(to);
+      const os=[-5,5].map(dt=>{const o=c.createOscillator();o.type='sawtooth';o.detune.value=dt;o.connect(f);return o});const am=c.createOscillator();am.frequency.value=.9;const ag=c.createGain();ag.gain.value=V*.12;am.connect(ag);ag.connect(g.gain);
+      let t=c.currentTime;const t0=t,end=t+sec;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(V,t0+.6);if(sec>8){g.gain.setValueAtTime(V,t0+6);g.gain.linearRampToValueAtTime(V*.3,t0+9)}for(const o of os)o.frequency.setValueAtTime(380,t);while(t<end){for(const o of os){o.frequency.linearRampToValueAtTime(880,t+5);o.frequency.linearRampToValueAtTime(380,t+8)}t+=8}
+      g.gain.setValueAtTime(sec>8?V*.3:V,Math.max(t0+.7,end-.5));g.gain.linearRampToValueAtTime(0,end);for(const o of os)o.start();am.start();for(const o of os)o.stop(end+.05);am.stop(end+.05);this.sirenOsc=os[0];this.sirenAll=[...os,am];V190.n.siren++}catch(e){v190Err(e)}};
+  SND.stopSiren=function(){try{if(this.sirenAll){for(const o of this.sirenAll){try{o.stop()}catch(e){}}this.sirenAll=null}}catch(e){}return V190.orig.stopSiren.apply(this,arguments)}}catch(e){v190Err(e)}})();
+/* UI 소리: 날것의 사각파 · 톱니파 → 부드러운 톤(저역통과 · 짧은 어택) */
+(function(){try{V190.orig.tick=SND.tick;V190.orig.pick=SND.pick;V190.orig.ok=SND.ok;V190.orig.bad=SND.bad;
+  SND.tick=function(){if(!v190On())return V190.orig.tick.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c)return;v190Noise(c,c.destination,{ft:'highpass',fq:3200,q:.7,v:.045,d:.014,a:.001});v190Tone(c,c.destination,{type:'sine',f:1480,v:.03,d:.03,a:.001})}catch(e){}};
+  SND.pick=function(){if(!v190On())return V190.orig.pick.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c)return;const t=c.currentTime;v190Tone(c,c.destination,{type:'sine',f:660,v:.06,d:.09,lp:2400,t});v190Tone(c,c.destination,{type:'sine',f:990,v:.05,d:.12,lp:2400,t:t+.06})}catch(e){}};
+  SND.ok=function(){if(!v190On())return V190.orig.ok.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c)return;const t=c.currentTime;v190Tone(c,c.destination,{type:'triangle',f:523,v:.07,d:.14,lp:2600,t});v190Tone(c,c.destination,{type:'triangle',f:784,v:.065,d:.22,lp:2600,t:t+.1});v190Tone(c,c.destination,{type:'sine',f:1568,v:.02,d:.2,t:t+.1})}catch(e){}};
+  SND.bad=function(){if(!v190On())return V190.orig.bad.apply(this,arguments);try{if(!this.on)return;const c=this.ac();if(!c)return;v190Tone(c,c.destination,{type:'triangle',f:230,f2:150,v:.07,d:.28,lp:900});v190Noise(c,c.destination,{ft:'lowpass',fq:500,q:.7,v:.03,d:.12,a:.004})}catch(e){}}}catch(e){v190Err(e)}})();
+/* 좀비: 성도 공명(포먼트 600 · 1000 · 2400Hz) 으르렁 + 숨소리 · 가장 가까운 좀비 방향으로 좌우 정위 */
+(function(){try{if(typeof window.zbGroan!=='function')return;V190.orig.zbGroan=window.zbGroan;window.zbGroan=function(dt){if(!v190On())return V190.orig.zbGroan.apply(this,arguments);try{ZB.sayT-=dt;if(ZB.sayT>0)return;ZB.sayT=2.2+Math.random()*1.8;if(!SND||!SND.on)return;const p=FP3.pos;let nd=1e9,nq=null;for(const a of ZB.list){if(a.dead)continue;const q=a.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<nd){nd=d;nq=q}}if(nd>28||!nq)return;const v=.06+.16*(1-nd/28);
+      const c=SND.ac();if(!c)return;const t=c.currentTime;const out=c.createGain();out.gain.value=1;let last=out;if(c.createStereoPanner){const pn=c.createStereoPanner();const ang=Math.atan2(nq.x-p.x,nq.z-p.z)-(FP3.yaw||0);pn.pan.value=Math.max(-1,Math.min(1,Math.sin(ang)));out.connect(pn);pn.connect(c.destination)}else out.connect(c.destination);
+      /* 성대: 톱니 + 비브라토 · 음높이 아래로 */const o=c.createOscillator();o.type='sawtooth';const f0=78+Math.random()*34;o.frequency.setValueAtTime(f0*1.12,t);o.frequency.linearRampToValueAtTime(f0,t+.35);o.frequency.linearRampToValueAtTime(f0*.86,t+1.2);const vib=c.createOscillator();vib.frequency.value=5.5+Math.random()*2;const vg=c.createGain();vg.gain.value=4;vib.connect(vg);vg.connect(o.frequency);
+      const env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(v,t+.12);env.gain.setValueAtTime(v,t+.5);env.gain.exponentialRampToValueAtTime(.001,t+1.25);o.connect(env);
+      for(const [fq,q,gn] of [[600,6,1],[1000,7,.55],[2400,8,.25]]){const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq*(1+(Math.random()-.5)*.1);bp.Q.value=q;const gg=c.createGain();gg.gain.value=gn;env.connect(bp);bp.connect(gg);gg.connect(out)}
+      /* 숨소리 */v190Noise(c,out,{ft:'bandpass',fq:900,q:1.2,v:v*.5,d:.5,hold:.25,a:.08,t:t+.15});
+      o.start(t);vib.start(t);o.stop(t+1.3);vib.stop(t+1.3);V190.n.zb++}catch(e){v190Err(e)}}}catch(e){v190Err(e)}})();
+/* ---------- C 새 소리 ---------- */
+/* 피격 신음(내가 맞았을 때 · 0.35초에 한 번) */
+(function(){try{if(typeof window.hurt!=='function')return;const b=window.hurt;window.hurt=function(t,n){const r=b.apply(this,arguments);try{if(v190On()&&t==='me'&&n>0&&SND.on){const c=SND.ac();if(c){const now=performance.now();if(now-V190.hurtT>350){V190.hurtT=now;const k=Math.min(1,.5+n/25);v190Noise(c,c.destination,{ft:'bandpass',fq:420+Math.random()*120,q:1.6,v:.11*k,d:.16,a:.012});v190Tone(c,c.destination,{type:'sine',f:170,f2:110,v:.12*k,d:.16,a:.004});v190Noise(c,c.destination,{ft:'lowpass',fq:700,q:.7,v:.06*k,d:.08,a:.002});V190.n.hurt++}}}}catch(e){v190Err(e)}return r}}catch(e){v190Err(e)}})();
+/* 카드 열림: 종이 톡 */
+(function(){try{if(typeof window.outEncShow!=='function')return;const b=window.outEncShow;window.outEncShow=function(E){const r=b.apply(this,arguments);try{if(v190On()&&SND.on&&E){const now=performance.now();if(now-V190.cardT>250){V190.cardT=now;const c=SND.ac();if(c){v190Noise(c,c.destination,{ft:'bandpass',fq:1800,q:1.5,v:.05,d:.035,a:.002});v190Tone(c,c.destination,{type:'sine',f:620,v:.025,d:.07,a:.002});V190.n.card++}}}}catch(e){v190Err(e)}return r}}catch(e){v190Err(e)}})();
+/* 구역 이동: 휘익(대역 스윕) */
+(function(){try{if(typeof window.znGo!=='function')return;const b=window.znGo;window.znGo=function(){const r=b.apply(this,arguments);try{if(r&&v190On()&&SND.on){const c=SND.ac();if(c){v190Noise(c,c.destination,{ft:'bandpass',fq:300,f2:1900,q:1.1,v:.09,d:.9,a:.25});V190.n.zn++}}}catch(e){v190Err(e)}return r}}catch(e){v190Err(e)}})();
+/* 무전 스켈치: 짧은 잡음 + 딸깍 */
+function v190Squelch(c,t,v){try{v190Noise(c,c.destination,{ft:'bandpass',fq:2200,q:1.4,v:(v||1)*.05,d:.07,a:.002,t});v190Tone(c,c.destination,{type:'square',f:1800,v:(v||1)*.015,d:.012,a:.001,t,lp:3200});V190.n.sq++}catch(e){}}
+(function(){try{if(typeof window.v181Apply==='function'){const b=window.v181Apply;window.v181Apply=function(){const r=b.apply(this,arguments);try{if(r===true&&v190On()&&SND.on){const c=SND.ac();if(c){const t0=c.currentTime;for(let i=0;i<12;i++)v190Squelch(c,t0+.5+i*2.95,i===0?1:.6)}}}catch(e){v190Err(e)}return r}}
+  if(typeof window.radio==='function'){const b=window.radio;window.radio=function(who,text,pri){const bb=typeof BS!=='undefined'&&BS?BS.lastRadio:null;const r=b.apply(this,arguments);try{if(v190On()&&SND.on&&typeof BS!=='undefined'&&BS&&BS.lastRadio!==bb){const c=SND.ac();if(c)v190Squelch(c,c.currentTime,.7)}}catch(e){v190Err(e)}return r}}}catch(e){v190Err(e)}})();
+/* 백화점 입장 저음 스팅(긴장) */
+(function(){try{if(typeof window.galEnter!=='function')return;const b=window.galEnter;window.galEnter=function(){const r=b.apply(this,arguments);try{if(r!==false&&v190On()&&SND.on&&typeof GAL!=='undefined'&&(GAL.on||(typeof UI!=='undefined'&&UI.screen==='gal'))){const c=SND.ac();if(c){const t=c.currentTime;v190Tone(c,c.destination,{type:'sine',f:62,f2:48,v:.2,d:2.2,a:.3,t});v190Noise(c,c.destination,{ft:'lowpass',fq:500,f2:160,q:.8,v:.07,d:1.6,a:.4,t})}}}catch(e){v190Err(e)}return r}}catch(e){v190Err(e)}})();
+/* ---------- C+ 더한 소리: 문(실내 ↔ 밖) · 헬기 문(탑승 · 이륙 · 하차) · 도시 경적 · 낮 까마귀 · 밤 개 짖음 ---------- */
+function v190Door(open){try{if(!v190On()||!SND.on)return;const c=SND.ac();if(!c)return;const t=c.currentTime;const to=c.destination;if(open){v190Noise(c,to,{ft:'bandpass',fq:2600,q:4,v:.05,d:.05,a:.002,t});v190Noise(c,to,{ft:'bandpass',fq:900,q:1.2,v:.06,d:.3,a:.03,t:t+.04});v190Tone(c,to,{type:'triangle',f:1900,f2:1400,v:.012,d:.25,a:.05,lp:2600,t:t+.05})}else{v190Noise(c,to,{ft:'lowpass',fq:420,q:.8,v:.14,d:.12,a:.003,t});v190Tone(c,to,{type:'sine',f:140,f2:70,v:.1,d:.14,a:.003,t});v190Noise(c,to,{ft:'bandpass',fq:2200,q:3,v:.04,d:.04,a:.002,t:t+.02})}V190.n.door=(V190.n.door|0)+1}catch(e){v190Err(e)}}
+function v190Horn(d){try{const c=SND.ac();if(!c)return;const t=c.currentTime;const att=Math.min(1,40/Math.max(20,d));const out=c.createGain();out.gain.value=1;let last=out;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=(Math.random()*2-1)*.7;out.connect(pn);pn.connect(c.destination)}else out.connect(c.destination);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.max(600,2600-d*18);f.connect(out);const dur=.25+Math.random()*.35;for(const fr of [392,494]){v190Tone(c,f,{type:'square',f:fr*(1+(Math.random()-.5)*.02),v:.05*att,d:dur,a:.015,t})}V190.n.horn=(V190.n.horn|0)+1}catch(e){v190Err(e)}}
+function v190Crow(){try{const c=SND.ac();if(!c)return;const t0=c.currentTime;const out=c.createGain();out.gain.value=1;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=(Math.random()*2-1)*.8;out.connect(pn);pn.connect(c.destination)}else out.connect(c.destination);const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=1.2;f.connect(out);const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const t=t0+i*(.32+Math.random()*.12);const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(720,t);o.frequency.linearRampToValueAtTime(520,t+.22);const am=c.createOscillator();am.frequency.value=26;const ag=c.createGain();ag.gain.value=.5;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.03);g.gain.linearRampToValueAtTime(0,t+.24);am.connect(ag);ag.connect(g.gain);o.connect(g);g.connect(f);o.start(t);am.start(t);o.stop(t+.26);am.stop(t+.26)}V190.n.crow=(V190.n.crow|0)+1}catch(e){v190Err(e)}}
+function v190Dog(){try{const c=SND.ac();if(!c)return;const t0=c.currentTime;const out=c.createGain();out.gain.value=1;if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=(Math.random()*2-1)*.8;out.connect(pn);pn.connect(c.destination)}else out.connect(c.destination);const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const t=t0+i*(.28+Math.random()*.1);v190Tone(c,out,{type:'sawtooth',f:520,f2:300,v:.03,d:.13,a:.012,lp:1800,t});v190Noise(c,out,{ft:'bandpass',fq:700,q:1.4,v:.02,d:.1,a:.01,t})}V190.n.dog=(V190.n.dog|0)+1}catch(e){v190Err(e)}}
+/* 틱에 얹기: 묶음 전환 문 소리 · 헬기 단계 · 밖 생활 소리(전투 중엔 쉼) */
+(function(){const b=window.v190Tick;if(typeof b!=='function')return;window.v190Tick=function(){const g0=V190.grp,s0=V190.scene;const r=b.apply(this,arguments);try{if(!v190On()||!SND.on)return r;
+    const g1=V190.grp;if(g0&&g1!==g0&&((g0==='outside'&&g1==='indoor')||(g0==='indoor'&&g1==='outside')))v190Door(g1==='indoor');
+    const ph=(typeof HEL!=='undefined'&&HEL.on)?HEL.ph:null;if(ph!==V190.helPh){const was=V190.helPh;V190.helPh=ph;if(ph==='board')v190Door(true);else if(ph==='up'&&was==='board')v190Door(false);else if(ph==='out')v190Door(true)}
+    if(g1==='outside'&&typeof OUT!=='undefined'&&OUT.on&&!OUT.busy&&!(typeof GUN!=='undefined'&&GUN.fire)&&!(typeof MUS!=='undefined'&&(MUS.theme==='battle'||MUS.theme==='boss'))){V190.lifeT=(V190.lifeT==null?8:V190.lifeT)-.1;if(V190.lifeT<=0){V190.lifeT=14+Math.random()*26;const tod=OUT.tod||'day';const r2=Math.random();
+        if(r2<.4){/* 경적: 가장 가까운 차까지 거리 */let d=1e9;try{for(const car of (TOWN.cars||[])){const q=car.position;const dd=Math.hypot(q.x-FP3.pos.x,q.z-FP3.pos.z);if(dd<d)d=dd}}catch(e){}if(d<220)v190Horn(d)}
+        else if(r2<.75){if(tod==='night'||tod==='dusk')v190Dog();else v190Crow()}else{if(tod==='night')v190Dog();else v190Crow()}}}}catch(e){v190Err(e)}return r}})();
+/* ---------- 구동 ---------- */
+loopEvery(()=>{try{v190Tick()}catch(e){v190Err(e)}},100);
+/* 설정·정보 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v190"')<0){h+=s4Seg('v190','🎚 소리 감독 2','장면 전환 겹침 정리 · 총성 · 폭발 · 헬기 · 엔진 · 사이렌 · 좀비 소리 사실감 · 피격 · 카드 · 무전 새 소리(끄면 예전 소리)',[[1,'켬'],[0,'끔']],store.get('sg.v190',true)!==false?1:0)}}catch(e){v190Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v190')return;try{store.set('sg.v190',b.dataset.v==='1')}catch(x){v190Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🎚 소리 감독 2(v22.53)','화면이 바뀌면 앞 화면의 소리 고리를 정리하고 곡을 자연스럽게 바꾼다(밖은 옅은 패드 · 백화점은 긴장 곡). 총성 · 폭발 · 헬기 · 엔진 · 사이렌 · 좀비 소리를 폰 스피커에서 또렷하게 다시 만들었고, 피격 신음 · 카드 열림 · 구역 이동 · 무전 스켈치 소리를 더했다. 설정·정보에서 끌 수 있다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
