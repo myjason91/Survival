@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.51';
+const APP_VER='22.52';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74946,9 +74946,10 @@ function v186Fix(){if(!V186.on())return;const c=document.getElementById('rkChip'
 if(typeof HELP84!=='undefined')HELP84.push(['🎖 계급 칩 자리(v22.50)','국군 길에서 계급 칩이 \'🚨 상황\' 단추를 덮고 있던 것을 고쳤습니다 — 겹치면 셋째 줄로 내려가 앉습니다.']);
 
 /* 543 V187 — 거리 상점 소품 합치기(성능 다듬기 ② · v22.51 · 새 기능 없음)
-   왜: 집 앞 거리 한 화면이 902그리기인데 그중 총포사(95) 75 · 드론 공방(93) 92 · 영웅 사무소(75) 23 = 190그리기가 움직이지 않는 소품이다.
-       총포사 진열창의 총 셋은 부품 22개짜리 그대로(65그리기 · 2만 정점), 드론 공방 진열 드론 셋은 작은 부품 65개, 사무소는 23개.
-       외출을 시작할 때마다 눈앞에 있는 것들이라 매 프레임 그대로 비용이 든다.
+   왜: 총포사(95) 75 · 드론 공방(93) 92 · 영웅 사무소(75) 23 = 부품 190개가 움직이지 않는 소품이다(총포사 진열 총 셋은 부품 22개짜리 · 2만 정점).
+       361(정적 묶어 그리기)이 밖에 나온 뒤 0.5~3초 안에 합쳐 주기는 하지만(안정 상태 11 · 13 · 8그리기) 그 전 프레임은 그대로 190그리기이고,
+       361은 0.5초마다 원본 부품 하나하나를 다시 살핀다(원본 메시 750~790). 지어진 직후 합쳐 두면 첫 프레임부터 가볍고 361의 점검 몫도 절반이 된다.
+       (v22.51 C043 정정: 처음 적었던 '−144그리기'는 361이 돌기 전 첫 프레임 기준 — 안정 상태 효과는 상점 32 → 21그리기 · 점검 원본 437~453)
    무엇: 세 건물이 지어진 직후, 안의 정적인 Mesh(스킨·인스턴스·다중 재질 제외)를 재질별로 합쳐 같은 무리(g) 안에 되돌려 넣는다(원래 부품은 뗌).
         위치·회전·크기는 세계 행렬로 구워 넣으니 보기엔 그대로. 문·작업대·착륙판 같은 '자리'는 좌표로 계산해 둔 값이라 영향 없고, 조명(PointLight)은 Mesh가 아니라 그대로.
         둥근 상자(900정점)는 541처럼 민 상자로 먼저 바꾼다. 다음 외출에서 다시 지어질 때 지난번 합친 기하는 버린다(누수 없음).
@@ -74969,7 +74970,141 @@ function v187Static(g,key){if(!g||!V187.on())return null;try{
 (function(){const b=window.gsBuild;if(typeof b!=='function')return;window.gsBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof GSH!=='undefined'&&GSH.grp)v187Static(GSH.grp,'gs')}catch(e){v187Err(e)}return r}})();
 (function(){const b=window.dfBuild;if(typeof b!=='function')return;window.dfBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof DF!=='undefined'&&DF.grp)v187Static(DF.grp,'df')}catch(e){v187Err(e)}return r}})();
 (function(){const b=window.hoffBuild;if(typeof b!=='function')return;window.hoffBuild=function(sc){const r=b.apply(this,arguments);try{if(typeof HOFF!=='undefined'&&HOFF.grp)v187Static(HOFF.grp,'hoff')}catch(e){v187Err(e)}return r}})();
-if(typeof HELP84!=='undefined')HELP84.push(['🏪 거리 상점 소품 합치기(v22.51)','총포사 · 드론 공방 · 영웅 사무소의 움직이지 않는 부품을 재질별로 합쳐 그리기 190회를 20회 남짓으로 줄였습니다 — 모양은 같습니다.']);
+if(typeof HELP84!=='undefined')HELP84.push(['🏪 거리 상점 소품 합치기(v22.51)','총포사 · 드론 공방 · 영웅 사무소의 움직이지 않는 부품을 지어진 직후 재질별로 합쳐(부품 190개 → 50개 남짓 · 정점 2만 → 3천) 그리기와 점검 비용을 줄였습니다 — 모양은 같습니다.']);
+
+/* 544 V188 — 간판 질감 돌려쓰기(누수 막기 · v22.52 · 새 기능 없음)
+   왜: 밖에 나갈 때마다 거리 상점이 다시 지어지는데(tjPopulate → gsBuild · dfBuild · hoffBuild · 178 빨래방) 간판 질감을 그때마다 새 캔버스(1024×200 · 800KB)로 만든다.
+       mat()은 질감 uuid로 재질을 영구 캐시하므로 지난 간판 질감은 지워지지도, 버려지지도 않는다 → 외출 1회당 질감 4장(GPU ≈3.5MB + 캔버스 메모리)이 쌓인다.
+       실측(t3/zz-texleak): 외출→귀환 4회 동안 매번 CanvasTexture 4장 생성 · dispose 0 · 렌더러 질감 수 157 → 193. 긴 플레이(수십 회 외출)면 폰에서 수십~백 MB.
+   무엇: dfSignTex(글 · 색) · hoffSignTex() · dfPadTex()를 내용(인자)별로 한 번만 만들고 같은 질감을 돌려준다 — 같은 질감이면 mat()도 같은 재질을 돌려주므로 재질 캐시도 더 늘지 않는다.
+        간판 글·색은 게임 중 바뀌지 않는 상수라 돌려써도 보기엔 같다.
+   아닌 것: 다른 질감(초상 · 이름표 · 말풍선)은 건드리지 않는다 · 끄기: window.__v188Off=1 · 검사: t3/v516-texcache.js */
+const V188={cache:new Map(),n:{hit:0,miss:0},on(){return !window.__v188Off}};
+(function(){
+  const wrap=(name,keyFn)=>{const b=window[name];if(typeof b!=='function')return;window[name]=function(){if(!V188.on())return b.apply(this,arguments);let k;try{k=name+'|'+keyFn.apply(null,arguments)}catch(e){k=null}
+    if(k&&V188.cache.has(k)){V188.n.hit++;return V188.cache.get(k)}const t=b.apply(this,arguments);if(k&&t){V188.cache.set(k,t);V188.n.miss++;try{t.userData=t.userData||{};t.userData.v188=k}catch(e){}}return t}};
+  wrap('dfSignTex',(t1,t2,bg,fg)=>[t1,t2,bg,fg].join('\u0001'));
+  wrap('hoffSignTex',()=>'');
+  wrap('dfPadTex',()=>'');
+})();
+if(typeof HELP84!=='undefined')HELP84.push(['🧹 간판 질감 돌려쓰기(v22.52)','밖에 나갈 때마다 상점 간판 질감을 새로 만들어 메모리가 조금씩 쌓이던 것을, 같은 간판은 한 번만 만들어 돌려쓰도록 고쳤습니다 — 보기엔 같습니다.']);
+
+/* ===================== 545 · v22.52 🌑 인트로 4.0 — 밤 상황판: 깔끔하면서 몰입되는 첫 화면 (538 틀 위에 어두운 영화 톤) =====================
+   사용자 요청(2026-12-27 23:30 · 캡처): "인트로가 본 게임의 내용과 분위기가 어울리지않는데 깔끔하면서도 몰입되는 디자인으로 구현 봄"
+   ■ 진단: 538(v22.45)의 상아색 첫 화면은 간결했지만 생활 앱처럼 보여 전쟁 생존 FPS의 분위기와 어긋났다. 그 전 어두운 화면(514)은 분위기는 맞았지만 번잡했다.
+   ■ 방식: 538이 만든 위계(위 줄 · 제목 · 주 행동 · 모드 카드 · 보조 칩 · 바닥)는 그대로 쓰고 — 단추 · data-* · 기능 전부 그대로 — 겉만 바꾼다.
+     · 배경: 366 밤 교전 장면을 그대로 살린다(538의 새벽빛 재조명을 건너뜀 · 예광탄 · 탐조등 · 불 · 별이 보인다). 내용은 아래로 모아 위 40%는 장면만 보이게(flex · 아래 정렬).
+     · 색: 먹색(#0a0c11) 바탕 · 상아 글자(#f3f1ea) · 신호 호박색 한 가지(#e9b949) 포인트 · 유리 패널(흰 6%) + 머리카락 선(흰 10%) · 그림자 없음 · 둥근 모서리 16/999 두 가지
+     · 아이콘: 모드 카드의 이모지(👑📖⚡📚)를 가는 선 SVG(왕관 · 책 · 번개 · 학사모)로 — 색은 호박색 한 가지 · 특색 띠의 큰 그림 타일은 숨기고 글만(한 줄 제목 · 한 줄 설명 · 진행 점)
+     · 가로 폰(높이 480 이하): 왼쪽 장면+제목 · 오른쪽 단추 두 단(538과 같은 격자) · 세로 폰: 위 장면 · 아래 내용
+     · 준비 화면(훈련 설정 · 가족 · 기록): 게임 본래의 어두운 테마로(538의 상아 변수는 끔)
+   지킨 선: 기능 · 문구 삭제 없음 · 국기 · 로고 없음 · 끄기: 설정 sg.v189(끄면 538 밝은 화면 또는 예전 화면) */
+const V189={err:0,n:{wrap:0,ic:0,bx:0}};
+function v189Err(e){V189.err++;if(V189.err<6)try{console.error('[545]',e)}catch(x){}}
+function v189On(){try{return store.get('sg.v189',true)!==false}catch(e){return true}}
+/* 가는 선 아이콘(24 격자 · 선 1.7 · 둥근 끝) — 색은 CSS currentColor */
+const V189_IC={master:'<path d="M4 17.5h16M4.5 15.5 3 7l5 3.6L12 4l4 6.6L21 7l-1.5 8.5z"/>',camp:'<path d="M12 6.2C10 4.9 7.2 4.3 4 4.3v13.4c3.2 0 6 .6 8 1.9 2-1.3 4.8-1.9 8-1.9V4.3c-3.2 0-6 .6-8 1.9zM12 6.2v13.4"/>',quick:'<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',study:'<path d="M2.5 9.2 12 4.5l9.5 4.7L12 13.9zM6.2 11.2v4.6c0 1.6 2.9 3 5.8 3s5.8-1.4 5.8-3v-4.6M21.5 9.2v6"/>'};
+function v189Svg(k){return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${V189_IC[k]}</svg>`}
+/* 538 틀 위에 손질: 모드 카드 아이콘을 선 SVG로 · (구조는 그대로) */
+function v189Dress(h){const t=document.createElement('template');t.innerHTML=h;const R=t.content;
+  /* 보조 칩이 셋(가족 · 기록 · 설정)이면 한 줄 셋으로 — 홀로 남는 둘째 줄이 없다 */const util=R.querySelector('.v182-util');if(util&&util.children.length===3)util.classList.add('v189-u3');
+  for(const b of R.querySelectorAll('.v182-card')){const k=b.matches('[data-mst]')?'master':b.matches('[data-a="campnew"]')?'camp':b.matches('[data-a="svquick"]')?'quick':b.matches('[data-stu]')?'study':null;const ic=b.querySelector('.v182-ic');if(k&&ic){ic.innerHTML=v189Svg(k);ic.classList.add('v189-ic');V189.n.ic++}}
+  return [...R.childNodes].map(n=>n.nodeType===1?n.outerHTML:(n.textContent||'')).join('')}
+/* 사용자 요청(23:45): "인트로 복싱모드는 삭제바랍니다. 별로 영양가없어요" — 첫 화면의 복싱 모드 단추(43)를 뺀다(밝은 화면 · 예전 화면 포함). 복싱 모드는 첫 화면에서만 들어가던 것이라 사실상 메뉴에서 사라진다 · 기록 · 설정 코드는 그대로 */
+function v189StripBoxing(h){if(typeof h!=='string'||h.indexOf('data-bx="open"')<0)return h;try{const t=document.createElement('template');t.innerHTML=h;const R=t.content;for(const b of R.querySelectorAll('button[data-bx="open"]')){const row=b.parentElement;b.remove();if(row&&row.classList.contains('row')&&!row.children.length&&!row.textContent.trim())row.remove()}V189.n.bx=(V189.n.bx|0)+1;return [...R.childNodes].map(n=>n.nodeType===1?n.outerHTML:(n.textContent||'')).join('')}catch(e){v189Err(e);return h}}
+(function(){const b=window.vTitle;if(typeof b!=='function')return;window.vTitle=function(){let h=b.apply(this,arguments);try{h=v189StripBoxing(h);if(!v189On()||typeof h!=='string')return h;
+    /* 538이 꺼져 있어도(sg.v182=false) 같은 틀을 쓴다 */if(h.indexOf('v182-wrap')<0&&typeof v182Rebuild==='function'){const o=v182Rebuild(h);if(o&&o.indexOf('v182-wrap')>=0)h=o}
+    if(h.indexOf('v182-wrap')>=0){h=v189Dress(h);V189.n.wrap++}}catch(e){v189Err(e)}return h}})();
+/* 화면 표시: 538의 상아 클래스를 걷고 밤 클래스를 — 준비 화면은 본래 어두운 테마 */
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){const r=b.apply(this,arguments);try{const on=v189On();const sc=typeof UI!=='undefined'?UI.screen:'';if(on){document.body.classList.remove('v182-on','v182-pre')}document.body.classList.toggle('v189-on',!!(on&&sc==='title'))}catch(e){v189Err(e)}return r}})();
+/* 538의 새벽빛 재조명을 건너뛴다 — 366 밤 장면(탐조등 · 예광탄 · 불 · 별) 그대로 */
+(function(){const b=window.v182Light;if(typeof b!=='function')return;window.v182Light=function(){if(v189On())return;return b.apply(this,arguments)}})();
+/* ---------- 스타일 ---------- */
+(function(){try{const st=document.createElement('style');st.id='v189Css';st.textContent=`
+html body.v189-on{background:#0a0c11}
+html body.v189-on .v182-wrap{color:#f3f1ea}
+html body.v189-on[data-screen="title"] #app{background:transparent;max-width:560px;gap:0;padding-top:0;padding-bottom:0}
+html body.v189-on[data-screen="title"] #app>.title-art{display:none}
+html body.v189-on #opnBg .opn-grad,html body.v189-on.opn-on #opnBg .opn-grad,html body.v157.v189-on.opn-on #opnBg .opn-grad{background:linear-gradient(180deg,rgba(10,12,17,.10) 0%,rgba(10,12,17,.06) 22%,rgba(10,12,17,.46) 42%,rgba(10,12,17,.90) 56%,#0a0c11 68%),radial-gradient(120% 80% at 50% 18%,rgba(0,0,0,0) 52%,rgba(0,0,0,.42) 100%)!important;opacity:1}
+html body.v189-on #opnBg canvas{filter:saturate(.92) contrast(1.05)}
+html body.v189-on .v182-wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;min-height:100vh;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(14px + env(safe-area-inset-bottom,0px))}
+html body.v189-on .v182-top{display:flex;align-items:center;gap:10px}
+html body.v189-on .v182-top>svg{width:30px;height:30px;flex:none;border-radius:8px;opacity:.95}
+html body.v189-on .v182-brand b{display:block;font:800 10.5px/1.2 var(--sans,system-ui);letter-spacing:.18em;color:#d9b86a}
+html body.v189-on .v182-brand small{display:block;margin-top:2px;font:600 10.5px/1.2 var(--sans,system-ui);color:#8b93a3;letter-spacing:.02em}
+html body.v189-on .v182-sp{flex:1}
+html body.v189-on .v182-top .iconbtn,html body.v189-on .v182-top button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(10,12,17,.46);color:#f3f1ea;box-shadow:none}
+html body.v189-on .v182-top button svg{width:18px;height:18px}
+html body.v189-on .v182-hero{margin-top:auto;padding-top:clamp(140px,30vh,300px);display:grid;gap:6px}
+html body.v189-on .v182-hero .ttl-sot{margin:0;font-size:clamp(46px,14vw,68px);letter-spacing:-.05em;line-height:.95;color:#f6f3ea;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+html body.v189-on .v182-hero .ttl-sot b{color:#f6f3ea}
+html body.v189-on .v182-hero .ttl-sot i{color:#d9b86a;font-weight:500;font-size:.38em;margin:0 .08em;transform:translateY(-.1em)}
+html body.v189-on .v182-hero .ttl-sot span{background:linear-gradient(135deg,#f3d27a 0%,#e0b245 48%,#b98a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+html body.v189-on .v182-hero .ttl-sub{font:700 13px/1.3 var(--sans,system-ui);color:#aab1bf;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html body.v189-on .v182-hero .ttl-sub b{color:#e3bd63}
+html body.v189-on .v182-hero .tagline{margin:2px 0 0;font:600 15px/1.35 var(--sans,system-ui);color:#f3f1ea;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html body.v189-on .v182-hero .pc-tag{font-size:11px;color:#aab1bf;background:transparent;padding:0}
+html body.v189-on .v182-cta{display:grid;gap:8px;margin-top:6px}
+html body.v189-on .v182-cta .btn{min-height:54px;border-radius:999px;font:800 16px/1.2 var(--sans,system-ui);letter-spacing:-.01em;box-shadow:none;text-shadow:none}
+html body.v189-on .v182-cta .v182-pri{background:linear-gradient(180deg,#f2c75c,#d9a63a);color:#15161a;border:1px solid rgba(255,255,255,.18)}
+html body.v189-on .v182-cta .v182-pri .small{color:rgba(21,22,26,.74);font-weight:700}
+html body.v189-on .v182-cta .v182-sec{background:rgba(255,255,255,.06);color:#f3f1ea;border:1px solid rgba(255,255,255,.18);min-height:48px;font-weight:700}
+html body.v189-on .v182-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body.v189-on .v182-card,html body.v189-on .v182-card.mst-btn,html body.v189-on .v182-card.camp-tbtn,html body.v189-on .v182-card.sv-quick,html body.v189-on .v182-card.stu-go{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:64px!important;height:auto!important;padding:10px 12px!important;border-radius:16px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:none!important;color:#f3f1ea!important;text-align:left!important;font:inherit!important;line-height:normal!important;text-shadow:none!important;margin:0!important;width:auto!important}
+html body.v189-on .v182-card b,html body.v189-on .v182-card span,html body.v189-on .v182-card small{color:inherit!important;text-shadow:none!important;display:revert}
+html body.v189-on .v182-card .v182-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(233,185,73,.12);box-shadow:inset 0 0 0 1px rgba(233,185,73,.28);color:#e9b949;font-style:normal;font-size:16px}
+html body.v189-on .v182-card .v182-ic svg{display:block}
+html body.v189-on .v182-card .v182-ct{min-width:0;display:grid;gap:2px}
+html body.v189-on .v182-card .v182-ct b{display:block;font:800 14.5px/1.2 var(--sans,system-ui);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3f1ea!important}
+html body.v189-on .v182-card .v182-ct small{font:600 10.5px/1.3 var(--sans,system-ui);color:#98a0ae!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body.v189-on .v182-util{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body.v189-on .v182-chip{min-height:42px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#dde1e9;font:700 13px/1.2 var(--sans,system-ui);box-shadow:none;text-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
+html body.v189-on .v182-util.v189-u3{grid-template-columns:repeat(3,1fr)}
+html body.v189-on .v182-util.v189-u3 .v182-chip{padding:8px 6px;font-size:12.5px;gap:5px;white-space:nowrap}
+html body.v189-on .v182-chip svg{width:16px;height:16px;opacity:.8}
+html body.v189-on .v182-chip .small,html body.v189-on .v182-chip .mut{color:#8b93a3}
+html body.v189-on .v182-foot{display:grid;gap:4px;margin-top:4px;padding-top:6px}
+html body.v189-on .v182-foot p{margin:0;background:transparent;padding:0;text-shadow:none;font:600 10.5px/1.4 var(--sans,system-ui);color:#7d8594}
+html body.v189-on .v182-foot .title-fic{color:#e08a80;font-weight:700}
+html body.v189-on .v182-foot .title-note:not(.sound-note){display:none}
+html body.v189-on .v182-foot .sound-note svg{width:12px;height:12px;vertical-align:-2px;opacity:.7}
+/* 514 특색 띠 · '전장 보기' — 어두운 유리 · 그림 타일 없이 글만 */
+html body.v189-on #v157Reel{top:calc(env(safe-area-inset-top,0px) + 60px)!important;left:12px!important;right:auto!important;width:min(70%,430px)!important;gap:0!important}
+html body.v189-on #v157Reel .v157-pic{display:none!important}
+html body.v189-on #v157Reel .v157-txt{background:rgba(8,10,14,.56);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:7px 11px 8px;text-shadow:none}
+html body.v189-on #v157Reel .v157-k{color:#e3bd63}html body.v189-on #v157Reel .v157-h{color:#f6f3ea}html body.v189-on #v157Reel .v157-s{color:#aab1bf}
+html body.v189-on #v157Reel .v157-dots i{background:rgba(255,255,255,.16)}html body.v189-on #v157Reel .v157-dots i.on::after{background:#e9b949}html body.v189-on #v157Reel .v157-dots i.done{background:rgba(233,185,73,.6)}
+html body.v189-on #v157Cine{top:calc(env(safe-area-inset-top,0px) + 64px)!important;right:12px!important;background:rgba(8,10,14,.56);color:#f3f1ea;border-color:rgba(255,255,255,.16);box-shadow:none}
+html body.v157.v189-on.v157-cine.opn-on #opnBg .opn-grad{opacity:.1}
+/* 가로 폰: 왼쪽 장면+제목 · 오른쪽 단추 */
+@media (max-height:480px) and (orientation:landscape){
+ html body.v189-on[data-screen="title"] #app{display:block!important;max-width:840px!important;padding-top:0!important;padding-bottom:0!important;min-height:100vh}
+ html body.v189-on #opnBg .opn-grad,html body.v189-on.opn-on #opnBg .opn-grad,html body.v157.v189-on.opn-on #opnBg .opn-grad{background:linear-gradient(90deg,rgba(10,12,17,.16) 0%,rgba(10,12,17,.42) 40%,rgba(10,12,17,.92) 56%,#0a0c11 70%),linear-gradient(180deg,rgba(10,12,17,.04),rgba(10,12,17,.45) 70%,rgba(10,12,17,.9))!important}
+ html body.v189-on .v182-wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto 1fr auto;column-gap:16px;row-gap:6px;min-height:100vh;padding:8px 0 8px;align-content:stretch}
+ html body.v189-on .v182-top{grid-column:1;grid-row:1}
+ html body.v189-on .v182-hero{grid-column:1;grid-row:2;margin-top:0;padding-top:0;align-self:end;gap:3px}
+ html body.v189-on .v182-hero .ttl-sot{font-size:clamp(36px,9vh,54px)}
+ html body.v189-on .v182-hero .tagline{font-size:13px}
+ html body.v189-on .v182-foot{grid-column:1;grid-row:3;align-self:end}
+ html body.v189-on .v182-cta,html body.v189-on .v182-modes,html body.v189-on .v182-util{grid-column:2}
+ html body.v189-on .v182-cta{grid-row:1;align-self:start;margin-top:0;gap:6px}
+ html body.v189-on .v182-cta .btn{min-height:44px;font-size:14.5px}html body.v189-on .v182-cta .v182-sec{min-height:40px}
+ html body.v189-on .v182-modes{grid-row:2;align-self:start;gap:7px}
+ html body.v189-on .v182-card{min-height:54px;padding:7px 10px;border-radius:14px;gap:8px}
+ html body.v189-on .v182-card .v182-ic{width:30px;height:30px;border-radius:9px}
+ html body.v189-on .v182-card .v182-ic svg{width:16px;height:16px}
+ html body.v189-on .v182-card .v182-ct b{font-size:13px}html body.v189-on .v182-card .v182-ct small{-webkit-line-clamp:1;font-size:10px}
+ html body.v189-on .v182-util{grid-row:3;align-self:end;gap:6px}
+ html body.v189-on .v182-chip{min-height:34px;font-size:12px;padding:5px 10px}
+ html body.v189-on .v182-foot p{font-size:9.5px}
+ html body.v189-on #v157Reel{top:54px!important;width:min(38%,320px)!important}
+ html body.v189-on #v157Cine{top:56px!important;right:auto!important;left:calc(min(38%,320px) + 20px)!important}
+}`;document.head.appendChild(st)}catch(e){v189Err(e)}})();
+/* 설정·정보: 몰입형 첫 화면 켬/끔(끄면 538 밝은 화면 설정을 따른다) */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v189"')<0){const seg=s4Seg('v189','🌑 몰입형 첫 화면','밤 장면 위 어두운 첫 화면(끄면 아래 밝은 첫 화면 설정을 따름)',[[1,'켬'],[0,'끔']],store.get('sg.v189',true)!==false?1:0);
+      h+=seg}}catch(e){v189Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v189')return;try{store.set('sg.v189',b.dataset.v==='1');if(typeof UI!=='undefined'&&(UI.screen==='title'||UI.screen==='setup'||UI.screen==='family'||UI.screen==='records'))render()}catch(x){v189Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🌑 인트로 4.0(v22.52)','첫 화면이 밤 교전 장면 위의 어두운 상황판으로 바뀌었다 — 위 40%는 장면, 아래는 제목 · 이어하기(호박색) · 새 훈련 · 모드 카드(선 아이콘) · 보조 칩(가족 · 기록 · 설정). 복싱 모드 단추는 뺐다. 설정·정보에서 끄면 밝은 첫 화면으로.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
