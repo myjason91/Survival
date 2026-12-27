@@ -15136,7 +15136,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.47';
+const APP_VER='22.48';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74445,7 +74445,7 @@ function v179Dest(){try{const H=HEL;if(H.v144==='A'||H.v144==='B')return H.v144;
 /* 권역 안내문: 헬기가 아닌 차·걸음으로 들어오면 '헬기로 바로 왔다' 대신 온 방법대로 */
 function v179Say(how,fn){V179.gnd={how:how||'walk',t:performance.now()};return fn()}
 (function(){const b=window.outNote;if(typeof b!=='function')return;window.outNote=function(h){try{const g=V179.gnd;if(g&&typeof h==='string'&&h.indexOf('헬기로 바로 왔다')>=0){if(performance.now()-g.t<20000){arguments[0]=h.replace('헬기로 바로 왔다',g.how==='car'?'차로 왔다':'걸어서 왔다');V179.n.say++}V179.gnd=null}}catch(e){}return b.apply(this,arguments)}})();
-(function(){const b=window.v175Enter;if(typeof b!=='function')return;window.v175Enter=function(){const a=arguments;return v179Say(V179.how||(OUT.drv?'car':'walk'),()=>b.apply(this,a))}})();
+(function(){const b=window.v175Enter;if(typeof b!=='function')return;window.v175Enter=function(){const a=arguments;try{if(OUT.ride)rideEnd()}catch(e){v179Err(e)}return v179Say(V179.how||(OUT.drv?'car':'walk'),()=>b.apply(this,a))}})();
 (function(){const b=window.helCall;if(typeof b!=='function')return;window.helCall=function(){V179.fired=0;return b.apply(this,arguments)}})();
 (function(){const b=window.hlzResume;if(typeof b!=='function')return;window.hlzResume=function(){V179.fired=0;return b.apply(this,arguments)}})();
 /* ① 공중 인계 */
@@ -74460,7 +74460,8 @@ function v179Near(q){let best=null;for(const P of v179Pts()){const d=Math.hypot(
 function v179Ground(dt){try{if(!v179On()||typeof ZN==='undefined'||ZN.k!=='east'||ANX.on||!OUT.on||OUT.enc||OUT.busy)return;const q=OUT.drv&&OUT.drv.car?OUT.drv.car.position:FP3.pos;const N=v179Near(q);if(!N)return;const d=N.d,P=N.P;
     if(typeof HEL!=='undefined'&&HEL.on){/* 다른 목적지로 날며 스칠 때 — 알림만 */if(HEL.boarded&&d<300&&!v179Dest()&&performance.now()-V179.passT>60000){V179.passT=performance.now();V179.n.pass++;try{outNote(`<b>🚁 ${P.n} 상공 통과</b><div>여기 내림을 누르면 ${P.k==='A'?'탕정역 전장':'아산역 권역'}으로 들어간다.</div>`,3000)}catch(e){}}return}
     if(d>80){V179.far=1;return}if(!V179.far)return;if(typeof IS!=='undefined'&&IS.on)return;
-    if(OUT.drv){if(d<55&&Math.abs(OUT.drv.v||0)<8.4){V179.far=0;V179.n.car++;try{outNote(`<b>⚔ ${P.k==='A'?'탕정역':'아산역'} 앞 — ${P.n}으로</b><div>차를 역 앞에 세운다.</div>`,1800)}catch(e){}try{tjDriveEnd()}catch(e){v179Err(e)}v179Go(P.k,'car')}}
+    if(OUT.ride){/* 자전거 · 탈것: 권역 장면은 탈것을 모른다 → 역 앞 34m 안에서 내려서 들어간다 */if(d<34){V179.far=0;V179.n.ride=(V179.n.ride|0)+1;try{rideEnd()}catch(e){v179Err(e)}v179Go(P.k,'walk')}}
+    else if(OUT.drv){if(d<55&&Math.abs(OUT.drv.v||0)<8.4){V179.far=0;V179.n.car++;try{outNote(`<b>⚔ ${P.k==='A'?'탕정역':'아산역'} 앞 — ${P.n}으로</b><div>차를 역 앞에 세운다.</div>`,1800)}catch(e){}try{tjDriveEnd()}catch(e){v179Err(e)}v179Go(P.k,'car')}}
     else if(d<28){V179.far=0;V179.n.walk++;v179Go(P.k)}}catch(e){v179Err(e)}}
 function v179Go(k,how){V179.how=how||(OUT.drv?'car':'walk');try{if(k!=='B'&&typeof v175Enter==='function')return v175Enter();HEL.v144=null;const ok=v179Say(V179.how,()=>v144Enter(k||'A'));if(!ok){try{outNote(`<b>⚠ ${k==='B'?'아산역 권역':'권역'}에 들어가지 못했다</b><div>${(typeof V175!=='undefined'&&V175.why)||'알 수 없는 이유'}</div>`,4200)}catch(e){}}return ok}catch(e){v179Err(e);return false}finally{V179.how=''}}
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{V179.gT=(V179.gT||0)-(dt||0);if(V179.gT<=0){V179.gT=.4;v179Ground(dt||0)}}catch(e){v179Err(e)}return r}})();
@@ -74649,14 +74650,17 @@ function v182Rebuild(h){const t=document.createElement('template');t.innerHTML=h
   const restHtml=R.firstElementChild?[...R.children].map(e=>e.outerHTML).join(''):'';
   return `${reel?reel.outerHTML:''}${cine?cine.outerHTML:''}<div class="v182-wrap">${top}${hero}${cta}${modes}${util}${foot}</div>${art?art.outerHTML:''}${restHtml}`}
 (function(){const b=window.vTitle;if(typeof b!=='function')return;window.vTitle=function(){let h=b.apply(this,arguments);try{if(!v182On()||typeof h!=='string')return h;const o=v182Rebuild(h);if(o&&o.indexOf('v182-wrap')>=0){V182.n.wrap++;return o}}catch(e){v182Err(e)}return h}})();
-(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){const r=b.apply(this,arguments);try{document.body.classList.toggle('v182-on',!!(typeof UI!=='undefined'&&UI.screen==='title'&&v182On()))}catch(e){v182Err(e)}return r}})();
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){const r=b.apply(this,arguments);try{const sc=typeof UI!=='undefined'?UI.screen:'';const on=v182On();document.body.classList.toggle('v182-on',!!(sc==='title'&&on));/* 첫 화면에서 이어지는 준비 화면(훈련 설정 · 우리 가족 · 기록)도 같은 밝은 톤 — 변수만 바꾼다 */document.body.classList.toggle('v182-pre',!!(on&&(sc==='setup'||sc==='family'||sc==='records')))}catch(e){v182Err(e)}return r}})();
 /* 배경 3D 장면(366)을 새벽빛으로: 밝은 하늘 · 옅은 안개 · 센 반구광 · 따뜻한 해 — 밤 요소(예광탄 · 탐조등 · 불)는 밝은 빛 속에서 은은해진다 */
 function v182Light(sc){try{if(!sc||!v182On())return;sc.background=new T.Color('#dfe6ee');sc.fog=new T.FogExp2('#dfe6ee',.0034);/* 조명 수는 그대로(C48-05 예산 ≤4): 있는 반구광 · 달빛을 새벽빛으로 바꾼다 */let hemi=null,sun=null;sc.traverse(o=>{try{if(o.isHemisphereLight&&!hemi)hemi=o;else if(o.isDirectionalLight&&!sun)sun=o;if(o.isPoints)o.visible=false}catch(e){}});
     if(hemi){hemi.color.set('#ffffff');hemi.groundColor.set('#b9a98f');hemi.intensity=1.25}else{hemi=new T.HemisphereLight('#ffffff','#b9a98f',1.25);sc.add(hemi)}if(sun){sun.color.set('#fff0d4');sun.intensity=1.05;sun.position.set(90,110,-30)}else{sun=new T.DirectionalLight('#fff0d4',1.05);sun.position.set(90,110,-30);sc.add(sun)}V182.n.light++}catch(e){v182Err(e)}}
 (function(){const b=window.op2Build;if(typeof b!=='function')return;window.op2Build=function(){const r=b.apply(this,arguments);try{if(typeof OPN!=='undefined'&&OPN.sc)v182Light(OPN.sc)}catch(e){v182Err(e)}return r}})();
+/* 밝은 첫 화면에서는 노출 1.55 + 폭발 번쩍 1.2가 과해 화면이 하얗게 날아간다 → 1.2 + 번쩍 0.35 */
+(function(){const b=window.op2Loop;if(typeof b!=='function')return;window.op2Loop=function(){const r=b.apply(this,arguments);try{if(typeof OPN!=='undefined'&&OPN.r&&document.body.classList.contains('v182-on')&&typeof OP2!=='undefined')OPN.r.toneMappingExposure=1.2+(OP2.fx||0)*.35}catch(e){}return r}})();
 /* ---------- 스타일(다른 파일이 실행 중에 넣은 규칙보다 뒤 · 더 구체적인 선택자) ---------- */
 (function(){try{const st=document.createElement('style');st.id='v182Css';st.textContent=`
-html body.v182-on{background:#f6f3ec;color:#15161a}
+html body.v182-on{background:#f6f3ec}
+html body.v182-on .v182-wrap{color:#15161a}
 html body.v182-on[data-screen="title"] #app{background:transparent;max-width:560px;gap:0;padding-top:0}
 html body.v182-on[data-screen="title"] #app>.title-art{display:none}
 html body.v182-on #opnBg .opn-grad,html body.v182-on.opn-on #opnBg .opn-grad,html body.v157.v182-on.opn-on #opnBg .opn-grad{background:linear-gradient(180deg,rgba(246,243,236,.16) 0%,rgba(246,243,236,.34) 26%,rgba(246,243,236,.82) 44%,#f6f3ec 58%)!important;opacity:1}
@@ -74694,7 +74698,7 @@ html body.v182-on .v182-util{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html body.v182-on .v182-chip{min-height:42px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(21,22,26,.12);color:#2b2a27;font:700 13px/1.2 var(--sans,system-ui);box-shadow:none;text-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
 html body.v182-on .v182-chip svg{width:16px;height:16px;opacity:.75}
 html body.v182-on .v182-chip .small,html body.v182-on .v182-chip .mut{color:#8c857a}
-html body.v182-on .v182-foot{display:grid;gap:4px;margin-top:2px}
+html body.v182-on .v182-foot{display:grid;gap:4px;margin-top:auto;padding-top:8px}
 html body.v182-on .v182-foot p{margin:0;background:transparent;padding:0;text-shadow:none;font:600 10.5px/1.4 var(--sans,system-ui);color:#8c857a}
 html body.v182-on .v182-foot .title-fic{color:#a0463f;font-weight:700}
 html body.v182-on .v182-foot .title-note:not(.sound-note){display:none}
@@ -74708,6 +74712,38 @@ html body.v182-on #v157Reel .v157-k{color:#8f6a20}html body.v182-on #v157Reel .v
 html body.v182-on #v157Reel .v157-dots i{background:rgba(21,22,26,.12)}html body.v182-on #v157Reel .v157-dots i.on::after{background:#b08a3e}html body.v182-on #v157Reel .v157-dots i.done{background:rgba(176,138,62,.6)}
 html body.v182-on #v157Cine{background:rgba(255,255,255,.84);color:#15161a;border-color:rgba(21,22,26,.14)}
 html body.v157.v182-on.v157-cine.opn-on #opnBg .opn-grad{opacity:.12}
+/* 준비 화면(설정 · 가족 · 기록): 어두운 테마 변수를 상아 톤으로 — 구성 요소는 그대로 */
+html body.v182-pre,html body.v182-on{--night:#f6f3ec;--panel:#ffffff;--panel2:#f3eee4;--line:#e4ddcf;--line2:#d7cebc;--fg:#15161a;--body:#2b2a27;--mut:#6f695f;--faint:#9b958a;--amber:#9f7a2c;--amber-ink:#fff8ea;--amber-dim:#8a6a2a;--amber-bg:#f6efe0;--info:#2b64b8;--info-bg:#e9f0fa;--alert:#b23b31;--alert-bg:#f8e7e4;--exit:#1f8a4c;--exit-ink:#f2fff6;--exit-bg:#e6f4ea;--wall:#cfc6b4;--concrete:#ece6d9;--concrete2:#e3dccd;color-scheme:light;background:#f6f3ec;color:#15161a}
+html body.v182-pre .hud{background:#f6f3ec;border-bottom:1px solid #e6dfd1}
+html body.v182-on .hud{background:#f6f3ec;border-bottom:1px solid #e6dfd1}
+html body.v182-pre .hud .eyebrow,html body.v182-pre .eyebrow{color:#8f6a20}
+html body.v182-on .hud .eyebrow,html body.v182-on .eyebrow{color:#8f6a20}
+html body.v182-pre .btn{background:#fff;border-color:#ddd5c5;box-shadow:0 2px 8px rgba(50,40,20,.05)}
+html body.v182-on .btn{background:#fff;border-color:#ddd5c5;box-shadow:0 2px 8px rgba(50,40,20,.05)}
+html body.v182-pre .btn.pri{background:#15161a;color:#f6f3ec;border-color:#15161a;border-radius:999px;box-shadow:0 10px 24px rgba(21,22,26,.16)}
+html body.v182-on .btn.pri{background:#15161a;color:#f6f3ec;border-color:#15161a;border-radius:999px;box-shadow:0 10px 24px rgba(21,22,26,.16)}
+html body.v182-pre .btn.ghost{background:transparent;box-shadow:none}
+html body.v182-on .btn.ghost{background:transparent;box-shadow:none}
+html body.v182-pre .iconbtn{background:#fff;border-color:rgba(21,22,26,.12);color:#15161a}
+html body.v182-on .iconbtn{background:#fff;border-color:rgba(21,22,26,.12);color:#15161a}
+html body.v182-pre .seg-opts button{background:#fff;border-color:#e3dccd;border-radius:14px;box-shadow:0 2px 8px rgba(50,40,20,.04)}
+html body.v182-on .seg-opts button{background:#fff;border-color:#e3dccd;border-radius:14px;box-shadow:0 2px 8px rgba(50,40,20,.04)}
+html body.v182-pre .seg-opts button[aria-pressed="true"]{background:#15161a;border-color:#15161a;box-shadow:inset 0 0 0 1px #b08a3e;color:#f6f3ec}
+html body.v182-on .seg-opts button[aria-pressed="true"]{background:#15161a;border-color:#15161a;box-shadow:inset 0 0 0 1px #b08a3e;color:#f6f3ec}
+html body.v182-pre .seg-opts button[aria-pressed="true"] b{color:#f6f3ec}html body.v182-pre .seg-opts button[aria-pressed="true"] span{color:#d9b86a}
+html body.v182-on .seg-opts button[aria-pressed="true"] b{color:#f6f3ec}html body.v182-on .seg-opts button[aria-pressed="true"] span{color:#d9b86a}
+html body.v182-pre .seg-opts button:disabled{opacity:.45}
+html body.v182-on .seg-opts button:disabled{opacity:.45}
+html body.v182-pre input,html body.v182-pre select,html body.v182-pre textarea{background:#fff;color:#15161a;border-color:#ddd5c5}
+html body.v182-on input,html body.v182-on select,html body.v182-on textarea{background:#fff;color:#15161a;border-color:#ddd5c5}
+html body.v182-pre input::placeholder{color:#a39d92}
+html body.v182-on input::placeholder{color:#a39d92}
+html body.v182-pre .stat,html body.v182-pre .bdg,html body.v182-pre .sync-note{background:#fff;border-color:#e4ddcf}
+html body.v182-on .stat,html body.v182-on .bdg,html body.v182-on .sync-note{background:#fff;border-color:#e4ddcf}
+html body.v182-pre .sync-note{border-style:dashed}
+html body.v182-on .sync-note{border-style:dashed}
+html body.v182-pre a{color:#2b64b8}
+html body.v182-on a{color:#2b64b8}
 /* 가로 폰: 왼쪽 제목 · 오른쪽 단추 */
 @media (max-height:480px) and (orientation:landscape){
  html body.v182-on[data-screen="title"] #app{display:block!important;max-width:840px!important;padding-top:0!important;padding-bottom:0!important;min-height:100vh}
@@ -74731,6 +74767,10 @@ html body.v157.v182-on.v157-cine.opn-on #opnBg .opn-grad{opacity:.12}
  html body.v182-on #v157Reel{top:54px!important;width:min(44%,400px)!important}
  html body.v182-on #v157Cine{top:56px!important;right:auto!important;left:calc(min(44%,400px) + 20px)!important}
 }`;document.head.appendChild(st)}catch(e){v182Err(e)}})();
+/* 설정·정보: 오늘 더한 것들의 켬/끔(밝은 첫 화면 · 기내 상황극 · 국군 묘역 안장식) — 536 · 537 · 540의 저장 키 그대로 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v182"')<0){const on=k=>store.get(k,true)!==false?1:0;
+      h+=s4Seg('v182','✨ 밝은 첫 화면','상아 톤 첫 화면 · 훈련 설정 · 가족 · 기록 화면(끄면 예전 어두운 화면)',[[1,'켬'],[0,'끔']],on('sg.v182'))+s4Seg('v181','🚁 기내 상황극','헬기로 구역을 넘는 동안 조종사 · 팀원 대화 장면(끄면 안내 글만)',[[1,'켬'],[0,'끔']],on('sg.v181'))+s4Seg('v180','🪖 국군 묘역 안장식','국군 길에서 전사하면 안장식 장면(끄면 바로 기록 카드)',[[1,'켬'],[0,'끔']],on('sg.v180'))}}catch(e){v182Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b)return;const k=b.dataset.k;if(k!=='v182'&&k!=='v181'&&k!=='v180')return;try{store.set('sg.'+k,b.dataset.v==='1');if(k==='v182'&&typeof UI!=='undefined'&&(UI.screen==='title'||UI.screen==='setup'||UI.screen==='family'||UI.screen==='records'))render()}catch(x){v182Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['✨ 인트로 3.0(v22.45)','첫 화면이 밝은 상아빛으로 바뀌었다 — 제목 · 주 행동(이어하기 · 새 훈련) · 모드 카드(마스터모드 · 캠페인 · 바로 실전 · 공부) · 보조 칩(가족 · 기록 · 복싱 · 설정) 순서. 뒤의 3D 장면은 새벽빛으로. 단추와 기능은 전부 그대로다.']);
 
 /* ===================== 539 · v22.46 🏬 백화점 아군 — 교전 중엔 서서 쏜다(따라오기 멈춤) · 감염체 2배 =====================
