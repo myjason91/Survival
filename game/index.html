@@ -15136,7 +15136,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.44';
+const APP_VER='22.45';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -74606,6 +74606,128 @@ function v181Apply(txt){try{if(!v181On())return false;if(!(typeof HEL!=='undefin
 /* 408 hlzSwitch는 znGo 뒤에 덮개 글을 직접 다시 쓴다(기내 장면이 지워진다) — 그 뒤에 한 번 더 올린다 */
 (function(){const b=window.hlzSwitch;if(typeof b!=='function')return;window.hlzSwitch=function(){const r=b.apply(this,arguments);try{if(typeof ZN!=='undefined'&&ZN.busy&&HEL.xz)v181Apply()}catch(e){v181Err(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🚁 기내 상황극(v22.44)','헬기로 다른 구역에 넘어가는 몇 초(지도를 짓는 동안)에 멈춘 화면 대신 기내가 보인다 — 조종사와 팀원들이 목적지(탕정역 방벽 · 아산역 점령지 · 집 · 불당 · 역 앞)에 맞춰 상황을 주고받는다. 설정에서 끌 수 있다.']);
+
+/* ===================== 538 · v22.45 ✨ 인트로 3.0 — 밝은 톤 · 간결 · 럭셔리 · 트렌디 (첫 화면 다시 짜기 · 기능 단추는 전부 그대로) =====================
+   사용자 요청(2026-12-27 12:56 · 캡처): "인트로 메뉴가 색깔도 너무 어둡고 번잡한데 밝은톤으로 디자인 간결하게 잘 구현해서 깔끔하면서도 럭셔리하면서도 트렌디한 인트로를 만들어 주세요"
+   ■ 방식: vTitle 사슬의 맨 바깥에서 완성된 HTML을 받아(다른 파일이 넣은 단추 · 띠 · 문구를 모두 포함) 요소를 꺼내 새 틀에 다시 앉힌다 — 단추의 data-* · 클래스는 그대로라 누르기 처리는 바뀌지 않는다
+     · 위계: ① 위 줄(표지 · '생존 수첩 실전 훈련' · 음악 · 소리) ② 제목(작전 In 탕정 — 탕정은 금빛) · 부제 · 한 줄 ③ 주 행동(이어하기 = 검은 알약 · 새 훈련 = 흰 알약)
+       ④ 모드 카드 2×2(마스터모드 · 캠페인 · 바로 실전 · 공부 — 둥근 아이콘 · 제목 · 한 줄 설명) ⑤ 보조 칩(우리 가족·집 · 기록·배지 · 복싱 모드 · 설정·정보 · 그 밖에 뒤에 추가되는 단추) ⑥ 바닥 작은 글(가상 고지 · 소리 안내)
+     · 색: 상아(#f6f3ec) 바탕 · 먹색 글자 · 절제된 금(#b08a3e) 포인트 · 흰 카드 + 머리카락 선 · 큰 여백 — 외부 글꼴 없이(오프라인) 굵기 · 자간 대비로
+     · 배경: 366 밤 교전 3D 장면을 새벽빛으로 다시 비추고(op2Build 사슬 — 하늘 · 안개 · 반구광 · 해) 위에 상아색 막을 깔아 은은하게 비친다 · 514 특색 띠는 밝은 유리 톤으로
+     · 가로 폰(높이 480 이하): 왼쪽 제목 · 오른쪽 단추 두 단 그대로 · 세로 폰: 위 30%는 장면, 아래는 카드
+   지킨 선: 기능 · 문구 삭제 없음(긴 설명 문단만 접음) · 국기 · 로고 없음 · 끄기: 설정 sg.v182 */
+const V182={err:0,n:{wrap:0,light:0}};
+function v182Err(e){V182.err++;if(V182.err<6)try{console.error('[538]',e)}catch(x){}}
+function v182On(){try{return store.get('sg.v182',true)!==false}catch(e){return true}}
+const V182_EMO=/^\s*((?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}])+)\s*/u;
+/* 모드 카드: 단추 안을 '아이콘 · 제목 · 한 줄'로 고쳐 앉힌다(단추 자체 · data-*는 그대로) */
+function v182Card(btn,o){if(!btn)return null;try{const small=btn.querySelector('span,small');let st=small?small.textContent:'';let main=btn.textContent;if(small)main=main.replace(small.textContent,'');main=main.replace(/\s+/g,' ').trim();let ic=(o&&o.ic)||'';const m=V182_EMO.exec(main);if(m){ic=ic||m[1];main=main.slice(m[0].length)}
+    let title=main,desc='';const dash=main.split(/\s+—\s+/);if(dash.length>1){title=dash[0];desc=dash.slice(1).join(' — ')}
+    st=st.replace(/^[\s·]+/,'').trim();desc=[desc,st].filter(Boolean).join(' · ');if(o&&o.title)title=o.title;if(o&&o.desc&&!desc)desc=o.desc;
+    btn.classList.add('v182-card');btn.classList.remove('ghost');btn.innerHTML=`<i class="v182-ic">${ic||'•'}</i><span class="v182-ct"><b>${title}</b>${desc?`<small>${desc}</small>`:''}</span>`;return btn}catch(e){v182Err(e);return btn}}
+function v182Rebuild(h){const t=document.createElement('template');t.innerHTML=h;const R=t.content;const q=s=>R.querySelector(s);const take=s=>{const e=q(s);if(e)e.remove();return e};
+  const art=take('.title-art'),reel=take('#v157Reel'),cine=take('#v157Cine'),logo=take('.logo-row'),h1=take('h1.ttl-sot'),sub=take('.ttl-sub'),tag=take('p.tagline'),fic=take('.title-fic'),pcTag=take('.pc-tag');
+  const resume=take('[data-a="resume"]'),setup=take('[data-a="setup"]'),master=take('[data-mst="ask"]'),camp=take('[data-a="campnew"]'),quick=take('[data-a="svquick"]'),study=take('[data-stu="go"]');
+  const family=take('[data-a="family"]'),records=take('[data-a="records"]'),boxing=take('[data-bx="open"]'),settings=take('[data-s4="open"]'),pcg=take('[data-pc="guide"]');
+  /* 남은 단추(앞으로 다른 파일이 더 넣는 것) — 보조 칩으로 */const rest=[...R.querySelectorAll('button')];for(const b of rest)b.remove();
+  const notes=[...R.querySelectorAll('.title-note')];for(const n of notes)n.remove();const sound=notes.find(n=>n.classList.contains('sound-note'));const longN=notes.filter(n=>n!==sound);
+  /* ① 위 줄 */let mark=null,mus=null,snd=null;if(logo){mark=logo.querySelector('svg');const bs=[...logo.querySelectorAll('button')];mus=bs[0]||null;snd=bs[1]||null}
+  const top=`<header class="v182-top">${mark?mark.outerHTML:''}<div class="v182-brand"><b>생존 수첩 실전 훈련</b><small>어른용 · 한 번 25~30분</small></div><span class="v182-sp"></span>${mus?mus.outerHTML:''}${snd?snd.outerHTML:''}</header>`;
+  /* ② 제목 */const hero=`<section class="v182-hero">${h1?h1.outerHTML:'<h1 class="ttl-sot"><b>작전</b><i>In</i><span>탕정</span></h1>'}${sub?sub.outerHTML:''}${tag?tag.outerHTML:''}${pcTag?pcTag.outerHTML:''}</section>`;
+  /* ③ 주 행동 */if(resume){resume.classList.add('v182-pri');resume.classList.remove('ghost')}if(setup){setup.classList.add(resume?'v182-sec':'v182-pri');setup.classList.remove('ghost')}
+  const cta=`<section class="v182-cta">${resume?resume.outerHTML:''}${setup?setup.outerHTML:''}</section>`;
+  /* ④ 모드 카드 */const cards=[v182Card(master,{ic:'👑',title:'마스터모드'}),v182Card(camp,{ic:'📖',title:'캠페인'}),v182Card(quick,{ic:'⚡',title:'바로 실전'}),v182Card(study,{ic:'📚',title:'공부'})].filter(Boolean);
+  const modes=cards.length?`<section class="v182-modes">${cards.map(b=>b.outerHTML).join('')}</section>`:'';
+  /* ⑤ 보조 칩 */const chips=[family,records,boxing,settings,pcg].concat(rest).filter(Boolean);for(const b of chips){b.classList.add('v182-chip');b.classList.remove('ghost')}
+  const util=chips.length?`<section class="v182-util">${chips.map(b=>b.outerHTML).join('')}</section>`:'';
+  /* ⑥ 바닥 */const foot=`<footer class="v182-foot">${fic?fic.outerHTML:''}${sound?sound.outerHTML:''}${longN.map(n=>n.outerHTML).join('')}</footer>`;
+  /* 비어 버린 묶음(.title-block · .stack · .row — 514가 margin을 주던 자리)은 치운다 */for(const e of [...R.querySelectorAll('.title-block,.stack,.row,.stu-row')]){try{if(!e.querySelector('button,svg,input,canvas,img')&&!e.textContent.trim())e.remove()}catch(x){}}
+  const restHtml=R.firstElementChild?[...R.children].map(e=>e.outerHTML).join(''):'';
+  return `${reel?reel.outerHTML:''}${cine?cine.outerHTML:''}<div class="v182-wrap">${top}${hero}${cta}${modes}${util}${foot}</div>${art?art.outerHTML:''}${restHtml}`}
+(function(){const b=window.vTitle;if(typeof b!=='function')return;window.vTitle=function(){let h=b.apply(this,arguments);try{if(!v182On()||typeof h!=='string')return h;const o=v182Rebuild(h);if(o&&o.indexOf('v182-wrap')>=0){V182.n.wrap++;return o}}catch(e){v182Err(e)}return h}})();
+(function(){const b=window.render;if(typeof b!=='function')return;window.render=function(){const r=b.apply(this,arguments);try{document.body.classList.toggle('v182-on',!!(typeof UI!=='undefined'&&UI.screen==='title'&&v182On()))}catch(e){v182Err(e)}return r}})();
+/* 배경 3D 장면(366)을 새벽빛으로: 밝은 하늘 · 옅은 안개 · 센 반구광 · 따뜻한 해 — 밤 요소(예광탄 · 탐조등 · 불)는 밝은 빛 속에서 은은해진다 */
+function v182Light(sc){try{if(!sc||!v182On())return;sc.background=new T.Color('#dfe6ee');sc.fog=new T.FogExp2('#dfe6ee',.0034);/* 조명 수는 그대로(C48-05 예산 ≤4): 있는 반구광 · 달빛을 새벽빛으로 바꾼다 */let hemi=null,sun=null;sc.traverse(o=>{try{if(o.isHemisphereLight&&!hemi)hemi=o;else if(o.isDirectionalLight&&!sun)sun=o;if(o.isPoints)o.visible=false}catch(e){}});
+    if(hemi){hemi.color.set('#ffffff');hemi.groundColor.set('#b9a98f');hemi.intensity=1.25}else{hemi=new T.HemisphereLight('#ffffff','#b9a98f',1.25);sc.add(hemi)}if(sun){sun.color.set('#fff0d4');sun.intensity=1.05;sun.position.set(90,110,-30)}else{sun=new T.DirectionalLight('#fff0d4',1.05);sun.position.set(90,110,-30);sc.add(sun)}V182.n.light++}catch(e){v182Err(e)}}
+(function(){const b=window.op2Build;if(typeof b!=='function')return;window.op2Build=function(){const r=b.apply(this,arguments);try{if(typeof OPN!=='undefined'&&OPN.sc)v182Light(OPN.sc)}catch(e){v182Err(e)}return r}})();
+/* ---------- 스타일(다른 파일이 실행 중에 넣은 규칙보다 뒤 · 더 구체적인 선택자) ---------- */
+(function(){try{const st=document.createElement('style');st.id='v182Css';st.textContent=`
+html body.v182-on{background:#f6f3ec;color:#15161a}
+html body.v182-on[data-screen="title"] #app{background:transparent;max-width:560px;gap:0;padding-top:0}
+html body.v182-on[data-screen="title"] #app>.title-art{display:none}
+html body.v182-on #opnBg .opn-grad,html body.v182-on.opn-on #opnBg .opn-grad,html body.v157.v182-on.opn-on #opnBg .opn-grad{background:linear-gradient(180deg,rgba(246,243,236,.16) 0%,rgba(246,243,236,.34) 26%,rgba(246,243,236,.82) 44%,#f6f3ec 58%)!important;opacity:1}
+html body.v182-on #opnBg canvas{filter:saturate(.85) brightness(1.04)}
+html body.v182-on .v182-wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-height:100vh;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(14px + env(safe-area-inset-bottom,0px))}
+html body.v182-on .v182-top{display:flex;align-items:center;gap:10px}
+html body.v182-on .v182-top>svg{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 8px rgba(40,30,10,.12)}
+html body.v182-on .v182-brand b{display:block;font:800 10.5px/1.2 var(--sans,system-ui);letter-spacing:.16em;color:#8f6a20}
+html body.v182-on .v182-brand small{display:block;margin-top:2px;font:600 10.5px/1.2 var(--sans,system-ui);color:#8c857a;letter-spacing:.02em}
+html body.v182-on .v182-sp{flex:1}
+html body.v182-on .v182-top .iconbtn,html body.v182-on .v182-top button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(21,22,26,.12);background:rgba(255,255,255,.82);color:#15161a;box-shadow:0 2px 10px rgba(40,30,10,.08)}
+html body.v182-on .v182-top button svg{width:18px;height:18px}
+html body.v182-on .v182-hero{margin-top:clamp(96px,20vh,190px);display:grid;gap:6px}
+html body.v182-on .v182-hero .ttl-sot{margin:0;font-size:clamp(46px,14vw,68px);letter-spacing:-.05em;line-height:.95;text-shadow:none;color:#15161a}
+html body.v182-on .v182-hero .ttl-sot b{color:#15161a}
+html body.v182-on .v182-hero .ttl-sot i{color:#a7873b;font-weight:600;font-size:.38em;margin:0 .08em;transform:translateY(-.1em)}
+html body.v182-on .v182-hero .ttl-sot span{background:linear-gradient(135deg,#d9b86a 0%,#b08a3e 48%,#8a6520 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html body.v182-on .v182-hero .ttl-sub{font:700 13px/1.3 var(--sans,system-ui);color:#5d5a52;letter-spacing:.06em;text-shadow:none}
+html body.v182-on .v182-hero .ttl-sub b{color:#8f6a20}
+html body.v182-on .v182-hero .tagline{margin:2px 0 0;font:600 15px/1.35 var(--sans,system-ui);color:#2b2a27;text-shadow:none}
+html body.v182-on .v182-hero .pc-tag{font-size:11px;color:#5d5a52;background:transparent;padding:0}
+html body.v182-on .v182-cta{display:grid;gap:8px;margin-top:6px}
+html body.v182-on .v182-cta .btn{min-height:54px;border-radius:999px;font:800 16px/1.2 var(--sans,system-ui);letter-spacing:-.01em;box-shadow:none;text-shadow:none}
+html body.v182-on .v182-cta .v182-pri{background:#15161a;color:#f6f3ec;border:1px solid #15161a;box-shadow:0 10px 24px rgba(21,22,26,.18)}
+html body.v182-on .v182-cta .v182-pri .small{color:#d9b86a;font-weight:600}
+html body.v182-on .v182-cta .v182-sec{background:rgba(255,255,255,.9);color:#15161a;border:1px solid rgba(21,22,26,.16);min-height:48px;font-weight:700}
+html body.v182-on .v182-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body.v182-on .v182-card,html body.v182-on .v182-card.mst-btn,html body.v182-on .v182-card.camp-tbtn,html body.v182-on .v182-card.sv-quick,html body.v182-on .v182-card.stu-go{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-height:64px!important;height:auto!important;padding:10px 12px!important;border-radius:18px!important;background:rgba(255,255,255,.88)!important;border:1px solid #e6dfd1!important;box-shadow:0 6px 18px rgba(60,50,30,.07)!important;color:#15161a!important;text-align:left!important;font:inherit!important;line-height:normal!important;text-shadow:none!important;margin:0!important;width:auto!important}
+html body.v182-on .v182-card b,html body.v182-on .v182-card span,html body.v182-on .v182-card small{color:inherit!important;text-shadow:none!important;display:revert}
+html body.v182-on .v182-card .v182-ic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#f7eed8,#ecdcb4);font-style:normal;font-size:17px;box-shadow:inset 0 0 0 1px rgba(176,138,62,.25)}
+html body.v182-on .v182-card .v182-ct{min-width:0;display:grid;gap:2px}
+html body.v182-on .v182-card .v182-ct b{display:block;font:800 14.5px/1.2 var(--sans,system-ui);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#15161a!important}
+html body.v182-on .v182-card .v182-ct small{font:600 10.5px/1.3 var(--sans,system-ui);color:#7a7366!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body.v182-on .v182-util{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body.v182-on .v182-chip{min-height:42px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(21,22,26,.12);color:#2b2a27;font:700 13px/1.2 var(--sans,system-ui);box-shadow:none;text-shadow:none;display:flex;align-items:center;justify-content:center;gap:7px}
+html body.v182-on .v182-chip svg{width:16px;height:16px;opacity:.75}
+html body.v182-on .v182-chip .small,html body.v182-on .v182-chip .mut{color:#8c857a}
+html body.v182-on .v182-foot{display:grid;gap:4px;margin-top:2px}
+html body.v182-on .v182-foot p{margin:0;background:transparent;padding:0;text-shadow:none;font:600 10.5px/1.4 var(--sans,system-ui);color:#8c857a}
+html body.v182-on .v182-foot .title-fic{color:#a0463f;font-weight:700}
+html body.v182-on .v182-foot .title-note:not(.sound-note){display:none}
+html body.v182-on .v182-foot .sound-note svg{width:12px;height:12px;vertical-align:-2px;opacity:.7}
+/* 514 특색 띠 · '전장 보기' — 밝은 유리 톤 · 위 줄(표지 · 음악 · 소리) 아래로 내린다 */
+html body.v182-on #v157Reel{top:calc(env(safe-area-inset-top,0px) + 60px)!important;left:12px!important;right:auto!important;width:min(64%,430px)!important}
+html body.v182-on #v157Cine{top:calc(env(safe-area-inset-top,0px) + 64px)!important;right:12px!important}
+html body.v182-on #v157Reel .v157-pic{background:#1d1f25;border-color:rgba(176,138,62,.5);box-shadow:0 6px 16px rgba(60,50,30,.14)}
+html body.v182-on #v157Reel .v157-txt{background:linear-gradient(90deg,rgba(255,255,255,.82),rgba(255,255,255,.22));text-shadow:none;border:1px solid rgba(255,255,255,.6)}
+html body.v182-on #v157Reel .v157-k{color:#8f6a20}html body.v182-on #v157Reel .v157-h{color:#15161a}html body.v182-on #v157Reel .v157-s{color:#5d5a52}
+html body.v182-on #v157Reel .v157-dots i{background:rgba(21,22,26,.12)}html body.v182-on #v157Reel .v157-dots i.on::after{background:#b08a3e}html body.v182-on #v157Reel .v157-dots i.done{background:rgba(176,138,62,.6)}
+html body.v182-on #v157Cine{background:rgba(255,255,255,.84);color:#15161a;border-color:rgba(21,22,26,.14)}
+html body.v157.v182-on.v157-cine.opn-on #opnBg .opn-grad{opacity:.12}
+/* 가로 폰: 왼쪽 제목 · 오른쪽 단추 */
+@media (max-height:480px) and (orientation:landscape){
+ html body.v182-on[data-screen="title"] #app{display:block!important;max-width:840px!important;padding-top:0!important;padding-bottom:0!important;min-height:100vh}
+ html body.v182-on #opnBg .opn-grad,html body.v182-on.opn-on #opnBg .opn-grad,html body.v157.v182-on.opn-on #opnBg .opn-grad{background:linear-gradient(90deg,rgba(246,243,236,.3) 0%,rgba(246,243,236,.66) 40%,rgba(246,243,236,.96) 56%,#f6f3ec 70%),linear-gradient(180deg,rgba(246,243,236,.1),rgba(246,243,236,.55) 70%,rgba(246,243,236,.9))!important}
+ html body.v182-on .v182-wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-rows:auto 1fr auto;column-gap:16px;row-gap:6px;min-height:100vh;padding:8px 0 8px;align-content:stretch}
+ html body.v182-on .v182-top{grid-column:1;grid-row:1}
+ html body.v182-on .v182-hero{grid-column:1;grid-row:2;margin-top:0;align-self:end;gap:3px}
+ html body.v182-on .v182-hero .ttl-sot{font-size:clamp(36px,9vh,54px)}
+ html body.v182-on .v182-hero .tagline{font-size:13px}
+ html body.v182-on .v182-foot{grid-column:1;grid-row:3;align-self:end}
+ html body.v182-on .v182-cta,html body.v182-on .v182-modes,html body.v182-on .v182-util{grid-column:2}
+ html body.v182-on .v182-cta{grid-row:1;align-self:start;margin-top:0;gap:6px}
+ html body.v182-on .v182-cta .btn{min-height:44px;font-size:14.5px}html body.v182-on .v182-cta .v182-sec{min-height:40px}
+ html body.v182-on .v182-modes{grid-row:2;align-self:start;gap:7px}
+ html body.v182-on .v182-card{min-height:54px;padding:7px 10px;border-radius:14px;gap:8px}
+ html body.v182-on .v182-card .v182-ic{width:30px;height:30px;border-radius:9px;font-size:14px}
+ html body.v182-on .v182-card .v182-ct b{font-size:13px}html body.v182-on .v182-card .v182-ct small{-webkit-line-clamp:1;font-size:10px}
+ html body.v182-on .v182-util{grid-row:3;align-self:end;gap:6px}
+ html body.v182-on .v182-chip{min-height:34px;font-size:12px;padding:5px 10px}
+ html body.v182-on .v182-foot p{font-size:9.5px}
+ html body.v182-on #v157Reel{top:54px!important;width:min(44%,400px)!important}
+ html body.v182-on #v157Cine{top:56px!important;right:auto!important;left:calc(min(44%,400px) + 20px)!important}
+}`;document.head.appendChild(st)}catch(e){v182Err(e)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['✨ 인트로 3.0(v22.45)','첫 화면이 밝은 상아빛으로 바뀌었다 — 제목 · 주 행동(이어하기 · 새 훈련) · 모드 카드(마스터모드 · 캠페인 · 바로 실전 · 공부) · 보조 칩(가족 · 기록 · 복싱 · 설정) 순서. 뒤의 3D 장면은 새벽빛으로. 단추와 기능은 전부 그대로다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
