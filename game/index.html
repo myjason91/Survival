@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.49';
+const APP_VER='22.50';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -15638,7 +15638,7 @@ function rideBuild(kind,col,box){return kind==='bike'?rideBike(col):kind==='kick
 /* 정지 모양: 같은 재질끼리 하나로(그룹 기준 좌표) */
 function rideMerge(g){g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert();const by={};g.traverse(m=>{if(m.isMesh)(by[m.material.uuid]=by[m.material.uuid]||{m:m.material,cast:false,list:[]}).list.push(m)});
   const out=new T.Group();out.userData=Object.assign({},g.userData,{wheels:[],crank:null,merged:1});const mtx=new T.Matrix4();
-  for(const k in by){const B=by[k];const gs=B.list.map(m=>{let ge=m.geometry.clone();ge.applyMatrix4(mtx.multiplyMatrices(inv,m.matrixWorld));if(ge.index)ge=ge.toNonIndexed();for(const an in ge.attributes)if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);if(!ge.attributes.uv)ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(ge.attributes.position.count*2),2));return ge});
+  for(const k in by){const B=by[k];const allIdx=B.list.every(m=>!!m.geometry.index);/* v22.50(541 성능): 모두 색인 기하면 색인을 살려 합친다(정점 1/2~1/3) · 섞이면 전부 푼다(예전 그대로) */const gs=B.list.map(m=>{let ge=m.geometry.clone();ge.applyMatrix4(mtx.multiplyMatrices(inv,m.matrixWorld));if(ge.index&&!allIdx)ge=ge.toNonIndexed();for(const an in ge.attributes)if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);if(!ge.attributes.uv)ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(ge.attributes.position.count*2),2));return ge});
     let mg=null;try{mg=T.mergeGeometries(gs,false)}catch(e){mg=null}gs.forEach(x=>{if(x!==mg)x.dispose()});if(!mg)continue;mg.computeBoundingSphere();const e=new T.Mesh(mg,B.m);e.castShadow=B.list.some(m=>m.castShadow);e.receiveShadow=false;out.add(e)}
   return out}
 function rideDispose(g){g.traverse(m=>{if(m.isMesh&&g.userData.merged&&m.geometry)m.geometry.dispose()})}
@@ -40345,7 +40345,7 @@ function orgCerStep(dt){const C=ORG.cer;if(!C)return;C.t+=dt;const t=C.t;try{OUT
 function orgCerEnd(skipped){const C=ORG.cer;if(!C)return;ORG.cer=null;for(const n of C.npc){try{n.h.root.removeFromParent();if(typeof RBX!=='undefined'&&RBX.live)RBX.live.delete(n.h)}catch(e){}const i=ORG.npc.indexOf(n);if(i>=0)ORG.npc.splice(i,1)}for(const m of C.prop){try{m.removeFromParent()}catch(e){}}
   orgCap('','');const b=document.getElementById('orgSkip');if(b)b.remove();try{OUT.busy=false;FP3.lock=false;FP3.pos.set(1,0,0);FP3.yaw=-Math.PI/2;if(typeof DSB!=='undefined')DSB.sig=''}catch(e){}
   orgJoined(false,!!C.ban);ORG.famT=1;ORG.guideT=skipped?.4:4.2}
-(function(){const V=typeof SV3!=='undefined'&&SV3.views;const b=V&&V.dsb;if(typeof b!=='function')return;V.dsb=function(){const r=b.apply(this,arguments);try{if(ORG.cerGo)setTimeout(()=>{try{if(typeof DSB!=='undefined'&&DSB.on)orgCerStart();else{ORG.cerGo=0;orgCard('oath')}}catch(e){orgErr(e)}},450)}catch(e){orgErr(e)}return r}})();
+(function(){const b=window.vDsb3;if(typeof b!=='function')return;/* v22.50(543 정리): 449가 views.dsb를 window.vDsb3로 다시 묶으면서 views만 감싼 이 고리가 빠져 있었다 → window.vDsb3를 감싸고 views도 같이 묶는다 */window.vDsb3=function(){const r=b.apply(this,arguments);try{if(ORG.cerGo)setTimeout(()=>{try{if(typeof DSB!=='undefined'&&DSB.on)orgCerStart();else{ORG.cerGo=0;orgCard('oath')}}catch(e){orgErr(e)}},450)}catch(e){orgErr(e)}return r};try{if(SV3.views&&SV3.views.dsb)SV3.views.dsb=window.vDsb3}catch(e){}})();
 (function(){const b=window.dsbStep;if(typeof b!=='function')return;window.dsbStep=function(dt){const r=b.apply(this,arguments);try{if(ORG.cer)orgCerStep(dt||0);else if(ORG.guideT>0&&typeof DSB!=='undefined'&&DSB.on){ORG.guideT-=dt||0;if(ORG.guideT<=0)outNote('<b>🌟 새벽별 소위(위장 계급) — 이제 여기가 거점이다</b><div>북쪽 문 → 생활동(👨‍👩‍👧 가족 숙소 · 장비실 · 브리핑실) · 복도 북쪽 상황실 · 감청실 · 남쪽 연구실 · 사격장 · 동쪽 끝 대장실. 지상은 서쪽 계단.</div>',8200)}else if(ORG.famT>0&&typeof DSB!=='undefined'&&DSB.on&&FP3.pos.z<-13.2&&FP3.pos.x>3.2&&FP3.pos.x<14.8){ORG.famT=0;outNote('<b>👨‍👩‍👧 가족 숙소</b><div>대피소 바닥이 아니라 침대다. 이불에서 세제 냄새가 난다 — 위층이 빨래방이라서다. 가족은 여기서 지낸다.</div>',6200)}}catch(e){orgErr(e)}return r}})();
 (function(){const b=window.dsbLeave;if(typeof b!=='function')return;window.dsbLeave=function(){try{if(ORG.cer)orgCerEnd(true)}catch(e){orgErr(e)}return b.apply(this,arguments)}})();
 /* ---------- 모양 · 설정 · 도움말 ---------- */
@@ -40383,10 +40383,10 @@ function hmbGo(kind){if(!hmbCanGo())return false;const d=hmbDist();let cost=0;if
 (function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(o){const r=b.apply(this,arguments);try{HMB.pend=0;if(o&&(o.mode==='card'||o.mode==='free')&&!(typeof Q20!=='undefined'&&Q20.pendTun)&&hmbOn()){HMB.pend=1;HMB.pendT=0}}catch(e){hmbErr(e)}return r}})();
 (function(){const b=window.tjStep;if(typeof b!=='function')return;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(HMB.pend){HMB.pendT+=dt||0;if(HMB.pendT>.3){if(hmbCanGo()){HMB.pend=0;hmbGo('start')}else if(HMB.pendT>12||!hmbOn())HMB.pend=0}}}catch(e){hmbErr(e)}return r}})();
 /* 도착: 어디에 서는지 · 무슨 말이 뜨는지 */
-(function(){const V=typeof SV3!=='undefined'&&SV3.views;const b=V&&V.dsb;if(typeof b!=='function')return;V.dsb=function(){const r=b.apply(this,arguments);try{const k=HMB.arr;if(k&&typeof DSB!=='undefined'&&DSB.on){HMB.arr='';HMB.n.arrive++;const wing=!!(DSB.W&&DSB.W.q20);const c=HMB.cost?` <small>(${HMB.cost}시간)</small>`:'';
+(function(){const b=window.vDsb3;if(typeof b!=='function')return;/* v22.50(543 정리): 449가 views.dsb를 window.vDsb3로 다시 묶으면서 views만 감싼 이 고리가 빠져 있었다 → window.vDsb3를 감싸고 views도 같이 묶는다 */window.vDsb3=function(){const r=b.apply(this,arguments);try{const k=HMB.arr;if(k&&typeof DSB!=='undefined'&&DSB.on){HMB.arr='';HMB.n.arrive++;const wing=!!(DSB.W&&DSB.W.q20);const c=HMB.cost?` <small>(${HMB.cost}시간)</small>`:'';
       if(k==='start'){if(wing){FP3.pos.set(9,0,-11.6);FP3.yaw=0;FP3.pitch=-.03}outNote(`<b>🌅 새벽별 아지트 — 여기서 하루를 연다</b><div>대피소에서 지하통로로 왔다. ${wing?'가족 숙소 앞이다 — ':''}지상은 입구 홀 서쪽 계단(위쪽 띠 ⇧ 지상으로) · 하루를 마치려면 🌙 일과 종료.</div>`,6200)}
       else if(k==='down'){try{const me=M('me');me.hp=Math.max(me.hp,25)}catch(e){}outNote(`<b>🏥 눈을 뜨니 아지트다</b><div>요원들이 빨래방 지하로 옮겼다. 대피소 의료실이 아니라 여기가 돌아오는 곳이다${c} — 숨을 고르고 다시 나간다.</div>`,6200)}
-      else outNote(`<b>🏚 아지트로 복귀했다</b><div>${k==='walk'?'셔터 밑으로 내려왔다.':'서둘러 돌아왔다.'}${c} 외출은 이어진다 — 하루를 마치려면 위쪽 띠 🌙 일과 종료.</div>`,4600)}}catch(e){hmbErr(e)}return r}})();
+      else outNote(`<b>🏚 아지트로 복귀했다</b><div>${k==='walk'?'셔터 밑으로 내려왔다.':'서둘러 돌아왔다.'}${c} 외출은 이어진다 — 하루를 마치려면 위쪽 띠 🌙 일과 종료.</div>`,4600)}}catch(e){hmbErr(e)}return r};try{if(SV3.views&&SV3.views.dsb)SV3.views.dsb=window.vDsb3}catch(e){}})();
 /* ② 복귀: 띠 · 단추 */
 (function(){const b=window.outBar;if(typeof b!=='function')return;window.outBar=function(){const r=b.apply(this,arguments);try{const bar=document.getElementById('oBar');if(bar&&hmbOn()&&hmbFront()){const btn=bar.querySelector('[data-g3=oback]');if(btn&&btn.textContent!=='↩ 아지트로')btn.textContent='↩ 아지트로';const num=bar.querySelector('span>b.num');if(num){const sp=num.parentNode;const h=`🏚 새벽별 아지트 <b class="num">${Math.round(hmbDist())}m</b>`;if(sp.innerHTML!==h)sp.innerHTML=h}}}catch(e){hmbErr(e)}return r}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g3=oback]');if(!b)return;try{if(!hmbOn()||!hmbFront()||OUT.enc||(OUT.follow&&OUT.follow.length))return;if(!hmbCanGo())return;e.preventDefault();e.stopImmediatePropagation();hmbGo(hmbDist()<6?'walk':'back')}catch(x){hmbErr(x)}},true);
@@ -45601,7 +45601,7 @@ function stcStep(dt){STC.t+=dt;STC.spT=(STC.spT||0)+dt;if(STC.spT>1){STC.spT=0;t
   const A=STC.aim;if(A){A.t+=dt;const k=Math.min(1,dt*4.5);let dy=A.yaw-FP3.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));FP3.yaw+=dy*k;FP3.pitch+=(A.pitch-FP3.pitch)*k;if(A.t>1.4||(Math.abs(dy)<.004&&Math.abs(A.pitch-FP3.pitch)<.004)){if(A.back){FP3.yaw=A.yaw;FP3.pitch=A.pitch}STC.aim=null}}}
 /* ---------- 221 · 211 잇기 ---------- */
 (function(){const b=window.dsbBuild;if(typeof b!=='function')return;window.dsbBuild=function(){const W=b.apply(this,arguments);try{if(stcOn())stcBuild(W)}catch(e){stcErr(e)}return W}})();
-/* 화면 함수는 SV3.views.dsb를 감싼다(259 서약식처럼 views만 감싼 앞 모듈을 지우지 않게 — window.vDsb3로 덮으면 그 감싸기가 빠진다) */(function(){const V=typeof SV3!=='undefined'&&SV3.views;const b=V&&V.dsb;if(typeof b!=='function')return;V.dsb=function(){const r=b.apply(this,arguments);try{if(stcOn()&&DSB.on&&DSB.W){if(STC.W!==DSB.W||!STC.sky)stcBuild(DSB.W);stcSync()}}catch(e){stcErr(e)}return r}})();
+/* 화면 함수는 SV3.views.dsb를 감싼다(259 서약식처럼 views만 감싼 앞 모듈을 지우지 않게 — window.vDsb3로 덮으면 그 감싸기가 빠진다) */(function(){const b=window.vDsb3;if(typeof b!=='function')return;/* v22.50(543 정리): 449가 views.dsb를 window.vDsb3로 다시 묶으면서 views만 감싼 이 고리가 빠져 있었다 → window.vDsb3를 감싸고 views도 같이 묶는다 */window.vDsb3=function(){const r=b.apply(this,arguments);try{if(stcOn()&&DSB.on&&DSB.W){if(STC.W!==DSB.W||!STC.sky)stcBuild(DSB.W);stcSync()}}catch(e){stcErr(e)}return r};try{if(SV3.views&&SV3.views.dsb)SV3.views.dsb=window.vDsb3}catch(e){}})();
 (function(){const b=window.dsbSpots;if(typeof b!=='function')return;window.dsbSpots=function(){const L=b.apply(this,arguments);try{if(stcOn()&&STC.sky&&DSB.W===STC.W&&Array.isArray(L)){L.push({id:'stc',k:'stc',g:'🌟',x:STC_SPOT.x,z:STC_SPOT.z,n:'추모의 별',s:stcSpotTxt(),r:1.5,h:0})}}catch(e){stcErr(e)}return L}})();
 (function(){const b=window.dsbDo;if(typeof b!=='function')return;window.dsbDo=function(c){if(c&&c.k==='stc'&&typeof DSB!=='undefined'&&DSB.on){try{DSB.n.spot++;stcSync();stcPanel(true)}catch(e){stcErr(e)}return}return b.apply(this,arguments)}})();
 (function(){const b=window.dsbStep;if(typeof b!=='function')return;window.dsbStep=function(dt){if(STC.open){FP3.mv.x=FP3.mv.y=0}const r=b.apply(this,arguments);try{if(typeof DSB!=='undefined'&&DSB.on&&STC.sky&&DSB.W===STC.W)stcStep(dt||0)}catch(e){stcErr(e)}return r}})();
@@ -56258,12 +56258,12 @@ function secReqCard(){const st=secStat();if(!st)return false;const S=secS();if(s
   const rows=st.items.map(i=>`<div class="sct-row${i.ok?' sec-ok':''}"><span>${i.ok?'✅':'⬜'} ${i.n}</span><b>${typeof i.need==='number'?`${Math.min(i.v,i.need)}/${i.need}${i.u||''}`:(i.ok?`${i.v}`:`${i.v} → ${i.need}`)}</b></div>`).join('');
   o.firstElementChild.innerHTML=`<div class="org-h"><i>🛡</i><div><small>대장 다음 — 국군 · 새벽별을 총괄하는 자리(가상)</small><b>탕정 안보실장 임명 요건</b></div></div>
    <p class="org-nar">전투보다 판단이 무기인 자리다. 동맹 · 이웃 나라 · 국민 사이에서 균형을 잡고, 모든 결정을 기록으로 남긴다.</p>${rows}
-   <div class="sec-steps"><div class="${st.exam?'ok':''}">📝 1부 종합 필기 — 40문제(반도체 · 동양철학 · 손자병법 · 영어 각 10) · 80점 이상${st.exam?` · ${S.exam.raw}점 합격`:''}</div><div class="${st.iv?'ok':''}">🗣 2부 상황 판단 면접 — 5문항 · 최선을 고른다 · 7점 이상${st.iv?` · ${S.iv.sc}점 통과`:''}</div><div>🎖 3부 임명식 — 국군 방위사령부 본관 2층 지휘통제실${inC2?' (지금 이 방)':''}</div></div>
+   <div class="sec-steps"><div class="${st.exam?'ok':''}">📝 1부 종합 필기 — ${typeof OKE_NQ!=='undefined'?OKE_NQ:40}문제(반도체 · 동양철학 · 손자병법 · 영어) · 80점 이상${st.exam?` · ${S.exam.raw}점 합격`:''}</div><div class="${st.iv?'ok':''}">🗣 2부 상황 판단 면접 — 5문항 · 최선을 고른다 · 7점 이상${st.iv?` · ${S.iv.sc}점 통과`:''}</div><div>🎖 3부 임명식 — 국군 방위사령부 본관 2층 지휘통제실${inC2?' (지금 이 방)':''}</div></div>
    <div class="org-row"><button class="btn" data-sec="exam"${st.base&&!st.exam?'':' disabled'}>📝 1부 필기</button><button class="btn" data-sec="iv"${st.exam&&!st.iv?'':' disabled'}>🗣 2부 면접</button><button class="btn pri" data-sec="cer"${st.exam&&st.iv&&inC2?'':' disabled'}>🎖 임명식</button><button class="btn" data-sec="xclose">닫기</button></div>`;return true}
 /* ---------- 1부 종합 필기(PZX · kind 'scx') ---------- */
 function secExamStart(){const st=secStat();const S=secS();if(!st||typeof PZX==='undefined'||PZX.q||typeof okeExamItems!=='function')return false;if(!st.base){try{toast('🛡 임명 요건을 먼저 채워야 한다',2400)}catch(e){}return false}if(st.exam){secReqCard();return false}
   if(S.exam.t===(G.turn|0)){try{toast('📝 이번 턴엔 이미 응시했다 — 다음 턴에 다시(문제는 새로 섞는다)',2800)}catch(e){}return false}
-  const R=secRnd((G.turn|0)*733+911+SEC.n.exam*29);const L=okeExamItems(RK_R.length-1,R);if(L.length<30){try{toast('📝 문제를 만들지 못했다 — 강의를 더 듣고 오자',2400)}catch(e){}return false}
+  const R=secRnd((G.turn|0)*733+911+SEC.n.exam*29);const L=okeExamItems(RK_R.length-1,R);const need=Math.max(5,Math.floor((typeof OKE_NQ!=='undefined'?OKE_NQ:40)*.8));/* v22.50(C034): v22.27에서 간부 시험이 10문제로 줄었는데 여기만 30문제 미만이면 못 열게 남아 안보실장 필기가 영영 안 열렸다 → 문제 수 기준을 OKE_NQ에 맞춘다 */if(L.length<need){try{toast('📝 문제를 만들지 못했다 — 강의를 더 듣고 오자',2400)}catch(e){}return false}
   S.exam.t=G.turn|0;SEC.n.exam++;try{przClose()}catch(e){}try{FP3.mv.x=FP3.mv.y=0}catch(e){}const Q={kind:'scx',r:RK_R.length-1,L,i:0,ok:0,ans:-1,hit:[]};Q.done=()=>secExamDone(L,Q);PZX.q=Q;pzxQRender();return true}
 function secExamDone(L,Q){const S=secS();const hit=(Q&&Q.hit)||[];const by={};L.forEach((it,i)=>{const s=it.sub||'fab';by[s]=by[s]||{ok:0,n:0};by[s].n++;if(hit[i])by[s].ok++});const ok=hit.filter(Boolean).length;const raw=Math.round(ok/Math.max(1,L.length)*100);const pass=raw>=SEC_REQ.exam;
   S.exam={t:G.turn|0,raw,pass:pass?1:0};secLog(`임명 심사 1부 필기 ${raw}점 — ${pass?'합격':'불합격'}`);try{save()}catch(e){}const o=przOv();PRZ.card={k:'secexam'};const lw=(typeof lrnS==='function'&&lrnS())?lrnS().wrong.length:0;
@@ -56455,7 +56455,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ---------- 설정 · 도움말 ---------- */
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&h.indexOf('data-k="sec"')<0&&typeof s4Seg==='function'){const add=s4Seg('sec','🛡 탕정 안보실장','대장 다음 임명 · 안보 상황실(전략 시뮬레이션 — 강대국 · 동맹 핫라인 영어 · 6시간마다 일과)',[[1,'켬'],[0,'끔']],store.get('sg.sec',true)!==false?1:0);const i=h.indexOf('<div class="s4-sec">교육용 모드</div>');if(i>=0)h=h.slice(0,i)+add+h.slice(i);else h+=add}}catch(e){secErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='sec')return;try{store.set('sg.sec',b.dataset.v==='1');if(b.dataset.v!=='1')secRoomClose()}catch(x){}},true);
-try{if(typeof HELP84!=='undefined')HELP84.push(['🛡 탕정 안보실장 — 전략 시뮬레이션(v21.34)','대장 다음 자리(가상). 요건: 대장 · 대장 이후 공적 +200 · 기강 80 · 동양철학 20강 · 손자병법 5강 · 비즈니스 영어 12강 · 직무 교육 8회. 국군 방위사령부 본관 2층 지휘통제실의 🛡 안보실에서 1부 종합 필기(40문제 · 80점) → 2부 상황 판단 면접(5문항 · 최선 2점 · 7점 이상) → 3부 임명식. 임명 뒤에는 안보 상황실(지휘통제실 · 아지트 🛡 · 계급표)에서 게임 턴(6시간)마다 일과를 맡는다: ① 상황 보고(출처 채널 · 신뢰도) ② 안보회의(각료 넷의 의견 · 선택지 넷) + 언론 공개 수위 ③ 행동 3점 — ☎ 동맹 핫라인(영어 3문답) · ✈ 연합 자산(동맹 신뢰를 쓴다) · 💾 경제안보 · 🌐 강대국 협력 카드(미국 · 중국 · 러시아 · 유럽 · 일본 · 북한 — 이해관계 · 레드라인) · 🪖 국군 · 새벽별 임무는 일과마다 한 번 무료 ④ 국가 원수 보고(일과 점수 · 공적). 지표 6(억제력 · 동맹 신뢰 · 국민 신뢰 · 경제 안보 · 정보 우위 · 대비 태세)과 위기 4단계(관심 · 주의 · 경계 · 심각). 보고 없이 턴이 넘어가면 미결 — 1차장이 가장 신중한 안으로 대리 처리(40점 · 공적 없음). 5차마다 🤝 정상회담 준비(미국 · 일본 · 중국 · 유럽), 위기 단계가 경계 · 심각으로 오르면 🚨 긴급 안보회의를 먼저, 🧭 국가안보전략(우선순위 둘)은 매 턴 힘을 보태고, 7차마다 📊 정기 평가(등급 · 공적). 정책 선택지는 방향(▲▼)만 보이고 실제 수치는 결정 뒤에 나온다. 결정 뒤엔 📘 전략 노트(억제 · 안보 딜레마 · 헤징 같은 개념), 긴장을 크게 움직인 결정은 다음 일과에 📌 여파로 돌아온다. 나라 이름은 실제지만 지도자 · 기관 · 사건은 모두 가상이고, 정답 하나 없이 균형을 읽는 게임이다.'])}catch(e){}
+try{if(typeof HELP84!=='undefined')HELP84.push(['🛡 탕정 안보실장 — 전략 시뮬레이션(v21.34)','대장 다음 자리(가상). 요건: 대장 · 대장 이후 공적 +200 · 기강 80 · 동양철학 20강 · 손자병법 5강 · 비즈니스 영어 12강 · 직무 교육 8회. 국군 방위사령부 본관 2층 지휘통제실의 🛡 안보실에서 1부 종합 필기(10문제 · 80점) → 2부 상황 판단 면접(5문항 · 최선 2점 · 7점 이상) → 3부 임명식. 임명 뒤에는 안보 상황실(지휘통제실 · 아지트 🛡 · 계급표)에서 게임 턴(6시간)마다 일과를 맡는다: ① 상황 보고(출처 채널 · 신뢰도) ② 안보회의(각료 넷의 의견 · 선택지 넷) + 언론 공개 수위 ③ 행동 3점 — ☎ 동맹 핫라인(영어 3문답) · ✈ 연합 자산(동맹 신뢰를 쓴다) · 💾 경제안보 · 🌐 강대국 협력 카드(미국 · 중국 · 러시아 · 유럽 · 일본 · 북한 — 이해관계 · 레드라인) · 🪖 국군 · 새벽별 임무는 일과마다 한 번 무료 ④ 국가 원수 보고(일과 점수 · 공적). 지표 6(억제력 · 동맹 신뢰 · 국민 신뢰 · 경제 안보 · 정보 우위 · 대비 태세)과 위기 4단계(관심 · 주의 · 경계 · 심각). 보고 없이 턴이 넘어가면 미결 — 1차장이 가장 신중한 안으로 대리 처리(40점 · 공적 없음). 5차마다 🤝 정상회담 준비(미국 · 일본 · 중국 · 유럽), 위기 단계가 경계 · 심각으로 오르면 🚨 긴급 안보회의를 먼저, 🧭 국가안보전략(우선순위 둘)은 매 턴 힘을 보태고, 7차마다 📊 정기 평가(등급 · 공적). 정책 선택지는 방향(▲▼)만 보이고 실제 수치는 결정 뒤에 나온다. 결정 뒤엔 📘 전략 노트(억제 · 안보 딜레마 · 헤징 같은 개념), 긴장을 크게 움직인 결정은 다음 일과에 📌 여파로 돌아온다. 나라 이름은 실제지만 지도자 · 기관 · 사건은 모두 가상이고, 정답 하나 없이 균형을 읽는 게임이다.'])}catch(e){}
 /* ---------- 모양 ---------- */
 (function(){const st=document.createElement('style');st.textContent=`
 .sec-ov{position:fixed;inset:0;z-index:9300;background:rgba(4,8,14,.86);display:flex;align-items:center;justify-content:center;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
@@ -74890,6 +74890,60 @@ function v184Mount(o){try{const fs=o&&o.querySelector('#v184Fs');const P=V184.pe
 .v184-film .v181-lines{left:4%;right:4%;bottom:3%}
 .v184-film .v181-top,.v184-film .v181-bot{text-shadow:0 1px 3px #000}`;document.head.appendChild(st)}catch(e){v184Err(e)}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🚁 기내 상황극 2(v22.47)','구역을 넘는 헬기 비행 중에 실제 기내(조종사 · 내 팀원 아바타)를 미리 찍어 두었다가, 지도를 짓는 동안 그 장면을 컷으로 보여 준다 — 말하는 사람이 몸을 앞으로 내밀고 다른 사람들이 그쪽을 본다. 비행이 아주 짧으면 예전 실루엣이 나온다.']);
+
+/* 541 V185 — NPC 총 모형 가볍게(성능 다듬기 ① · v22.50 · 새 기능 없음)
+   왜: 코드로 그린 총(12b · 64)은 부품 하나하나가 RoundedBoxGeometry(900정점)라 K2C1 한 자루가 7,937정점 · 22부품이다.
+       팀원·부대원 총은 99 taMerge가 재질별 3그리기로 합치지만 정점은 그대로였고, makeHuman(owcLook)으로 만드는 교전 적군·경비
+       (116 · 101 · 129 · 181 · 203 …)의 총은 합치지도 않아 적 1명이 총만으로 21그리기 · 8.8k정점이었다(측정: 적 소총수 24~28그리기).
+   무엇: ① taMerge 앞에서 둥근 상자 → 민 상자(같은 치수 · GG 캐시 공유)로 바꾼다 — 정점 −88% · 2m 밖에선 모서리 반지름(4~6mm)이 1픽셀도 안 된다
+        ② makeSoldierRBX가 붙인 h.gun도 같은 교체 + 이름 없는 단일 재질 부품을 재질별로 합친다. 같은 총 종류·구성(부품 배치 서명)은 합친 기하를
+           공유한다 — 생성·소멸이 잦은 적군이라 1인당 새 할당이 없다. 이름 있는 부품(mag · scope)과 Object3D(muzzle)는 그대로 둬
+           재장전·총구 섬광·조준경 반짝임 참조(getObjectByName)가 깨지지 않는다
+   아닌 것: 1인칭(내 총 · 65/49) · UI 아이콘(14 gunImg) · 차량 거치 무기(144 · 194)는 그대로 — 가까이서 보거나 따로 다룬다
+   검사: t3/v513-gunlod.js · 끄기: window.__v185Off=1 */
+const V185={cache:{},n:{swap:0,merge:0,hit:0,miss:0,skip:0},err:0,on(){return !window.__v185Off}};
+function v185Err(e){V185.err++;if(V185.err<4)console.warn('v185',e&&e.message||e)}
+/* 둥근 상자 → 민 상자: 치수는 경계 상자에서(둥근 상자는 원점 중심) · GG.box 캐시라 같은 치수끼리 기하를 공유 */
+function v185Swap(g){if(!g||!V185.on()||typeof GG==='undefined'||!GG.box)return 0;let n=0;g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||o.geometry.type!=='RoundedBoxGeometry')return;try{const G=o.geometry;if(!G.boundingBox)G.computeBoundingBox();const b=G.boundingBox;const w=+(b.max.x-b.min.x).toFixed(4),h=+(b.max.y-b.min.y).toFixed(4),d=+(b.max.z-b.min.z).toFixed(4);if(!(w>0&&h>0&&d>0))return;const q=GG.box(w,h,d,0);if(!q||q===G)return;o.geometry=q;o.userData.v185Swap=1;n++}catch(e){v185Err(e)}});V185.n.swap+=n;return n}
+function v185MatKey(m){try{return m.type+'|'+(m.color?m.color.getHexString():'')+'|'+(m.roughness==null?'':m.roughness)+'|'+(m.metalness==null?'':m.metalness)+'|'+(m.emissive?m.emissive.getHexString():'')+'|'+(m.transparent?'t'+m.opacity:'')}catch(e){return m.uuid}}
+function v185GeoKey(G){try{return G.type+'|'+JSON.stringify(G.parameters||{})}catch(e){return G.uuid}}
+/* h.gun(12g makeSoldierRBX가 root에 붙인 총 무리) — 이름 없는 단일 재질 Mesh를 재질별로 합친다 · 합친 기하는 서명별 캐시 */
+function v185MergeGun(g){if(!g||!V185.on()||!T.mergeGeometries)return 0;try{const parts=[];g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert();const rel=new T.Matrix4();
+  g.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.name||Array.isArray(o.material)||!o.material||!o.geometry||o.userData.v185Merged)return;if(o.children&&o.children.length)return;/* 자식 달린 부품은 두되(참조 보호) 드물다 */parts.push(o)});
+  if(parts.length<4){V185.n.skip++;return 0}
+  const sigL=[],by={};for(const o of parts){rel.multiplyMatrices(inv,o.matrixWorld);const mk=v185MatKey(o.material);const e=rel.elements.map(x=>+x.toFixed(4)).join(',');sigL.push(mk+'#'+v185GeoKey(o.geometry)+'#'+e);(by[mk]=by[mk]||{m:o.material,list:[],cast:false}).list.push({o,rel:rel.clone()})}
+  const sig=(g.userData&&g.userData.type||'?')+'|'+sigL.sort().join(';');let C=V185.cache[sig];
+  if(!C){V185.n.miss++;C={};for(const mk in by){const B=by[mk];const gs=[];const allIdx=B.list.every(it=>!!it.o.geometry.index);/* 모두 색인 기하면 색인을 살린다(정점 수 1/2~1/3) · 섞이면 전부 푼다 */for(const it of B.list){let ge=it.o.geometry.clone();ge.applyMatrix4(it.rel);if(ge.index&&!allIdx)ge=ge.toNonIndexed();for(const an in ge.attributes)if(an!=='position'&&an!=='normal'&&an!=='uv')ge.deleteAttribute(an);if(!ge.attributes.uv)ge.setAttribute('uv',new T.BufferAttribute(new Float32Array(ge.attributes.position.count*2),2));gs.push(ge)}
+      let mg=null;try{mg=T.mergeGeometries(gs,false)}catch(e){mg=null}gs.forEach(x=>{if(x!==mg)x.dispose()});if(!mg){C=null;break}mg.computeBoundingSphere();mg.computeBoundingBox();C[mk]=mg}
+    if(!C)return 0;V185.cache[sig]=C}else V185.n.hit++;
+  /* 원래 부품을 떼고 합친 메시를 g 바로 아래에 — 재질은 이 총의 것(색을 바꾼 총이면 그 색) */let n=0;for(const mk in by){const mg=C[mk];if(!mg)continue;const B=by[mk];for(const it of B.list)it.o.removeFromParent();const e=new T.Mesh(mg,B.m);e.castShadow=false;e.receiveShadow=false;e.frustumCulled=true;e.userData.v185Merged=1;e.userData.taGun=1;g.add(e);n++}
+  V185.n.merge++;return n}catch(e){v185Err(e);return 0}}
+/* ① 팀원·부대원·경비 총(99 taMerge 소비자): 합치기 전에 둥근 상자만 바꾼다 — 구조는 taMerge가 정한 대로 */
+(function(){const b=window.taMerge;if(typeof b!=='function')return;window.taMerge=function(g){try{v185Swap(g)}catch(e){v185Err(e)}return b.apply(this,arguments)}})();
+/* ② 교전 적군·경비(12g makeSoldierRBX → h.gun): 바깥 감싸기 — 30 · 107 · 266 · 304가 손본 뒤의 총을 받는다 */
+(function(){const b=window.makeSoldierRBX;if(typeof b!=='function')return;window.makeSoldierRBX=function(sp){const h=b.apply(this,arguments);try{if(h&&h.gun&&V185.on()&&!h.gun.userData.v185){h.gun.userData.v185=1;v185Swap(h.gun);v185MergeGun(h.gun)}}catch(e){v185Err(e)}return h}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🪶 NPC 총 모형 가볍게(v22.50)','팀원·부대원·적군이 든 총의 둥근 모서리 부품을 민 상자로 바꾸고 적군 총 부품을 재질별로 합쳤습니다 — 모양은 같고 그리기·정점만 줄었습니다(내 총과 아이콘은 그대로).']);
+
+/* 542 V186 — 계급 칩 자리(완성도 다듬기 · v22.50 · 새 기능 없음)
+   왜: C60(458 v101Rk)이 계급 칩(◆소위 Lv.n …)을 둘째 줄 x≥590에 두는데, 그 자리는 '🚨 상황' 단추(604~666 × 45~78) 바로 위다.
+       국군 길에서는 상황 단추가 칩에 덮여 눌리지 않았다(v217 감사가 v20.17부터 'mis-btn[🚨 상황] ← #rkChip'으로 적어 두었지만 옛 기대값 드리프트에 묻혀 있었다).
+   무엇: v101Rk가 자리를 정한 직후 겹침을 재서, 둘째 줄 단추·칩과 겹치면 셋째 줄(상태 줄 아래 +8px · 같은 x)로 내리고, 거기서도 겹치면 오른쪽 끝으로 민다.
+        겹침이 없으면 손대지 않는다(같은 틱 안에서 고치므로 깜빡임 없음). 가운데 구역(y128~300)은 건드리지 않는다.
+   검사: t3/v514-rkspot.js · 끄기: window.__v186Off=1 */
+const V186={n:{fix:0,keep:0,right:0},last:'',err:0,on(){return !window.__v186Off}};
+function v186Err(e){V186.err++;if(V186.err<4)console.warn('v186',e&&e.message||e)}
+const V186_SEL='#oBar .mis-btn,#oBar button,#oBar .fr-h,#sctChip,#orgChip,#tdoChip,#v96Top,#v86Chip,#sv3Hint,#misHud,#mxHud,#motChip,#gdNow,#c41Tick,#v93Gd';
+function v186Hit(c,R){try{for(const e of document.querySelectorAll(V186_SEL)){if(e===c||c.contains(e)||e.contains(c))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05)continue;const b=e.getBoundingClientRect();if(b.width<4||b.height<4)continue;if(R.left<b.right-2&&R.right>b.left+2&&R.top<b.bottom-2&&R.bottom>b.top+2)return e}}catch(e){v186Err(e)}return null}
+function v186Fix(){if(!V186.on())return;const c=document.getElementById('rkChip');if(!c||!c.classList.contains('v101-rk')||!SV3.el||c.parentNode!==SV3.el)return;const cs=getComputedStyle(c);if(cs.display==='none'||cs.visibility==='hidden')return;
+  const E=SV3.el.getBoundingClientRect();let R=c.getBoundingClientRect();if(R.width<4)return;
+  let h=v186Hit(c,R);if(!h){V186.n.keep++;V186.last='';return}
+  /* 셋째 줄: 상태 줄(#oStat) 아래 +8px · 없으면 둘째 줄 아래 */const s=document.getElementById('oStat');let y3=null;if(s){const b=s.getBoundingClientRect();if(b.height>4)y3=Math.round(b.bottom-E.top)+10}if(y3==null)y3=Math.round(R.bottom-E.top)+12;y3=Math.min(y3,104);
+  const l0=c.style.getPropertyValue('--v101-l');const set=(k,v)=>{if(c.style.getPropertyValue(k)!==v)c.style.setProperty(k,v)};
+  set('--v101-t',y3+'px');R=c.getBoundingClientRect();h=v186Hit(c,R);if(!h){V186.n.fix++;V186.last='row3';return}
+  /* 거기도 겹치면 오른쪽 끝 */const mx=Math.round(E.width-c.offsetWidth-8);set('--v101-l',mx+'px');R=c.getBoundingClientRect();h=v186Hit(c,R);if(!h){V186.n.right++;V186.last='row3r';return}
+  /* 그래도 겹치면(드묾) 셋째 줄 왼쪽값으로 — 단추를 덮는 둘째 줄보단 낫다 */set('--v101-l',l0||'590px');V186.last='row3x'}
+(function(){const b=window.v101Rk;if(typeof b!=='function')return;window.v101Rk=function(){const r=b.apply(this,arguments);try{v186Fix()}catch(e){v186Err(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🎖 계급 칩 자리(v22.50)','국군 길에서 계급 칩이 \'🚨 상황\' 단추를 덮고 있던 것을 고쳤습니다 — 겹치면 셋째 줄로 내려가 앉습니다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
