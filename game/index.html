@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.57';
+const APP_VER='22.58';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75745,6 +75745,97 @@ try{loopEvery(v192Fps,250)}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v192')return;try{store.set('sg.v192',+b.dataset.v);v192Apply();toast(['HD 룩 끔 — 예전 화면','HD 룩 가볍게 — 가림 · 원근 · 요철 · FXAA','HD 룩 최대 — + MSAA 4 · 옅은 블룸'][+b.dataset.v]||'',2600)}catch(x){v192Err(x)}},true);
 try{const st=document.createElement('style');st.id='v192Css';st.textContent=`.v192-fps{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:70;font:600 12px/1 system-ui,sans-serif;color:#ffe9a8;background:rgba(10,12,16,.62);border:1px solid rgba(255,233,168,.35);border-radius:999px;padding:5px 10px;pointer-events:none;letter-spacing:.2px}`;document.head.appendChild(st)}catch(e){}
 if(typeof HELP84!=='undefined')HELP84.push(['🎞 HD 룩(v22.57)','설정에서 끔 · 가볍게 · 최대. 건물 모서리와 발밑에 주변광 가림이 들고, 멀수록 공기에 잠기며 해 쪽이 밝아지고, 벽면에 요철이 생기고, 테두리 계단이 다듬어진다. 프레임이 떨어지면 가볍게나 끔으로 — 바꾸면 25초 동안 fps가 보인다.']);
+
+/* ===================== 549 · v22.58 🌪 돌발 빈도(전체) · ⚖ 치안대와 맞설 수 있다 · 약식 처분 =====================
+   사용자 말(2026-12-28 12:34 · 12:35):
+     "돌발적인 적들이 너무 빈번하게 나와서 피곤하네. 발생빈도를 지금보다 70%로 줄여주세요"
+     "너무 감옥도 재판도 자주 가고.. 또 테이져건 치안대도 총으로 쏠 수가 없어서 재미가 없어서 플레이가 망설여지네요"
+   ■ 🌪 돌발 빈도(전체) — 설정 한 줄(절반 · 70% · 원래 그대로 — 기본 70%). 돌발을 부르는 시계를 한꺼번에 늦춘다(새 사건 · 새 적 없음):
+       57 무작위 사건(EVD.nextT) · 151 전장 감독(DIR.t) · 145 시위 · 패싸움 · 테러(CWR.pT/fT/tT) · 28 공수(OUT.paraT) · 434 습격 차량(RDC.next) · 130 복면 강도(CR.nextT)
+       459 페이스 디렉터의 '조용한 시간 예산'과 숨 고르기도 같은 비율로 길어진다. 밖 사건 보드의 '돌발 빈도'(57 · 무작위 사건만)는 그대로 — 둘은 곱해진다
+       방법: 매 프레임 시계가 줄어든(또는 쌓인) 만큼의 30%를 되돌린다 — 사건이 터지는 순간(0으로 떨어짐 · 되감김)은 건드리지 않는다
+   ■ ⚖ 치안대 추격(443)은 맞설 수 있다 — 테이저를 들고 달려오는 치안대원에게 총알이 맞는다(지금까지는 몸에 맞는 판정이 아예 없었다)
+       · 맞으면 ★(131 수배: 치안대 사격 +0.8 · 제압 +2.2) · 체력 2(머리 ×2.2) · 쓰러지면 부상(피 없음 · 후송) — 둘 다 쓰러지면 추격이 끝나고 131 무장 치안대가 온다(제자리 교전 — 맞서거나 시야를 끊는다)
+       · 조준 보정(176)은 '나를 공격 중인' 치안대(추격 · 131 교전)에만 붙는다 — 자동사격(126)은 그대로 쏘지 않는다(방아쇠는 직접)
+   ■ ⚖ 약식 처분 — 주민 피해(318 ⑧)로 붙잡혔을 때, 피해자가 한 명이고 3턴 안에 약식 전력이 없으면 군사재판 대신 약식:
+       쥐고 있던 총 한 자루와 탄약 압수 · 현금 봉투 절반 벌금 · 조사 뒤 대피소. 피해자 둘 이상 · 3턴 안 재범 · 안전가옥 · 국군 공격은 예전 그대로(308 재판 → 사형 · 수감)
+   지킨 선: 치안대 · 법 모두 가상 · 치안대원은 쓰러질 뿐(피 · 처형 없음) · 가족 · 아이 무관 · 화면 가운데에 새 창 없음 · 자동 점검은 __v193Test일 때만 · 점검 t3/v521-lawpace.js */
+const V193={err:0,noTz:0,bodies:[],vid:null,n:{slow:0,hit:0,down:0,brk:0,bust:0,trial:0,chase:0,fa:0}};
+function v193Err(e){V193.err++;try{if(V193.err<6)console.warn('[549]',e)}catch(x){}}
+function v193On(){try{return !(navigator.webdriver&&!window.__v193Test)}catch(e){return true}}
+function v193Pct(){try{const v=+store.get('sg.v193',70);return v===50||v===70||v===100?v:70}catch(e){return 70}}
+/* 빈도 배율(1 = 원래 그대로) — 시계가 이 비율로만 간다 */
+function v193K(){return v193On()?v193Pct()/100:1}
+/* ---------- 🌪 돌발 시계 늦추기 ---------- */
+function v193Slow(name,F){const b=window[name];if(typeof b!=='function')return false;
+  window[name]=function(){const k=v193K();if(k>=1)return b.apply(this,arguments);const B=F.map(f=>{try{const v=f.g();return typeof v==='number'&&isFinite(v)?v:null}catch(e){return null}});const r=b.apply(this,arguments);
+    try{for(let i=0;i<F.length;i++){const f=F[i],b0=B[i];if(b0==null)continue;const a=f.g();if(typeof a!=='number'||!isFinite(a))continue;
+      if(f.up){if(a>b0&&a-b0<1){f.s(b0+(a-b0)*k);V193.n.slow++}}else if(a<b0&&b0>1&&b0-a<1){f.s(b0-(b0-a)*k);V193.n.slow++}}}catch(e){v193Err(e)}return r};return true}
+v193Slow('evStep',[{g:()=>EVD.nextT,s:v=>{EVD.nextT=v}}]);
+v193Slow('dirTick',[{g:()=>DIR.t,s:v=>{DIR.t=v},up:1}]);
+v193Slow('cwTick',[{g:()=>CWR.pT,s:v=>{CWR.pT=v}},{g:()=>CWR.fT,s:v=>{CWR.fT=v}},{g:()=>CWR.tT,s:v=>{CWR.tT=v}}]);
+v193Slow('rdcStep',[{g:()=>RDC.next,s:v=>{RDC.next=v}}]);
+v193Slow('crStep',[{g:()=>CR.nextT,s:v=>{CR.nextT=v}}]);
+v193Slow('tjStep',[{g:()=>OUT.paraT,s:v=>{OUT.paraT=v},up:1}]);
+(function(){const b=window.v102Budget;if(typeof b!=='function')return;window.v102Budget=function(){const r=b.apply(this,arguments);const k=v193K();return k<1&&typeof r==='number'?Math.round(r/k):r}})();
+(function(){const b=window.v102Relief;if(typeof b!=='function')return;window.v102Relief=function(){const r=b.apply(this,arguments);try{const k=v193K();if(k<1&&typeof V102!=='undefined'&&typeof V102.relT==='number')V102.relT=Math.round(V102.relT/k)}catch(e){v193Err(e)}return r}})();
+/* ---------- ⚖ 추격 치안대원 — 맞는 몸 ---------- */
+function v193Off(){try{return (v193On()&&typeof V86!=='undefined'&&V86.on)?V86.off:null}catch(e){return null}}
+function v193Part(m){const ud=m.userData||{};return typeof ud.hit==='string'?ud.hit:(ud.hit&&ud.hit.part)||(typeof ud.tag==='string'?ud.tag:'body')}
+(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(){const r=b.apply(this,arguments);try{const L=v193Off();if(L&&L.length&&GUN.hits&&GUN.hitMap){for(const o of L){const h=o.h;if(!h||!h.hits||h.dead||o.down)continue;if(!o.ag)o.ag={kind:'v86',nm:'치안대원',hp:2,law:1,o};
+  for(const m of h.hits){if(GUN.hitMap.has(m))continue;GUN.hits.push(m);GUN.hitMap.set(m,{a:o.ag,h,kind:'v86',part:v193Part(m)})}}}}catch(e){v193Err(e)}return r}})();
+(function(){const b=window.v86Start;if(typeof b!=='function')return;window.v86Start=function(){const r=b.apply(this,arguments);try{if(r&&typeof GUN!=='undefined')GUN.hits=[]}catch(e){}return r}})();
+function v193Star(v,why){try{if(typeof olAdd==='function'&&typeof olOn==='function'&&olOn())olAdd(v,why)}catch(e){v193Err(e)}}
+function v193Hit(t,pt,d,W,first){const a=t.a,o=a&&a.o,h=t.h;if(!o||o.down||!h||h.dead)return;const head=t.part==='head';const dmg=((W&&W.dmg)||1)*(head?2.2:t.part==='legs'?.7:1);
+  V193.n.hit++;try{SFX.mech(head?'head':'hit')}catch(e){}try{if(typeof owcImpact==='function'&&pt)owcImpact(pt,'#5a6a84',d)}catch(e){}
+  if(W&&W.nonlethal){v193Down(o,d,false,true);return}a.hp-=dmg;
+  if(a.hp>0){o.hitT=performance.now();if(first!==false)v193Star(.8,'치안대 사격');try{tzSay('치안대원','맞았다! 엄호!',1.2)}catch(e){}return}
+  v193Down(o,d,head,false)}
+function v193Down(o,d,head,stun){if(o.down)return;o.down=1;V193.n.down++;const L=(typeof V86!=='undefined'&&V86.off)||[];const i=L.indexOf(o);if(i>=0)L.splice(i,1);
+  try{humanDie(o.h,d?{x:Math.sign(d.x)*(Math.abs(d.x)>Math.abs(d.z)?1:0),z:Math.sign(d.z)*(Math.abs(d.z)>=Math.abs(d.x)?1:0)}:null)}catch(e){try{o.h.setPose('dead')}catch(x){}}
+  /* 쓰러지되 피 웅덩이는 없다(부상 · 후송) */try{if(o.h.dth)o.h.dth.pool={none:1}}catch(e){}
+  V193.bodies.push({h:o.h,t:0,sc:OUT.scene});v193Star(stun?.8:2.2,stun?'치안대 제압':'치안대원 제압');try{vib([40,30,40])}catch(e){}
+  try{tzSay('치안대원',L.length?'대원이 쓰러졌다! 증원 요청!':'둘 다 당했다… 무장조 보내!',2)}catch(e){}
+  if(!L.length)v193Break()}
+/* 추격이 힘으로 끝났다 — 사건은 ★(수배)로 넘어간다 · 131이 무장 치안대를 보낸다 */
+function v193Break(){V193.n.brk++;try{v86Clean()}catch(e){}try{V86.pend=null;V86.wanted=false}catch(e){}
+  const ol=(()=>{try{return typeof olOn==='function'&&olOn()}catch(e){return false}})();
+  if(ol){try{if(typeof SHT!=='undefined')SHT.ev=null}catch(e){}try{OL.seen=true;OL.hotT=Math.max(OL.hotT||0,14);OL.spT=Math.min(OL.spT||0,2.5)}catch(e){}
+    try{outNote('<b>🚔 추격조가 물러났다 — 무장 치안대가 온다</b><div>수배 중 · 맞서거나 시야를 끊고 달아난다.</div>',3200)}catch(e){}}
+  else{/* 해결사 모드: 쏜 값은 그대로 체포로 — 증원이 붙잡는다 */try{outNote('<b>🚔 치안대 증원이 몰려온다</b>',2600)}catch(e){}setTimeout(()=>{try{if(SHT.ev&&!SHT.busy&&OUT.on){V193.noTz=1;try{shtArrest()}finally{V193.noTz=0}}}catch(e){v193Err(e)}},3200)}}
+function v193Bodies(){const B=V193.bodies;if(!B.length)return;for(let i=B.length-1;i>=0;i--){const b=B[i];b.t+=.1;let gone=!OUT.on||b.sc!==OUT.scene||b.t>26;if(!gone){try{b.h.update(.1)}catch(e){}}
+  if(gone){try{b.h.root.removeFromParent()}catch(e){}B.splice(i,1)}}}
+try{loopEvery(v193Bodies,100)}catch(e){}
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){if(t&&t.kind==='v86'){try{v193Hit(t,pt,d,W,first)}catch(e){v193Err(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.gunKill;if(typeof b!=='function')return;window.gunKill=function(t,host,d,head){if(t&&t.kind==='v86'){try{const o=t.a&&t.a.o;if(o)v193Down(o,d,head,false)}catch(e){v193Err(e)}return}return b.apply(this,arguments)}})();
+(function(){const b=window.gunCivShot;if(typeof b!=='function')return;window.gunCivShot=function(t){if(t&&t.kind==='v86')return;return b.apply(this,arguments)}})();
+/* 조준 보정: 나를 공격 중인 치안대(추격 · 131 교전)에는 붙는다 — 자동사격(afOk)은 그대로 */
+(function(){const b=window.faOk;if(typeof b!=='function')return;window.faOk=function(t){try{if(v193On()&&t&&t.h&&!t.h.dead&&t.h.pose!=='dead'){const a=t.a||{};
+  if(t.kind==='v86'){V193.n.fa++;return !(a.o&&a.o.down)}
+  if(a.law&&t.kind!=='oldrone'&&!a.dead&&!a.surr&&!a.lying&&!a.cap&&typeof olLawOn==='function'&&olLawOn()){V193.n.fa++;return true}}}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- ⚖ 약식 처분 ---------- */
+function v193Lenient(E){if(!E||E.kind!=='civ')return false;if((E.n|0)>1)return false;const pt=G.flags&&G.flags.v193pt;if(pt!=null&&(G.turn|0)-pt<3)return false;return true}
+(function(){const b=window.tzCan;if(typeof b!=='function')return;window.tzCan=function(){if(V193.noTz)return false;return b.apply(this,arguments)}})();
+(function(){const b=window.shtArrest;if(typeof b!=='function')return;window.shtArrest=function(){const self=this,args=arguments;
+  try{const E=SHT.ev;if(v193On()&&E&&E.kind==='civ'&&!SHT.busy&&!V193.noTz&&typeof tzCan==='function'&&tzCan()){V193.vid=null;try{const F=ecapTake(7);V193.vid=F.length?F:null}catch(e){}V193.n.chase++;
+    tzRun('police',()=>{try{v193Caught(b,self,args)}catch(e){v193Err(e)}});return}}catch(e){v193Err(e)}
+  return b.apply(this,arguments)}})();
+function v193Caught(b,self,args){const E=SHT.ev;if(!E||SHT.busy)return;if(v193Lenient(E)){v193Bust(E);return}
+  V193.n.trial++;V193.noTz=1;try{b.apply(self,args)}finally{V193.noTz=0}try{if(V193.vid&&V193.vid.length){SHT.vid=V193.vid;tzVidSave()}}catch(e){}V193.vid=null}
+function v193Bust(E){V193.n.bust++;G.flags=G.flags||{};G.flags.v193pt=G.turn|0;G.flags.v193n=(G.flags.v193n|0)+1;
+  try{if(typeof IS!=='undefined'&&IS.on){if(typeof isAbort==='function')isAbort();else isEnd('quit',true)}}catch(e){}
+  let lost='';try{const eq=(typeof GUN!=='undefined'&&GUN.eq)||G.eq;if(eq){const W=ARMS[eq];lost=W?W.n:eq;G.arms=(G.arms||[]).filter(a=>a.id!==eq)}}catch(e){v193Err(e)}G.ammo={};G.eq=null;try{gunHolster()}catch(e){}
+  G.inv=G.inv||{};const c=G.inv.cash|0;const fine=Math.ceil(c/2);G.inv.cash=c-fine;
+  FX=[];try{hurt('me',6);trust(-3);mor(-6)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}
+  try{if(typeof olReset==='function')olReset()}catch(e){}SHT.ev=null;SHT.vid=null;V193.vid=null;try{save()}catch(e){}try{vib([160,60,160])}catch(e){}try{SND.bad&&SND.bad()}catch(e){}
+  const took=lost?`쥐고 있던 ${lost}과(와) 탄약을 압수당했고`:'탄약을 압수당했고';
+  try{outEncShow({id:'v193-bust',cat:'밖 · 치안',art:'shield',tone:'red',title:'🚔 약식 처분 — 주민 피해 신고',text:`계엄 치안대에 붙잡혔다. 전시 치안 특별법(가상) 약식 처분 — ${took} 현금 봉투 ${fine}개를 벌금으로 냈다. 구금실에서 조사를 받은 뒤 풀려났다.`,
+    lesson:'피해자가 둘 이상이거나 3턴 안에 또 붙잡히면 약식으로 끝나지 않는다 — 군사재판에 넘겨진다. 쫓기면 멈추지 말고 시야를 끊거나 맞선다.',src:'게임 규칙(가상 — 법 · 치안대 모두 실존 조직이 아니다)',guide:'now',noLog:1,
+    choices:[{t:'대피소로 돌아간다',ok:null,go:()=>{setTimeout(()=>{try{outReturn('fast')}catch(e){v193Err(e)}},300);return '치안대 차량이 대피소 입구에 당신을 내려놓고 떠났다.'}}]})}catch(e){v193Err(e);try{outReturn('fast')}catch(x){}}}
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v193"')<0){h+=s4Seg('v193','🌪 돌발 빈도(전체)','무작위 사건 · 전장 감독 · 시위 · 패싸움 · 공수 · 습격 차량 · 복면 강도 · 페이스 디렉터가 오는 시계를 한꺼번에 늦춘다',[[50,'절반'],[70,'70%'],[100,'원래']],v193Pct())}}catch(e){v193Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v193')return;try{store.set('sg.v193',+b.dataset.v);toast({50:'돌발 빈도 절반 — 조용한 시간이 두 배',70:'돌발 빈도 70% — 기본',100:'돌발 빈도 원래대로'}[+b.dataset.v]||'',2400)}catch(x){v193Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['⚖ 치안대와 맞서기 · 약식 처분(v22.58)','테이저를 들고 달려오는 치안대원에게 총알이 맞는다 — 맞히면 수배(★)가 오르고, 둘 다 쓰러지면 무장 치안대가 온다. 주민 피해로 붙잡혀도 피해자가 한 명이고 3턴 안에 전력이 없으면 군사재판 대신 약식 처분(총 한 자루 · 탄약 · 현금 절반)으로 끝난다. 설정 "🌪 돌발 빈도(전체)"로 돌발이 오는 시계를 늦출 수 있다(기본 70%).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
