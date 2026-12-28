@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.65';
+const APP_VER='22.66';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -77283,6 +77283,49 @@ function av7FoeMat(k){if(!AV7.fm)AV7.fm={};if(AV7.fm[k])return AV7.fm[k];const m
 /* 역 초소장(무전) — 근접지원 시작 · 호송대 선두 접근 */
 (function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){const r=b.apply(this,arguments);try{if(r&&AIR.on&&AIR.mis&&AIR.mis.kind==='cas')av5Say('역 초소장','여기 역 초소. 호송대가 북동쪽 길에 들어섰다 — 트럭 여섯, 대공 하나, 장갑차 하나. 초소까지 5분. 부탁한다, 매-1.',false,6)}catch(e){}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['👥 항공단 사람들(v22.65)','기지 동쪽 항공 구역에 정비 · 관제 · 작전 · 의무 · 구조 · 취사 · 통신 · 보급 인원 20명이 있고(정비반장 포함), 호위를 성공한 날엔 보급기 승무원 3명이 기체 옆에 와 있다. 6m 안으로 가면 저마다 한마디 한다 — 하늘 상황 · 출격 · 격추 · 정찰 · 사출 기록에 따라 말이 바뀐다. 적 항공대에는 이름 있는 조종사 셋이 있다: 「검은꼬리」 · 「붉은 코」 · 「긴 그림자」. 모두 가상 인물이고 실명은 없다.']);
+
+/* ===================== 561 · v22.66 🔎 선명도 — 폰 화면이 뿌옇던 것: 렌더 해상도 배율 상향(기본 '선명') + HD 룩의 뿌연 요소 손질 =====================
+   사용자(2026-12-28 22:20): "화질이 넘 뿌얘요 ㅠㅠ"(지하주차장 · 밤비 검문소 · 복도 화면 셋) — 실측(t3/zz-sharp · 폰 DPR 2.81 · 832×384):
+     · 지금: '높음' 화질 배율 2(1664×768) → 폰 2340×1080에 1.4배 늘려 그린다 → 또렷함(라플라시안 분산) 193 · HD 룩 끄면 237 · 기기 배율로 그리면 HD 켜도 271 · 끄고 기기 배율 371
+     · 동적 해상도(35 DRS)가 fps 27 밑에서 .6까지 내린다 → 998×460(161 · 죽) — 바닥이 너무 낮았다 · HD 룩은 FXAA(테두리 흐림) + 블룸 + 공기 원근(실내에도 .12)으로 한 겹 더 뿌옇다
+   ■ 처방
+     ① 🔎 선명도 설정(보통 · 선명 · 최대 — 기본 '선명'): 렌더 배율을 보통 = 예전(높음 2 · 중간 1.6 · 낮음 1) / 선명 = 높음 2.6 · 중간 2.0 · 낮음 1.3 / 최대 = 기기 배율(3까지)로 — 모두 기기 DPR과 140의 픽셀 예산(최대는 ×1.5) 안에서
+        · 35 drsBase를 감싸 DRS의 기준 배율도 같이 바뀐다 · 화질 단계가 바뀌면 바로 다시 얹는다 · fps가 27 밑으로 떨어지면 DRS가 그대로 내린다(바닥 .6 → .75)
+     ② HD 룩: 배율 2.2 이상이면 FXAA를 끈다(MSAA 4가 이미 있고, 고배율에서는 흐림만 남는다) · 블룸 .16/.45 → .11/.35 · 공기 원근 낮(.36 → .26) · 해질녘(.4 → .3) · 새벽(.38 → .28) · 밤(.2 → .14) · 실내 .12 → .05 · 선명화 .24 → .30(FXAA 끌 때)
+     ③ 225 예열 오류 기록에 메시지를 붙인다(기기 오류 기록이 '[225]'만 남아 원인을 알 수 없던 것)
+   지킨 선: 새 메뉴 없음(설정 한 줄 추가) · 끄면(보통) 예전과 같다 · 점검 t3/v532-sharp.js */
+const V202={n:{apply:0,fx:0,set:0,post:0},err:0};
+function v202Err(e){V202.err++;try{if(V202.err<6)console.warn('[561]',e)}catch(x){}}
+function v202Mode(){try{const v=store.get('sg.sharp',null);if(v===0||v===1||v===2)return v}catch(e){}return 1}
+function v202Cap(t,mode){const dpr=window.devicePixelRatio||1;t=t||'mid';const base=({high:2,mid:1.6,low:1})[t]||1.6;if(!mode)return Math.min(dpr,base);const want=mode===2?3:(({high:2.6,mid:2.0,low:1.3})[t]||2);let pr=Math.min(dpr,want);
+  /* 픽셀 예산(140 TAB_B와 같은 기준 · 최대는 ×1.5) — 큰 화면(태블릿 · PC)에서 배율이 폭주하지 않게 */try{const w=SV3.vw||window.innerWidth||832,h=SV3.vh||window.innerHeight||384;const B=(({low:6e5,mid:1.3e6,high:2.2e6})[t]||1.3e6)*(mode===2?1.5:1);const c=Math.sqrt(B/Math.max(1,w*h));if(pr>c)pr=Math.max(Math.min(dpr,base),c)}catch(e){}return +pr.toFixed(3)}
+/* 35 DRS 기준 배율 */
+(function(){const b=window.drsBase;if(typeof b!=='function')return;window.drsBase=function(kind){if(kind!=='s'||!v202Mode())return b.apply(this,arguments);try{return v202Cap(SV3.qt,v202Mode())}catch(e){v202Err(e);return b.apply(this,arguments)}}})();
+try{if(typeof DRS!=='undefined'&&DRS.min<.75)DRS.min=.75}catch(e){}
+/* HD 룩 손질: FXAA는 저배율에서만 · 블룸 옅게 */
+function v202Post(){try{const r=R3.r;if(!r)return;const pr=r.getPixelRatio();V202.n.post++;if(typeof V192!=='undefined'&&V192.fxaa){const on=pr<2.2;if(V192.fxaa.enabled!==on){V192.fxaa.enabled=on;V202.n.fx++}}
+  if(SV3.bloomPass&&!SV3.bloomPass.v202){SV3.bloomPass.v202=1;SV3.bloomPass.strength=.11;SV3.bloomPass.radius=.35;SV3.bloomPass.threshold=.93}}catch(e){v202Err(e)}}
+(function(){const b=window.sv3SetQual;if(typeof b!=='function')return;window.sv3SetQual=function(t,force){const r=b.apply(this,arguments);try{if(v202Mode()&&typeof drsApply==='function'&&R3.r){const want=+(v202Cap(SV3.qt,v202Mode())*((typeof DRS!=='undefined'&&DRS.s)||1)).toFixed(3);if(Math.abs(R3.r.getPixelRatio()-want)>.01){drsApply('s');V202.n.apply++}}v202Post()}catch(e){v202Err(e)}return r}})();
+(function(){const b=window.drsApply;if(typeof b!=='function')return;window.drsApply=function(kind){const r=b.apply(this,arguments);try{if(kind==='s')v202Post()}catch(e){}return r}})();
+(function(){const b=window.sv3Composer;if(typeof b!=='function')return;window.sv3Composer=function(){const r=b.apply(this,arguments);try{v202Post()}catch(e){}return r}})();
+/* 548 공기 원근 · 선명화 */
+try{if(typeof V192_TOD!=='undefined'){V192_TOD.day.hazeStr=.26;V192_TOD.day.hazeK=.0018;V192_TOD.dusk.hazeStr=.3;V192_TOD.dawn.hazeStr=.28;V192_TOD.night.hazeStr=.14;V192_TOD.day.con=1.04;V192_TOD.dawn.con=1.035}}catch(e){v202Err(e)}
+(function(){if(typeof V192Grade!=='function')return;const P=V192Grade.prototype;const b=P.render;if(typeof b!=='function')return;
+  P.render=function(renderer,writeBuffer,readBuffer){const U=this.m.uniforms,cam=SV3.cam;U.tDiffuse.value=readBuffer.texture;const okAO=!!(V192.ao&&V192.ao.ok);U.tAO.value=okAO?V192.ao.blRT.texture:null;U.dbg.value=okAO?(window.__v192Dbg|0):0;if(cam)U.projInv.value.copy(cam.projectionMatrixInverse);
+    const out=typeof OUT!=='undefined'&&OUT.on&&SV3.scene===OUT.scene;const tod=out?(OUT.tod||'day'):'day';const Pt=V192_TOD[tod]||V192_TOD.day;
+    try{const sun=out&&typeof TJ!=='undefined'&&TJ.sunOff?TJ.sunOff:null;if(sun&&cam){this._d.copy(sun).normalize().transformDirection(cam.matrixWorldInverse);U.sunV.value.copy(this._d)}else U.sunV.value.set(0,1,0)}catch(e){}
+    U.sunC.value.set(Pt.sunC[0]*Pt.sunK,Pt.sunC[1]*Pt.sunK,Pt.sunC[2]*Pt.sunK);
+    try{const f=SV3.scene&&SV3.scene.fog;if(f&&f.color)U.hazeC.value.set(f.color.r,f.color.g,f.color.b).multiplyScalar(out?1:.6);else U.hazeC.value.set(.5,.52,.55)}catch(e){}
+    const indoor=!out;U.aoStr.value=okAO?(indoor?.75:Pt.ao):0;U.hazeK.value=indoor?.003:Pt.hazeK;U.hazeStr.value=indoor?.05:Pt.hazeStr;U.sat.value=Pt.sat;U.con.value=Pt.con;U.warm.value=Pt.warm;
+    const fx=!!(V192.fxaa&&V192.fxaa.enabled);U.sharp.value=this.lvl>=2?(fx?.24:.30):(fx?.18:.24);
+    U.grain.value=v192Calm()?0:(tod==='night'?.03:.018);U.time.value=(performance.now()%100000)/1000;
+    renderer.setRenderTarget(this.renderToScreen?null:writeBuffer);this.fsq.render(renderer);V192.n.grade++;V202.n.grade=(V202.n.grade|0)+1}})();
+/* 설정 한 줄 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="sharp"')<0){const dpr=window.devicePixelRatio||1;const t=SV3.qt||(typeof sv3QualTier==='function'?sv3QualTier():'mid');const sub=`렌더 해상도 — 보통 ${v202Cap(t,0)} · 선명 ${v202Cap(t,1)} · 최대 ${v202Cap(t,2)}배(화면 ${dpr.toFixed(2)}) · 올릴수록 또렷하고 프레임을 더 먹는다(fps가 떨어지면 자동으로 조금 내린다)`;h+=s4Seg('sharp','🔎 선명도',sub,[[0,'보통'],[1,'선명'],[2,'최대']],v202Mode())}}catch(e){v202Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='sharp')return;try{store.set('sg.sharp',+b.dataset.v);V202.n.set++;if(typeof DRS!=='undefined'){DRS.s=1;DRS.pend=null}if(typeof sv3SetQual==='function'&&SV3.qt)sv3SetQual(SV3.qt,true);try{if(typeof V192!=='undefined'){V192.fpsT=performance.now()+25000;V192.fpsN=0;V192.fpsAcc=0}}catch(x){}const pr=R3.r?R3.r.getPixelRatio():0;toast(['선명도 보통 — 예전 배율','선명도 선명 — 배율 '+pr,'선명도 최대 — 배율 '+pr][+b.dataset.v]||'',2600)}catch(x){v202Err(x)}},true);
+/* 225 예열 오류 기록에 메시지 */
+(function(){if(typeof window.q17Err!=='function')return;window.q17Err=function(e){if(Q17.err<6){Q17.err++;try{console.error('[225] '+((e&&(e.message||e.stack))||String(e)).slice(0,160))}catch(x){}}}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🔎 선명도(v22.66)','설정의 "선명도"가 렌더 해상도 배율을 정한다(보통 · 선명 · 최대 — 기본 선명). 올릴수록 또렷하고 프레임을 더 먹으며, fps가 27 밑으로 떨어지면 자동으로 조금 내린다. HD 룩의 테두리 다듬기(FXAA)는 배율이 낮을 때만 켜지고, 공기 원근과 블룸은 옅어졌다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
