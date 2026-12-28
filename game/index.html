@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.63';
+const APP_VER='22.64';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -76894,6 +76894,63 @@ try{const st=document.createElement('style');st.id='av3Css';st.textContent=`
 #airHud.av .a-dead{background:radial-gradient(ellipse at center,rgba(40,0,0,.25) 30%,rgba(60,0,0,.75) 100%);backdrop-filter:none}#airHud.av .a-dt{font:900 46px/1 system-ui,"Noto Sans KR",sans-serif;color:#ff4a4a;letter-spacing:8px;text-shadow:0 0 22px rgba(255,0,0,.65),0 2px 0 rgba(0,0,0,.6)}#airHud.av .a-ds{font:700 13px system-ui,"Noto Sans KR",sans-serif;color:#ffe3e3;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:8px}#airHud.av .a-db button{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid rgba(182,255,158,.55);background:linear-gradient(180deg,rgba(28,36,44,.96),rgba(12,16,20,.96));color:#eaffea;font:700 13px system-ui,"Noto Sans KR",sans-serif;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.4)}
 #airHud.av3-eject .a-white{opacity:.9!important;transition:opacity .08s}`;document.head.appendChild(st)}catch(e){}
 if(typeof HELP84!=='undefined')HELP84.push(['✈ 항공 작전 디자인(v22.63)','오른쪽 조작은 2열 패널(시점·복귀 / 미사일·로켓 / 폭탄·플레어 / 기관포 넓게)이고 단추에 남은 탄이 보인다. 출격하면 2.4초 연출(기체 앞에서 뒤로 도는 카메라 · HUD 켜짐) 뒤 조종을 넘겨받는다. 기체는 클리어코트 도장과 패널선 요철, 하늘엔 3,100m 새털구름이 있다. 격추되면 사출 연출(하얀 번쩍 · 붉은 비네트)이 나온다.']);
+
+/* ===================== 557 · v22.64 🔥 헬파이어급 정밀 유도탄 — 지상 목표 잠금 → 발사 → 상승 뒤 급강하 → 1발 격파 =====================
+   사용자(2026-12-28 20:18): "헬파이어 미사일도 쏠 수 있었으면 좋겠습니다" — 실존 명칭 대신 '헬파이어급'(가상 · 레이저 유도 대전차/정밀 유도탄 급) · 날개 아래 레일 ×4(좌우 2발씩)
+   ■ 잠금: 554 AV.lock(기수 쪽 가까운 지상 시설)이 기수 25° 안 · 500m~4.5km에 .6초 머물면 "HF RDY"(잠금음 2음) · 🔥 단추 → 발사(레일에서 사라짐 · 왼쪽 바깥 → 오른쪽 바깥 → 왼쪽 안 → 오른쪽 안)
+   ■ 비행: 발사 속도 +40 → 최대 310m/s · 1.6rad/s · 멀 때는 목표 위 200m를 겨눠 올라갔다가(로프트) 600m 안에서 목표로 급강하 · 8초 뒤 모터 소진(불빛 꺼짐 · 연기 옅어짐) · 20초 수명 · 목표 8m 안 또는 지면 → 폭발(고폭 7m) → 직격 −140(대부분 1발) · 12m 안 −60 · 553 airTgHit(보상 · 파괴 연출 그대로)
+   ■ HUD(avHudDraw 덧그림): 잠금 상자 옆 "HF RDY"/"HF SRCH"(각도 · 거리 조건) · 비행 중 유도탄 "TTI n s" · 무장 줄 "HF n" · 🔥 단추 상태(없음 흐림 · 탐색 노랑 · 준비 초록 깜빡 · 남은 수) · 556 격자 패널에 8번째 칸
+   ■ 재출격이면 4발 보급 · 복귀 때 정리 · 공중전 임무(지상 목표 없음)에선 단추 흐림
+   지킨 선: 가상 명칭(급) · 시내 위 목표 없음(목표는 경계 밖 시설만이라 시내 피해 0) · 사람은 맞지 않는다(시설만) · 점검 t3/v528-hellfire.js */
+const AV4={ammo:4,rails:[],msl:[],lkT:0,lkTg:null,toneT:0,n:{fire:0,hit:0,near:0,miss:0,refuse:0,err:0},err:0};
+const AV4_C={min:500,max:4500,cone:25,lock:.6,dmg:140,near:60,loft:260,v:310,turn:1.8,life:20,burn:8};
+function av4Err(e){AV4.err++;AV4.n.err++;try{if(AV4.err<8)console.warn('[557]',e)}catch(x){}}
+/* ---------- 레일 ×4(날개 아래 x ±3.2) ---------- */
+function av4Missile(scale){const M=avMats();const g=new T.Group();const s=scale||1;g.add(MM(new T.CylinderGeometry(.085*s,.085*s,1.55*s,10),M.dark,0,0,0,{rx:Math.PI/2}));const dome=new T.Mesh(new T.SphereGeometry(.085*s,10,8),M.black);dome.position.z=.78*s;g.add(dome);g.add(MM(new T.CylinderGeometry(.09*s,.09*s,.06*s,10),M.metal,0,0,.6*s,{rx:Math.PI/2}));
+  for(let i=0;i<4;i++){const a=i/4*6.283+.785;g.add(MM(GG.box(.02*s,.24*s,.34*s),M.conc,Math.cos(a)*.17*s,Math.sin(a)*.17*s,.1*s,{rz:a}));g.add(MM(GG.box(.02*s,.2*s,.26*s),M.conc,Math.cos(a)*.15*s,Math.sin(a)*.15*s,-.62*s,{rz:a}))}g.traverse(o=>{if(o.isMesh)o.castShadow=false});return g}
+function av4Rails(){const A=AIR;if(!A.g||!A.g.userData.av)return;const U=A.g.userData;if(!U.hf){U.hf=[];const M=avMats();for(const sg of [1,-1]){const yw=-.05+3.2*Math.tan(-.05);A.g.add(MM(GG.box(.12,.3,1.5),M.wing,sg*3.2,yw-.18,-.7));A.g.add(MM(GG.box(.5,.08,.5),M.dark,sg*3.2,yw-.36,-.6));for(const k of [1,-1]){const m=av4Missile(1);m.position.set(sg*3.2+k*.17,yw-.5,-.72);A.g.add(m);U.hf.push({m,sg,k})}}
+    /* 발사 순서: 왼쪽 바깥 → 오른쪽 바깥 → 왼쪽 안 → 오른쪽 안 */U.hf.sort((a,b)=>{const oa=(a.sg*a.k>0?0:1)*2+(a.sg>0?0:1),ob=(b.sg*b.k>0?0:1)*2+(b.sg>0?0:1);return oa-ob})}U.hf.forEach(r=>r.m.visible=true)}
+/* ---------- 잠금 상태 ---------- */
+function av4Lock(){const A=AIR,t=AV.lock;if(!t||t.dead)return {ok:false,why:'no'};const dx=t.x-A.pos.x,dy=t.y-A.pos.y,dz=t.z-A.pos.z;const d=Math.hypot(dx,dy,dz)||1;const F=airF();const c=(dx*F.x+dy*F.y+dz*F.z)/d;const ang=Math.acos(avCl(c,-1,1))*180/Math.PI;if(d<AV4_C.min)return {ok:false,why:'near',d,ang};if(d>AV4_C.max)return {ok:false,why:'far',d,ang};if(ang>AV4_C.cone)return {ok:false,why:'ang',d,ang};return {ok:AV4.lkT>=AV4_C.lock,why:AV4.lkT>=AV4_C.lock?'rdy':'srch',d,ang}}
+function av4LockStep(dt){const A=AIR;const t=AV.lock;if(t!==AV4.lkTg){AV4.lkTg=t;AV4.lkT=0}const L=av4Lock();if(L.why==='srch'||L.why==='rdy')AV4.lkT+=dt;else AV4.lkT=0;AV4.L=L;
+  if(SND.on&&A.ph==='fly'&&AV4.ammo>0&&(L.why==='srch'||L.why==='rdy')&&!(typeof AV2!=='undefined'&&AV2.lock)){AV4.toneT-=dt;if(AV4.toneT<=0){AV4.toneT=L.ok?.5:.3;try{if(L.ok){SND.tone(980,.05,'square',.03);SND.tone(1320,.06,'square',.03,.07)}else SND.tone(760,.04,'square',.022)}catch(e){}}}}
+/* ---------- 발사 · 유도 ---------- */
+function av4Whoosh(o){try{SND.tone(760,.55,'sawtooth',.06,0,150);const c=SND.ac();if(c){const n=c.createBufferSource();n.buffer=SND.noise();const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.6;const gn=c.createGain();gn.gain.setValueAtTime(.15,c.currentTime);gn.gain.exponentialRampToValueAtTime(.001,c.currentTime+1);n.connect(f);f.connect(gn);gn.connect(c.destination);n.start();n.stop(c.currentTime+1.1)}FX3.light(o.clone(),'#ffd090',500,30,.3);vib(35)}catch(e){}}
+function av4Fire(){const A=AIR;if(!A.on||A.ph!=='fly')return false;if(AV4.ammo<=0){AV4.n.refuse++;try{airWarn('🔥 유도탄 없음',.8);SND.tone(220,.12,'square',.04)}catch(e){}return false}const L=av4Lock();if(!L.ok){AV4.n.refuse++;const why=L.why==='no'?'지상 목표 잠금 전 — 기수 쪽 시설을 겨눠라':L.why==='near'?`너무 가깝다(${Math.round(L.d)}m · 500m 밖에서)`:L.why==='far'?`너무 멀다(${(L.d/1000).toFixed(1)}km · 4.5km 안에서)`:L.why==='ang'?`기수 25° 안에 두라(${Math.round(L.ang)}°)`:'잠금 중 — .6초 더';try{airWarn('🔥 '+why,1);SND.tone(260,.1,'square',.04)}catch(e){}return false}
+  const t=AV.lock;const U=A.g.userData;const idx=4-AV4.ammo;AV4.ammo--;AV4.n.fire++;const r=U.hf&&U.hf[idx];let o;if(r){r.m.visible=false;o=r.m.getWorldPosition(new T.Vector3())}else o=A.pos.clone().addScaledVector(airUp(),-.6);
+  const g=av4Missile(1.15);g.position.copy(o);g.quaternion.copy(A.q);const fl=avSpr('fire2',2.4,true,.95);fl.position.z=-1.1;g.add(fl);g.userData.fl=fl;OUT.scene.add(g);
+  AV4.msl.push({g,p:o.clone(),v:airF().clone().multiplyScalar(A.v+40),t:0,tgt:t,dead:0,smT:0,top:o.y});av4Whoosh(o);const f2=avSpr('fire2',4,true,.9);f2.position.copy(o);OUT.scene.add(f2);AV.fx.push({kind:'flash',s:f2,t:0,life:.12,grow:18,op0:.9});
+  try{airNote(`<b>🔥 유도탄 발사</b><div>${t.n} · ${Math.round(L.d)}m · 남은 ${AV4.ammo}</div>`,1600)}catch(e){}return true}
+function av4Step(dt){const A=AIR;if(!A.on)return;try{av4LockStep(dt)}catch(e){av4Err(e)}const lite=avLvl()<2;
+  for(let i=AV4.msl.length-1;i>=0;i--){const m=AV4.msl[i];m.t+=dt;if(m.dead){AV4.msl.splice(i,1);continue}const t=m.tgt;const d3=Math.hypot(t.x-m.p.x,t.y-m.p.y,t.z-m.p.z);
+    /* 로프트: 멀면 목표 위를 겨눈다 */const lift=AV4_C.loft*avCl((d3-600)/2000,0,1);const aim=new T.Vector3(t.x,t.y+2+lift,t.z);const want=aim.sub(m.p).normalize();/* 지형 가림: 멀고 땅에 가까우면 들어 올린다 */const sf0=airSurf(m.p.x,m.p.z);if(d3>800&&m.p.y<sf0+70){want.y+=.6;want.normalize()}const dir=m.v.clone().normalize();const ang=Math.acos(avCl(dir.dot(want),-1,1));const mx=AV4_C.turn*dt;if(ang>1e-4){const ax=dir.clone().cross(want).normalize();if(ax.lengthSq()>0)dir.applyAxisAngle(ax,Math.min(ang,mx))}
+    const burn=m.t<AV4_C.burn;const sp=burn?Math.min(AV4_C.v,m.v.length()+140*dt):Math.max(120,m.v.length()-30*dt);m.v.copy(dir).multiplyScalar(sp);m.p.addScaledVector(m.v,dt);m.top=Math.max(m.top,m.p.y);m.g.position.copy(m.p);try{m.g.lookAt(m.p.clone().add(m.v));const fl=m.g.userData.fl;if(fl){fl.visible=burn;fl.scale.setScalar(2+Math.random())}}catch(e){}
+    m.smT+=dt;const iv=burn?(lite?.06:.035):.12;if(m.smT>=iv){m.smT=0;const s=avSpr('smoke',burn?2.2:1.4,false,burn?.65:.35);s.position.copy(m.p).addScaledVector(dir,-2);OUT.scene.add(s);AV.fx.push({kind:'puff',s,t:0,life:burn?3:1.8,grow:burn?3:2,op0:burn?.65:.35,v:{x:.5,y:.4,z:.3}})}
+    const sf=airSurf(m.p.x,m.p.z);const gnd=m.p.y<=sf+.3;const dh=Math.hypot(t.x-m.p.x,t.z-m.p.z);const hit=d3<8||(gnd&&dh<t.r+4);
+    if(hit||gnd||m.t>AV4_C.life){m.dead=1;const P=new T.Vector3(m.p.x,Math.max(m.p.y,sf+1),m.p.z);try{FX3.explode(P,{r:hit?7:4,kind:'he'});SND.boom(true,hit?.9:.4);sv3Shake(.2)}catch(e){}if(!t.dead){if(hit){AV4.n.hit++;airTgHit(t,AV4_C.dmg,P)}else if(dh<t.r+12){AV4.n.near++;airTgHit(t,AV4_C.near,P)}else AV4.n.miss++}try{m.g.removeFromParent()}catch(e){}}}
+  try{av4Btn()}catch(e){av4Err(e)}}
+function av4Clear(){for(const m of AV4.msl){try{m.g.removeFromParent()}catch(e){}}AV4.msl=[];AV4.lkT=0;AV4.lkTg=null;AV4.L=null}
+/* ---------- 단추 ---------- */
+function av4Btn(){const col=document.getElementById('airBtns');if(!col)return;let b=col.querySelector('[data-air=hf]');if(!b){b=document.createElement('button');b.type='button';b.className='a-b hf';b.dataset.air='hf';b.innerHTML='<span>🔥</span><b>유도탄</b>';const rk=col.querySelector('[data-air=rkt]');if(rk)col.insertBefore(b,rk);else col.appendChild(b)}
+  const L=AV4.L||{why:'no'};const st=AV4.ammo<=0||!AIR.tg.length?'off':L.ok?'rdy':(L.why==='srch'||L.why==='ang'||L.why==='far'||L.why==='near')?'srch':'';if(b.dataset.st!==st){b.dataset.st=st;b.classList.toggle('rdy',st==='rdy');b.classList.toggle('srch',st==='srch');b.classList.toggle('off',st==='off')}const lab=`유도탄 ${AV4.ammo}`;const bb=b.querySelector('b');if(bb&&bb.textContent!==lab)bb.textContent=lab}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-air=hf]');if(!b||!AIR.on)return;e.preventDefault();e.stopPropagation();try{av4Fire()}catch(x){av4Err(x)}},true);
+/* ---------- 흐름 ---------- */
+(function(){const b=window.avStep;if(typeof b!=='function')return;window.avStep=function(dt){const r=b.apply(this,arguments);try{av4Step(dt||0)}catch(e){av4Err(e)}return r}})();
+(function(){const b=window.avStart;if(typeof b!=='function')return;window.avStart=function(){const r=b.apply(this,arguments);try{AV4.ammo=4;av4Clear();av4Rails();av4Btn()}catch(e){av4Err(e)}return r}})();
+(function(){const b=window.avEnd;if(typeof b!=='function')return;window.avEnd=function(){try{av4Clear()}catch(e){av4Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.airRespawn;if(typeof b!=='function')return;window.airRespawn=function(){const r=b.apply(this,arguments);try{AV4.ammo=4;av4Clear();av4Rails()}catch(e){av4Err(e)}return r}})();
+/* ---------- HUD 덧그림 ---------- */
+(function(){const b=window.avHudDraw;if(typeof b!=='function')return;window.avHudDraw=function(){const r=b.apply(this,arguments);try{av4Hud()}catch(e){av4Err(e)}return r}})();
+function av4Hud(){const A=AIR,cv=AV.hud;if(!cv||A.ph!=='fly')return;const W=SV3.w||832,H=SV3.h||384;const dpr=Math.min(2,window.devicePixelRatio||1);const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);const C=AV_HUD;const blink=(Math.floor(A.t*4)%2)===0;const txt=(s,px,py,sz,al,bl,col)=>{x.font=`700 ${sz||12}px ${C.mono}`;x.textAlign=al||'left';x.textBaseline=bl||'middle';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.strokeText(s,px,py);x.fillStyle=col||C.g;x.fillText(s,px,py)};
+  const L=AV4.L;const S=AV.hudS||{};S.hf=AV4.ammo;S.hfSt=L?L.why:'no';
+  /* 잠금 상자 옆 */if(L&&AV.lock&&!AV.lock.dead&&AV4.ammo>0&&(L.why==='rdy'||L.why==='srch'||L.why==='ang'||L.why==='far'||L.why==='near')){const t=AV.lock;const p=airProj(t.x,t.y+(t.k==='comm'?20:6),t.z);if(p.in&&p.z<1){const s=L.ok?'HF RDY':L.why==='srch'?'HF SRCH':L.why==='far'?'HF FAR':L.why==='near'?'HF NEAR':'HF ANG';txt(s,p.x+18,p.y-12,10,'left','middle',L.ok?(blink?C.wht:C.g):C.amb);if(L.ok){x.strokeStyle=C.g;x.lineWidth=2.4;for(const [sx,sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){x.beginPath();x.moveTo(p.x+sx*14,p.y+sy*8);x.lineTo(p.x+sx*14,p.y+sy*14);x.lineTo(p.x+sx*8,p.y+sy*14);x.stroke()}}}}
+  /* 비행 중 유도탄 */let k=0;for(const m of AV4.msl){if(m.dead)continue;const t=m.tgt;const d=Math.hypot(t.x-m.p.x,t.y-m.p.y,t.z-m.p.z);const tti=Math.max(0,d/Math.max(60,m.v.length()));const p=airProj(m.p.x,m.p.y,m.p.z);if(p.in&&p.z<1){x.beginPath();x.arc(p.x,p.y,4,0,6.283);x.fillStyle=C.g;x.fill();txt(`TTI ${tti.toFixed(0)}s`,p.x+8,p.y-8,9,'left','middle',C.dim)}k++}
+  /* 무장 줄 */txt(`HF ${AV4.ammo}`,14+218,H-12,10,'left','middle',AV4.ammo?C.dim:'rgba(182,255,158,.3)')}
+/* ---------- 모양 · 도움말 ---------- */
+try{const st=document.createElement('style');st.id='av4Css';st.textContent=`#airBtns .a-b.hf{border-color:rgba(255,160,90,.6)}#airBtns .a-b.hf.srch{border-color:rgba(255,200,120,.95)}#airBtns .a-b.hf.rdy{border-color:#b6ff9e;background:rgba(60,140,80,.7);animation:en2Lock .5s steps(2) infinite}#airBtns .a-b.hf.off{opacity:.45}
+#airBtns.av3 [data-air=hf]{order:4}#airBtns.av3 [data-air=rkt]{order:5}#airBtns.av3 [data-air=bmb]{order:6}#airBtns.av3 [data-air=flr]{order:7}#airBtns.av3 [data-air=gun]{order:9}
+#airBtns.av3{top:26px;gap:5px;padding:6px;grid-template-columns:44px 44px}#airBtns.av3 .a-b{width:44px;height:40px}#airBtns.av3 [data-air=gun]{width:93px;height:48px}`;document.head.appendChild(st)}catch(e){}
+if(typeof HELP84!=='undefined')HELP84.push(['🔥 헬파이어급 유도탄(v22.64)','전투기 날개 아래 정밀 유도탄 4발. 기수 쪽 가까운 지상 시설이 기수 25° 안 · 500m~4.5km에서 .6초 잠기면 "HF RDY"(2음) → 🔥 단추. 유도탄은 올라갔다가 목표로 급강하해 대부분 1발에 무너뜨린다(직격 −140 · 근접 −60). 대공포 · 지대공 사거리(1.5km) 밖에서 쏘는 것이 요령. 재출격하면 4발 보급. 가상 명칭(급).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
