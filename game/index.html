@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.59';
+const APP_VER='22.60';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75913,6 +75913,164 @@ try{const st=document.createElement('style');st.id='v194Css';st.textContent=`.v1
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v194"')<0){const on=store.get('sg.v194',true)!==false;h+=s4Seg('v194','📈 성장 피드백','공적 토스트 · 총기 숙련 ★(재장전·집탄) · 오늘의 과제 3 · 무기 수집 · 외출 요약',[['on','켬'],['off','끔']],on?'on':'off')}}catch(e){v194Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v194')return;try{store.set('sg.v194',b.dataset.v!=='off');toast(b.dataset.v==='off'?'성장 피드백 끔':'성장 피드백 켬',1800);gunAmmoUI()}catch(x){v194Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['📈 성장 루프(v22.59)','공적이 오르면 "+n 공적 · 다음 레벨까지"가 보이고, 총은 처치 10 · 30 · 70명에 ★ 익숙 · 능숙 · 달인(재장전 · 집탄이 좋아진다 — 탄 표시 옆 ★). 하루(4턴)마다 과제 셋 — 하나 +20 공적 · 셋 다 +30과 기강 +2. 계급 칩을 열면 과제 · 숙련 · 수집 수가 보인다. 돌아오면 이번 외출 요약 한 줄.']);
+
+/* ===================== 551 · v22.60 🧟 감염 전파 — 좀비에게 물린 어른 주민은 쓰러지고 변이한다 · 📻 경계선 뚫림 사건 =====================
+   사용자 말(2026-12-28 14:03 · 14:07): "좀비가 사람들 공격 시 사람들도 죽거나 감염되는 모션을 전체 횡전개" → "네 부탁드립니다. 탕정시내에는 좀비는 없지만 …"
+   ■ 지금까지: 감염체의 표적은 나 · 팀원 · 탕정역 수비대뿐 — 광장 주민은 표적이 아니라 감염체 옆에 멀뚱히 서 있었다(192 zbStepOne · 196 hzTarget)
+   ■ 공통 규칙(감염체와 사람이 만나는 모든 권역 장면): 감염체는 10m 안 · 나보다 가까운 '어른 주민'을 문다 → 쓰러짐(177 · 피 웅덩이 없음) → 8~14초 뒤 2초 경련 → **같은 사람(같은 모델)**이 감염체로 일어난다(192 zbMk · 좀비 피부)
+       · 물린 주민은 그 자리에서 맞힐 수 있다(쏘면 변이를 막는다 — 주민 사격 죄 · 수배 · 318 체포가 아니다 · roeOf law) · 상한: 장면마다 변이 6 · 감염체 수 zbCap
+       · 제외: 아이 · 가족(인식조차 안 함) · 국군 경비병(guard) · 승강장 사람 · 특수 감염체(팽창체 · 분사체 · 자폭체 · 공성체 · 거대) · 방벽이 서 있는 동안 방벽 앞의 감염체
+   ■ 📻 경계선 뚫림(탕정역 권역 · 방어전이 아닐 때 · 4턴부터 · 30~60초 뒤 50% · 그 뒤 3~5분마다): 서쪽 광장 피란민 행렬 9명 + 감염체 3~5가 동쪽에서 — 피란민은 서쪽으로 달아나고 물리면 변이해 불어난다
+       · 감염체(변이 포함)가 다 쓰러지면 봉쇄: 공적 +20 · 이웃 신뢰 +2 · 구한 피란민 수 / 감염체 12 이상 · 150초 넘김 → 국군 수비대 투입(남은 감염체 정리) · 신뢰 −2
+   ■ 탕정 시내(청정지역)에는 감염체를 넣지 않는다(세계관) — 시내 쪽 긴장 · 예비군 훈련은 552
+   지킨 선: 모두 가상 · 아이 · 가족 무관 · 물리는 순간 피 없음(변이 뒤는 감염체 규칙) · 화면 가운데 창 없음 · 백화점(415/476 별도 감염체)은 다음 차례 · 자동 점검은 __v195Test일 때만 · 점검 t3/v523-infect.js */
+const V195={err:0,inf:[],extra:[],conv:0,fr:-1,cache:null,forceK:null,ev:null,evT:0,evCd:0,noteT:-1e9,clk:0,n:{bite:0,turn:0,shot:0,ev:0,win:0,fail:0,saved:0}};
+function v195Err(e){V195.err++;try{if(V195.err<6)console.warn('[551]',e)}catch(x){}}
+function v195On(){try{if(navigator.webdriver&&!window.__v195Test)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.v195',true)!==false}catch(e){return false}}
+function v195Kid(h){try{if(!h)return true;if(h.kind==='kid'||/^(mc|fc)_/.test(h.key||''))return true;if(typeof dthKidFam==='function'&&dthKidFam(h))return true}catch(e){}return false}
+function v195Note(html,ms,force){/* 게임 걸음 시계로 1.5초 간격(점검의 빠른 걸음에서도 같은 박자) */const now=V195.clk*1000;if(!force&&now-V195.noteT<1500)return;V195.noteT=now;try{outNote(html,ms)}catch(e){}}
+/* ---------- 희생자 후보(프레임마다 한 번) ---------- */
+function v195Victims(){const fr=typeof ZB!=='undefined'?ZB.fr:0;if(V195.cache&&V195.fr===fr)return V195.cache;V195.fr=fr;const L=[];
+  try{const W=typeof ANX!=='undefined'&&ANX.on?ANX.W:null;if(W&&W.ppl)for(const q of W.ppl){if(q.lv!=='g'||q.guard||q.zbHid||!q.h||q.v195||q.h.dead||!q.h.root.visible)continue;if(v195Kid(q.h))continue;L.push(q)}
+    for(const q of V195.extra){if(!q.h||q.v195||q.h.dead||q.gone||!q.h.root.visible)continue;L.push(q)}}catch(e){v195Err(e)}V195.cache=L;return L}
+function v195Pick(a,p,lvP){const L=v195Victims();if(!L.length)return null;const P=a.h.root.position;const dMe=lvP?1e9:Math.hypot(p.x-P.x,p.z-P.z);let best=null,bd=1e9;
+  for(const q of L){const Q=q.h.root.position;const d=Math.hypot(Q.x-P.x,Q.z-P.z);if(d<bd){bd=d;best=q}}if(!best||bd>10||bd>dMe*.85)return null;return best}
+function v195Chase(a,dt,v,base,args){const h=a.h,P=h.root.position;const Q=v.h.root.position;const d=Math.hypot(Q.x-P.x,Q.z-P.z);
+  if(d<1.25){a.t+=dt;a.stag=Math.max(0,a.stag-dt);try{hzFlail(a,Q.x,Q.z)}catch(e){try{h.setPose('angry')}catch(x){}}a.atkT-=dt;if(a.atkT<=0){a.atkT=1.1;v195Bite(v,a)}return}
+  if(typeof hzMove==='function'){a.t+=dt;a.stag=Math.max(0,a.stag-dt);if(a.stag>0)return;hzMove(a,dt,Q.x,Q.z,1,false);return}
+  /* 196이 없을 때: 원래 걸음을 가짜 표적으로 */base.call(this,a,dt,{x:Q.x,z:Q.z},false,args[4],args[5])}
+(function(){const b=window.zbStepOne;if(typeof b!=='function')return;window.zbStepOne=function(a,dt,p,lvP,D,B){try{if(v195On()&&a&&!a.dead&&a.h&&!a.climb&&!(a.fuse>0)&&!a.spit&&a.type!=='blo'&&!a.boss&&!a.zx&&!a.crawl&&!a.cuff){const wallUp=!!(D&&D.on&&B&&!B.broken);if(!wallUp||a.over){const v=v195Pick(a,p,lvP);if(v){v195Chase.call(this,a,dt,v,b,arguments);return}}}}catch(e){v195Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 물림 → 쓰러짐 → 경련 → 변이 ---------- */
+function v195Bite(v,a){if(!v||v.v195)return;v.v195=1;V195.n.bite++;const h=v.h;const P=a.h.root.position,Q=h.root.position;const dx=Q.x-P.x,dz=Q.z-P.z;
+  try{humanDie(h,{x:Math.sign(dx)*(Math.abs(dx)>Math.abs(dz)?1:0),z:Math.sign(dz)*(Math.abs(dz)>=Math.abs(dx)?1:0)})}catch(e){try{h.setPose('dead')}catch(x){}}
+  try{if(h.dth)h.dth.pool={none:1}}catch(e){}
+  const turn=8+Math.random()*6;const ag={h,kind:'v195',v195:1,nm:'물린 주민'};v.ag=ag;/* 쓰러진 몸은 gunCast가 건너뛴다(h.dead) — 살아 있는 척하는 대리 몸으로 맞힌다 */const px={root:h.root,hits:h.hits,dead:false,pose:'lying',v195px:1,b:h.b};ag.px=px;try{GUN.hits=[]}catch(e){}
+  V195.inf.push({v,h,ag,px,t:0,turn,conv:0,done:0,shot:0,y0:h.root.position.y});if(V195.ev)V195.ev.bitN++;
+  v195Note(`<b>🧟 주민이 물렸다</b><div>${Math.round(turn)}초 안에 변이한다 — 감염체부터 잡는다. 물린 사람을 쏘면 변이를 막는다.</div>`,3000);try{SND.tone(640,.25,'sawtooth',.05,0,220)}catch(e){}try{vib(30)}catch(e){}}
+function v195Drop(ag){try{GUN.hits=[]}catch(e){}}
+/* 물린 주민의 몸을 맞힐 수 있게 */(function(){const b=window.gunHitList;if(typeof b!=='function')return;window.gunHitList=function(){const r=b.apply(this,arguments);try{if(V195.inf.length&&GUN.hits&&GUN.hitMap){for(const I of V195.inf){if(I.done||I.shot||!I.h||!I.h.hits)continue;for(const m of I.h.hits){if(GUN.hitMap.has(m))continue;const ud=m.userData||{};const part=typeof ud.hit==='string'?ud.hit:(ud.hit&&ud.hit.part)||(typeof ud.tag==='string'?ud.tag:'body');GUN.hits.push(m);GUN.hitMap.set(m,{a:I.ag,h:I.px,kind:'v195',part})}}}}catch(e){v195Err(e)}return r}})();
+function v195Rise(I){const h=I.h;const Q=h.root.position;let cap=true;try{cap=zbLive().length>=zbCap()||V195.conv>=6}catch(e){}
+  if(cap||typeof zbMk!=='function'||!(typeof ANX!=='undefined'&&ANX.on&&ANX.W)){v195Drop(I.ag);return}
+  V195.forceK=h.key||null;let a=null;try{a=zbMk('civ',Q.x,Q.z)}catch(e){v195Err(e)}V195.forceK=null;v195Drop(I.ag);if(!a)return;V195.conv++;V195.n.turn++;a.fromCiv=1;a.aggro=1;a.stag=1.0;
+  try{a.h.root.rotation.y=h.root.rotation.y;a.h.setPose('crouchIn',true)}catch(e){}try{h.root.visible=false}catch(e){}
+  if(V195.ev)V195.ev.zb.push(a);v195Note('<b>🧟 변이 — 감염체가 하나 늘었다</b>',2200);try{SND.tone(180,.5,'sawtooth',.06,0,90)}catch(e){}}
+function v195Step(dt){const L=V195.inf;for(let i=L.length-1;i>=0;i--){const I=L[i];if(I.done){L.splice(i,1);continue}I.t+=dt;const h=I.h;
+  if(I.shot){I.done=1;continue}
+  if(!I.conv&&I.t>=I.turn-2){I.conv=1;I.jit=0;v195Note('<b>⚠ 물린 주민이 경련한다 — 곧 일어난다</b>',1600)}
+  if(I.conv&&I.t<I.turn){I.jit+=dt;try{h.root.position.y=I.y0+Math.abs(Math.sin(I.jit*26))*.05}catch(e){}}
+  if(I.t>=I.turn){try{h.root.position.y=I.y0}catch(e){}v195Rise(I);I.done=1}}}
+/* 물린 주민을 쏘면 변이를 막는다 — 죄가 아니다 */
+function v195Shot(ag){const I=V195.inf.find(x=>x.ag===ag);if(!I||I.shot||I.done)return;I.shot=1;V195.n.shot++;v195Drop(ag);v195Note('<b>변이를 막았다</b><div>물린 주민이 일어나지 못한다.</div>',2000,true);try{SFX.mech('hit')}catch(e){}}
+(function(){const b=window.gunCivShot;if(typeof b!=='function')return;window.gunCivShot=function(t){try{const a=t&&t.a;if(a&&a.v195){v195Shot(a);return}}catch(e){v195Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){try{const a=t&&t.a;if(a&&a.v195){if(first!==false)v195Shot(a);return}}catch(e){v195Err(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.roeOf;if(typeof b!=='function')return;window.roeOf=function(t){try{if(t&&t.a&&t.a.v195)return{law:true,cat:'turning',n:'물린 주민(변이 중)'}}catch(e){}return b.apply(this,arguments)}})();
+/* 같은 사람이 일어난다: 192 zbMake에 모델 키를 넘긴다 */
+(function(){const b=window.zbMake;if(typeof b!=='function')return;window.zbMake=function(type,seed){if(V195.forceK&&type==='civ'){try{const k=V195.forceK;zbMats(k,'zb','#a3ba92','#6e7b62');const h=makeHumanRBX(k,{pose:'limp',seed:900+(seed|0),variant:'zb',tint:'#a3ba92'});if(h){h.kind='zb';h.lookKeep=true;return h}}catch(e){v195Err(e)}}return b.apply(this,arguments)}})();
+/* ---------- 📻 경계선 뚫림 ---------- */
+function v195EvCan(){try{if(!v195On()||!(typeof zbIn==='function'&&zbIn())||ANX.zk!=='A')return false;if(ZB.D&&ZB.D.on)return false;if(ANX.lvl==='p')return false;if(V195.ev||OUT.enc||OUT.busy)return false;if((G.turn|0)<4)return false;if(typeof zbOn==='function'&&!zbOn())return false;return true}catch(e){return false}}
+function v195EvStart(){const Z=anxZ();const W=ANX.W;const rs=Z.rs;const E={t:0,ref:[],zb:[],bitN:0,saved:0,done:0};
+  for(let i=0;i<9;i++){const sg=i%2?1:-1;const s=rs-6-i*2.2;const a=anxAt(s);const o=sg*(15+Math.random()*4);let x=a.x+a.nx*o,z=a.z+a.nz*o;if(!anxFree(W.occG,x,z,.5)){x=a.x+a.nx*(o+sg*3);z=a.z+a.nz*(o+sg*3)}
+    let h=null;try{h=civHuman(120+i,'walk','civ')}catch(e){v195Err(e)}if(!h)continue;h.root.position.set(x,0,z);h.root.rotation.y=Math.atan2(-a.tx,-a.tz);W.R.add(h.root);const q={h,lv:'g',ref:1,s,o,sp:1.15+Math.random()*.4};E.ref.push(q);V195.extra.push(q)}
+  const n=3+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const a=anxAt(rs+14+Math.random()*10);const o=(i%2?1:-1)*(10+Math.random()*12);let z0=null;try{z0=zbMk(Math.random()<.25?'sol':'civ',a.x+a.nx*o,a.z+a.nz*o)}catch(e){v195Err(e)}if(z0){z0.aggro=1;E.zb.push(z0)}}
+  V195.ev=E;V195.n.ev++;try{outNote('<b>📻 경계선 뚫림 — 서쪽 광장 피란민 행렬에 감염체!</b><div>물리면 10초 안에 변이해 불어난다 — 감염체부터 잡는다. 물린 사람은 쏘면 변이를 막는다.</div>',5200)}catch(e){}
+  try{SND.tone(300,.4,'sawtooth',.05,0,180)}catch(e){}try{vib([80,50,80,50,80])}catch(e){}try{GUN.hits=[]}catch(e){}return E}
+function v195RefStep(dt){const E=V195.ev;if(!E)return;const Z=anxZ();const live=zbLive();
+  for(const q of E.ref){if(q.gone||!q.h)continue;const h=q.h;if(q.v195||h.dead)continue;const P=h.root.position;let nd=1e9;for(const a of live){const A=a.h.root.position;const d=Math.hypot(A.x-P.x,A.z-P.z);if(d<nd)nd=d}
+    const run=nd<14;const sp=(run?2.6:q.sp)*dt;q.s-=sp;const a=anxAt(q.s);P.x=a.x+a.nx*q.o;P.z=a.z+a.nz*q.o;h.root.rotation.y=Math.atan2(-a.tx,-a.tz);const want=run?'run':'walk';if(h.pose!==want)try{h.setPose(want)}catch(e){}
+    if(q.s<Z.rs-72){q.gone=1;E.saved++;V195.n.saved++;try{h.root.removeFromParent()}catch(e){}}}}
+function v195EvEnd(win){const E=V195.ev;if(!E||E.done)return;E.done=1;V195.ev=null;V195.evCd=300+Math.random()*120;
+  if(win){V195.n.win++;FX=[];try{trust(2)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}try{rkGain(20,'경계선 봉쇄')}catch(e){}
+    try{outNote(`<b>✅ 경계선 봉쇄 — 감염체를 모두 막았다</b><div>구한 피란민 ${E.saved+E.ref.filter(q=>!q.gone&&!q.v195&&!q.h.dead).length}명 · 물린 사람 ${E.bitN}명 · 공적 +20 · 이웃 신뢰 +2</div>`,4200)}catch(e){}}
+  else{V195.n.fail++;FX=[];try{trust(-2)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}
+    try{outNote('<b>🪖 국군 수비대 투입 — 남은 감염체를 정리한다</b><div>광장이 뚫릴 뻔했다 · 이웃 신뢰 −2</div>',4200)}catch(e){}
+    /* 수비대 사격: 2초에 걸쳐 남은 감염체 정리 */const L=zbLive();L.forEach((a,i)=>setTimeout(()=>{try{if(!a.dead)zbKill(a,'al',false,null,'v195')}catch(e){}},300+i*250))}
+  /* 남은 피란민은 행렬을 이어 간다(계속 서쪽으로) — 20초 뒤 치운다 */setTimeout(()=>{try{for(const q of E.ref){if(!q.gone){q.gone=1;try{q.h.root.removeFromParent()}catch(e){}}}V195.extra=V195.extra.filter(q=>!E.ref.includes(q))}catch(e){}},20000)}
+function v195EvStep(dt){const E=V195.ev;if(!E)return;E.t+=dt;v195RefStep(dt);const live=zbLive().length;const pend=V195.inf.some(I=>!I.done&&!I.shot);
+  if(E.t>6&&live===0&&!pend){v195EvEnd(true);return}if(live>=12||E.t>150)v195EvEnd(false)}
+function v195Tick(dt){if(!v195On())return;V195.clk+=dt||0;try{v195Step(dt)}catch(e){v195Err(e)}
+  try{if(V195.ev)v195EvStep(dt);else if(v195EvCan()){V195.evCd-=dt;if(V195.evCd<=0){if(Math.random()<.5)v195EvStart();else V195.evCd=180+Math.random()*120}}}catch(e){v195Err(e)}}
+(function(){const b=window.zbTick;if(typeof b!=='function')return;window.zbTick=function(dt){const r=b.apply(this,arguments);try{if(zbIn())v195Tick(dt||0)}catch(e){v195Err(e)}return r}})();
+(function(){const b=window.zbEnterZone;if(typeof b!=='function')return;window.zbEnterZone=function(){V195.inf=[];V195.extra=[];V195.conv=0;V195.ev=null;V195.evCd=30+Math.random()*30;return b.apply(this,arguments)}})();
+(function(){const b=window.anxLeave;if(typeof b!=='function')return;window.anxLeave=function(){try{if(V195.ev){V195.ev.done=1;for(const q of V195.ev.ref)try{q.h.root.removeFromParent()}catch(e){}}for(const I of V195.inf)v195Drop(I.ag);V195.inf=[];V195.extra=[];V195.ev=null;V195.conv=0}catch(e){v195Err(e)}return b.apply(this,arguments)}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v195"')<0){const on=store.get('sg.v195',true)!==false;h+=s4Seg('v195','🧟 감염 전파','감염체가 어른 주민을 물면 쓰러지고 변이한다 · 탕정역 경계선 뚫림 사건',[['on','켬'],['off','끔']],on?'on':'off')}}catch(e){v195Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v195')return;try{store.set('sg.v195',b.dataset.v!=='off');toast(b.dataset.v==='off'?'감염 전파 끔':'감염 전파 켬',1800)}catch(x){v195Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🧟 감염 전파(v22.60)','감염체는 가까운 어른 주민을 문다 — 물린 사람은 쓰러졌다가 10초쯤 뒤 감염체로 일어난다(아이 · 가족은 무관). 물린 사람을 쏘면 변이를 막는다(죄가 아니다). 탕정역 권역에서 때때로 "경계선 뚫림" — 피란민 행렬을 덮친 감염체를 다 잡으면 공적 +20 · 신뢰 +2, 12마리를 넘기면 수비대가 투입된다. 시내에는 감염체가 없다.']);
+
+/* ===================== 552 · v22.60 📢 시내 비상 — 감염체 목격 제보 공유 · 주민 예비군(가상) 훈련 모션 · 🎖 훈련 지도 =====================
+   사용자 말(2026-12-28 14:07): "탕정시내에는 좀비는 없지만 탕정역 경계외곽에서 수상한 감염체를 목격했다는 제보를 전체 공유함으로써 주민들로 하여금 긴장감 조성 및
+   비상 시 각자 예비군으로서 무엇을 해야될지 훈련하는 모션들도 중간중간에 넣어주세요"
+   ■ 📢 제보 공지(외출마다 한 번까지 · 3턴부터 · 외출 35~80초 뒤 55%): 세 음 차임 + 6시 알림(주민 자치회(가상) 긴급 공지 — 목격 제보 · 추가 제보 · 확인 중) ·
+       45m 안의 어른 행인이 6초 동안 반응한다: 절반은 멈춰 탕정역 쪽을 보고(전화 · 두리번), 나머지는 걸음이 빨라진다 → 다시 제 갈 길
+   ■ 🪖 예비군 훈련(하루 한 번 · 공지 25초 뒤 · 앞쪽 22~40m 빈 자리): 근처 어른 남자 행인 4~7명이 모여 2열 횡대로 선다 → 점호(1조 대피 유도 · 2조 바리케이드 · 3조 응급) →
+       조별 동작(응급조 무릎 꿇고 지혈 자세 · 바리케이드조 짐 나르기 왕복 · 유도조 손짓) → 공습 경보 엄폐 → 해제 · 해산(그 자리에서 이야기) · 말풍선은 조장(가상) 머리 위 · 아이 · 아이 손잡은 어른 · 노인은 뽑지 않는다
+   ■ 🎖 훈련 지도: 훈련 중 14m 안으로 가면 6시 단추 '🎖 훈련 지도' — 누르면 내가 구령을 맡는다(6시 알림 한 줄씩) · 끝나면 이웃 신뢰 +2 · 공적 +10(하루 한 번)
+   지킨 선: 모두 가상(주민 자치회 · 예비군 · 조장) · 실존 기관 · 지역 이름 없음 · 시내에 감염체는 나오지 않는다 · 주민은 무기를 들지 않는다 · 화면 가운데 창 없음 · 점검은 __v196Test일 때만 · t3/v524-ready.js */
+const V196={err:0,t:0,bc:null,dr:null,ask:0,lead:0,n:{bc:0,react:0,drill:0,lead:0,skip:0}};
+const V196_BC=[
+ '탕정역 경계 외곽에서 <b>수상한 감염체 목격 제보</b>가 들어왔다 — 확인 중. 동 단위 비상 연락망을 점검하고, 예비군은 동 입구 집결 · 노약자는 지하 대피소 동선을 확인하라.',
+ '경계선 바깥 철길 쪽에서 <b>감염체 추가 제보</b> — 수비대가 확인 중. 외출은 짧게, 아이는 어른과 함께. 예비군 조장은 조원 연락망을 점검하라.',
+ '제보 확인 중 — 시내 진입 징후는 없다. 그래도 <b>비상 시 역할</b>을 다시 외우자: 1조 대피 유도 · 2조 바리케이드 · 3조 응급. 가까운 지하 대피소 입구를 눈으로 확인하라.'];
+function v196Err(e){V196.err++;try{if(V196.err<6)console.warn('[552]',e)}catch(x){}}
+function v196On(){try{if(navigator.webdriver&&!window.__v196Test)return false;if(typeof eduOn==='function'&&eduOn())return false;return store.get('sg.v196',true)!==false}catch(e){return false}}
+function v196Town(){try{return OUT.on&&!!OUT.scene&&typeof TJ!=='undefined'&&!!TJ.world&&!(typeof ANX!=='undefined'&&ANX.on)&&UI.screen==='outside'&&SV3.scene===OUT.scene}catch(e){return false}}
+function v196Free(){try{return !OUT.enc&&!OUT.busy&&!OUT.drv&&!OUT.ride&&!(typeof IS!=='undefined'&&IS.on)&&!(typeof OWC!=='undefined'&&OWC.on)&&!(typeof GAL!=='undefined'&&GAL.on)&&!(typeof V86!=='undefined'&&V86.on)&&!(typeof TZ!=='undefined'&&TZ.on)&&!(typeof OL!=='undefined'&&OL.star>0)&&!(typeof V100!=='undefined'&&V100.E)&&!(typeof CWR!=='undefined'&&(CWR.P||CWR.F||CWR.TR))}catch(e){return false}}
+function v196Day(){try{return dayOf(G.turn|0)}catch(e){return 1}}
+function v196East(){try{const e=typeof anxEdge==='function'?anxEdge():null;if(e)return {x:e.x,z:e.z}}catch(e){}return {x:FP3.pos.x+200,z:FP3.pos.z}}
+function v196Adult(a){try{if(!a||a.kind!=='ped'||!a.h||a.mode==='kid'||a.h.dead||a.h.pose==='dead')return false;if(/^(mc|fc)_/.test(a.h.key||'')||a.h.kind==='kid')return false;if(PED.list.some(k=>k.mode==='kid'&&k.lead===a))return false;return true}catch(e){return false}}
+/* ---------- 📢 제보 공지 ---------- */
+function v196Chime(){try{if(!SND||!SND.on)return;[[0,660],[180,880],[360,1100]].forEach(([ms,f])=>setTimeout(()=>{try{SND.tone(f,.22,'sine',.05)}catch(e){}},ms))}catch(e){}}
+function v196Broadcast(k){if(!v196On()||!v196Town())return false;const i=k==null?Math.floor(Math.random()*V196_BC.length):k%V196_BC.length;V196.n.bc++;v196Chime();try{vib([40,60,40])}catch(e){}
+  try{outNote(`<b>📢 주민 자치회 긴급 공지</b><div>${V196_BC[i]}</div>`,6500)}catch(e){}
+  /* 행인 반응 */const E=v196East();const p=FP3.pos;const R=[];for(const a of PED.list){if(!v196Adult(a))continue;const q=a.h.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)>45)continue;R.push(a)}
+  const B={t:0,hold:[],hurry:[]};R.forEach((a,i)=>{if(i%2===0){a.v196k=a.kind;a.kind='v196h';B.hold.push(a);try{if(a.mate){a.mate.mate=null;a.mate=null}a.h.setPose(i%4===0?'phone':'look');a.h.root.rotation.y=Math.atan2(E.x-a.h.root.position.x,E.z-a.h.root.position.z)}catch(e){}}
+    else{a.v196sp=a.sp;a.sp=Math.max(a.sp,Math.min(2.4,a.sp*1.55));B.hurry.push(a)}});V196.bc=B;V196.n.react+=R.length;return true}
+function v196BcStep(dt){const B=V196.bc;if(!B)return;B.t+=dt;if(B.t<6)return;for(const a of B.hold){if(a.kind==='v196h')a.kind=a.v196k||'ped';try{if(a.mode==='stand')a.h.setPose('idle');else a.h.setPose('walk')}catch(e){}}for(const a of B.hurry){if(a.v196sp!=null)a.sp=a.v196sp;a.v196sp=null}V196.bc=null}
+/* ---------- 🪖 예비군 훈련 ---------- */
+const V196_PH=[['gather',30],['roll',6],['squad',10],['cover',10],['end',6]];
+const V196_SAY={roll:'점호! 비상 시 1조 대피 유도 · 2조 바리케이드 · 3조 응급 — 각자 조 확인!',squad:'조별 동작! 응급조 지혈 자세 · 바리케이드조 짐 앞으로 · 유도조 지하 대피소 신호!',cover:'공습 경보 — 전원 엄폐! … 해제!',end:'훈련 끝. 각자 비상 연락망 확인하고 해산!'};
+const V196_ME={roll:'"점호한다. 1조 대피 유도, 2조 바리케이드, 3조 응급 — 자기 조 손 들어."',squad:'"조별 동작 시작. 응급조 무릎 꿇고 지혈 자세, 바리케이드조 짐 앞으로, 유도조 지하 대피소 쪽 손짓."',cover:'"공습 경보! 전원 엄폐 — … 해제."',end:'"수고했다. 비상 연락망 확인하고 해산. 제보가 확인되면 다시 모인다."'};
+function v196Recruit(){const p=FP3.pos;const L=[];for(const a of PED.list){if(!v196Adult(a))continue;if(/^m_(10|12)$|^f_5$/.test(a.h.key||''))continue;const q=a.h.root.position;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d>48)continue;/* 남자 어른 먼저 · 모자라면 다른 어른도 */L.push([d+(/^m_/.test(a.h.key||'')?0:100),a])}L.sort((x,y)=>x[0]-y[0]);return L.slice(0,8).map(x=>x[1])}
+function v196Drill(force){if(!v196On()||!v196Town()||V196.dr)return null;if(!force&&!v196Free())return null;const S=typeof cwSite==='function'?(cwSite(22,40,5,true)||cwSite(18,48,4.5,false)):null;if(!S){V196.n.skip++;return null}
+  const R=v196Recruit();if(R.length<4){V196.n.skip++;return null}const p=FP3.pos;const fx=p.x-S.x,fz=p.z-S.z;const L0=Math.hypot(fx,fz)||1;const ux=fx/L0,uz=fz/L0;/* 조장은 대열 앞(나 쪽) · 대열은 가로줄 */const rx=-uz,rz=ux;
+  const D={t:0,ph:0,pt:0,S,ux,uz,rx,rz,lead:null,mem:[],said:{},me:0,done:0,day:v196Day()};
+  R.forEach((a,i)=>{a.v196k=a.kind;a.kind='v196';try{if(a.mate){a.mate.mate=null;a.mate=null}}catch(e){}const m={a,h:a.h,i,arr:0,role:i===0?'lead':['aid','bar','guide','bar','aid','guide','bar'][(i-1)%7],ox:0,oz:0};
+    if(i===0){m.tx=S.x+ux*2.2;m.tz=S.z+uz*2.2;D.lead=m}else{const k=i-1,row=k<4?0:1,col=(k%4)-1.5;m.tx=S.x+rx*col*1.25-ux*row*1.4;m.tz=S.z+rz*col*1.25-uz*row*1.4}D.mem.push(m)});
+  V196.dr=D;V196.n.drill++;G.flags=G.flags||{};G.flags.v196day=D.day;try{bubSay(D.lead.h,'예비군 집결! 2열 횡대!',3,'')}catch(e){}try{outNote('<b>🪖 예비군 훈련 — 주민들이 모인다</b><div>가까이 가면 훈련을 지도할 수 있다.</div>',3600)}catch(e){}return D}
+function v196Face(h,x,z){try{h.root.rotation.y=Math.atan2(x-h.root.position.x,z-h.root.position.z)}catch(e){}}
+function v196Walk(m,dt,tx,tz,sp){const P=m.h.root.position;const dx=tx-P.x,dz=tz-P.z;const d=Math.hypot(dx,dz);if(d<.12){return true}const s=Math.min(d,sp*dt);P.x+=dx/d*s;P.z+=dz/d*s;v196Face(m.h,tx,tz);if(m.h.pose!=='walk')try{m.h.setPose('walk')}catch(e){}return false}
+function v196Pose(m,p){if(m.h.pose!==p)try{m.h.setPose(p)}catch(e){}}
+function v196Btn(on){let b=document.getElementById('v196Btn');if(!on){if(b)b.remove();try{SV3.el&&SV3.el.classList.remove('v196-ask')}catch(e){}return}if(b&&b.isConnected)return;if(!SV3.el)return;try{SV3.el.classList.add('v196-ask')}catch(e){}b=document.createElement('div');b.id='v196Btn';b.innerHTML='<button type="button" data-v196="lead">🎖 훈련 지도</button>';for(const t of ['pointerdown','touchstart','mousedown'])b.addEventListener(t,e=>e.stopPropagation(),{passive:true});SV3.el.appendChild(b)}
+function v196Lead(){const D=V196.dr;if(!D||D.me||D.done)return;D.me=1;V196.n.lead++;v196Btn(false);try{bubSay(D.lead.h,'장교님이 지도하신다 — 전원 차렷!',2.6,'')}catch(e){}try{outNote('<b>🎖 훈련 지도</b><div>"주민 자치회 예비군, 내가 구령을 맡는다. 조장은 옆으로."</div>',3200)}catch(e){}D.said={}}
+function v196DrillStep(dt){const D=V196.dr;if(!D)return;if(!v196Town()){v196DrillEnd(true);return}D.t+=dt;D.pt+=dt;const [ph,len]=V196_PH[D.ph];const p=FP3.pos;const near=Math.hypot(p.x-D.S.x,p.z-D.S.z)<14;
+  /* 단추 */const canLead=near&&!D.me&&D.ph<=3&&typeof rkOn==='function'&&rkOn()&&(G.flags.v196led|0)!==D.day;v196Btn(canLead);
+  if(ph==='gather'){let all=true;for(const m of D.mem){if(m.arr)continue;if(v196Walk(m,dt,m.tx,m.tz,2.3)){m.arr=1;v196Pose(m,'idle');v196Face(m.h,m===D.lead?D.S.x-D.ux*3:D.lead.tx,m===D.lead?D.S.z-D.uz*3:D.lead.tz)}else all=false}if(all&&D.pt>3)D.pt=len;
+    /* 30초가 지나도 못 온 사람은 돌려보낸다 */if(D.pt>=len&&!all){for(const m of D.mem.slice()){if(m.arr||m===D.lead)continue;try{m.a.kind=m.a.v196k||'ped';v196Pose(m,'walk')}catch(e){}D.mem.splice(D.mem.indexOf(m),1)}if(!D.lead.arr){const P=D.lead.h.root.position;P.x=D.lead.tx;P.z=D.lead.tz;D.lead.arr=1}}}
+  else{const say=D.me?V196_ME[ph]:V196_SAY[ph];if(say&&!D.said[ph]){D.said[ph]=1;try{if(D.me)outNote(`<b>🎖 구령</b><div>${say}</div>`,3400);else bubSay(D.lead.h,say,4,'')}catch(e){}}
+    for(const m of D.mem){if(m===D.lead){v196Pose(m,D.me?'listen':'talk');continue}
+      if(ph==='roll')v196Pose(m,'listen');
+      else if(ph==='squad'){if(m.role==='aid')v196Pose(m,'kneel');else if(m.role==='guide')v196Pose(m,'wave');else{/* 바리케이드조: 짐 나르기 왕복 */const k=Math.sin(D.pt*1.2)*1.6;const tx=m.tx+D.rx*0+D.ux*(-1.5+k),tz=m.tz+D.uz*(-1.5+k);const P=m.h.root.position;const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);if(d>.05){P.x+=dx/d*Math.min(d,1.1*dt);P.z+=dz/d*Math.min(d,1.1*dt)}v196Pose(m,'carry')}}
+      else if(ph==='cover'){v196Pose(m,D.pt<6.5?'crouch':'idle');if(D.pt>=6.5&&!D.said.clear){D.said.clear=1;try{if(!D.me)bubSay(D.lead.h,'해제!',1.6,'')}catch(e){}}}
+      else if(ph==='end'){v196Pose(m,D.pt<2.5?'cheer':'talk')}}}
+  if(D.pt>=len){D.ph++;D.pt=0;if(D.ph>=V196_PH.length)v196DrillEnd(false)}}
+function v196DrillEnd(abort){const D=V196.dr;if(!D)return;V196.dr=null;v196Btn(false);D.done=1;
+  for(const m of D.mem){const a=m.a;try{a.kind=a.v196k||'ped';a.mode='stand';a.mate=null;v196Pose(m,abort?'walk':(m.i%2?'talk':'phone'))}catch(e){}}
+  if(!abort&&D.me){G.flags.v196led=D.day;FX=[];try{trust(2)}catch(e){}try{OUT.fx.push(...FX);outStat()}catch(e){}try{rkGain(10,'예비군 훈련 지도')}catch(e){}try{outNote('<b>✅ 훈련 지도 완료</b><div>주민들이 역할을 외웠다 · 이웃 신뢰 +2 · 공적 +10</div>',3600)}catch(e){}}}
+/* ---------- 흐름: 외출마다 공지 35~80초 뒤 55% · 훈련은 공지 25초 뒤 · 하루 한 번 ---------- */
+function v196Plan(){V196.t=0;V196.bcAt=35+Math.random()*45;V196.bcDone=0;V196.drAt=null}
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){const r=b.apply(this,arguments);try{v196Plan()}catch(e){}return r}})();
+function v196Tick(dt){try{if(!v196On()||!v196Town())return;V196.t+=dt;v196BcStep(dt);if(V196.dr){v196DrillStep(dt);return}
+  if((G.turn|0)<3)return;if(!V196.bcDone&&V196.bcAt!=null&&V196.t>=V196.bcAt){V196.bcDone=1;if(v196Free()&&Math.random()<(window.__v196Force?1:.55)){if(v196Broadcast()&&(G.flags.v196day|0)!==v196Day())V196.drAt=V196.t+25}}
+  if(V196.drAt!=null&&V196.t>=V196.drAt){V196.drAt=null;v196Drill(false)}}catch(e){v196Err(e)}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{v196Tick(dt||0)}catch(e){v196Err(e)}return r}})();
+(function(){const b=window.tjPopulate;if(typeof b!=='function')return;window.tjPopulate=function(){try{if(V196.dr)v196DrillEnd(true);V196.bc=null}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.outReturn;if(typeof b!=='function')return;window.outReturn=function(){try{if(V196.dr)v196DrillEnd(true);V196.bc=null;v196Btn(false)}catch(e){}return b.apply(this,arguments)}})();
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-v196]');if(!b)return;e.preventDefault();e.stopPropagation();try{v196Lead()}catch(x){v196Err(x)}},true);
+try{const st=document.createElement('style');st.id='v196Css';st.textContent=`#v196Btn{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;pointer-events:auto}.sv3.v196-ask .fr-note,.sv3.v196-ask .fr-acts,.sv3.v196-ask .ev-alert,.sv3.v196-ask .dtl-tip,.sv3.v196-ask #frNote{visibility:hidden!important}.sv3.v196-ask .fr-acts *{pointer-events:none!important}#v196Btn button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,214,120,.6);background:rgba(8,10,13,.86);color:#ffe08a;font:700 13.5px/1.2 var(--sans,system-ui);touch-action:manipulation}`;document.head.appendChild(st)}catch(e){}
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="v196"')<0){const on=store.get('sg.v196',true)!==false;h+=s4Seg('v196','📢 시내 비상 훈련','감염체 목격 제보 공지 · 행인 반응 · 주민 예비군 훈련 모션 · 훈련 지도',[['on','켬'],['off','끔']],on?'on':'off')}}catch(e){v196Err(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='v196')return;try{store.set('sg.v196',b.dataset.v!=='off');toast(b.dataset.v==='off'?'시내 비상 훈련 끔':'시내 비상 훈련 켬',1800)}catch(x){v196Err(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['📢 시내 비상 훈련(v22.60)','시내에 감염체는 없지만, 탕정역 경계 밖 목격 제보가 주민 자치회(가상) 공지로 돌면 행인들이 멈춰 역 쪽을 보거나 걸음을 서두른다. 하루 한 번 근처 주민 예비군(가상)이 모여 2열로 서서 점호 · 조별 동작(응급 · 바리케이드 · 유도) · 엄폐 훈련을 한다 — 14m 안으로 가면 "🎖 훈련 지도"로 구령을 맡을 수 있다(이웃 신뢰 +2 · 공적 +10).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
