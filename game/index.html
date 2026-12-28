@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.69';
+const APP_VER='22.70';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -77871,6 +77871,98 @@ document.addEventListener('pointerdown',e=>{try{if(e.target.closest&&e.target.cl
 (function(){const b=window.tjBigClose;if(typeof b!=='function')return;window.tjBigClose=function(){const r=b.apply(this,arguments);try{if(SV3.el)SV3.el.classList.remove('acx-mapmini');ACX.fromMini=0}catch(e){acxErr(e)}return r}})();
 try{const st=document.createElement('style');st.textContent=`#airBtns.av3.acx{grid-template-columns:46px 46px 46px}#airBtns .a-b.on{background:linear-gradient(180deg,rgba(60,110,70,.95),rgba(20,40,26,.95));border-color:#b6ff9e}.sv3.acx-mapmini .tj-mini,.sv3.acx-mapmini #svCovB{display:none!important}`;document.head.appendChild(st)}catch(e){}
 try{HELP84.push(['🕹 비행 조작(v22.69 — 유명 비행 슈팅 방식)','🎯 표적: 기수에 가까운 순서로 바꾼다(없으면 자동). 작은 원에 .6초 두면 LOCK(빨간 원·음) — 그 뒤엔 큰 원(50°) 안이면 선회·강하 중에도 잠금이 유지돼 미사일·유도탄을 쏠 수 있다(무빙샷). 노란 작은 원은 기관포 선도점 — 거기를 쏘면 맞는다. ⏩ 누르는 동안 후기연소, ⏪ 누르는 동안 에어브레이크(속도가 빠르게 줄고 더 급하게 돈다). 📷 표적 시점은 카메라가 내 뒤에서 표적 쪽을 본다. 비행 한계는 미니맵 전체(±1.6km) — 경고 없이 가장자리에서 안쪽으로 살짝 돌려 준다. 미니맵을 눌러 큰 지도를 열면 지도·엄폐 단추는 잠시 숨는다.'])}catch(e){}
+
+/* ===================== 568 · v22.70 🛫 자유 운용 — 1인칭 시야 · 활주 이륙 · 아무 데나 착륙 · 내려서 걷기 · 🪂 사출 · 비행 한계 ±4km ===================== */
+/* 사용자(2026-12-29 07:46): "최대한 전투기운용을 자유롭게 구현바랍디다. 자유도의 끝판왕이자 본 게임의 상징이고 특히 1인칭 모드에서 너무 시야가 불편한데 하단 조종석 부문이 화면에 큰 비중을 차지하므로 개선바랍니다"
+   ■ 1인칭 시야: 눈높이 1.32→1.5 · 앞으로 3.3→3.55 · 조종석 묶음 y .9배·−.03 내림(계기판 윗선이 화면 아래 ~8%만) · 눈앞 거울 3개 숨김 · 1인칭 시야각 +6°
+   ■ 활주 이륙: 전개지(565)·국군 기지 사다리·'내가 세워 둔 기체'에서 자유 비행/타격/근접지원/정찰을 고르면 공중 시작이 아니라 **그 자리 지상에서** 시작(요격·호위는 지금처럼 공중)
+      기지 = 안쪽 도로(150m) 서쪽으로 · 전개지·세워 둔 기체 = 8방향 중 가장 길게 트인 쪽(건물 높이 격자 airBh 검사) · 추력 올리면 굴러가고(가속 6~14) 조종간 좌우 = 방향 · 48m/s에 뜬다(≈90m) · 앞이 막히면 34m/s부터 짧게 뜬다
+      뜬 뒤 4초(grace) = 땅·건물 위로 띄우고 12° 완만 상승 유지 · 그동안 566 보조(저고도 당김)는 끈다
+   ■ 착륙: 어디든 — 접근(150m 밑 · 100m/s 밑 · 추력 .45 밑 또는 ⏪)이면 566 보조·지면 보호를 끈다(복행 = 추력 .75 위) · 내림률 7m/s 안 · 기울기 20° 안 · 95m/s 밑 · 기수 −8°~+14° 로 바퀴 높이면 접지
+      → 지상 활주(감속 2.5 · ⏪ +9 · 추력 0이면 +3) → 멈추면 '🧍 내리기' → 그 자리에 기체를 세워 두고 내린다(시내 ±1.2km 안 · 건물 아님) → 세워 둔 기체 = 565 전개지 목록에 들어가 ✈ 탑승 단추·미니맵 표식 · 다시 타면 거기서 활주 이륙
+      조건 밖(급강하 · 건물 지붕 · 기울어짐)이면 554 충돌 그대로
+   ■ 🪂 사출: 비행 중 단추(지상에서는 같은 자리가 '내리기') → 기체 공중 폭발 · 바로 아래 땅(시내 안으로 당김 · 건물 피함)에 낙하산 귀환 · 체력 −8 · 공적 −10 · 기록
+   ■ 비행 한계: 비행 ±4km(567 가장자리 선회 ±3.85km · 554 clamp도 비행 중엔 ±4km) · 임무·적기·보급기 배치(airBounds)는 ±1.6km 그대로 · 566 비행 미니맵은 멀어지면 저절로 넓어진다(1.6→4km)
+   ■ 3인칭 시점은 554 그대로: 빈 화면 끌기 = 기체 둘레 돌아보기(놓으면 제자리) — 이미 있어 손대지 않음 */
+const FRO={gnd:false,stopped:false,yaw:0,h:1.05,kind:'jet',grace:0,approach:false,want:null,parked:[],pn:0,fovAdd:0,n:{to:0,land:0,exit:0,eject:0,gstart:0,hard:0,short:0,appr:0},err:0};
+const FRO_H={jet:1.05,strike:1.75,inter:1.7,prop:1.95,wing:2.1};
+const FRO_FLY={x0:-4000,z0:-4000,x1:4000,z1:4000},FRO_MIS={x0:-1600,z0:-1600,x1:1600,z1:1600};
+function froErr(e){if(FRO.err<6){FRO.err++;console.error('[568] '+(e&&e.message||e))}}
+function froCl(v,a,b){return v<a?a:v>b?b:v}
+/* ---------- 1인칭 시야 ---------- */
+try{if(typeof AV_EYE!=='undefined'){AV_EYE.y=1.5;AV_EYE.z=3.55}}catch(e){}
+(function(){const b=window.avCockpit;if(typeof b!=='function')return;window.avCockpit=function(){const g=b.apply(this,arguments);try{if(g){g.scale.y=.9;g.position.y=-.03;g.traverse(o=>{try{const p=o.isMesh&&o.geometry&&o.geometry.parameters;if(p&&Math.abs(p.width-.1)<1e-6&&Math.abs(p.height-.05)<1e-6&&Math.abs(p.depth-.02)<1e-6)o.visible=false}catch(e){}})}}catch(e){froErr(e)}return g}})();
+(function(){const b=window.airCam;if(typeof b!=='function')return;window.airCam=function(dt){const cam=SV3.cam;let pre=0;try{if(cam&&FRO.fovAdd){cam.fov-=FRO.fovAdd;pre=1}}catch(e){}FRO.fovAdd=0;const r=b.apply(this,arguments);
+    try{const A=AIR;if(cam&&A.on&&A.ph==='fly'&&A.cam==='fp'){cam.fov+=6;FRO.fovAdd=6;cam.updateProjectionMatrix()}else if(pre)cam.updateProjectionMatrix()}catch(e){froErr(e)}return r}})();
+/* 45 fpdrive가 비행 중에도 매 프레임 시야각을 62로 되돌려 554의 비행 시야각(1인칭 72~78)이 한 번도 제대로 적용되지 않았다 — 비행 중에는 두지 않는다 */
+(function(){const b=window.fpdFovReset;if(typeof b!=='function')return;window.fpdFovReset=function(){try{if(typeof AIR!=='undefined'&&AIR.on)return}catch(e){}return b.apply(this,arguments)}})();
+/* ---------- 비행 한계 ---------- */
+try{if(typeof ACX_B!=='undefined'){ACX_B.x0=FRO_FLY.x0;ACX_B.z0=FRO_FLY.z0;ACX_B.x1=FRO_FLY.x1;ACX_B.z1=FRO_FLY.z1}}catch(e){}
+window.airBounds=function(){return {x0:FRO_MIS.x0,z0:FRO_MIS.z0,x1:FRO_MIS.x1,z1:FRO_MIS.z1}};
+(function(){const b=window.fzaMiniDraw;if(typeof b!=='function'||typeof ACX_B==='undefined')return;window.fzaMiniDraw=function(){const o={x0:ACX_B.x0,z0:ACX_B.z0,x1:ACX_B.x1,z1:ACX_B.z1};try{const A=AIR;const m=A.pos?Math.max(Math.abs(A.pos.x),Math.abs(A.pos.z)):0;const sp=froCl(Math.ceil((m+300)/400)*400,1600,4000);ACX_B.x0=-sp;ACX_B.z0=-sp;ACX_B.x1=sp;ACX_B.z1=sp;return b.apply(this,arguments)}finally{ACX_B.x0=o.x0;ACX_B.z0=o.z0;ACX_B.x1=o.x1;ACX_B.z1=o.z1}}})();
+/* ---------- 땅 ---------- */
+function froInTown(x,z){const R=TJ_DATA.R-8;return Math.abs(x)<R&&Math.abs(z)<R}
+function froGnd(x,z){try{return froInTown(x,z)?0:airGy(x,z)}catch(e){return 0}}
+function froKind(){try{return (AIR.g&&AIR.g.userData.afdKind)||(typeof AFD!=='undefined'&&AFD.cur)||'jet'}catch(e){return 'jet'}}
+function froH(kind){return FRO_H[kind]||1.7}
+/* 앞으로 트인 길이(건물 · 급경사 전까지, 최대 180m) */
+function froRun(x,z,yaw){const fx=Math.sin(yaw),fz=Math.cos(yaw);const g0=froGnd(x,z);let d=0;for(d=6;d<=180;d+=6){const px=x+fx*d,pz=z+fz*d;try{if(airBh(px,pz)>0)break}catch(e){}if(Math.abs(froGnd(px,pz)-g0)>3)break;if(Math.abs(px)>3900||Math.abs(pz)>3900)break}return d-6}
+function froBestYaw(x,z,pref){let best={yaw:pref==null?0:pref,run:-1};const cands=[];if(pref!=null)cands.push(pref);for(let k=0;k<8;k++)cands.push(k*Math.PI/4);for(const y of cands){const r=froRun(x,z,y);const sc=r+(pref!=null&&y===pref?12:0);if(sc>best.run){best={yaw:y,run:sc}}}return best}
+/* ---------- 지상 시작 ---------- */
+function froSiteAt(){try{if(typeof AFD==='undefined')return null;const P=FP3.pos;let best=null,bd=70;for(const S of AFD.sites){const bp=typeof afdSiteBp==='function'?afdSiteBp(S):null;if(!bp)continue;const d=Math.hypot(bp.x-P.x,bp.z-P.z);if(d<bd){bd=d;best=S}}return best}catch(e){return null}}
+function froGroundStart(S){const A=AIR;let x,z,yaw;
+  if(S.id==='base'){const o=rkbToW(60,-21),f=rkbToW(50,-21);x=o.x;z=o.z;yaw=Math.atan2(f.x-o.x,f.z-o.z)}
+  else if(S.parked){x=S.x;z=S.z;yaw=froBestYaw(x,z,S.yaw).yaw}
+  else{const c={x:S.x,z:S.z};const by=froBestYaw(c.x,c.z,null);yaw=by.yaw;x=c.x-Math.sin(yaw)*16;z=c.z-Math.cos(yaw)*16;try{if(S.plane){S.plane.visible=false;FRO.hid=S}}catch(e){}}
+  FRO.kind=froKind();FRO.h=froH(FRO.kind);A.pos.set(x,froGnd(x,z)+FRO.h,z);A.q.setFromEuler(new T.Euler(0,yaw,0,'YXZ'));A.v=0;A.thr=0;A.inp.p=A.inp.r=0;A.cp=null;FRO.gnd=true;FRO.stopped=true;FRO.yaw=yaw;FRO.grace=0;FRO.approach=false;FRO.n.gstart++;
+  if(S.parked){try{if(S.g)S.g.removeFromParent();const i=AFD.sites.indexOf(S);if(i>=0)AFD.sites.splice(i,1);const j=FRO.parked.indexOf(S);if(j>=0)FRO.parked.splice(j,1)}catch(e){}}
+  try{A.g.position.copy(A.pos);A.g.quaternion.copy(A.q)}catch(e){}try{airWarn('🛫 활주 이륙 — 추력을 올려라 (조종간 좌우 = 방향)',3.5)}catch(e){}}
+const FRO_GSTART={free:1,strike:1,cas:1,recon:1};
+(function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){let S=null;try{S=(FRO.want&&typeof AFD!=='undefined'&&AFD.sites.includes(FRO.want))?FRO.want:froSiteAt();FRO.want=null;if(S&&S.parked&&typeof AFD!=='undefined'){const i=AFD.sites.indexOf(S);if(i>0){AFD.sites.splice(i,1);AFD.sites.unshift(S)}}}catch(e){froErr(e)}
+    const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;if(r&&S){const kind=typeof AV6!=='undefined'?AV6.kind:null;const a2a=typeof AV2!=='undefined'&&AIR.mis&&AIR.mis.a2a;if(!a2a&&FRO_GSTART[kind||'strike'])froGroundStart(S)}if(r)froEscBtn()}catch(e){froErr(e)}return r}})();
+/* ---------- 지상 물리 · 이륙 ---------- */
+function froGroundStep(dt){const A=AIR;const inp=A.inp;const boost=typeof ACX!=='undefined'&&ACX.boost,brake=typeof ACX!=='undefined'&&ACX.brake;const thr=boost?1:A.thr;
+  let acc=thr>.05?(thr>.9?14:6+thr*5):-2.5;if(brake)acc-=9;if(thr<.1)acc-=3;A.v=Math.max(0,A.v+acc*dt);const vcap=Math.max(52,AIR_C.vmax*.6);if(A.v>vcap)A.v=vcap;
+  const steer=(Math.abs(inp.r)<.06?0:inp.r)*(.35+.6*Math.min(1,A.v/15));if(A.v>.3)FRO.yaw-=steer*dt*Math.min(1,A.v/6);
+  const fx=Math.sin(FRO.yaw),fz=Math.cos(FRO.yaw);const nx=A.pos.x+fx*A.v*dt,nz=A.pos.z+fz*A.v*dt;
+  let ahead=0;try{for(let d=6;d<=24;d+=6){if(airBh(nx+fx*d,nz+fz*d)>0){ahead=d;break}}}catch(e){}
+  const blocked=ahead>0&&ahead<=6;if(blocked&&A.v>1){A.v=Math.max(0,A.v-40*dt);if(A.v>8){FRO.n.hard++;try{sv3Shake(.2);airWarn('💥 장애물 — 멈춤',1)}catch(e){}}}else{A.pos.x=nx;A.pos.z=nz}
+  const g=froGnd(A.pos.x,A.pos.z);A.pos.y=g+FRO.h;const pitch=A.v>36?Math.min(.14,(A.v-36)/60*.14):0;A.q.setFromEuler(new T.Euler(-pitch,FRO.yaw,0,'YXZ'));A.agl=A.pos.y-g;
+  /* 이륙(추력 .5 위에서 48m/s · 앞이 막히면 34m/s부터 짧게 · 착륙 활주 중엔 추력이 낮아 뜨지 않는다) */const shortTo=ahead>6&&A.v>=34;if(thr>=.5&&(A.v>=48||shortTo)&&!blocked){FRO.gnd=false;FRO.stopped=false;FRO.grace=4;FRO.n.to++;if(shortTo)FRO.n.short++;A.q.setFromEuler(new T.Euler(-.2,FRO.yaw,0,'YXZ'));A.pos.y=g+FRO.h+.6;A.v=Math.max(A.v,50);try{airWarn(shortTo?'🛫 단거리 이륙':'🛫 이륙',1.2);SND.tone(520,.08,'square',.05)}catch(e){}froEscBtn();try{A.g.position.copy(A.pos);A.g.quaternion.copy(A.q)}catch(e){}return}
+  const was=FRO.stopped;FRO.stopped=A.v<1&&thr<.05;if(FRO.stopped!==was)froEscBtn();try{A.g.position.copy(A.pos);A.g.quaternion.copy(A.q)}catch(e){}}
+function froTouchdown(){const A=AIR;FRO.gnd=true;FRO.stopped=false;FRO.approach=false;FRO.n.land++;const e=new T.Euler().setFromQuaternion(A.q,'YXZ');FRO.yaw=e.y;FRO.kind=froKind();FRO.h=froH(FRO.kind);const g=froGnd(A.pos.x,A.pos.z);A.pos.y=g+FRO.h;A.q.setFromEuler(new T.Euler(0,FRO.yaw,0,'YXZ'));A.v=Math.min(A.v,95);A.thr=Math.min(A.thr,.2);A.inp.p=0;
+  try{airWarn('🛬 접지 — ⏪ 감속 · 멈추면 🧍 내릴 수 있다',2.5);SND.tone(180,.1,'square',.06);sv3Shake(.12);FX3.dust(new T.Vector3(A.pos.x,g,A.pos.z),3,{n:6,h:.6})}catch(e){}froEscBtn()}
+(function(){const b=window.fzaMode;if(typeof b!=='function')return;window.fzaMode=function(){try{if(AIR.on&&(FRO.approach||FRO.grace>0||FRO.gnd))return 0}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.airFly;if(typeof b!=='function')return;window.airFly=function(dt){const A=AIR;if(!A.on||A.ph!=='fly')return b.apply(this,arguments);
+    try{if(FRO.gnd){froGroundStep(dt);return}
+      const sf=airSurf(A.pos.x,A.pos.z);const agl=A.pos.y-sf;const F=airF();const vy=A.v*F.y;const bank=Math.abs(typeof airBank==='function'?airBank():0);const th=typeof airPitchAng==='function'?airPitchAng():0;const brake=typeof ACX!=='undefined'&&ACX.brake;
+      if(FRO.grace>0){FRO.grace-=dt;const minY=sf+FRO.h+.6;if(A.pos.y<minY)A.pos.y=minY;/* 12° 완만 상승 유지(조종간을 크게 밀거나 당기면 그대로) */if(Math.abs(A.inp.p)<.12){FRO.p0=A.inp.p;A.inp.p=th<.21?.3:0;FRO.pHold=1}else FRO.pHold=0}
+      else{if(!FRO.approach){if(agl<150&&A.v<100&&(A.thr<.45||brake)){FRO.approach=true;FRO.n.appr++;try{airWarn('🛬 착륙 접근 — 보조 꺼짐 · 수평으로 천천히(추력 .75 위 = 복행)',2.6)}catch(e){}}}
+        else if(A.thr>.75||agl>220||A.v>115){FRO.approach=false;try{airWarn('⬆ 복행 — 조종 보조 다시 켬',1.5)}catch(e){}}
+        const h=froH(froKind());if(A.pos.y<=froGnd(A.pos.x,A.pos.z)+h+.6&&airBh(A.pos.x,A.pos.z)<=0){if(vy>=-7&&bank<.35&&A.v<=95&&th>-.14&&th<.25){froTouchdown();return}}}}catch(e){froErr(e)}
+    const wide=window.airBounds;window.airBounds=function(){return FRO_FLY};try{return b.apply(this,arguments)}finally{window.airBounds=wide;if(FRO.pHold){A.inp.p=FRO.p0||0;FRO.pHold=0}}}})();
+/* ---------- 내리기 · 사출 ---------- */
+function froFree(x,z){const R=TJ_DATA.R-12;x=froCl(x,-R,R);z=froCl(z,-R,R);const ok=(a,b)=>{try{return !isBlk(a,b)&&airBh(a,b)<=0}catch(e){return true}};if(ok(x,z))return {x,z};for(let r=3;r<=42;r+=3)for(let k=0;k<8;k++){const a=k*Math.PI/4,px=froCl(x+Math.cos(a)*r,-R,R),pz=froCl(z+Math.sin(a)*r,-R,R);if(ok(px,pz))return {x:px,z:pz}}return {x,z}}
+function froPark(kind,x,z,yaw){try{let g=null;if(kind&&kind!=='jet'&&typeof afdModel==='function')g=afdModel(kind,true);else{g=typeof airJet==='function'?airJet():null;if(g){try{const U=g.userData;(U.flames||[]).forEach(F=>{F.fl.visible=false;F.fi.visible=false;F.gl.visible=false;(F.dia||[]).forEach(d=>d.visible=false)});if(U.cone)U.cone.visible=false;(U.vap||[]).forEach(v=>v.visible=false)}catch(e){}}}if(!g)return null;
+    g.position.set(x,froGnd(x,z)+froH(kind),z);g.rotation.y=yaw;OUT.scene.add(g);const S={id:'landed'+(++FRO.pn),kind:kind||'jet',who:'self',name:'내가 세워 둔 기체',parked:1,g,x,z,yaw,bp:{x:-3.4,z:3.4},guards:[],seed:1};if(typeof AFD!=='undefined')AFD.sites.push(S);FRO.parked.push(S);return S}catch(e){froErr(e);return null}}
+function froMove(x,z,yaw){try{FP3.pos.x=x;FP3.pos.z=z;if(yaw!=null)FP3.yaw=yaw;if(FP3.mv){FP3.mv.x=0;FP3.mv.y=0}if(OUT.me&&OUT.me.root)OUT.me.root.position.set(x,0,z);try{if(typeof FAM!=='undefined')for(const a of FAM.list||[]){if(a.h&&a.h.root)a.h.root.position.set(x+(Math.random()-.5)*3,0,z+(Math.random()-.5)*3)}}catch(e){}}catch(e){froErr(e)}}
+function froExit(){const A=AIR;if(!A.on||!FRO.gnd||!FRO.stopped)return false;if(!froInTown(A.pos.x,A.pos.z)){try{toast('🧍 시내(지도 안)에서만 내릴 수 있다 — 다시 이륙해 돌아가자',2600)}catch(e){}return false}
+  const kind=froKind();const e=new T.Euler().setFromQuaternion(A.q,'YXZ');const px=A.pos.x,pz=A.pos.z,yaw=e.y;const sp=froFree(px+Math.cos(yaw)*5,pz-Math.sin(yaw)*5);FRO.n.exit++;
+  try{airEnd('scene')}catch(x){froErr(x)}FRO.gnd=false;FRO.stopped=false;froPark(kind,px,pz,yaw);froMove(sp.x,sp.z,yaw+Math.PI);
+  try{outNote('<b>🧍 기체에서 내렸다</b><div>기체는 이 자리에 세워 둔다 — 가까이 가면 ✈ 탑승 단추로 다시 탄다(활주 이륙). 미니맵에 ✈ 표식.</div>',4600);if(typeof v98Log==='function')v98Log('air','착륙 후 하기 — 기체를 세워 둠');save()}catch(x){}return true}
+function froEject(){const A=AIR;if(!A.on||A.ph!=='fly'||FRO.gnd)return false;FRO.n.eject++;const sp=froFree(A.pos.x,A.pos.z);const p=A.pos.clone();const e=new T.Euler().setFromQuaternion(A.q,'YXZ');
+  try{FX3.explode(p,{r:6,kind:'fuel'});FX3.light(p,'#ffb070',6,80,.6);SND.boom(1,.9);sv3Shake(.5)}catch(x){}try{A.res.crash++}catch(x){}
+  const go=()=>{try{airEnd('scene')}catch(x){froErr(x)}froMove(sp.x,sp.z,e.y);try{const me=typeof list==='function'?list('me')[0]:null;if(me&&me.hp>1)me.hp=Math.max(1,me.hp-8)}catch(x){}try{const S=rkS();if(S&&S.xp>0)S.xp=Math.max(0,S.xp-10)}catch(x){}
+    try{outNote('<b>🪂 사출</b><div>낙하산으로 내려왔다 — 기체는 잃었다(체력 −8 · 공적 −10). 기지나 전개지에서 다시 탄다.</div>',5200);vib(80);if(typeof v98Log==='function')v98Log('air','사출 — 낙하산으로 귀환')}catch(x){}};
+  if(typeof airFade==='function')airFade(go);else go();return true}
+function froEscBtn(){try{const col=document.getElementById('airBtns');if(!col)return;let b=col.querySelector('[data-air=esc]');if(!b){b=document.createElement('button');b.type='button';b.className='a-b';b.dataset.air='esc';col.appendChild(b);b.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();try{if(FRO.gnd&&FRO.stopped)froExit();else if(!FRO.gnd)froEject();else toast('🛫 멈춘 뒤에 내릴 수 있다',1400)}catch(x){froErr(x)}})}
+    const h=FRO.gnd&&FRO.stopped?'<span>🧍</span><b>내리기</b>':FRO.gnd?'<span>🛬</span><b>활주</b>':'<span>🪂</span><b>사출</b>';if(b._h!==h){b._h=h;b.innerHTML=h}}catch(e){froErr(e)}}
+(function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;FRO.fovAdd=0;if(FRO.hid){try{if(FRO.hid.plane)FRO.hid.plane.visible=true}catch(e){}FRO.hid=null}}catch(e){froErr(e)}return r}})();
+/* ---------- 세워 둔 기체 탑승 카드(565 afdBoardCard 자리) ---------- */
+(function(){const b=window.afdBoardCard;if(typeof b!=='function')return;window.afdBoardCard=function(S){if(!S||!S.parked)return b.apply(this,arguments);try{const K=AFD_KIND[S.kind]||AFD_KIND.jet;const why=typeof airCan==='function'?airCan():'';if(why){toast('✈ '+why,2200);return false}const go0=typeof av5Go==='function'?av5Go('free'):null;
+      outEncShow({id:'af-board',cat:'내가 세워 둔 기체',art:'flag',tone:'',title:`${K.g} ${K.n}`,text:'지난 비행에서 여기 세워 둔 기체다. 그 자리에서 바로 활주 이륙한다(자유 비행 — 임무 없이).',lesson:'',src:'게임 규칙(가상 — 기체 모두 실존하지 않는다)',guide:'now',noLog:1,
+        choices:[{t:'🛫 다시 이륙 — 자유 비행',s:'활주 이륙',ok:null,go:()=>{try{AFD.want=S.kind;AFD.wantT=performance.now();FRO.want=S}catch(e){}return go0?go0():'…'}},{t:'나중에',ok:null,go:()=>'기체는 여기 그대로 둔다.'}]});return true}catch(e){froErr(e);return b.apply(this,arguments)}}})();
+try{HELP84.push(['🛫 자유 운용(v22.70)','전개지 · 기지 사다리 · 세워 둔 기체에서 자유 비행/타격/근접지원/정찰을 고르면 그 자리에서 활주 이륙한다(추력 올리기 · 조종간 좌우 = 방향 · 48m/s에 뜬다). 착륙은 어디든: 150m 밑에서 추력을 내리거나 ⏪를 잡으면 접근 모드(보조 꺼짐) — 수평으로 천천히(95m/s 밑 · 내림률 7m/s 안) 바퀴 높이로 내려오면 접지 → ⏪로 감속 → 멈추면 🧍 내리기(시내 안). 내린 자리에 기체가 남고(미니맵 ✈) 가까이 가면 다시 탄다. 비행 중 🪂 사출은 바로 아래 땅으로 낙하산 귀환(기체 손실 · 체력 −8 · 공적 −10). 비행 한계는 ±4km(임무·적기는 ±1.6km 안). 1인칭 시야는 눈을 높이고 계기판을 내려 앞이 넓게 보인다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
