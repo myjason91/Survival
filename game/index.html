@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.55';
+const APP_VER='22.56';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75302,7 +75302,7 @@ function v191On(){try{return store.get('sg.v191',true)!==false}catch(e){return t
 /* B 손전등 */
 function v191Torch(){try{if(!v191On()||typeof OUT==='undefined'||!OUT.torch||OUT.torch.userData.v191)return;const tl=OUT.torch;tl.userData.v191=1;const strong=tl.intensity>60;tl.intensity=strong?22:13;tl.angle=.66;tl.penumbra=.9;tl.decay=1.15;tl.distance=strong?36:24;
     if(OUT.me&&OUT.me.root)OUT.me.root.traverse(o=>{if(o.isPointLight&&!o.userData.v191){o.userData.v191=1;o.intensity*=.55}});V191.n.torch++}catch(e){v191Err(e)}}
-(function(){if(typeof window.startOutside!=='function')return;const b=window.startOutside;window.startOutside=function(){const r=b.apply(this,arguments);try{v191Torch()}catch(e){v191Err(e)}return r}})();
+(function(){if(typeof window.startOutside!=='function')return;const b=window.startOutside;window.startOutside=function(){const r=b.apply(this,arguments);try{v191Torch()}catch(e){v191Err(e)}/* C065: 외출 첫 안내('밖은 위험하다 — 표식에 가면 …')는 외출마다 9초 떠 있었다 — 여섯 번째 외출부터는 2.5초만(이 기기에 센다 · 테스트 하네스는 건너뜀) */try{if(v191On()&&(!navigator.webdriver||window.__cineTest)){const n=(+store.get('sg.v191hint',0)||0)+1;store.set('sg.v191hint',n);if(n>6){const h=document.getElementById('sv3Hint');if(h)setTimeout(()=>{try{h.classList.add('out')}catch(e){}},2500);V191.n.hintShort=(V191.n.hintShort|0)+1}}}catch(e){v191Err(e)}return r}})();
 /* 손전등은 밖 장면을 지을 때(25 vOutside3TJ · 27 등) 만들어지므로 0.5초마다 한 번 더 살핀다(표시된 것은 건너뜀) */loopEvery(()=>{try{v191Torch()}catch(e){}},500);
 /* C 빛 — outLight 뒤에서 해 · 반구광 · 안개 색을 손질(tjLook이 그 뒤 반구광 ×1.9 · 해 자리를 sunOff로 기억한다) */
 const V191_L={day:{sp:[120,105,70],si:3.3,sun:'#fff1d8',sky:'#d6e4f7',gnd:'#6a6250',hi:.85},
@@ -75337,6 +75337,11 @@ function v191Fade(){try{if(!v191On()||!SV3.el)return false;if(navigator.webdrive
     W.v191=1;V191.n.fun=(V191.n.fun|0)+1}catch(e){v191Err(e)}return W}})();
 /* C048: 영결식이 끝나면 H에서 만든 그림자 지도(1024² 깊이 질감)와 하늘 질감을 돌려준다(장면 객체는 GC되지만 GPU 자원은 dispose 없이는 남는다) */
 (function(){if(typeof window.v180Clear!=='function')return;const b=window.v180Clear;window.v180Clear=function(){const W=V180&&V180.W;const r=b.apply(this,arguments);try{if(W&&W.v191&&W.sc){const sc=W.sc;try{if(sc.background&&sc.background.isTexture){sc.background.dispose();sc.background=null}}catch(e){}sc.traverse(o=>{try{if(o.isLight&&o.shadow&&o.castShadow){o.shadow.dispose();o.castShadow=false}}catch(e){}});V191.n.funFree=(V191.n.funFree|0)+1}}catch(e){v191Err(e)}return r}})();
+/* C063: 104 하늘 돔에 그리는 해(광륜) 자리를 A의 해 방향과 맞춘다 — 그림자는 낮게 지는데 하늘의 해는 높이 떠 있던 어긋남(돔 질감은 첫 사용 때 만들어지므로 모듈 로드 때 바꿔 두면 된다) */
+(function(){try{if(typeof GFX_SKY==='undefined'||!v191On())return;for(const k of ['day','dusk','dawn']){const P=GFX_SKY[k],L=V191_L[k];if(P&&L&&L.sp){P.sp=L.sp.slice();V191.n.skySun=(V191.n.skySun|0)+1}}}catch(e){v191Err(e)}})();
+/* C064: 거리 표식(24 OUT.mk · 0.42m 스프라이트)이 가까이 가면 화면 가운데에 크게 떠서 보려는 것을 가린다 — 7m 안에서는 거리에 비례해 절반까지 줄인다(멀리서는 그대로) */
+function v191Marks(){try{if(!v191On()||typeof OUT==='undefined'||!OUT.on||!OUT.mk||!OUT.mk.size)return;const p=FP3.pos;let n=0;OUT.mk.forEach(s=>{if(!s.visible)return;const d=Math.hypot(s.position.x-p.x,s.position.z-p.z);const k=Math.max(.5,Math.min(1,d/7));const b=s.userData.v191s||(s.userData.v191s=s.scale.x);const w=b*k;if(Math.abs(s.scale.x-w)>.004){s.scale.set(w,w,1);n++}});if(n)V191.n.mark=(V191.n.mark|0)+n}catch(e){v191Err(e)}}
+try{loopEvery(v191Marks,120)}catch(e){}
 /* ---------- 스타일 ---------- */
 (function(){try{const st=document.createElement('style');st.id='v191Css';st.textContent=`
 .cine-hit{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 38%,rgba(190,16,8,calc(.78*var(--k,1))) 100%)}
