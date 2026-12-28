@@ -15138,7 +15138,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.54';
+const APP_VER='22.55';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -75162,7 +75162,8 @@ function v190Keep(obj,names){for(const k of names){try{const f=obj[k];if(typeof 
 /* 새 곡 둘: field(밖 — 아주 옅은 패드 · 가끔 종) · tense(백화점 — 심장 · 째깍 · 떨림) */
 (function(){try{if(typeof THEMES!=='undefined'){if(!THEMES.field)THEMES.field={bpm:58,vol:.045,prog:[38,34,36,33],pad:1,bell:1,soft:1};if(!THEMES.tense)THEMES.tense={bpm:84,vol:.11,prog:[38,37,34,33],pad:1,heart:1,tick:1,trem:1}}}catch(e){v190Err(e)}})();
 /* 곡 바뀜 크로스페이드 */
-(function(){try{if(typeof MUS==='undefined'||typeof MUS.play!=='function')return;const b=MUS.play;MUS.play=function(theme,lv){try{if(v190On()&&this.iv&&this.theme&&theme!==this.theme&&this.out&&SND.ctx){const c=SND.ctx;this.out.gain.cancelScheduledValues(c.currentTime);this.out.gain.setTargetAtTime(0,c.currentTime,.12);const self=this,args=arguments;setTimeout(()=>{try{b.apply(self,args)}catch(e){v190Err(e)}},340);return}}catch(e){v190Err(e)}return b.apply(this,arguments)}}catch(e){v190Err(e)}})();
+(function(){try{if(typeof MUS==='undefined'||typeof MUS.play!=='function')return;const b=MUS.play;MUS.play=function(theme,lv){try{if(v190On()&&this.iv&&this.theme&&theme!==this.theme&&this.out&&SND.ctx){const c=SND.ctx;this.out.gain.cancelScheduledValues(c.currentTime);this.out.gain.setTargetAtTime(0,c.currentTime,.12);const self=this,args=arguments;/* C055: 340ms 안에 stop()(경보 · 끝 화면 · 음악 끔)이나 다른 play가 오면 이 예약은 버린다 — 멎어야 할 자리에서 앞 곡이 되살아나던 것 */const tok=self.__v190pend=(self.__v190pend|0)+1;setTimeout(()=>{try{if(self.__v190pend!==tok){V190.n.xdrop=(V190.n.xdrop|0)+1;return}b.apply(self,args)}catch(e){v190Err(e)}},340);return}}catch(e){v190Err(e)}return b.apply(this,arguments)}
+  const st=MUS.stop;if(typeof st==='function'&&!st.__v190)MUS.stop=Object.assign(function(){try{this.__v190pend=(this.__v190pend|0)+1}catch(e){}return st.apply(this,arguments)},{__v190:1})}catch(e){v190Err(e)}})();
 /* A① 엔진을 꺼도 남던 skid 고리 */
 (function(){try{const b=SND.engineStop;SND.engineStop=function(){const E=this.eng;try{if(E&&E.sk){const c=this.ctx;E.sk.gain.setTargetAtTime(0,c.currentTime,.1);const sk=E.sk;setTimeout(()=>{try{sk.disconnect()}catch(e){}},600)}}catch(e){}return b.apply(this,arguments)}}catch(e){v190Err(e)}})();
 /* ---------- B 사실감 ---------- */
@@ -75292,11 +75293,12 @@ if(typeof HELP84!=='undefined')HELP84.push(['🎚 소리 감독 2(v22.53)','화�
 const V191={err:0,n:{flash:0,torch:0,light:0,det:0,hit:0,fade:0},hitT:0};
 function v191Err(e){V191.err++;if(V191.err<8)try{console.error('[547]',e)}catch(x){}}
 function v191On(){try{return store.get('sg.v191',true)!==false}catch(e){return true}}
+/* C051: '번쩍임·흔들림 줄이기'(A11Y.calm · body.calm)면 총구 빛 보강 · 피격 흔들림을 건너뛰고 비네트는 반으로 */function v191Calm(){try{return !!(window.__calm||(typeof A11Y!=='undefined'&&A11Y.get().calm))}catch(e){return false}}
 /* A 총구 섬광 빛 */
 (function(){if(typeof window.owcFlash!=='function')return;const b=window.owcFlash;window.owcFlash=function(){const r=b.apply(this,arguments);try{if(!v191On()||typeof OWC==='undefined'||!OWC.lights||!SV3.cam)return r;const cam=SV3.cam;const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
-    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;l.intensity=OUT.tod==='day'?1.1:2.4;l.distance=9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
+    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;const cm=v191Calm();l.intensity=(OUT.tod==='day'?1.1:2.4)*(cm?.45:1);l.distance=cm?6:9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
 (function(){if(typeof window.gunFlash!=='function')return;const b=window.gunFlash;window.gunFlash=function(){const r=b.apply(this,arguments);try{if(!v191On()||typeof OWC==='undefined'||!OWC.lights||!SV3.cam)return r;const cam=SV3.cam;const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
-    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;l.intensity=OUT.tod==='day'?1.1:2.4;l.distance=9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
+    for(const l of OWC.lights){if(!l||!l.userData||l.userData.owcF!==1||l.userData.t!==.05)continue;const cm=v191Calm();l.intensity=(OUT.tod==='day'?1.1:2.4)*(cm?.45:1);l.distance=cm?6:9;l.position.copy(cam.position).addScaledVector(fw,.9);l.position.y-=.12;V191.n.flash++}}catch(e){v191Err(e)}return r}})();
 /* B 손전등 */
 function v191Torch(){try{if(!v191On()||typeof OUT==='undefined'||!OUT.torch||OUT.torch.userData.v191)return;const tl=OUT.torch;tl.userData.v191=1;const strong=tl.intensity>60;tl.intensity=strong?22:13;tl.angle=.66;tl.penumbra=.9;tl.decay=1.15;tl.distance=strong?36:24;
     if(OUT.me&&OUT.me.root)OUT.me.root.traverse(o=>{if(o.isPointLight&&!o.userData.v191){o.userData.v191=1;o.intensity*=.55}});V191.n.torch++}catch(e){v191Err(e)}}
@@ -75306,7 +75308,7 @@ function v191Torch(){try{if(!v191On()||typeof OUT==='undefined'||!OUT.torch||OUT
 const V191_L={day:{sp:[120,105,70],si:3.3,sun:'#fff1d8',sky:'#d6e4f7',gnd:'#6a6250',hi:.85},
   dusk:{sp:[-170,30,-40],si:2.7,sun:'#ff9a52',sky:'#8f9dc4',gnd:'#6b4a38',hi:.92,fog:'#9a7a6a',bg:'#86604f'},
   dawn:{sp:[140,45,30],si:1.9,sun:'#ffd9b0',sky:'#bfd0f0',gnd:'#4e4c48',hi:.82,fog:'#7e889e',bg:'#6e7c94'}};
-(function(){if(typeof window.outLight!=='function')return;const b=window.outLight;window.outLight=function(sc){const r=b.apply(this,arguments);try{if(!v191On()||!sc)return r;const tod=typeof outTod==='function'?outTod():'day';const P=V191_L[tod];if(!P)return r;
+(function(){if(typeof window.outLight!=='function')return;const b=window.outLight;window.outLight=function(sc){const r=b.apply(this,arguments);try{if(!v191On()||!sc)return r;const tod=typeof outTod==='function'?outTod():'day';/* C053: 밖에 있는 동안 시계가 시간대를 넘겨(136 wxFlow) 같은 장면을 다시 비추면 뚝 바뀌던 것 → 검은 컷으로 잇는다 */try{if(typeof OUT!=='undefined'&&OUT.on&&sc===V191.ltSc&&V191.ltTod&&V191.ltTod!==tod&&SV3.kind==='outside'){V191.n.todCut=(V191.n.todCut|0)+1;v191Fade()}}catch(e){}V191.ltSc=sc;V191.ltTod=tod;const P=V191_L[tod];if(!P)return r;
     sc.traverse(o=>{if(o.isDirectionalLight){o.color.set(P.sun);o.intensity=P.si;o.position.set(P.sp[0],P.sp[1],P.sp[2])}else if(o.isHemisphereLight){o.color.set(P.sky);o.groundColor.set(P.gnd);o.intensity=P.hi}});
     if(P.fog&&sc.fog&&sc.fog.color)sc.fog.color.set(P.fog);if(P.bg&&sc.background&&sc.background.isColor)sc.background.set(P.bg);V191.n.light++}catch(e){v191Err(e)}return r}})();
 /* D 바닥 결 — tjDetail이 거는 셰이더 조각에 대비와 줄눈을 더한다(세계가 지어지기 전에 감싸 둔다) */
@@ -75316,9 +75318,11 @@ const V191_L={day:{sp:[120,105,70],si:3.3,sun:'#fff1d8',sky:'#d6e4f7',gnd:'#6a62
 /* E 피격 반응(자유 이동 · 권역 · 백화점 — 교전 모드 OWC는 제 것이 있다) */
 function v191HitEl(){const el=typeof SV3!=='undefined'&&SV3.el;if(!el)return null;let h=el.querySelector('#cineHit');if(!h){h=document.createElement('div');h.id='cineHit';h.className='cine-hit';el.appendChild(h)}return h}
 (function(){if(typeof window.hurt!=='function')return;const b=window.hurt;window.hurt=function(t,n){const r=b.apply(this,arguments);try{if(!v191On()||t!=='me'||!(n>0))return r;if(typeof OWC!=='undefined'&&OWC.on)return r;if(!(typeof SV3!=='undefined'&&SV3.el&&typeof SV3.on==='function'&&SV3.on()))return r;const now=performance.now();if(now-V191.hitT<120)return r;V191.hitT=now;
-    const h=v191HitEl();if(h){const k=Math.min(1,.45+n/30);h.style.setProperty('--k',k.toFixed(2));h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}try{if(typeof sv3Shake==='function')sv3Shake(Math.min(.35,.12+n/70))}catch(e){}V191.n.hit++}catch(e){v191Err(e)}return r}})();
+    const cm=v191Calm();/* C054: 카드 선택(04 events)으로 다칠 때(덮개 카드가 열려 있음)는 테두리만 조금 · 흔들림은 카드 없이 돌아다니다 맞을 때만 */const walk=!document.querySelector('.overlay:not([hidden])');const h=v191HitEl();if(h){const k=Math.min(1,.45+n/30)*(cm?.5:1)*(walk?1:.7);h.style.setProperty('--k',k.toFixed(2));h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}try{if(!cm&&walk&&typeof sv3Shake==='function')sv3Shake(Math.min(.35,.12+n/70))}catch(e){}V191.n.hit++}catch(e){v191Err(e)}return r}})();
 /* F 장면 전환 페이드 인 */
-(function(){if(typeof window.sv3Mount!=='function')return;const b=window.sv3Mount;window.sv3Mount=function(kind){const r=b.apply(this,arguments);try{if(!v191On()||!SV3.el)return r;if(navigator.webdriver&&!window.__cineTest)return r;/* 장면 요소는 마운트 뒤에도 안이 다시 그려질 수 있어 문서 위에 고정으로 얹는다 */const f=document.createElement('div');f.className='cine-fade';document.body.appendChild(f);/* 장면을 짓는 동안(수백 ms) 멈춰 있을 수 있어, 첫 프레임이 그려진 뒤부터 페이드 · 제거를 센다 */requestAnimationFrame(()=>{requestAnimationFrame(()=>{f.classList.add('out');setTimeout(()=>{try{f.remove()}catch(e){}},480)})});setTimeout(()=>{try{f.remove()}catch(e){}},4000);V191.n.fade++}catch(e){v191Err(e)}return r}})();
+/* 검은 페이드 인(장면 종류 바뀜 · 시간대 바뀜) — 1.2초 안 되풀이 없음 · 테스트 기본 꺼짐 */
+function v191Fade(){try{if(!v191On()||!SV3.el)return false;if(navigator.webdriver&&!window.__cineTest)return false;const now=performance.now();if(V191.fadeT&&now-V191.fadeT<1200){V191.n.fadeSkip=(V191.n.fadeSkip|0)+1;return false}V191.fadeT=now;/* 장면 요소는 마운트 뒤에도 안이 다시 그려질 수 있어 문서 위에 고정으로 얹는다 */const f=document.createElement('div');f.className='cine-fade';document.body.appendChild(f);/* 장면을 짓는 동안(수백 ms) 멈춰 있을 수 있어, 첫 프레임이 그려진 뒤부터 페이드 · 제거를 센다 */requestAnimationFrame(()=>{requestAnimationFrame(()=>{f.classList.add('out');setTimeout(()=>{try{f.remove()}catch(e){}},480)})});setTimeout(()=>{try{f.remove()}catch(e){}},4000);V191.n.fade++;return true}catch(e){v191Err(e);return false}}
+(function(){if(typeof window.sv3Mount!=='function')return;const b=window.sv3Mount;window.sv3Mount=function(kind){/* C047: render()는 같은 화면도 통째로 다시 마운트한다(대피소 단추 하나마다) — 장면 '종류'가 바뀔 때만 페이드 */const pk=SV3.kind,pe=SV3.el;const r=b.apply(this,arguments);try{if(!v191On()||!SV3.el)return r;if(pe&&pk===kind){V191.n.fadeSkip=(V191.n.fadeSkip|0)+1;return r}v191Fade()}catch(e){v191Err(e)}return r}})();
 /* G 얼굴 앞에 뜬 흰 상자(18 civProps의 KF94 — 6×3×10cm 둥근 상자) → 92 folk의 곡면 마스크로 바꿔 낀다(팀원 · 행인 · 거점 사람 모두 civProps를 쓴다) */
 (function(){if(typeof window.civProps!=='function')return;const b=window.civProps;window.civProps=function(h,i){const r=b.apply(this,arguments);try{if(!v191On()||!h||!h.rbx||!h.b||!h.b.head||typeof folkWear!=='function')return r;const hd=h.b.head;const box=[];hd.children.forEach(m=>{if(!m.isMesh||!m.geometry||m.userData.folk)return;const P=m.geometry.parameters||{};const w=P.width!=null?P.width:0,hh=P.height!=null?P.height:0,d=P.depth!=null?P.depth:0;if(Math.abs(w-.06)<.005&&Math.abs(hh-.03)<.005&&Math.abs(d-.1)<.01)box.push(m)});if(!box.length)return r;for(const m of box)hd.remove(m);
     try{folkWear(h,{mask:'#f1f1ee'})}catch(e){}V191.n.mask=(V191.n.mask|0)+1}catch(e){v191Err(e)}return r}})();
@@ -75331,6 +75335,8 @@ function v191HitEl(){const el=typeof SV3!=='undefined'&&SV3.el;if(!el)return nul
     if(hemi){hemi.intensity=.8;hemi.color.set('#cdd6e2');hemi.groundColor.set('#3a4530')}
     sc.traverse(o=>{if(o.isMesh){if(o.geometry&&o.geometry.type==='PlaneGeometry'&&o.rotation.x<-1.5)o.receiveShadow=true;else if(!o.isInstancedMesh)o.castShadow=true}});
     W.v191=1;V191.n.fun=(V191.n.fun|0)+1}catch(e){v191Err(e)}return W}})();
+/* C048: 영결식이 끝나면 H에서 만든 그림자 지도(1024² 깊이 질감)와 하늘 질감을 돌려준다(장면 객체는 GC되지만 GPU 자원은 dispose 없이는 남는다) */
+(function(){if(typeof window.v180Clear!=='function')return;const b=window.v180Clear;window.v180Clear=function(){const W=V180&&V180.W;const r=b.apply(this,arguments);try{if(W&&W.v191&&W.sc){const sc=W.sc;try{if(sc.background&&sc.background.isTexture){sc.background.dispose();sc.background=null}}catch(e){}sc.traverse(o=>{try{if(o.isLight&&o.shadow&&o.castShadow){o.shadow.dispose();o.castShadow=false}}catch(e){}});V191.n.funFree=(V191.n.funFree|0)+1}}catch(e){v191Err(e)}return r}})();
 /* ---------- 스타일 ---------- */
 (function(){try{const st=document.createElement('style');st.id='v191Css';st.textContent=`
 .cine-hit{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 38%,rgba(190,16,8,calc(.78*var(--k,1))) 100%)}
