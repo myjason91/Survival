@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.72';
+const APP_VER='22.73';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -77878,7 +77878,7 @@ try{HELP84.push(['🕹 비행 조작(v22.69 — 유명 비행 슈팅 방식)','�
    ■ 활주 이륙: 전개지(565)·국군 기지 사다리·'내가 세워 둔 기체'에서 자유 비행/타격/근접지원/정찰을 고르면 공중 시작이 아니라 **그 자리 지상에서** 시작(요격·호위는 지금처럼 공중)
       기지 = 안쪽 도로(150m) 서쪽으로 · 전개지·세워 둔 기체 = 8방향 중 가장 길게 트인 쪽(건물 높이 격자 airBh 검사) · 추력 올리면 굴러가고(가속 6~14) 조종간 좌우 = 방향 · 48m/s에 뜬다(≈90m) · 앞이 막히면 34m/s부터 짧게 뜬다
       뜬 뒤 4초(grace) = 땅·건물 위로 띄우고 12° 완만 상승 유지 · 그동안 566 보조(저고도 당김)는 끈다
-   ■ 착륙: 어디든 — 접근(150m 밑 · 100m/s 밑 · 추력 .45 밑 또는 ⏪)이면 566 보조·지면 보호를 끈다(복행 = 추력 .75 위) · 내림률 7m/s 안 · 기울기 20° 안 · 95m/s 밑 · 기수 −8°~+14° 로 바퀴 높이면 접지
+   ■ 착륙: 어디든 — 접근(150m 밑 · 100m/s 밑 · 추력 .25 밑 또는 ⏪ · v22.73: 사격·잠금 중엔 안 켜짐)이면 566 보조·지면 보호를 끈다(복행 = 추력 .75 위) · 내림률 7m/s 안 · 기울기 20° 안 · 95m/s 밑 · 기수 −8°~+14° 로 바퀴 높이면 접지
       → 지상 활주(감속 2.5 · ⏪ +9 · 추력 0이면 +3) → 멈추면 '🧍 내리기' → 그 자리에 기체를 세워 두고 내린다(시내 ±1.2km 안 · 건물 아님) → 세워 둔 기체 = 565 전개지 목록에 들어가 ✈ 탑승 단추·미니맵 표식 · 다시 타면 거기서 활주 이륙
       조건 밖(급강하 · 건물 지붕 · 기울어짐)이면 554 충돌 그대로
    ■ 🪂 사출: 비행 중 단추(지상에서는 같은 자리가 '내리기') → 기체 공중 폭발 · 바로 아래 땅(시내 안으로 당김 · 건물 피함)에 낙하산 귀환 · 체력 −8 · 공적 −10 · 기록
@@ -77948,8 +77948,8 @@ function froTouchdown(){const A=AIR;FRO.gnd=true;FRO.stopped=false;FRO.approach=
     try{if(FRO.gnd){froGroundStep(dt);return}
       const sf=airSurf(A.pos.x,A.pos.z);const agl=A.pos.y-sf;const F=airF();const vy=A.v*F.y;const bank=Math.abs(typeof airBank==='function'?airBank():0);const th=typeof airPitchAng==='function'?airPitchAng():0;const brake=typeof ACX!=='undefined'&&ACX.brake;
       if(FRO.grace>0){FRO.grace-=dt;const minY=sf+FRO.h+.6;if(A.pos.y<minY)A.pos.y=minY;/* 12° 완만 상승 유지(조종간을 크게 밀거나 당기면 그대로) */if(Math.abs(A.inp.p)<.12){FRO.p0=A.inp.p;A.inp.p=th<.21?.3:0;FRO.pHold=1}else FRO.pHold=0}
-      else{if(!FRO.approach){if(agl<150&&A.v<100&&(A.thr<.45||brake)){FRO.approach=true;FRO.n.appr++;try{airWarn('🛬 착륙 접근 — 보조 꺼짐 · 수평으로 천천히(추력 .75 위 = 복행)',2.6)}catch(e){}}}
-        else if(A.thr>.75||agl>220||A.v>115){FRO.approach=false;try{airWarn('⬆ 복행 — 조종 보조 다시 켬',1.5)}catch(e){}}
+      else{const blk=typeof EJC!=='undefined'&&EJC.block;/* v22.73: 사격 · 잠금 중엔 접근 모드 없음(무빙샷 보호) · 추력 .25 밑 또는 ⏪ */if(!FRO.approach){if(!blk&&agl<150&&A.v<100&&(A.thr<.25||brake)){FRO.approach=true;FRO.n.appr++;try{airWarn('🛬 착륙 접근 — 보조 꺼짐 · 수평으로 천천히(추력 .75 위 = 복행)',2.6)}catch(e){}}}
+        else if(blk||A.thr>.75||agl>220||A.v>115){FRO.approach=false;try{airWarn('⬆ 복행 — 조종 보조 다시 켬',1.5)}catch(e){}}
         const h=froH(froKind());if(A.pos.y<=froGnd(A.pos.x,A.pos.z)+h+.6&&airBh(A.pos.x,A.pos.z)<=0){if(vy>=-7&&bank<.35&&A.v<=95&&th>-.14&&th<.25){froTouchdown();return}}}}catch(e){froErr(e)}
     const wide=window.airBounds;window.airBounds=function(){return FRO_FLY};try{return b.apply(this,arguments)}finally{window.airBounds=wide;if(FRO.pHold){A.inp.p=FRO.p0||0;FRO.pHold=0}}}})();
 /* ---------- 내리기 · 사출 ---------- */
@@ -78050,6 +78050,93 @@ document.addEventListener('click',e=>{const bt=e.target.closest('[data-g3=wmall]
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='wmAll')return;try{store.set('sg.wmAll',+b.dataset.v===1);toast(+b.dataset.v?'🌍 큰 지도 = 전 지역부터':'📍 큰 지도 = 내 주변부터',2200)}catch(x){wmpErr(x)}},true);
 try{const st=document.createElement('style');st.textContent=`.tjb-tools .wmp-all{font-weight:800}.tjb-tools .wmp-all.on{background:#ffd166;color:#1a1200}`;document.head.appendChild(st)}catch(e){}
 try{HELP84.push(['🌍 전체 지도 · 랜드마크(v22.72)','미니맵(지도)을 누르면 여섯 구역이 한 화면에 들어온다 — 구역마다 역 · 백화점 · 몰 · 마트 · 영화관 · 공원 · 카페 같은 랜드마크 아이콘. ＋/두 손가락으로 확대하면 더 많은 이름이 나오고, 📍 내 주변 단추로 예전 가까운 지도(모든 표식)로 돌아온다. 다른 구역은 🚁 헬기로 탄 채 가거나 걸어서 구역 끝을 넘으면 된다. 설정에서 처음 화면을 바꿀 수 있다.'])}catch(e){}
+
+/* ===================== 570 · v22.73 🪂 비상탈출 — 락온 경보 · 사출 → 낙하산 활공(조종간 방향 · 밀면 빨리 · ⏩ 빨리 감기) → 착지 뒤 걷기 · 🎯 무빙샷 보호 · 무빙샷 연출 =====================
+   사용자(2026-12-29 13:17): "전투기는 화려한 무빙샷이 핵심이고 락온되었을 때 비상탈출 기능도 넣어주세요. 낙하산 활공도 되게끔 무빙샷에 장애가 없도록. 재밌고 화려한 무빙샷 구현에 문제 없도록 협조 부탁드립니다"
+   ■ 락온 경보(ejcThreat): 적 미사일이 2.6km 안에서 다가오거나(A.sam · 555 적기 적외선 · 553 지대공) 적기가 내 뒤 800m 안에서 공격 중이면 → 🪂 단추가 붉게 깜박이고 HUD 6시에 '🪂 비상탈출 — 사출 단추' · 1초 넘게 이어지면 소리 두 번
+   ■ 사출(568 froEject를 바꿈): 기체는 그대로 날아가며 뒤집히다 0.7초 뒤 폭발(다가오던 미사일도 거기서 터진다 — 빈 기체를 때린 것) · 적기는 이탈 · 나는 좌석 반동(위 14m/s · 앞 45%)으로 튕겨 나가 1.0~2.2초에 낙하산이 펴진다
+     · 활공: 조종간 좌우 = 방향(초당 ~50°) · 앞으로 밀면 11m/s(빨리) · 당기면 4m/s(천천히 · 하강 4.2) · 기본 7m/s · 하강 5.5m/s · ⏩ 가속 단추를 누르고 있으면 3배 빨리 감기 · 📍 바로 착지(esc 자리)
+     · 시내 밖이면 '⬅ 시내 쪽으로' 안내 · 착지(지면·건물 1m) → 시내 안 빈 칸으로 내려 걷기(건물 위면 옆 땅) · 체력 −8 · 공적 −10(568 그대로) · 적기·대공포는 낙하산을 쏘지 않는다(사람은 맞지 않는다)
+     · 카메라: 뒤·위 3인칭(끌어서 둘러보기 = 554 lookY) · HUD: 고도 · 하강 · 속도 · 안내만(554 HUD · 567 표적 그림은 쉼) · 566 비행 미니맵은 그대로(내 자리 따라감)
+   ■ 무빙샷 보호(568 접근 모드 손질): 착륙 접근 모드는 ⏪ 제동이나 추력 .25 밑에서만 · 쏘는 중(1.5초 안) · 표적 잠금 중엔 켜지지 않고 켜져 있어도 풀린다 → 저고도 선회 사격 중 지면 보호·고도 유지가 꺼지는 일 없음
+   ■ 무빙샷 연출: 기울기 25° 넘거나 선회 중 미사일(555 공대공 · 557 유도탄)을 쏘면 '🎯 무빙샷!' HUD 글 + 시야각 +5° 반동(0.35초) + 흔들림 · 횟수 기록(AIR.res.mv)
+   지킨 선: 예광탄 없음 · 가운데 알림 없음 · 사람 피해 없음 · 모두 가상 · 폰 전용 */
+const EJC={on:false,t:0,pos:null,vel:null,yaw:0,open:0,g:null,cano:null,pil:null,fast:false,threat:0,threatT:0,toneT:0,boomT:0,boomed:false,wreck:null,hint:0,kick:0,kickLast:0,n:{eject:0,land:0,skip:0,threat:0,boom:0,mv:0},err:0,sfx:[]};
+function ejcErr(e){EJC.err++;if(EJC.err<6)try{console.error('[570]',e)}catch(x){}}
+function ejcCl(v,a,b){return v<a?a:v>b?b:v}
+/* ---------- 락온 경보 ---------- */
+function ejcThreat(){const A=AIR;let lv=0;try{if(!A.on||A.ph!=='fly')return 0;for(const m of (A.sam||[])){if(m.dead||m.lost)continue;if(m.p&&m.p.distanceTo(A.pos)<2600){lv=2;break}}
+    if(lv<2&&typeof AV2!=='undefined'){const Fp=airF();for(const j of AV2.jets){if(j.dead||j.st!=='attack')continue;const d=j.pos.distanceTo(A.pos);if(d>800)continue;const dirP=A.pos.clone().sub(j.pos).normalize();if(j.F&&j.F.dot(dirP)>.85&&Fp.dot(dirP)<-.5){lv=Math.max(lv,1)}}}}catch(e){ejcErr(e)}return lv}
+function ejcThreatStep(dt){const A=AIR;const lv=ejcThreat();if(lv&&!EJC.threat)EJC.n.threat++;EJC.threat=lv;EJC.threatT=lv?EJC.threatT+dt:0;
+  try{const b=document.querySelector('#airBtns [data-air=esc]');if(b)b.classList.toggle('hot',lv>0&&!EJC.on)}catch(e){}
+  if(lv&&EJC.threatT>1&&EJC.toneT<=0){EJC.toneT=1.6;try{SND.tone(880,.08,'square',.05);setTimeout(()=>{try{SND.tone(880,.08,'square',.05)}catch(e){}},140)}catch(e){}}if(EJC.toneT>0)EJC.toneT-=dt}
+/* ---------- 낙하산 모형 ---------- */
+function ejcBuild(){const g=new T.Group();const cano=new T.Group();const M=mat('#ff8a3d',{r:.9,m:0,side:T.DoubleSide});const M2=mat('#f3f3ee',{r:.9,m:0,side:T.DoubleSide});
+  /* 캐노피: 반구 8조각(주황 · 흰 번갈아) */for(let i=0;i<8;i++){const geo=new T.SphereGeometry(4.6,6,6,i*Math.PI/4,Math.PI/4,0,Math.PI*.42);const m=new T.Mesh(geo,i%2?M2:M);m.castShadow=false;cano.add(m)}cano.scale.set(1,.62,1);cano.position.y=5.2;
+  /* 줄 */const lm=mat('#d9d9d0',{r:.8,m:0});for(let i=0;i<8;i++){const a=i*Math.PI/4;const top=new T.Vector3(Math.cos(a)*4.3,5.2+.6,Math.sin(a)*4.3),bot=new T.Vector3(0,1.9,0);const d=top.clone().sub(bot);const len=d.length();const c=new T.Mesh(new T.CylinderGeometry(.012,.012,len,4),lm);c.position.copy(bot).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());cano.userData.lines=cano.userData.lines||[];g.add(c);cano.userData.lines.push(c)}
+  /* 조종사: 헬멧 · 몸 · 다리 · 좌석 끈 */const pil=new T.Group();const suit=mat('#4b5a3f',{r:.9,m:0}),helm=mat('#2b3330',{r:.5,m:.2}),vis=mat('#7fd8ff',{r:.2,m:.6});
+  const add=(geo,m,x,y,z)=>{const e=new T.Mesh(geo,m);e.position.set(x,y,z);e.castShadow=false;pil.add(e);return e};add(new T.CapsuleGeometry(.2,.5,4,8),suit,0,1.0,0);add(new T.SphereGeometry(.17,10,8),helm,0,1.55,0);add(new T.BoxGeometry(.2,.08,.1),vis,0,1.55,.14);
+  for(const s of [-1,1]){const leg=add(new T.CapsuleGeometry(.08,.5,3,6),suit,s*.12,.45,.1);leg.rotation.x=-.5;const arm=add(new T.CapsuleGeometry(.06,.42,3,6),suit,s*.3,1.45,0);arm.rotation.z=s*-.35}
+  add(new T.BoxGeometry(.5,.06,.3),mat('#2c3138',{r:.8,m:.1}),0,.72,-.02);g.add(pil);g.add(cano);g.userData.cano=cano;g.userData.pil=pil;g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return g}
+/* ---------- 사출 ---------- */
+function ejcEject(){const A=AIR;if(!A.on)return false;if(EJC.on){ejcLand(true);return true}if(A.ph!=='fly'||(typeof FRO!=='undefined'&&FRO.gnd))return false;
+  try{const F=airF().clone(),U=airUp().clone();EJC.on=true;EJC.t=0;EJC.open=0;EJC.fast=false;EJC.boomed=false;EJC.boomT=.7;EJC.hint=0;EJC.n.eject++;if(typeof FRO!=='undefined')FRO.n.eject++;
+    EJC.pos=A.pos.clone().addScaledVector(U,1.2);EJC.vel=F.clone().multiplyScalar(A.v*.45).addScaledVector(U,14);EJC.yaw=Math.atan2(F.x,F.z);EJC.wreck={v:F.clone().multiplyScalar(A.v),q:A.q.clone()};
+    A.ph='chute';A.cam='tp';try{A.res.crash++}catch(e){}try{A.inp.r=0;A.inp.p=0}catch(e){}
+    /* 적기는 이탈 */try{if(typeof AV2!=='undefined'&&typeof en2Remove==='function')for(const j of AV2.jets.slice())if(!j.dead)en2Remove(j)}catch(e){}
+    if(!EJC.g){EJC.g=ejcBuild()}EJC.g.position.copy(EJC.pos);EJC.g.rotation.set(0,EJC.yaw,0);EJC.g.userData.cano.visible=false;OUT.scene.add(EJC.g);
+    try{SV3.el.classList.add('fro-chute')}catch(e){}try{FX3.puff(A.pos.clone().addScaledVector(U,1.5),2.2,'#dfe6ee');FX3.light(A.pos.clone(),'#fff1c0',4,40,.25);SND.boom(false,.5);sv3Shake(.6);vib([40,30,80])}catch(e){}
+    try{airWarn('🪂 사출! 조종간 = 방향 · 밀면 빨리 · ⏩ 빨리 감기',3)}catch(e){}ejcBtn();return true}catch(e){ejcErr(e);EJC.on=false;return false}}
+function ejcBtn(){try{const b=document.querySelector('#airBtns [data-air=esc]');if(!b)return;if(EJC.on){const h='<span>📍</span><b>바로 착지</b>';if(b._h!==h){b._h=h;b.innerHTML=h}b.classList.remove('hot');b.disabled=false}}catch(e){}}
+/* 매 프레임(airCam 감싸기에서) */
+function ejcStep(dt0){const A=AIR;if(!EJC.on)return;let dt=dt0;const fast=!!(typeof ACX!=='undefined'&&ACX.boost);EJC.fast=fast;if(fast)dt*=3;EJC.t+=dt;
+  /* 빈 기체: 날아가며 뒤집히다 폭발 · 다가오던 미사일도 거기서 */try{if(!EJC.boomed){EJC.boomT-=dt;const W=EJC.wreck;W.v.y-=9.81*dt;A.g.position.addScaledVector(W.v,dt);W.q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),1.1*dt)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),2.2*dt));A.g.quaternion.copy(W.q);A.g.visible=true;
+      if(EJC.boomT<=0){EJC.boomed=true;EJC.n.boom++;const p=A.g.position.clone();FX3.explode(p,{r:8,kind:'fuel'});FX3.light(p,'#ffb070',8,120,.7);SND.boom(true,.9);sv3Shake(.4);A.g.visible=false;for(const m of (A.sam||[])){if(m.dead)continue;m.dead=1;try{FX3.explode(m.p.clone(),{r:3,kind:'small'})}catch(e){}try{m.g.removeFromParent()}catch(e){}}for(let i=0;i<4;i++){const s=airSprite('smoke',4,false);s.position.copy(p).add(new T.Vector3((Math.random()-.5)*6,Math.random()*3,(Math.random()-.5)*6));OUT.scene.add(s);A.fl.push({s,t:0,life:2.4,vy:1.2,kind:'smk'})}}}else if(A.g)A.g.visible=false}catch(e){ejcErr(e)}
+  /* 낙하산 */const open=ejcCl((EJC.t-1.0)/1.2,0,1);EJC.open=open;const v=EJC.vel,P=EJC.pos;const r=A.inp.r||0,pc=A.inp.p||0;
+  if(open<1){v.y-=9.81*dt*(1-open*.92);v.x*=1-.5*dt;v.z*=1-.5*dt}
+  if(open>0){EJC.yaw-=r*.9*dt*open;const spd=7+(pc>0?pc*4:pc*3);const desc=pc<0?4.2:5.5+Math.max(0,pc)*1.5;const fx=Math.sin(EJC.yaw),fz=Math.cos(EJC.yaw);const k=Math.min(1,dt*1.3*open);v.x+=(fx*spd-v.x)*k;v.z+=(fz*spd-v.z)*k;const ky=Math.min(1,dt*1.8*open);v.y+=(-desc-v.y)*ky}
+  P.addScaledVector(v,dt);
+  /* 비행 상태에 비춰 두기(HUD 고도 · 566 미니맵 · 567 공식) */A.pos.copy(P);A.v=Math.hypot(v.x,v.z);A.q.setFromEuler(new T.Euler(0,EJC.yaw,0,'YXZ'));const sf=airSurf(P.x,P.z);A.agl=P.y-sf;A.thr=0;
+  /* 모형 */try{const g=EJC.g;g.position.copy(P);const cano=g.userData.cano;cano.visible=open>0;const s=.15+.85*open;cano.scale.set(s,.62*s,s);for(const c of cano.userData.lines||[])c.visible=open>.2;g.rotation.set(-v.z*0,EJC.yaw,0);const sw=Math.sin(EJC.t*1.7)*.05*open;g.rotation.z=-r*.25*open+sw;g.rotation.x=-(Math.hypot(v.x,v.z)-7)*.03*open}catch(e){ejcErr(e)}
+  /* 시내 밖 안내 */try{const R=TJ_DATA.R-20;const out=Math.abs(P.x)>R||Math.abs(P.z)>R;EJC.hint-=dt;if(out&&EJC.hint<=0){EJC.hint=3;const ang=Math.atan2(-P.x,-P.z);const rel=((ang-EJC.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;airWarn((rel<-.3?'⬅':rel>.3?'➡':'⬆')+' 시내 쪽으로 — 밖에 내리면 걸어 들어온다',2.6)}}catch(e){}
+  if(P.y<=sf+1.0)ejcLand(false)}
+function ejcLand(skip){const A=AIR;if(!EJC.on)return;EJC.on=false;if(skip)EJC.n.skip++;EJC.n.land++;const P=EJC.pos.clone();const yaw=EJC.yaw;
+  try{if(EJC.g)EJC.g.removeFromParent()}catch(e){}try{SV3.el.classList.remove('fro-chute')}catch(e){}try{if(!EJC.boomed&&A.g){EJC.boomed=true;FX3.explode(A.g.position.clone(),{r:8,kind:'fuel'});A.g.visible=false}}catch(e){}
+  const sp=(typeof froFree==='function')?froFree(P.x,P.z):{x:ejcCl(P.x,-TJ_DATA.R+12,TJ_DATA.R-12),z:ejcCl(P.z,-TJ_DATA.R+12,TJ_DATA.R-12)};const far=Math.hypot(sp.x-P.x,sp.z-P.z);
+  try{A.ph='fly'}catch(e){}/* airEnd이 'scene'으로 정리하게 */try{airEnd('scene')}catch(e){ejcErr(e)}
+  try{if(typeof froMove==='function')froMove(sp.x,sp.z,yaw);const me=typeof list==='function'?list('me')[0]:null;if(me&&me.hp>1)me.hp=Math.max(1,me.hp-8);const S=rkS();if(S&&S.xp>0)S.xp=Math.max(0,S.xp-10)}catch(e){}
+  try{FX3.dust(new T.Vector3(sp.x,0,sp.z),2.5,{n:8,h:.8});SND.tone(160,.1,'square',.05);vib(60);outNote(`<b>🪂 착지</b><div>${skip?'바로 내려왔다':'낙하산으로 내려왔다'}${far>60?' — 시내 밖이라 가까운 길가로':''} · 기체는 잃었다(체력 −8 · 공적 −10). 기지나 전개지에서 다시 탄다.</div>`,5200);if(typeof v98Log==='function')v98Log('air','사출 — 낙하산 활공 후 착지')}catch(e){}}
+/* ---------- 568 사출을 바꿈 · esc 단추 라벨 ---------- */
+window.froEject=function(){return ejcEject()};
+/* 553의 document 캡처 click 처리기가 모든 [data-air] 단추에서 stopPropagation을 걸어 단추 자체의 click 처리기(567 🎯표적·📷표적시점 · 568 🪂사출/🧍내리기)가 한 번도 불리지 않았다(기기에서 죽은 단추) → 같은 document 캡처 단계에서 뒤이어 받아 처리한다 */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-air=esc],[data-air=tgt],[data-air=tcam]');if(!b||typeof AIR==='undefined'||!AIR.on)return;e.preventDefault();const k=b.dataset.air;EJC.n.tap=(EJC.n.tap|0)+1;
+  try{if(k==='esc'){if(EJC.on)ejcLand(true);else if(typeof FRO!=='undefined'&&FRO.gnd&&FRO.stopped)froExit();else if(typeof FRO==='undefined'||!FRO.gnd)ejcEject();else toast('🛫 멈춘 뒤에 내릴 수 있다',1400)}
+    else if(k==='tgt'){if(typeof acxCycle==='function')acxCycle()}
+    else if(k==='tcam'&&typeof ACX!=='undefined'){ACX.camTgt=!ACX.camTgt;b.classList.toggle('on',ACX.camTgt);try{toast(ACX.camTgt?'📷 표적 시점 — 카메라가 표적 쪽을 본다':'📷 보통 시점',1600)}catch(x){}}}catch(x){ejcErr(x)}},true);
+(function(){const b=window.froEscBtn;if(typeof b!=='function')return;window.froEscBtn=function(){const r=b.apply(this,arguments);try{if(EJC.on)ejcBtn()}catch(e){}return r}})();
+/* ---------- 매 프레임: 경보 · 활공 · 카메라 · 시야각 반동 ---------- */
+(function(){const b=window.airCam;if(typeof b!=='function')return;window.airCam=function(dt){const A=AIR;const cam=SV3.cam;try{if(cam&&EJC.kickLast){cam.fov-=EJC.kickLast;EJC.kickLast=0}}catch(e){}
+    try{if(A.on&&A.ph==='fly'&&!EJC.on)ejcThreatStep(dt||0);if(EJC.on)ejcStep(dt||0)}catch(e){ejcErr(e)}
+    const r=b.apply(this,arguments);
+    try{if(EJC.on&&cam){const P=EJC.pos;const ly=(A.lookY||0);const yaw=EJC.yaw+ly;const back=new T.Vector3(-Math.sin(yaw)*9,3.6-(A.lookP||0)*4,-Math.cos(yaw)*9);const want=P.clone().add(back);const sf=airSurf(want.x,want.z);if(want.y<sf+1.5)want.y=sf+1.5;if(!EJC.camP)EJC.camP=want.clone();EJC.camP.lerp(want,Math.min(1,(dt||.016)*5));cam.position.copy(EJC.camP);cam.up.set(0,1,0);cam.lookAt(P.x,P.y+.8,P.z);if(A.g)A.g.visible=!EJC.boomed}else EJC.camP=null;
+      if(cam&&A.on&&EJC.kick>0){EJC.kick=Math.max(0,EJC.kick-(dt||.016)*14);const k=EJC.kick;if(k>0){cam.fov+=k;EJC.kickLast=k;cam.updateProjectionMatrix()}}}catch(e){ejcErr(e)}return r}})();
+/* ---------- HUD: 낙하산 땐 554 HUD 쉬고 간단 안내 · 경보 글 ---------- */
+(function(){const b=window.avHudDraw;if(typeof b!=='function')return;window.avHudDraw=function(){const A=AIR;if(!EJC.on){const r=b.apply(this,arguments);try{if(A.on&&A.ph==='fly'&&EJC.threat&&AV.hud){const cv=AV.hud,x=cv.getContext('2d');const W=SV3.w||832,H=SV3.h||384;const dpr=Math.min(2,window.devicePixelRatio||1);x.save();x.setTransform(dpr,0,0,dpr,0,0);const on=Math.floor(performance.now()/260)%2===0;x.font='800 13px system-ui,"Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';const t=EJC.threat>=2?'🚀 미사일 추적 중 — 🪂 비상탈출(사출 단추) · ✨ 플레어':'✈ 적기 후방 — 🪂 비상탈출 가능';const tw=x.measureText(t).width+18;const cx=W*.5,cy=H-56;x.fillStyle=on?'rgba(150,20,20,.78)':'rgba(60,10,10,.6)';x.fillRect(cx-tw/2,cy-12,tw,24);x.fillStyle='#ffe3e3';x.fillText(t,cx,cy);x.restore()}}catch(e){ejcErr(e)}return r}
+    try{const cv=AV.hud;if(!cv)return;const W=SV3.w||cv.parentNode.clientWidth||832,H=SV3.h||cv.parentNode.clientHeight||384;const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+      const v=EJC.vel;const agl=Math.max(0,Math.round(A.agl||0));const spd=Math.round(Math.hypot(v.x,v.z)*3.6);const desc=(-v.y).toFixed(1);x.font='800 14px system-ui,"Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';const t=EJC.open<1?'🪂 낙하산 펴는 중…':`🪂 고도 ${agl}m · 하강 ${desc}m/s · ${spd}km/h${EJC.fast?' · ⏩ 3배':''}`;const tw=x.measureText(t).width+20;x.fillStyle='rgba(10,14,18,.7)';x.fillRect(W/2-tw/2,H-74,tw,26);x.fillStyle='#e8f6ff';x.fillText(t,W/2,H-61);
+      x.font='700 11px system-ui,"Noto Sans KR",sans-serif';x.fillStyle='rgba(220,235,245,.9)';const h2='조종간 좌우 = 방향 · 밀면 빨리 · 당기면 천천히 · ⏩ 가속 = 빨리 감기 · 📍 바로 착지';const tw2=x.measureText(h2).width+16;x.fillStyle='rgba(10,14,18,.55)';x.fillRect(W/2-tw2/2,H-44,tw2,20);x.fillStyle='rgba(220,235,245,.92)';x.fillText(h2,W/2,H-34)}catch(e){ejcErr(e)}}})();
+/* ---------- 무빙샷 보호: 568 접근 모드는 사격 · 잠금 중엔 안 켜진다 ---------- */
+(function(){const b=window.airFly;if(typeof b!=='function')return;window.airFly=function(dt){try{const A=AIR;if(A.on&&A.ph==='fly'&&typeof FRO!=='undefined'){if(A.fire)EJC.fireT=A.t;const shooting=A.fire||(A.t-(EJC.fireT==null?-9:EJC.fireT))<1.5;const locked=!!(typeof ACX!=='undefined'&&ACX.tgt&&ACX.locked);EJC.block=!!(shooting||locked);if(EJC.block&&FRO.approach){FRO.approach=false;EJC.n.unappr=(EJC.n.unappr|0)+1}}}catch(e){ejcErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 무빙샷 연출: 선회·기울기 중 미사일 ---------- */
+function ejcMoving(){try{const A=AIR;const bank=Math.abs(typeof airBank==='function'?airBank():0);const r=Math.abs(A.inp.r||0),p=Math.abs(A.inp.p||0);return bank>.44||r>.5||p>.5}catch(e){return false}}
+function ejcShot(kind){try{EJC.n.mv++;const A=AIR;A.res.mv=(A.res.mv|0)+1;EJC.kick=5;sv3Shake(.22);airWarn('🎯 무빙샷! '+(kind==='aam'?'공대공':'유도탄')+' 발사',1.1);SND.tone(1400,.06,'square',.04)}catch(e){ejcErr(e)}}
+(function(){const b=window.en2Fire;if(typeof b!=='function')return;window.en2Fire=function(){const mv=ejcMoving();const r=b.apply(this,arguments);try{if(r&&mv)ejcShot('aam')}catch(e){}return r}})();
+(function(){const b=window.av4Fire;if(typeof b!=='function')return;window.av4Fire=function(){const mv=ejcMoving();const r=b.apply(this,arguments);try{if(r&&mv)ejcShot('hf')}catch(e){}return r}})();
+(function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){try{if(EJC.on){EJC.on=false;try{if(EJC.g)EJC.g.removeFromParent()}catch(e){}}try{SV3.el.classList.remove('fro-chute')}catch(e){}EJC.threat=0;EJC.kick=0;EJC.kickLast=0;EJC.camP=null}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){const r=b.apply(this,arguments);try{EJC.on=false;EJC.threat=0;EJC.threatT=0;EJC.kick=0;EJC.camP=null;EJC.fireT=null}catch(e){}return r}})();
+try{const st=document.createElement('style');st.textContent=`.sv3.fro-chute #airBtns [data-air]:not([data-air=esc]):not([data-air=boost]){display:none!important}.sv3.fro-chute #airThr,.sv3.fro-chute #airHud .a-spd,.sv3.fro-chute #airHud .a-alt,.sv3.fro-chute #airHud .a-ret,.sv3.fro-chute #airHud .a-ccip,.sv3.fro-chute #airHud .a-mk,.sv3.fro-chute #airHud .a-cock{display:none!important}
+@keyframes ejcPulse{from{background:#7a1c1c;box-shadow:0 0 0 0 rgba(255,80,80,.7)}to{background:#d93a2a;box-shadow:0 0 0 8px rgba(255,80,80,0)}}#airBtns .a-b.hot{animation:ejcPulse .55s infinite alternate;color:#fff}`;document.head.appendChild(st)}catch(e){}
+try{HELP84.push(['🪂 비상탈출 · 낙하산(v22.73)','적 미사일이 다가오거나 적기가 뒤에 붙으면 🪂 단추가 붉게 깜박인다 — 누르면 사출: 빈 기체는 날아가다 터지고(다가오던 미사일도 거기서), 나는 낙하산으로 내려온다. 조종간 좌우로 방향, 밀면 빨리·당기면 천천히, ⏩ 가속 단추를 누르고 있으면 빨리 감기, 📍 바로 착지. 시내 안 빈 칸에 내려 걷는다(기체 손실 · 체력 −8 · 공적 −10). 기울기 25° 넘는 선회 중 미사일을 쏘면 🎯 무빙샷 연출.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
