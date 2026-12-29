@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.75';
+const APP_VER='22.76';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78214,6 +78214,49 @@ function lptTick(dt){try{if(!OUT.on){LPT.outT=0;return}LPT.outT+=dt;if(LPT.outT<
   G.flags.lawPactAsk=G.turn|0;lptOffer('radio')}catch(e){lptErr(e)}}
 (function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{lptTick(+dt||0)}catch(e){lptErr(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['⚖ 관할 협정(v22.75 · 중령부터)','계엄 치안대장(가상)이 무전으로, 또는 치안대가 출동·연행하려는 순간 협정을 제안한다. 맺으면 치안대는 연행·추격·수배를 접고(수배 ★ 즉시 해제), 주민 피해는 군 법무관 약식(벌금 봉투 1 · 공적 −10 · 기록)으로만 남는다. 안전가옥 공격 · 국군 공격은 그대로 군사재판 · 영창.']);
+
+/* ===================== 573 · v22.76 ✈ 공중전 보상 — 🚀🚀 연사 · 🎯 무빙샷 연속 보너스 · 격추 보상 상승 · ⭐ 에이스 출격 · 🚁 사출 뒤 구조 헬기 =====================
+   사용자(2026-12-30 07:17): "재밌게" 방향 ① 공중전 보상(미사일 2발 연사 · 무빙샷 연속 보너스 · 격추 보상 · 구조 헬기) — "해 주세요"
+   ■ 🚀🚀 연사: 같은 표적에 1.3초 안에 미사일을 한 발 더 쏘면 둘째 발이 '연사탄' — 적기 플레어에 70% 안 속는다(555 en2Flare 뒤 미끼 해제) · HUD '🚀🚀 연사!' · 연사 뒤 8초 안 격추면 +5
+       (적기 체력 100 · 미사일 80 → 한 발로는 못 떨어뜨린다. 두 발이 답 — 둘째 발이 플레어를 뚫는다)
+   ■ 🎯 무빙샷 연속: 기동 중(570 ejcMoving — 뱅크 >.44 · 조종간 >.5) 격추·파괴가 10초 안에 이어지면 ×2 ×3 … — 보너스 공적 4·8·12…(최대 20) · HUD '🎯 무빙샷 ×n +xp' · 화면 흔들림
+   ■ 격추 보상 상승: 한 출격 안 2번째 전과부터 공중 격추 +5 · +10 · +15 · +20(최대) 추가 — 원래 +15(555)에 얹는다 · 지상 표적 파괴(553 airTgHit)는 절반(+2·4·6·8·10 — 폭격 임무 보상이 따로 있다)
+   ■ ⭐ 에이스 출격: 한 출격 공중 격추 3기 → +40 · 사기 +3 · 통산 격추 5/10/20기 → +30/+50/+80 한 번씩(G.flags.aceMile) · 기지 복귀 보고 카드(553 air-report)에 '전과' 줄을 덧붙인다
+   ■ 🚁 구조 헬기: 낙하산 착지(570 ejcLand) 5초 뒤 — 기지에서 350m 넘게 떨어졌고 헬기 체계가 켜져 있으면 카드 '📻 관제 — 구조 헬기 보낼까?' → 🚁 탑승 = 395/408 헬기가 날아와 기지(활주로 옆 길)까지 태워 준다(다른 구역이면 구역을 넘어) · 🚶 걸어간다
+   지킨 선: 새 메뉴·통화 없음 · 가운데 창 없음(HUD 글 · 카드 · 쪽지) · 플레이어 예광탄 없음 · 무빙샷 보호 그대로 · 폰 전용 · 점검 t3/v545-acebonus.js */
+const ACB={err:0,lastF:{t:-9,tgt:null},salvoT:-99,streak:{n:0,t:-99,best:0},sortie:{kill:0,air:0,salvo:0,mv:0,ace:0,bonus:0,best:0},rescue:{tm:0,D:null},n:{salvo:0,salvoKill:0,streak:0,streakXp:0,killXp:0,ace:0,mile:0,rescue:0,rescueGo:0,report:0}};
+function acbErr(e){ACB.err++;if(ACB.err<6)try{console.error('[573]',e)}catch(x){}}
+function acbMoving(){try{return typeof ejcMoving==='function'&&ejcMoving()}catch(e){return false}}
+function acbGain(n,why){try{if(n>0)rkGain(n,why)}catch(e){acbErr(e)}ACB.sortie.bonus+=n}
+function acbWarn(t,sec){try{airWarn(t,sec||1.2)}catch(e){}}
+/* ---------- 🚀🚀 연사 ---------- */
+(function(){const b=window.en2Fire;if(typeof b!=='function')return;window.en2Fire=function(){let j=null;try{j=AV2.lock}catch(e){}const r=b.apply(this,arguments);try{if(r&&AIR.on){const t=AIR.t;const m=AV2.aam[AV2.aam.length-1];if(m&&j&&ACB.lastF.tgt===j&&t-ACB.lastF.t<1.3){m.salvo=1;ACB.n.salvo++;ACB.sortie.salvo++;ACB.salvoT=t;acbWarn('🚀🚀 연사! 둘째 발은 플레어에 안 속는다',1.3);try{SND.tone(1250,.08,'square',.05);if(typeof EJC!=='undefined')EJC.kick=Math.max(EJC.kick||0,4)}catch(e){}}ACB.lastF={t,tgt:j}}}catch(e){acbErr(e)}return r}})();
+(function(){const b=window.en2Flare;if(typeof b!=='function')return;window.en2Flare=function(j,msl){const r=b.apply(this,arguments);try{if(msl&&msl.salvo&&msl.decoy&&Math.random()<.7){msl.decoy=null;msl.decT=0;ACB.n.salvoRes=(ACB.n.salvoRes|0)+1}}catch(e){acbErr(e)}return r}})();
+/* ---------- 전과 하나 — 격추 보상 상승 · 무빙샷 연속 · 에이스 ---------- */
+function acbKill(kind){try{const A=AIR;if(!A||!A.on)return;const t=A.t;const S=ACB.sortie;S.kill++;if(kind==='air')S.air=(S.air|0)+1;
+  /* 공중 격추 +5·10·15·20 · 지상 파괴는 절반(+2·4·6·8·10 — 폭격 임무 보상이 따로 있다) */const extra=kind==='air'?Math.min(20,5*(S.kill-1)):Math.min(10,2*(S.kill-1));if(extra>0){acbGain(extra,'공중전 — 연속 전과');ACB.n.killXp+=extra}
+  if(ACB.salvoT>-90&&t-ACB.salvoT<8){ACB.salvoT=-99;ACB.n.salvoKill++;acbGain(5,'공중전 — 연사 격추');acbWarn('🚀🚀 연사 격추 +5',1.2)}
+  if(acbMoving()){const st=ACB.streak;st.n=(t-st.t<10)?st.n+1:1;st.t=t;st.best=Math.max(st.best,st.n);S.mv++;S.best=Math.max(S.best,st.n);A.res.mvk=(A.res.mvk|0)+1;
+    if(st.n>=2){const xp=Math.min(20,4*(st.n-1));acbGain(xp,'공중전 — 무빙샷 연속');ACB.n.streak++;ACB.n.streakXp+=xp;acbWarn(`🎯 무빙샷 ×${st.n}  +${xp}${extra?` (+${extra} 연속 전과)`:''}`,1.5);try{sv3Shake(.3);SND.tone(1400+120*Math.min(st.n,6),.09,'square',.05);if(typeof EJC!=='undefined')EJC.kick=Math.max(EJC.kick||0,6)}catch(e){}}
+    else acbWarn(`🎯 무빙샷 ${kind==='air'?'격추':'파괴'}!${extra?` +${extra} 연속 전과`:''}`,1.1)}
+  else if(extra)acbWarn(`✈ 연속 전과 ${S.kill} — +${extra}`,1.1);
+  if(kind==='air'&&S.air===3){S.ace=1;ACB.n.ace++;acbGain(40,'공중전 — 에이스 출격');try{mor(3)}catch(e){}acbWarn('⭐ 에이스 출격 — 한 출격 3전과 +40 · 사기 +3',2);try{SND.ok&&SND.ok();vib([40,40,120])}catch(e){}}
+  if(kind==='air'){G.flags=G.flags||{};G.flags.aceKills=(G.flags.aceKills|0)+1;const K=G.flags.aceKills;const M=[[5,30],[10,50],[20,80]].find(m=>m[0]===K);if(M){G.flags.aceMile=(G.flags.aceMile|0)+1;ACB.n.mile++;acbGain(M[1],`공중전 — 통산 격추 ${K}기`);try{outNote(`<b>✈ 통산 격추 ${K}기 — 에이스</b><div>공적 +${M[1]}. 사령관: "이제 자네 이름이 관제실에 붙었네."</div>`,4200)}catch(e){}}try{save()}catch(e){}}}catch(e){acbErr(e)}}
+(function(){const b=window.en2Kill;if(typeof b!=='function')return;window.en2Kill=function(j,why){const was=!!(j&&!j.dead);const r=b.apply(this,arguments);try{if(was&&j.dead&&why==='격추')acbKill('air')}catch(e){acbErr(e)}return r}})();
+(function(){const b=window.airTgHit;if(typeof b!=='function')return;window.airTgHit=function(t){const was=!!(t&&!t.dead);const r=b.apply(this,arguments);try{if(was&&t.dead)acbKill('gnd')}catch(e){acbErr(e)}return r}})();
+/* ---------- 출격 단위 초기화 · 복귀 보고에 전과 줄 ---------- */
+(function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){const r=b.apply(this,arguments);try{if(r){ACB.sortie={kill:0,air:0,salvo:0,mv:0,ace:0,bonus:0,best:0};ACB.streak={n:0,t:-99,best:0};ACB.lastF={t:-9,tgt:null};ACB.salvoT=-99}}catch(e){acbErr(e)}return r}})();
+(function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){try{if(E&&E.id==='air-report'){const S=ACB.sortie;if(S.kill||S.mv||S.salvo){ACB.n.report++;E.text=`${E.text||''} 전과 ${S.kill}${S.mv?` · 🎯 무빙샷 ${S.mv}(최고 ×${S.best})`:''}${S.salvo?` · 🚀🚀 연사 ${S.salvo}`:''}${S.ace?' · ⭐ 에이스 출격':''}${S.bonus?` · 보너스 공적 +${S.bonus}`:''}.`}}}catch(e){acbErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 🚁 사출 뒤 구조 헬기 ---------- */
+function acbBaseD(){try{if(typeof RKB==='undefined'||!RKB.site||typeof rkbToW!=='function')return null;const p=rkbToW(-40,-21);return {k:'rkb',zone:'home',x:p.x,z:p.z,nm:'국군 기지 · 활주로 옆',ic:'🪖'}}catch(e){return null}}
+function acbRescueOk(){try{if(typeof helOn!=='function'||!helOn()||typeof hlzCall!=='function')return false;const D=acbBaseD();if(!D)return false;const here=typeof ZN!=='undefined'?ZN.k:'home';if(here!=='home'){return typeof hlzOn==='function'&&hlzOn()&&typeof hlzZoneOk==='function'&&hlzZoneOk('home')?D:false}const d=Math.hypot(FP3.pos.x-D.x,FP3.pos.z-D.z);D.d=d;return d>350?D:false}catch(e){acbErr(e);return false}}
+function acbAfterClose(fn){let left=200;const tick=()=>{try{if(!OUT.enc||!OUT.on){fn();return}if(--left<=0)return;setTimeout(tick,300)}catch(e){acbErr(e)}};setTimeout(tick,300)}
+function acbRescueCard(){try{const D=acbRescueOk();if(!D||!OUT.on||OUT.enc||OUT.busy||(typeof AIR!=='undefined'&&AIR.on)||(typeof HEL!=='undefined'&&HEL.on))return false;ACB.n.rescue++;const km=D.d?(D.d>=1000?(D.d/1000).toFixed(1)+'km':Math.round(D.d)+'m'):'다른 구역';
+  outEncShow({id:'acb-rescue',cat:'📻 국군 기지 관제 · 구조',art:'flag',tone:'',title:'관제: "매-1, 사출 확인. 구조 헬기 보낼까?"',text:`관제: "낙하 지점 잡았다 — 기지까지 ${km}. 구조 헬기가 가까운 빈터에 내려 기지 활주로 옆까지 태워 준다. 탑승하겠나?"`,lesson:'사출은 끝이 아니라 복귀의 시작 — 구조 헬기는 기지 활주로 옆에 내려 준다.',src:'게임 규칙(가상 — 기지 · 헬기 · 관제 모두 실존하지 않는다)',guide:'now',noLog:1,
+    choices:[{t:'🚁 구조 헬기 탑승 — 기지로',s:'헬기가 날아와 태우고 기지까지 간다(팀원도 함께)',ok:true,go:()=>{acbAfterClose(()=>{try{const ok=hlzCall(D);if(ok)ACB.n.rescueGo++;else toast('🚁 지금은 헬기를 못 보낸다 — 잠시 뒤 미니맵 🚁로 다시',2600)}catch(e){acbErr(e)}});return '관제: "구조 헬기 출발. 빈터에서 기다려라 — 2분 안에 간다."'}},
+      {t:'🚶 걸어간다',s:'근처를 살피며 복귀',go:()=>'관제: "알았다. 조심해서 복귀해라 — 필요하면 미니맵 🚁."'}]});return true}catch(e){acbErr(e);return false}}
+(function(){const b=window.ejcLand;if(typeof b!=='function')return;window.ejcLand=function(){const r=b.apply(this,arguments);try{if(typeof EJC!=='undefined'&&EJC.n&&EJC.n.land>(ACB.rescue.landN|0)){ACB.rescue.landN=EJC.n.land;clearTimeout(ACB.rescue.tm);ACB.rescue.tm=setTimeout(()=>{try{acbRescueCard()}catch(e){acbErr(e)}},window.__acbFast?300:5000)}}catch(e){acbErr(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['✈ 공중전 보상(v22.76)','같은 표적에 1.3초 안 미사일 한 발 더 = 🚀🚀 연사(둘째 발은 플레어에 거의 안 속는다). 기동 중 격추·파괴가 10초 안에 이어지면 🎯 무빙샷 ×2 ×3 … 보너스 공적. 한 출격 2번째 전과부터 +5·+10·+15·+20, 3전과면 ⭐ 에이스 출격 +40. 사출 뒤 착지하면 관제가 🚁 구조 헬기를 제안한다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
