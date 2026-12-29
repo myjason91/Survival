@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.73';
+const APP_VER='22.74';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78137,6 +78137,31 @@ function ejcShot(kind){try{EJC.n.mv++;const A=AIR;A.res.mv=(A.res.mv|0)+1;EJC.ki
 try{const st=document.createElement('style');st.textContent=`.sv3.fro-chute #airBtns [data-air]:not([data-air=esc]):not([data-air=boost]){display:none!important}.sv3.fro-chute #airThr,.sv3.fro-chute #airHud .a-spd,.sv3.fro-chute #airHud .a-alt,.sv3.fro-chute #airHud .a-ret,.sv3.fro-chute #airHud .a-ccip,.sv3.fro-chute #airHud .a-mk,.sv3.fro-chute #airHud .a-cock{display:none!important}
 @keyframes ejcPulse{from{background:#7a1c1c;box-shadow:0 0 0 0 rgba(255,80,80,.7)}to{background:#d93a2a;box-shadow:0 0 0 8px rgba(255,80,80,0)}}#airBtns .a-b.hot{animation:ejcPulse .55s infinite alternate;color:#fff}`;document.head.appendChild(st)}catch(e){}
 try{HELP84.push(['🪂 비상탈출 · 낙하산(v22.73)','적 미사일이 다가오거나 적기가 뒤에 붙으면 🪂 단추가 붉게 깜박인다 — 누르면 사출: 빈 기체는 날아가다 터지고(다가오던 미사일도 거기서), 나는 낙하산으로 내려온다. 조종간 좌우로 방향, 밀면 빨리·당기면 천천히, ⏩ 가속 단추를 누르고 있으면 빨리 감기, 📍 바로 착지. 시내 안 빈 칸에 내려 걷는다(기체 손실 · 체력 −8 · 공적 −10). 기울기 25° 넘는 선회 중 미사일을 쏘면 🎯 무빙샷 연출.'])}catch(e){}
+
+/* v22.74 571 비행 단추 두 손가락 탭 — 왼손이 조종간을 잡은 채 오른손으로 단추를 두드리면
+   휴대폰 브라우저는 두 번째 손가락에 click을 만들지 않는다(첫 손가락이 떨어질 때까지 '탭'으로 치지 않음).
+   비행 단추(미사일·유도탄·로켓·폭탄·플레어·표적·표적시점·시점·사출·복귀)는 모두 click으로 움직이므로
+   기체를 움직이는 동안 사격이 안 됐다. → 포인터 누름/뗌으로 탭을 알아채 합성 click을 보내고,
+   혼자 눌렀을 때 뒤따라오는 진짜 click은 한 번 막아 두 번 쏘지 않게 한다.
+   누르고-있는 단추(기관포·가속·감속)는 포인터로 이미 움직이므로 손대지 않는다. */
+const ATP={down:null,syn:null,escArm:0,firing:false,err:0,n:{tap:0,syn:0,dup:0,drop:0},hold:{gun:1,boost:1,brake:1}};
+function atpErr(e){ATP.err++;if(ATP.err<6)try{console.error('[571]',e)}catch(x){}}
+function atpBtn(t){try{return t&&t.closest?t.closest('[data-air]'):null}catch(e){return null}}
+function atpOn(){return typeof AIR!=='undefined'&&!!AIR.on}
+const atpTrusted=e=>e.isTrusted||!!window.__atpTrust;
+/* window 포착 단계 — 553/555/557/570의 document 포착 click보다 먼저 받는다 */
+window.addEventListener('pointerdown',e=>{try{if(!atpOn()||e.pointerType==='mouse')return;const b=atpBtn(e.target);if(!b||ATP.hold[b.dataset.air])return;ATP.down={el:b,id:e.pointerId,t:performance.now(),x:e.clientX,y:e.clientY}}catch(x){atpErr(x)}},true);
+window.addEventListener('pointerup',e=>{try{const d=ATP.down;if(!d||e.pointerId!==d.id)return;ATP.down=null;if(!atpOn()||!d.el.isConnected)return;const now=performance.now();
+  if(now-d.t>900||Math.hypot(e.clientX-d.x,e.clientY-d.y)>28){ATP.n.drop++;return}
+  /* 단추 위에서 뗐나(터치는 누른 자리의 요소가 target으로 남으므로 자리로 본다) */const r=d.el.getBoundingClientRect(),m=14;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m){ATP.n.drop++;return}
+  ATP.syn={el:d.el,t:now};ATP.n.tap++;ATP.n.syn++;ATP.firing=true;try{d.el.click()}finally{ATP.firing=false}}catch(x){atpErr(x)}},true);
+window.addEventListener('pointercancel',e=>{try{if(ATP.down&&e.pointerId===ATP.down.id)ATP.down=null}catch(x){}},true);
+/* 혼자 눌렀을 때 브라우저가 만든 진짜 click → 방금 합성한 것과 같은 단추면 한 번 삼킨다 */
+window.addEventListener('click',e=>{try{if(ATP.firing||!ATP.syn||!atpTrusted(e))return;const b=atpBtn(e.target);if(b&&b===ATP.syn.el&&performance.now()-ATP.syn.t<800){ATP.n.dup++;ATP.syn=null;e.stopImmediatePropagation();e.preventDefault()}}catch(x){atpErr(x)}},true);
+/* 🪂 사출 오탭 막기 — 위협(락온·추격)이 없을 때는 1.6초 안에 한 번 더 눌러야 사출된다(위협 중·낙하산 중·지상에선 즉시) */
+window.addEventListener('click',e=>{try{if(!atpOn())return;const b=atpBtn(e.target);if(!b||b.dataset.air!=='esc')return;if(typeof EJC==='undefined'||EJC.on||AIR.ph!=='fly')return;if(typeof FRO!=='undefined'&&FRO.gnd)return;if(EJC.threat>0){ATP.escArm=0;return}
+  const now=performance.now();if(ATP.escArm&&now-ATP.escArm<1600){ATP.escArm=0;ATP.n.escGo=(ATP.n.escGo|0)+1;return}ATP.escArm=now;ATP.n.escArm=(ATP.n.escArm|0)+1;e.stopImmediatePropagation();e.preventDefault();try{toast('🪂 위협 없음 — 정말 사출하려면 1.6초 안에 한 번 더',1500)}catch(x){}}catch(x){atpErr(x)}},true);
+try{HELP84.push(['🖐 비행 중 두 손가락(v22.74)','왼손으로 조종간을 잡은 채 오른손으로 미사일·유도탄·로켓·폭탄·표적·사출 단추를 두드려도 그대로 눌린다. 기관포·가속·감속은 누르고 있는 동안 작동한다.'])}catch(e){}
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
