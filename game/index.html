@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.70';
+const APP_VER='22.71';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -77874,7 +77874,7 @@ try{HELP84.push(['🕹 비행 조작(v22.69 — 유명 비행 슈팅 방식)','�
 
 /* ===================== 568 · v22.70 🛫 자유 운용 — 1인칭 시야 · 활주 이륙 · 아무 데나 착륙 · 내려서 걷기 · 🪂 사출 · 비행 한계 ±4km ===================== */
 /* 사용자(2026-12-29 07:46): "최대한 전투기운용을 자유롭게 구현바랍디다. 자유도의 끝판왕이자 본 게임의 상징이고 특히 1인칭 모드에서 너무 시야가 불편한데 하단 조종석 부문이 화면에 큰 비중을 차지하므로 개선바랍니다"
-   ■ 1인칭 시야: 눈높이 1.32→1.5 · 앞으로 3.3→3.55 · 조종석 묶음 y .9배·−.03 내림(계기판 윗선이 화면 아래 ~8%만) · 눈앞 거울 3개 숨김 · 1인칭 시야각 +6°
+   ■ 1인칭 시야(v22.71 수정): 눈높이 1.32→1.5 · 앞으로 3.3→3.55 · 1인칭 시야각 +6° · 조종석은 장갑 낀 두 손 + 조종간 + 추력 레버만(554 계기판·HUD 유리·틀·콘솔 없음) · 기체 바깥 부품(기수·날개·무장)은 1인칭 동안 레이어 1로 옮겨 카메라에서 제거
    ■ 활주 이륙: 전개지(565)·국군 기지 사다리·'내가 세워 둔 기체'에서 자유 비행/타격/근접지원/정찰을 고르면 공중 시작이 아니라 **그 자리 지상에서** 시작(요격·호위는 지금처럼 공중)
       기지 = 안쪽 도로(150m) 서쪽으로 · 전개지·세워 둔 기체 = 8방향 중 가장 길게 트인 쪽(건물 높이 격자 airBh 검사) · 추력 올리면 굴러가고(가속 6~14) 조종간 좌우 = 방향 · 48m/s에 뜬다(≈90m) · 앞이 막히면 34m/s부터 짧게 뜬다
       뜬 뒤 4초(grace) = 땅·건물 위로 띄우고 12° 완만 상승 유지 · 그동안 566 보조(저고도 당김)는 끈다
@@ -77891,9 +77891,20 @@ function froErr(e){if(FRO.err<6){FRO.err++;console.error('[568] '+(e&&e.message|
 function froCl(v,a,b){return v<a?a:v>b?b:v}
 /* ---------- 1인칭 시야 ---------- */
 try{if(typeof AV_EYE!=='undefined'){AV_EYE.y=1.5;AV_EYE.z=3.55}}catch(e){}
-(function(){const b=window.avCockpit;if(typeof b!=='function')return;window.avCockpit=function(){const g=b.apply(this,arguments);try{if(g){g.scale.y=.9;g.position.y=-.03;g.traverse(o=>{try{const p=o.isMesh&&o.geometry&&o.geometry.parameters;if(p&&Math.abs(p.width-.1)<1e-6&&Math.abs(p.height-.05)<1e-6&&Math.abs(p.depth-.02)<1e-6)o.visible=false}catch(e){}})}}catch(e){froErr(e)}return g}})();
+/* ---------- 1인칭 조종석 = 장갑 낀 두 손 + 조종간 + 추력 레버뿐 (사용자 12:20: "손이랑 비행기조정핸들 정도만 아래에 표기하시고 유리 밖으로 뻗어나간 비행기 앞 하드웨어 부문은 카메라시야각에서 제거") ----------
+   554 avCockpit(계기판·글레어 실드·HUD 유리·틀·콘솔·거울·머리받이)을 통째로 바꾼다 — 554의 avCockAnim이 쓰는 userData.stk/thr(조종간·레버 기울기) · userData.cv/tex/face(계기판 캔버스 — 안 보이지만 555 레이더 그리기가 기대)는 그대로 둔다
+   기체 바깥 부품(기수·날개·무장)은 1인칭 동안 레이어 1로 옮겨 카메라(레이어 0)에서 빠진다 → 3인칭·추락 장면에선 레이어 0으로 되돌린다 */
+window.avCockpit=function(){const g=new T.Group();g.userData.avCock=1;const glove=mat('#8a7652',{r:.9,m:.02}),suit=mat('#4b5a3f',{r:.9,m:0}),dk=mat('#1f2328',{r:.8,m:.1}),dk2=mat('#2c3138',{r:.75,m:.15}),red=mat('#b3362f',{r:.6,m:.1});
+  const M=(geo,m,x,y,z,par,rot)=>{const e=new T.Mesh(geo,m);e.position.set(x,y,z);if(rot)e.rotation.set(rot[0],rot[1],rot[2]);(par||g).add(e);return e};
+  const hand=(par,x,y,z,sgn)=>{/* 장갑: 손등 + 손가락 4 + 엄지 · 팔뚝은 조종사 어깨 쪽(sgn 바깥·아래·뒤)으로 */M(new T.BoxGeometry(.085,.075,.1),glove,x,y,z,par);for(let i=0;i<4;i++)M(new T.BoxGeometry(.02,.05,.02),glove,x-sgn*.03,y-.035,z+.04-i*.027,par,[.55,0,0]);M(new T.CapsuleGeometry(.013,.04,3,6),glove,x+sgn*.025,y+.025,z-.02,par,[0,0,sgn*1.1]);
+    const dir=new T.Vector3(sgn*.28,-.26,-.44).normalize();const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir);const fa=M(new T.CylinderGeometry(.04,.048,.46,8),suit,x+sgn*.13,y-.12,z-.2,par);fa.quaternion.copy(q);const cuff=M(new T.CylinderGeometry(.05,.05,.04,8),glove,x+sgn*.03,y-.035,z-.06,par);cuff.quaternion.copy(q)};
+  /* 조종간(가운데) · 오른손 */const stk=new T.Group();stk.position.set(0,.62,4.3);M(new T.CylinderGeometry(.024,.03,.46,8),dk2,0,.23,0,stk);M(new T.BoxGeometry(.07,.17,.085),dk,0,.52,.01,stk);M(new T.BoxGeometry(.028,.032,.028),red,0,.6,-.05,stk);M(new T.CylinderGeometry(.012,.012,.03,6),dk2,0,.47,.06,stk);hand(stk,-.01,.5,-.005,-1);g.add(stk);g.userData.stk=stk;
+  /* 추력 레버(왼쪽 = +x) · 왼손 */M(new T.BoxGeometry(.1,.12,.22),dk,.42,.84,4.14);M(new T.BoxGeometry(.014,.1,.16),dk2,.42,.9,4.14);const thr=new T.Group();thr.position.set(.42,.9,4.12);M(new T.CylinderGeometry(.014,.016,.2,6),dk2,0,.1,0,thr);M(new T.BoxGeometry(.06,.045,.08),dk,0,.22,0,thr);hand(thr,.005,.26,-.01,1);g.add(thr);g.userData.thr=thr;
+  /* 계기판 캔버스(화면에 안 붙임 — 554 avPanelDraw·555 레이더가 기대) */const cv=cvs(512,256);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const face=new T.Mesh(new T.PlaneGeometry(1,.5),new T.MeshBasicMaterial({map:tex,toneMapped:false}));g.userData.cv=cv;g.userData.tex=tex;g.userData.face=face;
+  g.traverse(o=>{o.userData.froRig=1;if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;if(o.material&&o.material.isMeshStandardMaterial)o.material.userData.noNm=1}});g.visible=false;try{AV.n.cock++}catch(e){}return g};
+function froFpSet(on){const A=AIR;if(!A||!A.g)return;const L=on?1:0;A.g.traverse(o=>{if(o===A.g||o.userData.froRig)return;if(o.layers.mask!==(1<<L))o.layers.set(L)})}
 (function(){const b=window.airCam;if(typeof b!=='function')return;window.airCam=function(dt){const cam=SV3.cam;let pre=0;try{if(cam&&FRO.fovAdd){cam.fov-=FRO.fovAdd;pre=1}}catch(e){}FRO.fovAdd=0;const r=b.apply(this,arguments);
-    try{const A=AIR;if(cam&&A.on&&A.ph==='fly'&&A.cam==='fp'){cam.fov+=6;FRO.fovAdd=6;cam.updateProjectionMatrix()}else if(pre)cam.updateProjectionMatrix()}catch(e){froErr(e)}return r}})();
+    try{const A=AIR;const fp=!!(A.on&&A.ph==='fly'&&A.cam==='fp');if(cam&&fp){cam.fov+=6;FRO.fovAdd=6;cam.updateProjectionMatrix()}else if(pre)cam.updateProjectionMatrix();if(fp!==FRO.fpOn){FRO.fpOn=fp;FRO.fpT=0;froFpSet(fp)}else if(fp){FRO.fpT+=dt||0;if(FRO.fpT>.5){FRO.fpT=0;froFpSet(true)}}}catch(e){froErr(e)}return r}})();
 /* 45 fpdrive가 비행 중에도 매 프레임 시야각을 62로 되돌려 554의 비행 시야각(1인칭 72~78)이 한 번도 제대로 적용되지 않았다 — 비행 중에는 두지 않는다 */
 (function(){const b=window.fpdFovReset;if(typeof b!=='function')return;window.fpdFovReset=function(){try{if(typeof AIR!=='undefined'&&AIR.on)return}catch(e){}return b.apply(this,arguments)}})();
 /* ---------- 비행 한계 ---------- */
@@ -77919,7 +77930,7 @@ function froGroundStart(S){const A=AIR;let x,z,yaw;
   try{A.g.position.copy(A.pos);A.g.quaternion.copy(A.q)}catch(e){}try{airWarn('🛫 활주 이륙 — 추력을 올려라 (조종간 좌우 = 방향)',3.5)}catch(e){}}
 const FRO_GSTART={free:1,strike:1,cas:1,recon:1};
 (function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){let S=null;try{S=(FRO.want&&typeof AFD!=='undefined'&&AFD.sites.includes(FRO.want))?FRO.want:froSiteAt();FRO.want=null;if(S&&S.parked&&typeof AFD!=='undefined'){const i=AFD.sites.indexOf(S);if(i>0){AFD.sites.splice(i,1);AFD.sites.unshift(S)}}}catch(e){froErr(e)}
-    const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;if(r&&S){const kind=typeof AV6!=='undefined'?AV6.kind:null;const a2a=typeof AV2!=='undefined'&&AIR.mis&&AIR.mis.a2a;if(!a2a&&FRO_GSTART[kind||'strike'])froGroundStart(S)}if(r)froEscBtn()}catch(e){froErr(e)}return r}})();
+    const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;FRO.fpOn=false;if(r&&S){const kind=typeof AV6!=='undefined'?AV6.kind:null;const a2a=typeof AV2!=='undefined'&&AIR.mis&&AIR.mis.a2a;if(!a2a&&FRO_GSTART[kind||'strike'])froGroundStart(S)}if(r)froEscBtn()}catch(e){froErr(e)}return r}})();
 /* ---------- 지상 물리 · 이륙 ---------- */
 function froGroundStep(dt){const A=AIR;const inp=A.inp;const boost=typeof ACX!=='undefined'&&ACX.boost,brake=typeof ACX!=='undefined'&&ACX.brake;const thr=boost?1:A.thr;
   let acc=thr>.05?(thr>.9?14:6+thr*5):-2.5;if(brake)acc-=9;if(thr<.1)acc-=3;A.v=Math.max(0,A.v+acc*dt);const vcap=Math.max(52,AIR_C.vmax*.6);if(A.v>vcap)A.v=vcap;
@@ -77957,7 +77968,7 @@ function froEject(){const A=AIR;if(!A.on||A.ph!=='fly'||FRO.gnd)return false;FRO
   if(typeof airFade==='function')airFade(go);else go();return true}
 function froEscBtn(){try{const col=document.getElementById('airBtns');if(!col)return;let b=col.querySelector('[data-air=esc]');if(!b){b=document.createElement('button');b.type='button';b.className='a-b';b.dataset.air='esc';col.appendChild(b);b.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();try{if(FRO.gnd&&FRO.stopped)froExit();else if(!FRO.gnd)froEject();else toast('🛫 멈춘 뒤에 내릴 수 있다',1400)}catch(x){froErr(x)}})}
     const h=FRO.gnd&&FRO.stopped?'<span>🧍</span><b>내리기</b>':FRO.gnd?'<span>🛬</span><b>활주</b>':'<span>🪂</span><b>사출</b>';if(b._h!==h){b._h=h;b.innerHTML=h}}catch(e){froErr(e)}}
-(function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;FRO.fovAdd=0;if(FRO.hid){try{if(FRO.hid.plane)FRO.hid.plane.visible=true}catch(e){}FRO.hid=null}}catch(e){froErr(e)}return r}})();
+(function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){try{if(FRO.fpOn)froFpSet(false)}catch(e){}FRO.fpOn=false;const r=b.apply(this,arguments);try{FRO.gnd=false;FRO.stopped=false;FRO.approach=false;FRO.grace=0;FRO.fovAdd=0;if(FRO.hid){try{if(FRO.hid.plane)FRO.hid.plane.visible=true}catch(e){}FRO.hid=null}}catch(e){froErr(e)}return r}})();
 /* ---------- 세워 둔 기체 탑승 카드(565 afdBoardCard 자리) ---------- */
 (function(){const b=window.afdBoardCard;if(typeof b!=='function')return;window.afdBoardCard=function(S){if(!S||!S.parked)return b.apply(this,arguments);try{const K=AFD_KIND[S.kind]||AFD_KIND.jet;const why=typeof airCan==='function'?airCan():'';if(why){toast('✈ '+why,2200);return false}const go0=typeof av5Go==='function'?av5Go('free'):null;
       outEncShow({id:'af-board',cat:'내가 세워 둔 기체',art:'flag',tone:'',title:`${K.g} ${K.n}`,text:'지난 비행에서 여기 세워 둔 기체다. 그 자리에서 바로 활주 이륙한다(자유 비행 — 임무 없이).',lesson:'',src:'게임 규칙(가상 — 기체 모두 실존하지 않는다)',guide:'now',noLog:1,
