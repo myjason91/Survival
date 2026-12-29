@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.74';
+const APP_VER='22.75';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78162,6 +78162,58 @@ window.addEventListener('click',e=>{try{if(ATP.firing||!ATP.syn||!atpTrusted(e))
 window.addEventListener('click',e=>{try{if(!atpOn())return;const b=atpBtn(e.target);if(!b||b.dataset.air!=='esc')return;if(typeof EJC==='undefined'||EJC.on||AIR.ph!=='fly')return;if(typeof FRO!=='undefined'&&FRO.gnd)return;if(EJC.threat>0){ATP.escArm=0;return}
   const now=performance.now();if(ATP.escArm&&now-ATP.escArm<1600){ATP.escArm=0;ATP.n.escGo=(ATP.n.escGo|0)+1;return}ATP.escArm=now;ATP.n.escArm=(ATP.n.escArm|0)+1;e.stopImmediatePropagation();e.preventDefault();try{toast('🪂 위협 없음 — 정말 사출하려면 1.6초 안에 한 번 더',1500)}catch(x){}}catch(x){atpErr(x)}},true);
 try{HELP84.push(['🖐 비행 중 두 손가락(v22.74)','왼손으로 조종간을 잡은 채 오른손으로 미사일·유도탄·로켓·폭탄·표적·사출 단추를 두드려도 그대로 눌린다. 기관포·가속·감속은 누르고 있는 동안 작동한다.'])}catch(e){}
+
+/* ===================== 572 · v22.75 ⚖ 관할 협정 — 중령부터 계엄 치안대장(가상)과 '쇼부': 치안대는 연행·추격·수배를 접는다 =====================
+   사용자(2026-12-29 23:03): "계엄치안대 넘 귀찮음 ㅡㅡ 중령 이상이면 계엄치안대장과 쇼부쳐서 연행되지 않도록 해 주세용"
+   ■ 제안(카드 — outEncShow · 6시 카드 규칙 그대로) — 중령(계급 4) 이상 · 국군 소속 · 협정 전 · 거절 뒤 2분 지남:
+       ① 📻 외출 20초 뒤 무전(턴마다 한 번 · 비행·교전·운전·카드 중이 아닐 때)  ② 🚔 수배(★)로 치안대가 출동하려는 순간(131 olSpawn)  ③ 🚨 주민 피해 신고 뒤 연행 절차가 시작되는 순간(308 shtArrest · 주민 사건)
+       치안대장: "영관 장교는 군 관할 — 협정을 맺읍시다. 치안대는 연행하지 않고 수색도 접습니다. 대신 주민 피해는 국군 군 법무관 앞에서 부대가 책임지십시오."
+   ■ 협정(G.flags.lawPact · 영구 · 저장) 뒤:
+       · 131 수배: 점수가 오르지 않고(olAdd → null · 25초마다 한 줄 토스트) 치안대 출동 없음(olSpawn → false) · 맺는 순간 수배 ★ 해제(olClear — 현장 치안대는 물러난다)
+       · 308 주민 사건(318 ⑧ → shtArrest 'civ'): 추격(443/549) · 테이저(440) · 체포 카드 · 재판 · 약식(549) 모두 없이 → ⚖ 군 법무관 약식: 벌금 봉투 1 · 공적 −10 · 기록(lawPact.fines) · 연행 없음
+       · 그대로인 것: 안전가옥(경호 구역) 공격 → 군사재판(308) · 국군 공격 → 영창(285) · 검문소 군인 사격 → 연행(65) · 신뢰 −5 · 사기 −10(원래 주민 피해 처리) · 534 교전 중 경위 조사(중령) · 소령 이하는 변화 없음
+   지킨 선: 새 메뉴·통화 없음 · 화면 가운데 새 창 없음(카드 · 토스트 · 쪽지) · 치안대장 · 협정 · 치안대 모두 가상(이름 없음 — 직함만) · 자동 점검은 __lptTest일 때만 · 점검 t3/v544-lawpact.js */
+const LPT={err:0,open:0,declT:-1e9,outT:0,hintT:-1e9,n:{offer:0,accept:0,decline:0,spawnSkip:0,addSkip:0,fine:0,civSkip:0,radio:0}};
+function lptErr(e){LPT.err++;if(LPT.err<6)try{console.error('[572]',e)}catch(x){}}
+function lptR(){try{return typeof rkR==='function'?rkR():0}catch(e){return 0}}
+function lptHon(){try{if(typeof rkHon==='function'){const s=rkHon();if(s)return s}}catch(e){}return '중령님'}
+function lptElig(){try{return typeof rokP==='function'&&rokP()&&lptR()>=4&&!(typeof eduOn==='function'&&eduOn())&&!(navigator.webdriver&&!window.__lptTest)}catch(e){return false}}
+function lptPact(){try{return !!(G&&G.flags&&G.flags.lawPact)}catch(e){return false}}
+function lptCanOffer(){try{return lptElig()&&!lptPact()&&!LPT.open&&!OUT.enc&&typeof outEncShow==='function'&&performance.now()-LPT.declT>120000}catch(e){return false}}
+/* 카드가 닫힌 뒤에 할 일(거절 → 원래 절차 계속) — 한 번짜리 타이머로 기다린다 */
+function lptAfterClose(fn,ms){let left=Math.max(1,Math.round((ms||60000)/300));const tick=()=>{try{if(!OUT.enc||!OUT.on){fn();return}if(--left<=0)return;setTimeout(tick,300)}catch(e){lptErr(e)}};setTimeout(tick,300)}
+/* ---------- 약식(군 법무관): 벌금 봉투 1 · 공적 −10 · 기록 · 연행 없음 ---------- */
+function lptFine(E){try{const P=G.flags.lawPact;const n=E&&E.n?E.n:1;try{if(typeof SHT!=='undefined'){SHT.ev=null;if(SHT.busy==='v178')SHT.busy=0}}catch(e){}
+  G.inv=G.inv||{};const c=G.inv.cash|0;const fee=c>0?1:0;if(fee)G.inv.cash=c-1;let xp=0;try{const S=rkS();if(S){xp=Math.min(10,S.xp|0);S.xp=(S.xp|0)-xp}}catch(e){}
+  if(P){P.fines=(P.fines|0)+1;P.civ=(P.civ|0)+n}LPT.n.fine++;try{save()}catch(e){}try{vib(60)}catch(e){}try{SND.bad&&SND.bad()}catch(e){}
+  try{outNote(`<b>⚖ 관할 협정 — 치안대는 보고만 · 군 법무관 약식</b><div>주민 피해 ${n}명 — ${fee?'벌금 봉투 1 · ':'(현금 없음) '}공적 −${xp} · 기록 ${P?P.fines:1}건. 연행은 없다 — 기록은 남는다.</div>`,5200)}catch(e){}}catch(e){lptErr(e)}}
+/* ---------- 제안 카드 ---------- */
+const LPT_QUOTE='"매번 쫓고 쫓기면 서로 피곤합니다. 영관 장교는 군 관할 — 협정을 맺읍시다. 치안대는 {H}을 연행하지 않고 수색도 접습니다. 대신 주민 피해는 국군 군 법무관 앞에서 {H} 부대가 책임지십시오 — 약식 벌금과 기록으로."';
+function lptOffer(kind,onDecline){if(!lptCanOffer())return false;const hon=lptHon();const q=LPT_QUOTE.replace(/\{H\}/g,hon);const st=(typeof OL!=='undefined'&&OL.star)|0;LPT.open=1;LPT.n.offer++;if(kind==='radio')LPT.n.radio++;
+  const head=kind==='law'?{cat:'🚔 계엄 치안대(가상) · 현장',title:`치안대 선임이 무전기를 내민다 — "대장님이십니다, ${hon}"`,pre:`치안대장: ${q}${st?` 수배 ${'★'.repeat(st)}은 협정과 함께 지워집니다.`:''}`}
+    :kind==='civ'?{cat:'🚨 계엄 치안대(가상) · 주민 피해 신고',title:`치안대장: "${hon}, 신고가 들어왔습니다 — 그 전에 한 가지."`,pre:`${q} 이번 건부터 군 법무관 약식으로 넘기겠습니다(벌금 봉투 1 · 공적 −10 · 기록).`}
+    :{cat:'📻 무전 · 계엄 치안대장(가상)',title:`치안대장: "${hon}, 잠깐 통화 되시겠습니까?"`,pre:q};
+  const done=()=>{LPT.open=0};
+  try{outEncShow({id:'lpt-pact',cat:head.cat,art:'shield',tone:'',title:head.title,text:head.pre,lesson:'계급은 특권이자 책임 — 협정 뒤에도 주민 피해는 군 법무관 기록으로 남는다.',src:'게임 규칙(가상 — 계엄 치안대 · 치안대장 · 협정 모두 가상)',guide:'now',
+    choices:[{t:'🤝 협정을 맺는다 — 치안대 연행 · 추격 · 수배 끝(군 관할)',s:'주민 피해는 군 법무관 약식: 벌금 봉투 1 · 공적 −10 · 기록',ok:true,go:()=>{done();return lptAccept(kind)}},
+      {t:'✋ 아직은 됐다',s:'지금처럼 — 2분 뒤에 다시 제안받을 수 있다',go:()=>{done();LPT.declT=performance.now();LPT.n.decline++;if(onDecline)lptAfterClose(onDecline);return '치안대장: "마음이 바뀌면 무전 주십시오." 통화가 끊긴다.'}}]});return true}catch(e){lptErr(e);LPT.open=0;return false}}
+function lptAccept(kind){try{const st=(typeof OL!=='undefined'&&OL.star)|0;G.flags.lawPact={t:G.turn|0,fines:0,civ:0,kind};LPT.n.accept++;LPT.declT=-1e9;
+  if(st>0){try{olClear()}catch(e){lptErr(e)}}
+  let civ='';try{if(typeof SHT!=='undefined'&&SHT.ev&&SHT.ev.kind==='civ'&&!SHT.busy){lptFine(SHT.ev);civ=' 방금 신고 건은 군 법무관 약식으로 넘어갔다.'}}catch(e){lptErr(e)}
+  try{save()}catch(e){}try{SND.ok&&SND.ok()}catch(e){}
+  return `치안대장: "좋습니다. 전 대원에게 전파하겠습니다 — ${lptHon()}은 군 관할." ${kind==='law'?'현장의 치안대원들이 경례하고 차를 돌린다.':'무전 너머로 전파 지시가 들린다.'}${st?` 수배 ${'★'.repeat(st)}이 지워졌다.`:''}${civ} 이제 치안대는 당신을 연행하지 않는다.`}catch(e){lptErr(e);return '협정이 맺어졌다.'}}
+/* ---------- 131 수배 · 출동 ---------- */
+(function(){const b=window.olSpawn;if(typeof b!=='function')return;window.olSpawn=function(){try{if(lptPact()){LPT.n.spawnSkip++;return false}if(typeof OL!=='undefined'&&OL.star>0&&lptCanOffer()&&!OUT.busy&&!(typeof AIR!=='undefined'&&AIR.on)){if(lptOffer('law'))return false}}catch(e){lptErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.olAdd;if(typeof b!=='function')return;window.olAdd=function(v,why){try{if(lptPact()&&OUT.on){LPT.n.addSkip++;const t=performance.now();if(t-LPT.hintT>25000){LPT.hintT=t;try{toast('⚖ 관할 협정 — 치안대는 보고만 한다(수배 없음)',2200)}catch(e){}}return null}}catch(e){lptErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 308 주민 사건 연행(가장 바깥 — 549 추격 · 440 테이저 · 체포 카드보다 먼저) ---------- */
+(function(){const b=window.shtArrest;if(typeof b!=='function')return;window.shtArrest=function(){const self=this,args=arguments;try{const E=typeof SHT!=='undefined'?SHT.ev:null;if(E&&E.kind==='civ'&&!SHT.busy){if(lptPact()){LPT.n.civSkip++;lptFine(E);return}
+    if(lptCanOffer()&&!(typeof AIR!=='undefined'&&AIR.on)){if(lptOffer('civ',()=>{try{if(SHT.ev&&SHT.ev.kind==='civ'&&!SHT.busy&&OUT.on)b.apply(self,args)}catch(e){lptErr(e)}}))return}}}catch(e){lptErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 📻 외출 20초 뒤 무전(턴마다 한 번) ---------- */
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){LPT.outT=0;return b.apply(this,arguments)}})();
+function lptTick(dt){try{if(!OUT.on){LPT.outT=0;return}LPT.outT+=dt;if(LPT.outT<20||lptPact()||!lptElig())return;if((G.flags.lawPactAsk|0)===(G.turn|0))return;if(OUT.enc||OUT.busy||OUT.drv||OUT.ride||OUT.mapOpen||(typeof AIR!=='undefined'&&AIR.on)||(typeof IS!=='undefined'&&IS.on)||(typeof UI!=='undefined'&&UI.screen!=='outside'))return;if(typeof olOn==='function'&&!olOn())return;if(typeof przS==='function'&&przS())return;
+  G.flags.lawPactAsk=G.turn|0;lptOffer('radio')}catch(e){lptErr(e)}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{lptTick(+dt||0)}catch(e){lptErr(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['⚖ 관할 협정(v22.75 · 중령부터)','계엄 치안대장(가상)이 무전으로, 또는 치안대가 출동·연행하려는 순간 협정을 제안한다. 맺으면 치안대는 연행·추격·수배를 접고(수배 ★ 즉시 해제), 주민 피해는 군 법무관 약식(벌금 봉투 1 · 공적 −10 · 기록)으로만 남는다. 안전가옥 공격 · 국군 공격은 그대로 군사재판 · 영창.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
