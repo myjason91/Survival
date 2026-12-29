@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.76';
+const APP_VER='22.77';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78257,6 +78257,58 @@ function acbRescueCard(){try{const D=acbRescueOk();if(!D||!OUT.on||OUT.enc||OUT.
       {t:'🚶 걸어간다',s:'근처를 살피며 복귀',go:()=>'관제: "알았다. 조심해서 복귀해라 — 필요하면 미니맵 🚁."'}]});return true}catch(e){acbErr(e);return false}}
 (function(){const b=window.ejcLand;if(typeof b!=='function')return;window.ejcLand=function(){const r=b.apply(this,arguments);try{if(typeof EJC!=='undefined'&&EJC.n&&EJC.n.land>(ACB.rescue.landN|0)){ACB.rescue.landN=EJC.n.land;clearTimeout(ACB.rescue.tm);ACB.rescue.tm=setTimeout(()=>{try{acbRescueCard()}catch(e){acbErr(e)}},window.__acbFast?300:5000)}}catch(e){acbErr(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['✈ 공중전 보상(v22.76)','같은 표적에 1.3초 안 미사일 한 발 더 = 🚀🚀 연사(둘째 발은 플레어에 거의 안 속는다). 기동 중 격추·파괴가 10초 안에 이어지면 🎯 무빙샷 ×2 ×3 … 보너스 공적. 한 출격 2번째 전과부터 +5·+10·+15·+20, 3전과면 ⭐ 에이스 출격 +40. 사출 뒤 착지하면 관제가 🚁 구조 헬기를 제안한다.']);
+
+/* ===================== 574 · v22.77 🎒 지상전 보상 — 전리품 확장 · 🎖 계급 특권(📻 보급 요청 · 🚁 헬기 특권) · 👥 부대원 참전 기록(고참·정예·전설) =====================
+   사용자(2026-12-30 07:17): "재밌게" 방향 ② 지상전·보상(전리품 · 계급 특권 · 부대원 성장) — "해 주세요"
+   ■ 🎒 전리품 확장(116 isLoot 감싸기): 교전 승리 뒤 쓰러진 자 옆에 총·탄(원래)에 더해 보급품이 떨어진다 — 의약품 30% · 통조림 22% · 현금 봉투 18% · 음료 12% · 구급낭 8%(처치 1~2명 1개 · 3명부터 최대 2개)
+       · 🎖 지휘관 가방: 한 교전 5명 넘게 제압하면 마지막 쓰러진 자 옆에 가방 — 현금 봉투 3 · 의약품 2 · 수류탄 1(배낭 자리가 있는 만큼)
+   ■ 🎖 계급 특권 확대(173 RK_R 설명에 덧붙임):
+       · 중령: 📻 보급 요청 — 6시 행동 목록에 '📻 보급 요청'(외출 1회 · 교전·탑승·건물 안·비행 아님) → 20초 동안 낙하산 상자가 내려와(90m · 4.5m/s · 흔들림) 앞 8m 빈터에 떨어진다 → 열면 가진 총마다 탄 1상자 · 의약품 2 · 통조림 1 · 음료 1
+       · 대령: 🚁 헬기 정비 대기(40초) 없음 · 시간제 외출 비용 0
+       · 준장: 📻 보급 요청 2회 + 상자에 수류탄 1
+   ■ 👥 부대원 참전 기록: 교전 승리(처치 있음)마다 그 자리에 있던 팀원 d.bt +1 — 5 · 15 · 30회에 ⭐고참 · ⭐⭐정예 · ⭐⭐⭐전설(이름표 · 팀 화면 '참전 n회') · 받는 피해 −10/−20/−30% · 교전 시작 때 한마디(최고 호칭 1명 · 교전마다 1번)
+   지킨 선: 새 메뉴·통화·재료 없음(행동 목록 한 줄 · 기존 물건만) · 가운데 창 없음 · 폰 전용 · 점검 t3/v546-spoils.js */
+const SPL={err:0,drop:null,used:0,turn:-1,said:0,n:{sup:0,bag:0,bagTake:0,call:0,land:0,take:0,vet:0,up:0,helFree:0,cost0:0,say:0}};
+const SPL_T=[5,15,30],SPL_TN=['','⭐고참','⭐⭐정예','⭐⭐⭐전설'],SPL_SAY=[[],['엄폐 먼저, 사격은 그다음.','재장전 서로 봐 줘요.'],['왼쪽은 내가 본다 — 앞만 보세요.','숨 고르고, 짧게 끊어 쏴요.'],['이런 건 백 번도 더 했어요. 따라와요.','겁먹을 거 없어요. 내 뒤에 서요.']];
+function splErr(e){SPL.err++;if(SPL.err<6)try{console.error('[574]',e)}catch(x){}}
+function splR(){try{return typeof rkR==='function'?rkR():0}catch(e){return 0}}
+function splRok(){try{return typeof rokP==='function'&&rokP()}catch(e){return false}}
+function splTier(d){const b=(d&&d.bt)|0;return b>=SPL_T[2]?3:b>=SPL_T[1]?2:b>=SPL_T[0]?1:0}
+function splLeft(){return (splR()>=6?2:1)-SPL.used}
+/* ---------- 🎒 전리품 확장 ---------- */
+(function(){const b=window.isLoot;if(typeof b!=='function')return;window.isLoot=function(){let names=[];try{names=b.apply(this,arguments)||[]}catch(e){splErr(e)}try{if(typeof IS==='undefined'||!IS.en||!IS.st)return names;const D=IS.en.filter(a=>(a.dead||a.h.dead)&&!a.gone&&!a.perch&&a.h&&a.h.root);if(!D.length)return names;const k=(IS.st.kills|0)+(IS.st.tk|0);const key='spl'+(G.turn|0)+'_'+Math.floor(IS.t*10)+'_'+k;
+    const max=k>=3?2:1;let n=0,i=0;for(const a of D){if(n>=max||i>=3)break;i++;const P=a.h.root.position;const r=Math.random();const kk=r<.3?'meds':r<.52?'canfood':r<.7?'cash':r<.82?'drink':r<.9?'firstaid':null;if(!kk)continue;lootMk(OUT.scene,{id:key+':s'+i,key:kk,n:1,x:P.x+(i%2?-.95:.95),z:P.z-.6});const nm=lootKeyN(kk);if(!names.includes(nm))names.push(nm);n++;SPL.n.sup++}
+    if(k>=5){const a=D[D.length-1];const P=a.h.root.position;const sp=lootMk(OUT.scene,{id:key+':bag',key:'cash',n:3,x:P.x,z:P.z+1.1});if(sp){sp.splBag=1;names.push('🎖 지휘관 가방');SPL.n.bag++}}}catch(e){splErr(e)}return names}})();
+/* ---------- 📻 보급 요청(중령) · 상자 내용물 ---------- */
+function splCanCall(){try{if(!OUT.on||OUT.drv||OUT.ride||OUT.enc||OUT.busy||!splRok()||splR()<4)return false;if(SPL.drop)return false;if(splLeft()<=0)return false;if(typeof IS!=='undefined'&&IS.on)return false;if(typeof AIR!=='undefined'&&AIR.on)return false;if(typeof HEL!=='undefined'&&HEL.on)return false;if(typeof APT!=='undefined'&&APT.on)return false;if(typeof DSB!=='undefined'&&DSB.on)return false;if(typeof ANX!=='undefined'&&ANX.on)return false;if(typeof UI!=='undefined'&&UI.screen!=='outside')return false;if(typeof eduOn==='function'&&eduOn())return false;return true}catch(e){return false}}
+function splCrate(){const g=new T.Group();try{MM(GG.box(.9,.5,.55,.02),mat('#5a6238',{r:.85}),0,.25,0,{p:g,recv:false});MM(GG.box(.92,.06,.57),mat('#454c2a',{r:.85}),0,.5,0,{p:g,recv:false,cast:false});for(const x of [-.3,.3])MM(GG.box(.06,.52,.57),mat('#3a4228',{r:.9}),x,.26,0,{p:g,recv:false,cast:false});
+  /* 낙하산 — 반구 8조각 + 줄 */const cano=new T.Group();const mc=[mat('#d8cfa8',{r:.9,side:T.DoubleSide}),mat('#8a7a4a',{r:.9,side:T.DoubleSide})];for(let i=0;i<8;i++){const m=new T.Mesh(new T.SphereGeometry(2.6,6,4,i*Math.PI/4,Math.PI/4,0,Math.PI/2),mc[i%2]);cano.add(m)}cano.position.y=5.2;cano.scale.y=.75;g.add(cano);g.userData.cano=cano;
+  const lm=new T.LineBasicMaterial({color:0x777766});for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(Math.cos(a)*.4,.5,Math.sin(a)*.25),new T.Vector3(Math.cos(a)*2.3,5.0,Math.sin(a)*2.3)]);const l=new T.Line(geo,lm);cano.userData.lines=(cano.userData.lines||[]).concat(l);g.add(l)}}catch(e){splErr(e)}return g}
+function splCall(){try{if(!splCanCall())return false;SPL.used++;SPL.n.call++;const p=FP3.pos;let x=p.x+Math.sin(FP3.yaw)*8,z=p.z+Math.cos(FP3.yaw)*8;try{if(typeof helSpot==='function'){const q=helSpot(x,z,40,2.2);if(q){x=q.x;z=q.z}}}catch(e){}
+  const g=splCrate();g.position.set(x,90,z);OUT.scene.add(g);SPL.drop={g,x,z,y:90,t:0,sc:OUT.scene};try{toast(`📻 보급 요청 접수 — 낙하산 상자가 내려온다(약 20초) · 남은 ${Math.max(0,splLeft())}회`,2800);SND.tone(640,.1,'square',.04);vib(20)}catch(e){}return true}catch(e){splErr(e);return false}}
+function splDropStep(dt){const D=SPL.drop;if(!D)return;try{if(!OUT.on||D.sc!==OUT.scene){try{D.g.removeFromParent()}catch(e){}SPL.drop=null;return}D.t+=dt;D.y-=4.5*dt;const gy=typeof airGy==='function'?Math.max(0,airGy(D.x,D.z)):0;D.g.position.set(D.x+Math.sin(D.t*1.7)*.35,Math.max(gy,D.y),D.z+Math.cos(D.t*1.3)*.35);D.g.rotation.z=Math.sin(D.t*1.7)*.08;D.g.rotation.x=Math.cos(D.t*1.3)*.08;
+    if(D.y<=gy){try{D.g.removeFromParent()}catch(e){}SPL.drop=null;SPL.n.land++;let held='k2c1';try{const a=gunArms();if(a.length)held=(typeof GUN!=='undefined'&&GUN.cur&&GUN.cur.id)||a[0].id}catch(e){}const sp=lootMk(OUT.scene,{id:'splsup'+(G.turn|0)+'_'+SPL.n.land,key:'crate',w:held,x:D.x,z:D.z});if(sp)sp.splSup=1;try{FX3.dust&&FX3.dust(new T.Vector3(D.x,.2,D.z),1.2);SND.boom(false,.25);vib(30);outNote('<b>📦 보급 상자 착지</b><div>앞 빈터 — 가까이 가서 연다(탄 · 의약품 · 식량).</div>',3200)}catch(e){}}}catch(e){splErr(e);SPL.drop=null}}
+(function(){const b=window.lootTake;if(typeof b!=='function')return;window.lootTake=function(sp){try{if(sp&&!sp.taken&&(sp.splSup||sp.splBag)){FX=[];const got=[];const give=(k,n)=>{try{const r=bagGive(k,n);if(r)got.push(r)}catch(e){}};
+      if(sp.splSup){SPL.n.take++;const seen=new Set();try{for(const a of gunArms()){const W=ARMS[a.id];if(!W||!W.am||seen.has(W.am))continue;seen.add(W.am);const box=(typeof AMMO!=='undefined'&&AMMO[W.am]&&AMMO[W.am].box)||30;gunAmmoAdd(W.am,box);got.push(`${lootKeyN('ammo:'+W.am)} ${box}`)}}catch(e){}give('meds',2);give('canfood',1);give('drink',1);if(splR()>=6)give('nade',1);try{SFX.mech('bolt')}catch(e){}
+        lootDone(sp);OUT.items.push('보급 상자');OUT.fx.push(...FX);try{outStat()}catch(e){}outNote(`<b>📦 보급 상자를 열었다 — ${got.join(' · ')||'빈 상자'}</b><small>배낭 ${bagUsed()}/${bagCapN()}칸</small>`,3600);vib(10);return}
+      if(sp.splBag){SPL.n.bagTake++;give('cash',3);give('meds',2);give('nade',1);try{SFX.mech('magin')}catch(e){}lootDone(sp);OUT.items.push('지휘관 가방');OUT.fx.push(...FX);try{outStat()}catch(e){}outNote(`<b>🎖 지휘관 가방 — ${got.join(' · ')||'배낭이 가득'}</b><small>배낭 ${bagUsed()}/${bagCapN()}칸</small>`,3400);vib(10);return}}}catch(e){splErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.outCands;if(typeof b!=='function')return;window.outCands=function(){const L=b.apply(this,arguments)||[];try{if(splCanCall()){const p=FP3.pos;L.push({id:'spl:sup',k:'spl',x:p.x,z:p.z,r:4,g:'📻',n:`보급 요청 · ${typeof rkName==='function'?rkName():'중령'} 특권(남은 ${splLeft()}회)`,s:'20초 뒤 앞 빈터에 낙하산 상자 — 가진 총마다 탄 1상자 · 의약품 2 · 식량',h:0})}}catch(e){splErr(e)}return L}})();
+(function(){const b=window.outDo;if(typeof b!=='function')return;window.outDo=function(c){try{if(c&&c.k==='spl'&&!OUT.busy&&!OUT.enc){splCall();return}}catch(e){splErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){SPL.used=0;SPL.said=0;try{if(SPL.drop){SPL.drop.g.removeFromParent()}}catch(e){}SPL.drop=null;return b.apply(this,arguments)}})();
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(SPL.drop)splDropStep(+dt||0)}catch(e){splErr(e)}return r}})();
+/* ---------- 🚁 대령 헬기 특권 ---------- */
+(function(){const b=window.helWhy;if(typeof b!=='function')return;window.helWhy=function(){const r=b.apply(this,arguments);try{if(r&&/정비 중/.test(r)&&splRok()&&splR()>=5){SPL.n.helFree++;return ''}}catch(e){splErr(e)}return r}})();
+(function(){const b=window.helCost;if(typeof b!=='function')return;window.helCost=function(){try{if(splRok()&&splR()>=5){SPL.n.cost0++;return 0}}catch(e){splErr(e)}return b.apply(this,arguments)}})();
+try{if(typeof RK_R!=='undefined'){if(RK_R[4])RK_R[4].perk+=' · 📻 보급 요청 1회/외출(낙하산 상자 — 탄 · 의약품 · 식량)';if(RK_R[5])RK_R[5].perk+=' · 🚁 헬기 정비 대기 없음 · 시간제 비용 0';if(RK_R[6])RK_R[6].perk+=' · 📻 보급 요청 2회 + 수류탄'}}catch(e){splErr(e)}
+/* ---------- 👥 부대원 참전 기록 ---------- */
+(function(){const b=window.tmTag;if(typeof b!=='function')return;window.tmTag=function(m){const r=b.apply(this,arguments);try{if(m&&m.d){const t=splTier(m.d);if(t&&m.tagL&&!/⭐/.test(m.tagL))m.tagL+=' · '+SPL_TN[t]}}catch(e){splErr(e)}return r}})();
+(function(){const b=window.tmHurt;if(typeof b!=='function')return;window.tmHurt=function(m,dmg,why){try{if(m&&m.d){const t=splTier(m.d);if(t&&dmg>0)dmg=dmg*(1-.1*t)}}catch(e){splErr(e)}return b.call(this,m,dmg,why)}})();
+function splVetAward(){try{if(typeof tmLive!=='function')return;const ups=[];for(const m of tmLive()){const d=m.d;if(!d||d.st==='crit'||d.st==='away'||d.st==='kia')continue;const t0=splTier(d);d.bt=(d.bt|0)+1;SPL.n.vet++;const t1=splTier(d);if(t1>t0){ups.push({m,t:t1});try{tmTag(m)}catch(e){}}}
+  if(ups.length){SPL.n.up+=ups.length;setTimeout(()=>{try{if(!OUT.on)return;const u=ups[0];outNote(`<b>👥 ${u.m.d.nm} — ${SPL_TN[u.t]}(참전 ${u.m.d.bt}회)</b><div>받는 피해 −${u.t*10}% · 교전 시작 때 한마디 · 팀 화면(👥)에 참전 기록.</div>`,5200);try{if(typeof bubSay==='function')bubSay(u.m.h,SPL_SAY[u.t][0])}catch(e){}try{vib([30,40,30])}catch(e){}}catch(e){splErr(e)}},3200);try{save()}catch(e){}}}catch(e){splErr(e)}}
+(function(){const b=window.isEnd;if(typeof b!=='function')return;window.isEnd=function(why){let k=0;try{k=(IS.st.kills|0)+(IS.st.tk|0)}catch(e){}const r=b.apply(this,arguments);try{if(why==='win'&&k>0)splVetAward()}catch(e){splErr(e)}return r}})();
+(function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(){const r=b.apply(this,arguments);try{if(r&&typeof tmLive==='function'){let best=null,bt=0;for(const m of tmLive()){const t=splTier(m.d);if(t>bt&&m.d.st!=='crit'&&m.h&&m.h.root&&m.h.root.visible){bt=t;best=m}}if(best&&bt){const L=SPL_SAY[bt];const line=L[(SPL.said++)%L.length];SPL.n.say++;setTimeout(()=>{try{if(typeof bubSay==='function')bubSay(best.h,line)}catch(e){}},900)}}}catch(e){splErr(e)}return r}})();
+(function(){const b=window.tmPanel;if(typeof b!=='function')return;window.tmPanel=function(open){const r=b.apply(this,arguments);try{if(!open)return r;const p=document.querySelector('#tmPanel');if(!p)return r;const rows=p.querySelectorAll('.mis-row');const L=tmLive();L.forEach((m,i)=>{const row=rows[i];if(!row||row.querySelector('.spl-bt'))return;const box=row.querySelector('div');if(!box)return;const d=m.d,t=splTier(d),bt=d.bt|0;const nx=SPL_T.find(v=>v>bt);const e=document.createElement('div');e.className='spl-bt';e.innerHTML=`<small>🪖 참전 ${bt}회${t?` · ${SPL_TN[t]}(받는 피해 −${t*10}%)`:''}${nx?` · 다음 호칭까지 ${nx-bt}회`:' · 최고 호칭'}</small>`;box.appendChild(e)})}catch(e){splErr(e)}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🎒 지상전 보상(v22.77)','교전 승리 뒤 쓰러진 자 옆에 보급품(의약품·통조림·현금 봉투·음료·구급낭)도 떨어지고, 5명 넘게 제압하면 🎖 지휘관 가방. 중령부터 6시 행동 목록의 📻 보급 요청(외출 1회 · 준장 2회) — 낙하산 상자에 가진 총마다 탄 1상자 · 의약품 2 · 식량. 대령부터 헬기 정비 대기·시간제 비용 없음. 팀원은 교전 승리 5·15·30회에 ⭐고참·⭐⭐정예·⭐⭐⭐전설 — 받는 피해 −10/−20/−30%.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
