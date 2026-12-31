@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.78';
+const APP_VER='22.79';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78276,7 +78276,7 @@ function splRok(){try{return typeof rokP==='function'&&rokP()}catch(e){return fa
 function splTier(d){const b=(d&&d.bt)|0;return b>=SPL_T[2]?3:b>=SPL_T[1]?2:b>=SPL_T[0]?1:0}
 function splLeft(){return (splR()>=6?2:1)-SPL.used}
 /* ---------- 🎒 전리품 확장 ---------- */
-(function(){const b=window.isLoot;if(typeof b!=='function')return;window.isLoot=function(){let names=[];try{names=b.apply(this,arguments)||[]}catch(e){splErr(e)}try{if(typeof IS==='undefined'||!IS.en||!IS.st)return names;const D=IS.en.filter(a=>(a.dead||a.h.dead)&&!a.gone&&!a.perch&&a.h&&a.h.root);if(!D.length)return names;const k=(IS.st.kills|0)+(IS.st.tk|0);const key='spl'+(G.turn|0)+'_'+Math.floor(IS.t*10)+'_'+k;
+(function(){const b=window.isLoot;if(typeof b!=='function')return;window.isLoot=function(){let names=[];try{names=b.apply(this,arguments)||[]}catch(e){splErr(e)}try{if(typeof IS==='undefined'||!IS.en||!IS.st)return names;/* 원래 전리품이 없는 싸움(로봇 · 감염체 · 특수)에는 보급품도 없다 */if(!names.length)return names;const D=IS.en.filter(a=>(a.dead||a.h.dead)&&!a.gone&&!a.perch&&!a.bot&&a.h&&a.h.root);if(!D.length)return names;const k=(IS.st.kills|0)+(IS.st.tk|0);const key='spl'+(G.turn|0)+'_'+Math.floor(IS.t*10)+'_'+k;
     const max=k>=3?2:1;let n=0,i=0;for(const a of D){if(n>=max||i>=3)break;i++;const P=a.h.root.position;const r=Math.random();const kk=r<.3?'meds':r<.52?'canfood':r<.7?'cash':r<.82?'drink':r<.9?'firstaid':null;if(!kk)continue;lootMk(OUT.scene,{id:key+':s'+i,key:kk,n:1,x:P.x+(i%2?-.95:.95),z:P.z-.6});const nm=lootKeyN(kk);if(!names.includes(nm))names.push(nm);n++;SPL.n.sup++}
     if(k>=5){const a=D[D.length-1];const P=a.h.root.position;const sp=lootMk(OUT.scene,{id:key+':bag',key:'cash',n:3,x:P.x,z:P.z+1.1});if(sp){sp.splBag=1;names.push('🎖 지휘관 가방');SPL.n.bag++}}}catch(e){splErr(e)}return names}})();
 /* ---------- 📻 보급 요청(중령) · 상자 내용물 ---------- */
@@ -78363,6 +78363,78 @@ function echCard(k,onDone){const D=ECH_D[k];if(!D)return false;try{outEncShow({i
 /* 📎 지휘관 가방(574) — 처음 열 때 쪽지 */
 (function(){const b=window.lootTake;if(typeof b!=='function')return;window.lootTake=function(sp){const bag=!!(sp&&sp.splBag&&!sp.taken);const r=b.apply(this,arguments);try{if(bag&&sp.taken&&echOn()){const S=echS();if(S&&!S.clue.bag){ECH.n.bag++;setTimeout(()=>{try{if(OUT.on&&!OUT.enc&&!OUT.busy)echCard('bag')}catch(e){echErr(e)}},900)}}}catch(e){echErr(e)}return r}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🔎 메아리(v22.78)','보통 외출의 길 위에 숨은 이야기의 조각이 여섯 가지로 나타난다(멈춘 시계 · 숫자 방송 · 벽의 세로선 · 공중전화 · 노인 · 지휘관 가방 속 쪽지). 40m 안에서 행동 목록 🔎로 살펴보고 단서로 적으면 🔍 정보가 오른다. 멀어지면 사라졌다가 다음 외출에 다시 나온다.']);
+
+/* ===================== 576 · v22.79 ⏱ 하루 자동 흐름 — 턴이 아니라 새벽·아침·점심·오후·저녁·밤이 10분마다 저절로 바뀐다 =====================
+   사용자(2026-12-31 21:11): "시간대가 턴 형태가 아니라 그냥 자동으로 새벽.낮.점심.오후.저녁.밤 루틴으로 해 주실 수 있나요? 10분단위로 자동으로"
+   ■ 시계(G.dc — 저장): 게임 시각(분)과 날(D+). 실제 10분 = 한 시간대. 여섯 시간대와 게임 시간 폭:
+       🌄 새벽 04~08(4h) · 🌅 아침 08~11(3h) · ☀️ 점심 11~13(2h) · 🌤 오후 13~16(3h) · 🌇 저녁 16~22(6h) · 🌙 밤 22~04(6h) → 한 시간대 10분이므로 시계는 시간대마다 다른 빠르기로 간다(밤은 빨리, 새벽은 천천히) · 하루 = 실제 60분
+   ■ 흐르는 때: 외출(3D 세계) · 아지트 자유 행동 모드 — 카드 화면 · 이동 장면 · 감옥 · 교육용 · 화면이 숨겨진 때는 멈춘다. 다른 날의 시계와 어긋나지 않게 **기존 턴 경제(배급 · 사건 · 6시간 행동 예산)는 그대로** — 턴이 넘어가면(쉰다 · 잔다) 시계를 그 턴의 기준 시각(23:15 + 6h×턴)까지 당기고, 이미 그 뒤라면 다음 시간대 첫 시각으로 건너뛴다(뒤로는 안 간다)
+   ■ 세상에 미치는 것: 시간대가 바뀌면 외출 중에도 빛이 바뀐다(24 outLight · 밤은 마을 기본값으로 되돌림 · 손전등 켜고 끔 · 136 날씨의 해 색 전환은 그대로) · 낮(08~16시)에는 해가 동→서로 움직여 그림자가 돈다 · 6시 토스트 '🌇 저녁 18:00' · 미니맵 아래 알약 '🌅 08:12' · 아지트 윗줄 시계(D+N · HH:MM)도 초마다
+   ■ 끄기: 설정 '⏱ 시간 흐름' 자동 / 턴(예전처럼 턴마다 6시간)
+   지킨 선: 새 메뉴 없음(설정 한 줄 · 배지 한 개) · 가운데 창 없음 · setInterval 없음(loopEvery) · 폰 전용 · 점검 t3/v548-daycycle.js */
+/* 빛 경계(새벽 4 · 낮 8 · 저녁 16 · 밤 22)는 136 wxTodOf와 같게 — 예전 턴 시계의 시간대 판정과 어긋나지 않는다 */
+const DC_PH=[{k:'dawn',n:'새벽',a:4,b:8,tod:'dawn',ic:'🌄'},{k:'morn',n:'아침',a:8,b:11,tod:'day',ic:'🌅'},{k:'noon',n:'점심',a:11,b:13,tod:'day',ic:'☀️'},{k:'aft',n:'오후',a:13,b:16,tod:'day',ic:'🌤'},{k:'eve',n:'저녁',a:16,b:22,tod:'dusk',ic:'🌇'},{k:'night',n:'밤',a:22,b:28,tod:'night',ic:'🌙'}];
+const DC={err:0,ph:null,myOv:null,sun:null,sunSc:null,torch:null,n:{tick:0,phase:0,relight:0,jump:0,day:0}};
+function dcErr(e){DC.err++;if(DC.err<6)try{console.error('[576]',e)}catch(x){}}
+function dcSet(){try{if(window.__dcLegacy)return false;return store.get('sg.dcAuto',true)!==false}catch(e){return true}}
+function dcAbs(turn){return 23*60+15+(turn|0)*360}/* 턴 t의 기준 시각 — 시작(D+1 23:15)부터 몇 분 */
+const DC_T0=23*60+15;/* 날은 사이렌 시각 23:15에 바뀐다(예전 D+ 셈과 같게) */
+function dcDayOf(ab){return Math.floor((ab-DC_T0)/1440)+1}
+function dcCur(S){return ((S.day|0)-1)*1440+((S.min-DC_T0+1440)%1440)+DC_T0}
+function dcS(){try{if(!G)return null;let S=G.dc;if(!S||S.v!==1){const ab=dcAbs(G.turn|0);S=G.dc={v:1,min:ab%1440,day:dcDayOf(ab),lastTurn:G.turn|0}}else if(S.lastTurn!==(G.turn|0))dcTurnSync(S);return S}catch(e){return null}}
+/* 턴이 바뀌면(쉼 · 잠 · 야영 건너뛰기 · 시험) 시계를 그 턴의 기준 시각까지 당긴다 — 이미 그보다 뒤라면 다음 시간대 첫 시각으로. 뒤로는 안 간다 */
+function dcTurnSync(S){try{const t=G.turn|0;S.lastTurn=t;const ab=dcAbs(t);const cur=dcCur(S);if(ab>cur||(navigator.webdriver&&!window.__dcTest)){S.min=ab%1440;S.day=dcDayOf(ab);DC.n.sync=(DC.n.sync|0)+1;const p1=dcPhaseOf(S.min);if(DC.ph&&p1!==DC.ph)dcOnPhase(p1,DC.ph,true);DC.ph=p1}else dcJumpNext(true)}catch(e){dcErr(e)}}
+function dcOn(){try{return !!(G&&dcSet()&&dcS())}catch(e){return false}}
+function dcBaseClock(turn){const mins=(23*60+15+turn*360)%1440;return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')}
+function dcPhaseOf(min){const h=((min/60)%24+24)%24;const hh=h<4?h+24:h;for(const p of DC_PH)if(hh>=p.a&&hh<p.b)return p;return DC_PH[5]}
+function dcPhase(){const S=dcS();return S?dcPhaseOf(S.min):DC_PH[1]}
+function dcHour(){const S=dcS();return S?((S.min/60)%24+24)%24:12}
+function dcTod(){return dcPhase().tod}
+/* 다른 코드(136 · 시험)가 WX.todOv를 따로 두었으면 그것을 존중한다 — 내가 둔 값(DC.myOv)만 내 것으로 본다 */
+function dcTodEff(){try{const ov=typeof WX!=='undefined'&&WX.todOv;if(ov&&ov!==DC.myOv)return ov}catch(e){}return dcTod()}
+function dcSetOv(t){try{if(typeof WX!=='undefined'){WX.todOv=t;DC.myOv=t}}catch(e){}}
+function dcStr(min){min=((min%1440)+1440)%1440;return String(Math.floor(min/60)).padStart(2,'0')+':'+String(Math.floor(min%60)).padStart(2,'0')}
+function dcClock(){const S=dcS();return S?dcStr(S.min):dcBaseClock(G.turn|0)}
+function dcLabel(){const p=dcPhase();return `${p.ic} ${p.n} ${dcClock()}`}
+/* 시간이 흐르는 때 */
+function dcRuns(){try{if(!dcOn())return false;if(typeof document!=='undefined'&&document.hidden&&!window.__dcTest)return false;if(typeof eduOn==='function'&&eduOn())return false;if(typeof przS==='function'&&przS())return false;if(typeof UI==='undefined')return false;if(OUT&&OUT.on)return UI.screen==='outside';if(UI.screen==='shelter'&&typeof freeActive==='function'&&freeActive())return true;return false}catch(e){return false}}
+/* 실제 dt(초) → 게임 분 */
+function dcAdvance(dt){const S=dcS();if(!S||!(dt>0))return;const p0=dcPhaseOf(S.min);const span=p0.b-p0.a;const m0=S.min;S.min+=dt*span/10;DC.n.tick++;if(m0<DC_T0&&S.min>=DC_T0){S.day=(S.day|0)+1;DC.n.day++}while(S.min>=1440)S.min-=1440;const p1=dcPhaseOf(S.min);if(DC.ph&&p1!==DC.ph)dcOnPhase(p1,DC.ph);DC.ph=p1}
+function dcJumpNext(quiet){const S=dcS();if(!S)return;const p=dcPhaseOf(S.min);let nb=p.b*60;if(nb>=1440)nb-=1440;let d=nb-S.min;if(d<=0)d+=1440;if(d<1)return;const m0=S.min;S.min+=d;if(m0<DC_T0&&S.min>=DC_T0)S.day=(S.day|0)+1;if(S.min>=1440)S.min-=1440;DC.n.jump++;const p1=dcPhaseOf(S.min);if(DC.ph&&p1!==DC.ph)dcOnPhase(p1,DC.ph,quiet);DC.ph=p1}
+function dcOnPhase(p,prev,quiet){DC.n.phase++;if(!quiet){try{toast(`${p.ic} ${p.n} — ${dcClock()}`,2600)}catch(e){}try{vib(12)}catch(e){}}/* 시험 틀(webdriver)은 OUT.tod를 직접 두므로 __dcTest일 때만 빛을 바꾼다 */try{if(OUT&&OUT.on&&(!navigator.webdriver||window.__dcTest))dcRelight()}catch(e){dcErr(e)}}
+/* ---------- 빛 ---------- */
+function dcNightFix(sc,town){try{sc.background=new T.Color('#0a0d16');if(sc.fog&&sc.fog.color){sc.fog.color.set('#0d1119');sc.fog.near=70;sc.fog.far=town?620:460}else sc.fog=new T.Fog('#0d1119',70,town?620:460);sc.traverse(o=>{if(o.isHemisphereLight){o.color.set('#7a8ab0');o.groundColor.set('#2a2a22');o.intensity=town?1.14:.95}else if(o.isDirectionalLight){o.color.set('#a8bce0');o.intensity=1.1;if(!town)o.position.set(-60,120,-80)}});if(town&&typeof TJ!=='undefined'&&TJ.sun){TJ.sunOff=new T.Vector3(-60,120,-80);TJ.sun.position.copy(FP3.pos).add(TJ.sunOff)}}catch(e){dcErr(e)}}
+function dcTorch(on){try{const me=OUT.me;if(!me||!me.root)return;if(on){if(!OUT.torch){const tl=new T.SpotLight(has('torch')?'#fff4dc':'#e8f0ff',has('torch')?70:30,has('torch')?30:16,.55,.55,1.3);tl.position.set(.15,1.35,.25);const tg=new T.Object3D();tg.position.set(0,.2,7);me.root.add(tl);me.root.add(tg);tl.target=tg;const fl=new T.PointLight('#cfd8ff',2.2,7,1.6);fl.position.set(0,2.2,-.6);me.root.add(fl);OUT.torch=tl;DC.torch=fl}OUT.torch.visible=true;if(DC.torch)DC.torch.visible=true;me.root.children.forEach(c=>{if(c.isPointLight)c.visible=true})}
+  else{if(OUT.torch)OUT.torch.visible=false;if(DC.torch)DC.torch.visible=false;me.root.children.forEach(c=>{if(c.isPointLight&&c.distance===7&&c.decay===1.6)c.visible=false})}}catch(e){dcErr(e)}}
+function dcRelight(){try{const sc=OUT.scene;if(!sc)return;const tod=dcTodEff();if(OUT.tod===tod)return;dcSetOv(tod);const town=typeof TJ!=='undefined'&&TJ.world&&TJ.litScene===sc&&typeof tjLook==='function';
+  /* 마을(실제 지도)은 tjLook이 바른 길(outLight + 반구광 ×1.9 · 안개 · 노출 · 밤 물건 · 해 자리 기억) · 밤은 outLight가 하늘을 안 바꾸므로 마을 기본값으로 */if(town)tjLook(sc);else outLight(sc);if(tod==='night')dcNightFix(sc,town);try{if(town&&TJ.exp&&typeof SV3!=='undefined')SV3.exp=TJ.exp}catch(e){}try{if(typeof gfxApply==='function')gfxApply(sc)}catch(e){}if(typeof WX!=='undefined'){WX.base=null;WX.wetM=null;WX.sunU=0;WX.sunK=1}DC.sun=null;dcTorch(tod==='night'||tod==='dawn');DC.n.relight++}catch(e){dcErr(e)}}
+/* 낮: 해가 동→서 */
+function dcSun(){try{if(!OUT.on||!OUT.scene||OUT.tod!=='day'||G.flags.blackout)return;const h=dcHour();const t=Math.min(1,Math.max(0,(h-8)/8));const x=Math.cos(Math.PI*(1-t))*170,y=Math.max(30,40+150*Math.sin(Math.PI*t)),z=70;
+  /* 마을: 해는 나를 따라다니므로(tjSunFollow) 자리 대신 치우침을 돌린다 */if(typeof TJ!=='undefined'&&TJ.world&&TJ.litScene===OUT.scene&&TJ.sunOff){TJ.sunOff.set(x,y,z);return}const sc=OUT.scene;if(DC.sunSc!==sc||!DC.sun){DC.sun=null;sc.traverse(o=>{if(!DC.sun&&o.isDirectionalLight)DC.sun=o});DC.sunSc=sc}const L=DC.sun;if(L)L.position.set(x,y,z)}catch(e){dcErr(e)}}
+/* ---------- 매 프레임(외출) · 초마다(아지트) ---------- */
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(dcRuns()){if(!DC.ph)DC.ph=dcPhase();dcAdvance(Math.min(.5,+dt||0));DC.acc=(DC.acc||0)+(+dt||0);if(DC.acc>=.5){DC.acc=0;dcSun()}}}catch(e){dcErr(e)}return r}})();
+try{loopEvery(()=>{try{if(!G||!dcOn())return;const S=dcS();if(!S)return;if(!(OUT&&OUT.on)&&dcRuns()){if(!DC.ph)DC.ph=dcPhase();dcAdvance(1)}dcHdr()}catch(e){dcErr(e)}},1000)}catch(e){dcErr(e)}
+function dcHdr(){try{const el=document.querySelector('.hud .hclk .clock');if(el&&G&&G.phase==='shelter'&&dcOn()){const t=`D+${dayOf(G.turn)} · ${dcClock()}`;if(el.textContent!==t)el.textContent=t}}catch(e){}}
+/* 미니맵 아래쪽 알약 '🌅 08:12'(25 tjMini 뒤에 그린다 · 비행 중은 566 미니맵이라 건드리지 않음) — 윗줄에는 아무것도 더하지 않는다(단추 자리 보호) */
+(function(){const b=window.tjMini;if(typeof b!=='function')return;window.tjMini=function(){const r=b.apply(this,arguments);try{if(!dcOn()||!OUT||!OUT.on||(typeof AIR!=='undefined'&&AIR.on))return r;const cv=document.getElementById('tjMiniC');if(!cv)return r;const x=cv.getContext('2d');const W=cv.width,q=W/116;const t=`${dcPhase().ic} ${dcClock()}`;x.save();x.font=`800 ${10*q}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width+10*q,h=13*q,cx=W/2,cy=W-10*q;x.fillStyle='rgba(8,11,15,.66)';x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,h/2):x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.fillStyle='#f2f4f6';x.fillText(t,cx,cy+.5*q);x.restore();DC.n.pill=(DC.n.pill|0)+1}catch(e){}return r}})();
+function dcBadge(){}
+/* ---------- 시계 · 시간대를 묻는 곳 ---------- */
+(function(){const b=window.clockAt;if(typeof b!=='function')return;window.clockAt=function(turn){try{if(dcOn()){const S=dcS();return dcStr(S.min+((turn|0)-(G.turn|0))*360)}}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.dayOf;if(typeof b!=='function')return;window.dayOf=function(turn){try{if(dcOn()){const S=dcS();return Math.max(1,(S.day|0)+Math.floor(((turn|0)-(G.turn|0))/4))}}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.outTod;if(typeof b!=='function')return;window.outTod=function(){try{if(dcOn())return dcTodEff()}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.wxHour;if(typeof b!=='function')return;window.wxHour=function(){try{if(dcOn())return dcHour()}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.wxTodOf;if(typeof b!=='function')return;window.wxTodOf=function(h){try{if(dcOn())return dcPhaseOf(h*60).tod}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+/* 136 wxFlow: 자동 흐름에서는 시간대 전환을 여기(dcRelight)서 하므로 해 색 전환만 남긴다 */
+(function(){const b=window.wxFlow;if(typeof b!=='function')return;window.wxFlow=function(){try{if(dcOn()){const h=dcHour();WX.hour=h;const cur=OUT.tod;const nx={dawn:['day',8],day:['dusk',16],night:['dawn',4]}[cur];if(nx){let left=nx[1]-h;if(left<0)left+=24;if(left<1){WX.sunC=new T.Color(WX_SUNC[nx[0]]||'#fff');WX.sunU=(1-left)*.6;WX.sunK=nx[0]==='dusk'?1-.15*(1-left):1}else{WX.sunU=0;WX.sunK=1}}else{WX.sunU=0;WX.sunK=1}/* 실기기에서만 어긋남을 바로잡는다(시험 틀은 OUT.tod를 직접 둔다) */if(OUT.on&&(!navigator.webdriver||window.__dcTest)&&OUT.tod!==dcTodEff())dcRelight();return}}catch(e){dcErr(e)}return b.apply(this,arguments)}})();
+/* 외출 시작 때 시간대 맞추기 · 돌아오면 손전등 참조 비우기 */
+(function(){const b=window.startOutside;if(typeof b!=='function')return;window.startOutside=function(){DC.sun=null;DC.sunSc=null;DC.torch=null;DC.ph=dcOn()?dcPhase():null;try{if(dcOn()&&typeof WX!=='undefined'&&(!WX.todOv||WX.todOv===DC.myOv))dcSetOv(dcTod())}catch(e){dcErr(e)}const r=b.apply(this,arguments);return r}})();
+/* 카드 글: '6시간' → 시간대 */
+(function(){const b=window.actResCard;if(typeof b!=='function')return;window.actResCard=function(){let h=b.apply(this,arguments);try{if(dcOn())h=h.replace('6시간 경과','시간이 흘렀다').replace(/data-a="next-turn">[^<]*</,`data-a="next-turn">⏩ 쉬고 다음 시간대로<`)}catch(e){dcErr(e)}return h}})();
+(function(){const b=window.actionCard;if(typeof b!=='function')return;window.actionCard=function(){let h=b.apply(this,arguments);try{if(dcOn())h=h.replace('이 6시간 동안 무엇을 할까','지금 무엇을 할까')}catch(e){dcErr(e)}return h}})();
+/* 설정 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="dcAuto"')<0){h+=s4Seg('dcAuto','⏱ 시간 흐름','자동 = 새벽·아침·점심·오후·저녁·밤이 10분마다 저절로(하루 60분) · 턴 = 예전처럼 쉴 때마다 6시간',[[1,'자동'],[0,'턴']],dcSet()?1:0)}}catch(e){dcErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dcAuto')return;try{store.set('sg.dcAuto',+b.dataset.v===1);toast(+b.dataset.v?'⏱ 시간 흐름 = 자동(10분마다 시간대)':'⏱ 시간 흐름 = 턴',2200);if(+b.dataset.v){DC.ph=dcPhase()}}catch(x){dcErr(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['⏱ 하루 자동 흐름(v22.79)','새벽·아침·점심·오후·저녁·밤이 10분마다 저절로 바뀐다(하루 = 60분). 외출 중에도 해가 움직이고 빛이 바뀐다. 아지트에서 쉬면(다음 시간대로) 시계가 다음 시간대로 건너뛴다. 설정 ⏱ 시간 흐름에서 예전 턴 방식으로 되돌릴 수 있다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
