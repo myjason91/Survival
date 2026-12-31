@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.79';
+const APP_VER='22.80';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78435,6 +78435,59 @@ function dcBadge(){}
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="dcAuto"')<0){h+=s4Seg('dcAuto','⏱ 시간 흐름','자동 = 새벽·아침·점심·오후·저녁·밤이 10분마다 저절로(하루 60분) · 턴 = 예전처럼 쉴 때마다 6시간',[[1,'자동'],[0,'턴']],dcSet()?1:0)}}catch(e){dcErr(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='dcAuto')return;try{store.set('sg.dcAuto',+b.dataset.v===1);toast(+b.dataset.v?'⏱ 시간 흐름 = 자동(10분마다 시간대)':'⏱ 시간 흐름 = 턴',2200);if(+b.dataset.v){DC.ph=dcPhase()}}catch(x){dcErr(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['⏱ 하루 자동 흐름(v22.79)','새벽·아침·점심·오후·저녁·밤이 10분마다 저절로 바뀐다(하루 = 60분). 외출 중에도 해가 움직이고 빛이 바뀐다. 아지트에서 쉬면(다음 시간대로) 시계가 다음 시간대로 건너뛴다. 설정 ⏱ 시간 흐름에서 예전 턴 방식으로 되돌릴 수 있다.']);
+
+/* ===================== 577 · v22.80 ✈ 하늘의 숙적 「밤까마귀」 — 격추 직전 도주 → 더 센 기체로 복귀 → 무전 도발 → 네 번째는 결투 =====================
+   사용자(2027-01-01 01:43): "더 재밌게 upgrade해 주세요" — 12-31 제안 1번(✈ 하늘의 숙적: 560의 이름 있는 적 조종사를 162 숙적처럼 기억하는 적으로)
+   ■ 인물: 적 조종사 「밤까마귀」(가상 · 실명 없음 — 호출부호만) — 검은 동체 · 흰 코 · 꼬리의 붉은 등. 적 편대 이름에 '매'는 쓰지 않는다(매-1은 나)
+   ■ 만남(G.skn — 저장): 통산 격추 3기 · 단계 1부터 — 555 en2Spawn 뒤 50%(첫 만남) · 그 뒤 출격마다 60% · 한 턴에 한 번 · 항상 '덤'으로 한 대 더 온다(임무 격추 수 tot에 안 묶여 도망가도 임무 완수가 막히지 않는다)
+   ■ 도주: 체력 25% 밑으로 떨어지는 그 순간(en2Hit) 죽지 않고 — 검은 연기를 끌며 4.5초 급가속 이탈(플레어로 미사일을 흘린다 · 끝까지 쫓아 맞히면 격추도 된다) → 사라진다 · 도주마다 lvl +1(체력 ×1.3+.2lvl · 기량 · 플레어 · 미사일 간격) · 격퇴 공적 +10 · 무전 도발 한마디
+   ■ 결투: 세 번 도주한 뒤(lvl 3) 네 번째 만남은 도주 없음 — 격추하면 공적 +80 · 사기 +5 · 연대기 · 복귀 보고에 '⭐ 숙적 격추' · 그 뒤로는 안 나온다
+   ■ 기억: 내가 사출했었으면(EJC.n.eject) 비웃고 · 그가 있던 출격에서 내가 떨어졌으면(AIR.res.down) 다음 도발이 바뀐다
+   지킨 선: 실명 · 국적 없음 · 플레이어 예광탄 없음 · 무빙샷 보호 그대로 · 낙하산 피격 없음(적 조종사는 '사출') · 새 메뉴 없음 · 가운데 팝업 없음(무전은 6시 쪽지 #oNote · 경보는 HUD 캔버스) · 점검 t3/v549-skynemesis.js */
+const SKN={err:0,guard:0,cur:null,deadNow:0,n:{tag:0,flee:0,fleeDone:0,kill:0,say:0,duel:0,flr:0}};
+const SKN_NM='「밤까마귀」';
+const SKN_WHO='적 무전 「밤까마귀」';
+const SKN_SAY={
+  intro:['네가 매-1인가. 소문보다 낮게 나는군.','또 너냐, 매-1. 지난번 연기는 네 몫으로 적어 둬라.','세 번째다. 이번엔 네 낙하산을 보고 싶군.'],
+  duel:'마지막이다, 매-1. 도망칠 하늘은 남겨 두지 않았다.',
+  flee:['오늘은 여기까지. 다음엔 네 꼬리다.','엔진이 운다 — 빚으로 남겨 두지.','기억해 둬라. 다음 연기는 네 것이다.'],
+  eject:'낙하산은 잘 폈나? 이번엔 더 낮게 쏘지.',down:'지난번엔 네가 떨어졌지. 오늘도 그 자리로 보내 주마.',
+  ctlIntro:'검은 동체 · 흰 코 — 「밤까마귀」다. 도주 전문이야. 25%까지 몰아붙이면 도망간다 — 결국 결투까지 끌고 가야 끝난다.',
+  ctlFlee:'「밤까마귀」 이탈 — 연기 끌며 북쪽. 다음엔 더 센 기체로 온다.',ctlDuel:'「밤까마귀」 단독 접근 — 이번엔 안 도망간다. 끝내라, 매-1.',ctlKill:'「밤까마귀」 격추 확인 — 사출 보임. 끝났다, 매-1. 하늘이 조용해졌어.'};
+function sknErr(e){SKN.err++;if(SKN.err<6)try{console.error('[577]',e)}catch(x){}}
+function sknS(){try{if(!G)return null;let S=G.skn;if(!S||S.v!==1)S=G.skn={v:1,met:0,esc:0,lvl:0,dead:0,myDown:0,lastT:-1};return S}catch(e){return null}}
+function sknOn(){try{return !!(sknS()&&typeof AV2!=='undefined'&&!(navigator.webdriver&&!window.__sknTest))}catch(e){return false}}
+function sknDue(){try{const S=sknS();if(!S||S.dead)return false;if(AV2.jets.some(j=>j.skn))return false;if((G.turn|0)===S.lastT&&!window.__sknTest)return false;const tier=typeof av5Tier==='function'?av5Tier():0;if(S.met===0){if(((G.flags&&G.flags.aceKills)|0)<3||tier<1)return false;return Math.random()<(window.__sknTest?1:.5)}return Math.random()<(window.__sknTest?1:.6)}catch(e){sknErr(e);return false}}
+function sknMat(){if(SKN.mat)return SKN.mat;const m=new T.MeshStandardMaterial({color:'#23262b',roughness:.5,metalness:.4});m.userData.noNm=1;return SKN.mat=m}
+function sknTag(j){try{const S=sknS();const duel=S.esc>=3;const lvl=Math.min(3,S.lvl|0);j.skn=1;j.named='skn';j.name='적 조종사 '+SKN_NM;j.sknDuel=duel?1:0;j.hp=Math.round(j.hp0*(1.3+.2*lvl));j.hp0=j.hp;j.skill=Math.max(j.skill,1.25+.12*lvl);j.flr=5+lvl;j.mslT=Math.max(5,(j.mslT||12)-2*lvl);
+  try{j.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&!o.material.transparent)o.material=sknMat()});const nose=MM(GG.cone(.34,1.3,12),mat('#e8e8e8',{r:.5,m:.2}),0,.1,9.0,{rx:Math.PI/2,cast:false});j.g.add(nose);const lamp=avSpr('shell',1.2,true,.9);lamp.position.set(0,.7,-6);j.g.add(lamp)}catch(e){}
+  S.met++;S.lastT=G.turn|0;SKN.n.tag++;SKN.cur=j;if(duel)SKN.n.duel++;
+  const line=duel?SKN_SAY.duel:(S.myDown>0&&lvl>0&&Math.random()<.5)?SKN_SAY.down:(typeof EJC!=='undefined'&&EJC.n&&EJC.n.eject>0&&lvl>0&&Math.random()<.5)?SKN_SAY.eject:SKN_SAY.intro[Math.min(2,lvl)];
+  try{av5Say(SKN_WHO,line,true,1.2);SKN.n.say++}catch(e){}try{av5Say('등대',duel?SKN_SAY.ctlDuel:(S.met===1?SKN_SAY.ctlIntro:`${SKN_NM} 다시 왔다 — 도주 ${S.esc}회 · 더 세졌다.`),false,4.6)}catch(e){}
+  try{airWarn(duel?`⚔ ${SKN_NM} — 결투`:`✈ ${SKN_NM} 출현`,2);SND.tone(520,.12,'square',.05);SND.tone(390,.16,'square',.05,.16);vib([50,40,50,40,90])}catch(e){}try{save()}catch(e){}}catch(e){sknErr(e)}}
+/* 555 en2Spawn 뒤: 만날 차례면 한 대 더 띄워 숙적으로 — 560이 그 한 대에 이름을 붙이지 않게 잠시 표식을 두고, 기본 출현 쪽지는 막는다 */
+(function(){const b=window.en2Spawn;if(typeof b!=='function')return;window.en2Spawn=function(n,opt){const r=b.apply(this,arguments);try{if(r>0&&!SKN.guard&&sknOn()&&AIR.on&&sknDue()){SKN.guard=1;const ph={named:'skn-hold',skn:0,dead:1,hold:1};AV2.jets.push(ph);const an=window.airNote,aw=window.airWarn;window.airNote=function(){};window.airWarn=function(){};let m=0;try{m=b.call(this,1,{})}finally{window.airNote=an;window.airWarn=aw;const k=AV2.jets.indexOf(ph);if(k>=0)AV2.jets.splice(k,1);SKN.guard=0}
+      if(m>0){const j=AV2.jets[AV2.jets.length-1];if(j&&!j.dead&&!j.hold)sknTag(j)}}}catch(e){sknErr(e)}return r}})();
+/* 도주: 25% 밑으로 떨어지는 그 순간(결투가 아니면) */
+(function(){const b=window.en2Hit;if(typeof b!=='function')return;window.en2Hit=function(j,dmg,pt){try{if(j&&j.skn&&!j.dead&&!j.sknFlee&&!j.sknDuel&&j.hp-dmg<=j.hp0*.25){j.hp=Math.max(1,Math.round(j.hp0*.26));sknFlee(j,pt);return}}catch(e){sknErr(e)}return b.apply(this,arguments)}})();
+function sknFlee(j,pt){try{const S=sknS();j.sknFlee=1;j.fleeT=0;j.flrT=0;j.st='extend';j.stT=0;SKN.n.flee++;const A=AIR;const away=j.pos.clone().sub(A.pos);away.y=0;if(away.lengthSq()<1)away.set(0,0,1);away.normalize();away.y=-.25;j.fleeDir=away.normalize();
+  try{const s=avSpr('shell',2.2,true);s.position.copy(pt||j.pos);OUT.scene.add(s);AV.fx.push({kind:'flash',s,t:0,life:.3,grow:8,op0:1})}catch(e){}
+  try{if(!j.trail){const tr=new AvTrail(50,1.4,'#2a2a2e',.7,false);OUT.scene.add(tr.mesh);j.trail=tr}}catch(e){}
+  try{if(AV2.lock===j){AV2.lockT=Math.min(AV2.lockT,.3)}}catch(e){}
+  try{av5Say(SKN_WHO,SKN_SAY.flee[Math.min(2,S.esc|0)],true,.6)}catch(e){}try{airWarn(`${SKN_NM} 피격 — 도주!`,1.6);SND.tone(700,.08,'square',.05)}catch(e){}}catch(e){sknErr(e)}}
+(function(){const b=window.en2Fly;if(typeof b!=='function')return;window.en2Fly=function(j,dt){if(!(j&&j.sknFlee))return b.apply(this,arguments);try{j.fleeT+=dt;j.t+=dt;const F=j.F;F.lerp(j.fleeDir,Math.min(1,dt*1.6)).normalize();j.v=Math.min(330,j.v+70*dt);j.pos.addScaledVector(F,j.v*dt);const sf=typeof airSurf==='function'?airSurf(j.pos.x,j.pos.z)+120:120;if(j.pos.y<sf){j.pos.y=sf;j.fleeDir.y=0}j.bank+=(0-j.bank)*Math.min(1,dt*2);
+    j.trT=(j.trT||0)+dt;if(j.trail&&j.trT>=.07){j.trT=0;j.trail.push(j.pos.clone(),{x:(Math.random()-.5)*2,y:1.2,z:(Math.random()-.5)*2})}if(j.trail)j.trail.update(dt,SV3.cam?SV3.cam.position:j.pos,.12,true);
+    /* 쫓아오는 미사일엔 플레어(남은 만큼) */j.flrT-=dt;if(j.flrT<=0&&j.flr>0){for(const m of AV2.aam){if(!m.dead&&m.tgt===j&&!m.lost){en2Flare(j,m);j.flr--;SKN.n.flr++;j.flrT=.7;break}}}
+    try{en2Pose(j)}catch(e){}const d=j.pos.distanceTo(AIR.pos);if(j.fleeT>4.5||d>2600)sknFleeDone(j)}catch(e){sknErr(e)}}})();
+function sknFleeDone(j){try{const S=sknS();if(j.sknGone)return;j.sknGone=1;SKN.n.fleeDone++;S.esc=(S.esc|0)+1;S.lvl=Math.min(3,S.esc);try{if(AV2.lock===j){AV2.lock=null;AV2.lockT=0}}catch(e){}en2Remove(j);j.dead=1;j.gone=1;if(SKN.cur===j)SKN.cur=null;
+  try{rkGain(10,'공중전 — 숙적 격퇴')}catch(e){}try{av5Say('등대',SKN_SAY.ctlFlee,false,.5)}catch(e){}try{airNote(`<b>✈ ${SKN_NM} 도주 — ${S.esc}번째</b><div>연기를 끌며 사라졌다. 공적 +10. ${S.esc>=3?'다음은 결투다 — 도망칠 하늘이 없다.':'다음엔 더 센 기체로 온다.'}</div>`,4200)}catch(e){}try{v98Log('air',`${SKN_NM}를 ${S.esc}번째로 쫓아냈다`,0)}catch(e){}try{save()}catch(e){}}catch(e){sknErr(e)}}
+/* 격추(결투에서 · 또는 도주 중에 끝까지 쫓아 맞혀서) */
+(function(){const b=window.en2Kill;if(typeof b!=='function')return;window.en2Kill=function(j,why){const was=!!(j&&!j.dead);const r=b.apply(this,arguments);try{if(was&&j.dead&&j.skn&&why==='격추'){const S=sknS();S.dead=1;SKN.n.kill++;SKN.cur=null;SKN.deadNow=1;const early=!j.sknDuel;try{rkGain(80,'공중전 — 숙적 '+SKN_NM+' 격추')}catch(e){}try{mor(5)}catch(e){}try{av5Say('등대',SKN_SAY.ctlKill,true,.4)}catch(e){}try{airWarn(`⭐ ${SKN_NM} 격추!`,2.4);vib([60,40,60,40,160])}catch(e){}
+      try{airNote(`<b>⭐ 숙적 ${SKN_NM} 격추</b><div>${early?'도망치려다 떨어졌다':'세 번 도망치고 네 번째에 떨어졌다'} — 조종사는 사출. 공적 +80 · 사기 +5.</div>`,5200)}catch(e){}try{v98Log('air',`숙적 ${SKN_NM}를 격추했다${early?'':' — 네 번째 만남'}`,1)}catch(e){}try{save()}catch(e){}}}catch(e){sknErr(e)}return r}})();
+/* 그가 있던 출격에서 내가 떨어졌으면 기억 · 복귀 보고 한 줄 */
+(function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(why){try{const S=sknS();if(S&&AIR.on&&SKN.cur&&!SKN.cur.dead&&AIR.res&&AIR.res.down>0){S.myDown=(S.myDown|0)+1;try{save()}catch(e){}}SKN.cur=null}catch(e){sknErr(e)}return b.apply(this,arguments)}})();
+(function(){const b=window.outEncShow;if(typeof b!=='function')return;window.outEncShow=function(E){try{if(E&&E.id==='air-report'&&SKN.deadNow){SKN.deadNow=0;E.text=`${E.text||''} ⭐ 숙적 ${SKN_NM} 격추 — 공적 +80.`}}catch(e){sknErr(e)}return b.apply(this,arguments)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['✈ 하늘의 숙적(v22.80)','적 항공대의 「밤까마귀」(가상 인물)는 통산 격추 3기 뒤부터 덤으로 한 대 더 나타난다. 체력 25%까지 몰아붙이면 검은 연기를 끌며 도주하고(격퇴 공적 +10 · 끝까지 쫓아 맞히면 격추), 돌아올 때마다 더 세진다. 세 번 도망친 뒤 네 번째 만남은 결투 — 격추하면 공적 +80 · 사기 +5. 그는 내 사출과 피격을 기억하고 무전으로 비꼰다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
