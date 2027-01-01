@@ -14529,7 +14529,7 @@ function vOutside3TJ(){const P=TJ_DATA.POI,R=TJ_DATA.R;
     FP3.pos.set(sp.x,0,sp.z);FP3.yaw=sp.yaw;FP3.pitch=-.15;/* v9.4: 조명·사람까지 다 넣은 뒤 셰이더·질감 예열 */try{if(typeof perfWarm==='function'&&SV3.cam)perfWarm(sc,SV3.cam,{R:TJ_DATA.R+40,cx:0,cz:0})}catch(e){}}
   SV3.scene=OUT.scene;
   const html=`${hud()}<div class="fr-bar" id="oBar"></div><div class="fr-stat" id="oStat"></div><button class="tj-mini" data-g3="tjmap" aria-label="큰 지도 열기"><canvas id="tjMiniC" width="232" height="232"></canvas><span>지도</span></button>
-    <div class="sv3-hint tj-hint" id="sv3Hint">밖은 위험하다 — 주황 표식에 가면 할 수 있는 일이 뜬다 · 녹색 기둥 = ${OUT.back.n} · 미니맵을 누르면 큰 지도</div>
+    <div class="sv3-hint tj-hint" id="sv3Hint">밖은 위험하다 · 주황 표식 = 할 수 있는 일 · 녹색 기둥 = ${OUT.back.n} · 미니맵 탭 = 큰 지도</div>
     <div class="fr-acts" id="oActs"></div><div class="fr-note" id="oNote" hidden></div><div class="out-warn" id="oWarn" hidden></div><div class="out-enc" id="oEnc" hidden></div><div class="tj-attr">지도 데이터 © OpenStreetMap 기여자</div>${SV3_JOY}${SV3_JUMP()}<div class="sv3-vig" id="sv3Vig"></div><div class="sv3-flash" id="sv3Flash"></div>`;
   sv3Mount('outside',html);SV3.el.classList.add('fr-on','tj-on');FP3.attach(SV3.el);FP3.onTap=null;FP3.lock=!!OUT.enc;FP3.nav=null;FP3.speed=2.2;FP3.surface='concrete';
   FP3.boxes=TOWN.solids.filter(b=>b.max.y>.4);FP3.bounds=[-R+12,-R+12,R-12,R-12];FP3.occ=TJ.occ;
@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.98';
+const APP_VER='22.99';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -79790,6 +79790,26 @@ if(typeof HELP84!=='undefined')HELP84.push(['🔍 품질조사 개선 1차(v22.9
    점검 t3/v568-bright.js */
 const V598={ok:1};
 if(typeof HELP84!=='undefined')HELP84.push(['🔍 품질조사 개선 2차(v22.98)','정전된 실내(갤러리아 · 랜드마크)가 너무 어둡고 뿌옇던 것을 밝기 1.3배 · 안개 22~96m로 손보고, 자동 화질이 중간으로 내려가도 배율 2.3을 지키게 했다. 비상계단으로 올라오면 벽 대신 통로를 보고 선다.']);
+
+/* ===================== 597 · v22.99 🔍 전수 품질조사 개선 3차 — 로어 카드 · 상단 안내문 =====================
+   조사(2027-01-02)에서 나온 S3 둘:
+   ⑨ 첫 방어전 · 드론 로어 카드(#hzLore · 196)가 460×265로 화면 한가운데를 덮고 '확인' 단추로만 닫히던 것 → 아래쪽(6시 방향)에 붙이고 넓게(640px) · 글자 12.5px로 낮게 · 카드 바깥 아무 데나 탭해도 닫힌다(첫 탭은 게임에 넘기지 않는다) · 머리줄에 안내
+   ⑩ 시내 첫 안내문(25 tj-hint)이 두 줄로 미니맵 옆을 채우던 것 → 글을 줄이고(25 직접 손질) 한 줄 · 넘치면 줄임표
+   ⑪ '탕정역 권역 진입 시야가 텅 비어 있다'는 조사 오판 — 자동화(webdriver)에서는 210 모듈(서쪽 입구 검문소 · 차량 · 자전거)이 꺼져 있었다. 실기에서는 검문소 차단봉 · 모래주머니 · 초병 둘 · 차 · 자전거가 보인다 → 조치 없음
+   점검 t3/v569-tidy.js */
+const V599={n:{out:0,open:0},err:0};
+try{const st=document.createElement('style');st.id='v599Css';st.textContent=`
+.sv3 .hz-lore{top:auto!important;bottom:10px!important;transform:translateX(-50%)!important;width:min(640px,calc(100% - 24px))!important;max-width:none!important;max-height:calc(100% - 92px)!important;padding:9px 14px 8px!important}
+.sv3 .hz-lore .mis-head{margin-bottom:2px}.sv3 .hz-lore .mis-head b{font-size:13px}
+.sv3 .hz-lore .hz-p{margin:4px 2px!important;font-size:12.5px!important;line-height:1.4!important}
+.sv3 .hz-lore .mis-note{font-size:11px;line-height:1.35;margin-top:4px}
+.sv3 .hz-lore .hz-tip{font-size:10.5px;color:#9aa4ad;text-align:right;margin-top:2px}
+.sv3.tj-on .sv3-hint.tj-hint{max-width:calc(100% - 150px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)}catch(e){V599.err++}
+/* 로어 카드: 열릴 때 안내 한 줄 */
+(function(){const b=window.hzLore;if(typeof b!=='function')return;window.hzLore=function(open){const r=b.apply(this,arguments);try{if(open){const p=document.getElementById('hzLore');if(p&&!p.querySelector('.hz-tip')){const d=document.createElement('div');d.className='hz-tip';d.textContent='카드 바깥을 탭해도 닫힌다';p.appendChild(d);V599.n.open++}}}catch(e){V599.err++}return r}})();
+/* 카드 바깥 탭 → 닫기(그 탭은 게임에 넘기지 않는다) */
+document.addEventListener('click',e=>{try{const p=document.getElementById('hzLore');if(!p)return;if(e.target&&e.target.closest&&e.target.closest('#hzLore'))return;e.preventDefault();e.stopPropagation();hzLore(false);V599.n.out++}catch(x){V599.err++}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🔍 품질조사 개선 3차(v22.99)','작전 배경 카드는 화면 아래쪽에 낮게 뜨고 바깥을 탭해도 닫힌다. 시내 첫 안내문은 한 줄로 줄였다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
