@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.83';
+const APP_VER='22.84';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78737,6 +78737,126 @@ try{loopEvery(()=>{try{sn3Tick()}catch(e){sn3Err(e)}},500)}catch(e){sn3Err(e)}
 (function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="sn3"')<0){h+=s4Seg('sn3','🔊 소리 감독 3','켬 = 큰 전투의 음악 · 거대 감염체 포효 · 감염체 종류별 목소리 · 벽 메아리 · 방향 있는 폭발 · 무기군별 총성 · 발소리 박자 · 미사일 경보 · 전차 · 피격음 · 불 소리 · 장소별 울림 · 천둥 / 끔 = v22.82까지의 소리',[[1,'켬'],[0,'끔']],sn3Set()?1:0)}}catch(e){sn3Err(e)}return h}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='sn3')return;try{store.set('sg.sn3',+b.dataset.v===1);toast(+b.dataset.v?'🔊 소리 감독 3 = 켬':'🔊 소리 감독 3 = 끔',2000);if(!+b.dataset.v){sn3TankStop();sn3FireStop();sn3RwrStop()}}catch(x){sn3Err(x)}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🔊 소리 감독 3(v22.83)','큰 전투(탕정역 방어 · 현장 교전 · 공중전 · 섬멸 작전)에는 전투 음악이 붙고 끝나면 8초 뒤 제자리로. 거대 감염체는 포효하고, 돌진체 · 팽창체 · 산성 분사체는 제 목소리를 내며, 멀리 무리는 웅성거린다. 총성은 가까운 벽에서 되돌아오고, 폭발은 난 쪽에서 늦게 들린다. 산탄 · 기관단총 · 기관총 · 대구경 · 소음기는 저마다 다른 총성, 발소리는 빠르기와 바닥(길 · 풀 · 콘크리트)을 따른다. 미사일이 오면 워블 경보, 적 전차는 디젤 · 궤도 · 포격 소리, 맞으면 맞은 쪽에서 퍽 소리. 불길 · 장소별 울림 · 천둥. 설정에서 끌 수 있다.']);
+
+/* ===================== 582 · v22.84 🚶 적 접근 — 적은 '없던 자리에서 솟지' 않고 멀리서 온다 =====================
+   사용자(2027-01-01 14:00): "너무 뜬금없이 적들이 없었던 위치에서 새로 생기면서 튀어 나오는데 아예 멀리서 부터 접근하는 것이 어떨까 — 어떤 적은 은밀하게 민간인과 섞여서 접근하고 근처에서 갑자기 공격한다던지
+   어떤적은 대놓고 완전 끝에서부터 사격을 하면서 접근한다던지"
+   ■ 현장 교전(116 isStart)의 자리 고르기(isWave)를 바깥에서 갈아 끼운다 — 호출자가 at·vis·dmin·dmax·ring을 준 싸움(연출된 것)과 assault·nyx·coup_·praid·para 종류는 그대로 둔다
+     · 총잡이·조장·저격수 = '대놓고' 멀리서(첫 무리 82~112m · 다음 무리 66~96m · 되도록 보이는 자리) → 2~3초 달리고 → 무릎 꿇고 한 번 쏘고(원래 명중식: 70m 밖은 거의 빗나간다 · 예광탄·총성은 들린다) → 다시 달린다
+       54m 안에서 나를 보면(또는 40m 안) 원래 기계(adv→kneel→aim→fire)로 넘긴다 · 멀리서 보는 동안은 '따돌림' 시계(lostT)를 세우지 않는다
+     · 돌격조(rush) = 숨어서 56~80m(다음 무리 48~70m)에서 뛰어온다 — 원래 34~62m보다 멀다
+     · 자리가 안 나오면(꽉 막힌 골목) 원래 거리로 되돌아간다 · 거리장(IS.F)은 첫 무리 때 한 번 125m로 넓힌다(원래 96m)
+   ■ 잠입조(sleeper): 첫 무리 때 1/3 확률(쿨 240초 · 가족이 곁에 없을 때 · 차 안 아님)로 1~2명 — 총 없는 민간인 모습(f_8·f_15·m_20·f_3)으로 45~70m 보이는 자리에서 '곧장 나를 향해' 걸어온다
+     · 14m 안에서 나를 보면(또는 7m 안) 총을 꺼낸다 → '잠입조' 적이 되어 무릎 쏘기 · 싸움이 끝난 뒤라면 새 싸움(k:'slp')을 연다
+     · 미리 알아챌 길: 조준(줌)으로 1.6초 겨누고 있으면 정체가 드러난다(0.8초에 '수상한 사람' 쪽지) · 먼저 쏘면 정체가 드러난 뒤 맞는다(주민 사격 범죄가 아니다)
+     · 가족·아이가 12m 안이면 꺼내지 않는다(6초 넘으면 그냥 지나가 사라진다) · 150초가 지나거나 110m 넘게 멀어지면 사라진다
+   ■ 설정 '🚶 적 접근 방식'(sg.apr · 기본 멀리서) · 도움말 · 자동 점검: window.__aprOff=1(끔) · __aprSlp(n)(잠입조 강제) · t3/v553-approach.js
+   지킨 선: 새 단추·화면 요소 없음(쪽지는 6시 outNote) · 돌발 빈도 그대로 · 가족·아이 겨냥 없음 · 116 원문 수정 없음 */
+const APR={R:125,rg:{ovt0:[82,112],ovt:[66,96],rush0:[56,80],rush:[48,70]},srng:[45,70],hand:54,fireMax:150,rev:14,wsp:1.45,slp:[],lastSlp:0,cool:240e3,n:{ovt:0,rush:0,shot:0,hand:0,slp:0,rev:0,revAds:0,revShot:0,gone:0,fam:0,far:0},lastShotD:0,lastRevD:0,err:0};
+function aprErr(e){APR.err++;if(APR.err<6)try{console.error('[582]',e)}catch(x){}}
+function aprOn(){try{if(window.__aprOff)return false;return store.get('sg.apr',true)!==false}catch(e){return true}}
+function aprFarOk(o){if(!o||!aprOn())return false;if(o.at||o.vis||o.ring||o.noFar||o.far===false||o.dmin!=null||o.dmax!=null)return false;if(/^(assault|nyx|coup_|praid|para|test)/.test(String(o.k||'')))return false;return true}
+/* ---------- 무리 자리: 멀리서 ---------- */
+(function(){const b=window.isWave;if(typeof b!=='function')return;window.isWave=function(i){const o=IS.o;if(!aprFarOk(o))return b.apply(this,arguments);try{
+  const W=(o.waves||[])[i];if(!W||!W.length)return 0;
+  if(i===0||IS.aprF!==o){IS.aprF=o;try{IS.F=owcFlow(IS.ax,IS.az,APR.R)}catch(e){aprErr(e)}}
+  IS.wave=i;IS.waveT=0;let base=o.ang!=null?o.ang:Math.random()*6.283;if(i>0)base+=(Math.random()<.5?1:-1)*(1.5+Math.random()*1.3);let made=0;
+  W.forEach((type,k)=>{const ang=(o.split&&k%2?base+Math.PI*(.75+Math.random()*.4):base)+(k-(W.length-1)/2)*.17;const rush=type==='rush';const rg=rush?(i?APR.rg.rush:APR.rg.rush0):(i?APR.rg.ovt:APR.rg.ovt0);
+    let q=isSpot(ang,rg[0]+Math.random()*(rg[1]-rg[0])*.7,rg[1],rush?'hid':'vis');/* 같은 무리 안에서도 멀고 가까움이 섞이게 */const far=!!q;if(!q)q=isSpot(ang,34,62,'hid');if(!q)return;
+    const a=isMk(type,q.x,q.z,(o.seed||7)+IS.en.length*3+i*11+k);if(!a)return;a.t=.4+k*.3+Math.random()*.7;made++;
+    if(far&&!rush){a.apr='ovt';a.st='ovt';a.oph='run';a.ot=1.2+Math.random()*1.5;a.olos=false;a.olosT=Math.random()*.3;APR.n.ovt++;APR.n.far++}else if(far){a.apr='rushfar';APR.n.rush++;APR.n.far++}});
+  IS.n0+=made;if(i===0&&made)try{aprMaybeSleepers(o)}catch(e){aprErr(e)}return made}catch(e){aprErr(e);return b.apply(this,arguments)}}})();
+/* ---------- '대놓고' 오는 적: 달린다 → 무릎 → 한 번 쏜다 → 달린다 ---------- */
+function aprSee(){try{if(typeof wxOn==='function'&&wxOn()&&typeof wxMix==='function')return wxMix('see')}catch(e){}return 999}
+function aprOvtStep(a,dt){const h=a.h,P=h.root.position,p=FP3.pos;const d=Math.hypot(p.x-P.x,p.z-P.z);a.flinch=Math.max(0,(a.flinch||0)-dt*2.2);a.seenT=Math.max(0,(a.seenT||0)-dt);
+  a.olosT=(a.olosT||0)-dt;if(a.olosT<=0){a.olosT=.4+Math.random()*.25;a.olos=owcLos(P.x,1.5,P.z,p.x,1.4,p.z)&&d<aprSee()}
+  /* 넘김: 54m 안에서 보이면(또는 40m 안) 원래 기계로 */if((d<=APR.hand&&a.olos)||d<40){a.apr='done';a.st='kneel';a.t=.3+Math.random()*.4;a.los=!!a.olos;a.losT=.1;a.goT=0;isPose(h,'kneel');APR.n.hand++;return}
+  if(a.oph==='fire'){owcFace(h,p.x,p.z,dt,8);a.oaim=(a.oaim||0)+dt;if(a.oaim>=a.oaimN){if(a.oaim-dt<a.oaimN)isPose(h,'aim');a.oshT=(a.oshT||0)-dt;if(a.oshT<=0){if(a.olos&&d<APR.fireMax){a.tg='me';APR.lastShotD=Math.round(d);try{isShot(a);APR.n.shot++;aprFirstShot(a,d)}catch(e){aprErr(e)}}a.oshT=a.E.gap||.16;a.oburst=(a.oburst||1)-1;if(a.oburst<=0){a.oph='run';a.ot=2.2+Math.random()*1.4;a.tg=null}}}return}
+  /* 달린다 */a.ot=(a.ot||0)-dt;isAdv(a,dt);if(a.st!=='ovt'){/* 막혔다(isAdv가 kneel로 돌림) → 그 자리에서 한 번 쏜다 */a.st='ovt';a.ot=0}
+  if(a.ot<=0){if(a.olos&&d<APR.fireMax){a.oph='fire';a.oaim=0;a.oaimN=.45+Math.random()*.5;a.oburst=a.E.burst||3;a.oshT=0;isPose(h,'kneel')}else a.ot=1.4+Math.random()*1.2}}
+function aprFirstShot(a,d){if(!IS.on||IS.aprNoted===IS.o)return;IS.aprNoted=IS.o;try{outNote(`<b>🔭 멀리서 사격 — 적이 다가온다(${Math.round(d)}m)</b><div>총구 불빛 쪽을 본다. 엄폐하고, 들어올 때 잡는다.</div>`,3600)}catch(e){}try{vib([40,30,60])}catch(e){}}
+(function(){const b=window.isEnStep;if(typeof b!=='function')return;window.isEnStep=function(a,dt){if(a&&a.apr==='ovt'&&a.st==='ovt'&&!a.dead&&!a.gone&&!a.surr&&!a.perch&&a.h&&!a.h.dead){try{aprOvtStep(a,dt)}catch(e){aprErr(e);a.apr='done';a.st='adv';a.t=1;a.goT=0}return}return b.apply(this,arguments)}})();
+/* ---------- 잠입조 ---------- */
+function aprFamNear(x,z,r){try{if(typeof v102FamNear==='function'&&v102FamNear())return true;const L=((typeof FAM!=='undefined'&&FAM.list)||[]);for(const m of L){if(!m||!m.h||!m.h.root.visible||!m.h.root.parent)continue;const q=m.h.root.position;if(Math.hypot(q.x-x,q.z-z)<r)return true}for(const q of (OUT.npcs||[])){if(!q||!q.h||!isKidOrFam(q))continue;const P=q.h.root.position;if(Math.hypot(P.x-x,P.z-z)<r)return true}}catch(e){}return false}
+function aprCivSeed(n){let idx=0;try{const C=RBX_LOOK.civ;const W=['f_8','f_15','m_20','f_3'].map(k=>C.indexOf(k)).filter(i=>i>=0);idx=W.length?W[n%W.length]:0}catch(e){}return((7*idx)%10)+10*(1+n%5)}
+function aprMaybeSleepers(o){if(!aprOn()||!o||o.agents||o.noSlp||OUT.drv)return 0;const force=window.__aprSlpN|0;if(!force){if(Date.now()-APR.lastSlp<APR.cool)return 0;if(Math.random()>=.34)return 0;const p=FP3.pos;if(aprFamNear(p.x,p.z,60))return 0}const n=force||(Math.random()<.4?2:1);window.__aprSlpN=0;return aprSlpMk(n)}
+function aprSlpMk(n){const made=[];const p=FP3.pos;try{if(!IS.F||Math.hypot(p.x-IS.ax,p.z-IS.az)>30){IS.F=owcFlow(p.x,p.z,IS_R);IS.ax=p.x;IS.az=p.z}}catch(e){aprErr(e)}for(let k=0;k<n;k++){let q=null;for(let t=0;t<4&&!q;t++)q=isSpot(Math.random()*6.283,APR.srng[0],APR.srng[1],'vis');if(!q)continue;const seed=aprCivSeed(APR.n.slp+k);let h=null;
+    try{const c=CIV3[seed%CIV3.length];h=makeHuman(Object.assign({skin:SKINC[seed%SKINC.length],seed},c,{fear:0,gun:undefined}))}catch(e){aprErr(e);h=null}if(!h)continue;
+    h.root.position.set(q.x,0,q.z);h.lookKeep=true;OUT.scene.add(h.root);try{h.setPose('walk',true)}catch(e){}
+    const a={h,kind:'civ',sleeper:1,apr:'slp',type:'gun',E:Object.assign({},IS_E.gun),hp:2,nm:'',tagL:'',age:0,lT:Math.random()*.3,los:false,adsT:0,stk:0,flinch:0,seenT:0,burst:0,shotT:0,aimP:0,goT:0,t:0};
+    OUT.npcs.push(a);APR.slp.push(a);made.push(a)}
+  if(made.length){APR.n.slp+=made.length;APR.lastSlp=Date.now();try{GUN.hits=[]}catch(e){}}return made}
+function aprSlpDrop(a){APR.slp=APR.slp.filter(x=>x!==a)}
+function aprSlpGone(a){aprSlpDrop(a);APR.n.gone++;try{a.gone=1;a.h.root.removeFromParent();if(typeof RBX!=='undefined')RBX.live.delete(a.h)}catch(e){}OUT.npcs=(OUT.npcs||[]).filter(x=>x!==a);try{GUN.hits=[]}catch(e){}}
+function aprWalk(a,tx,tz,dt,sp){const h=a.h,P=h.root.position;const dx=tx-P.x,dz=tz-P.z,L=Math.hypot(dx,dz);if(L<.05)return 0;const s=Math.min(L,sp*dt);let nx=P.x+dx/L*s,nz=P.z+dz/L*s;
+  if(isBlk(nx,nz)){if(!isBlk(nx,P.z))nz=P.z;else if(!isBlk(P.x,nz))nx=P.x;else{a.stk+=dt;return L}}a.stk=Math.max(0,a.stk-dt*.5);P.x=nx;P.z=nz;owcFace(h,tx,tz,dt,6);isPose(h,'walk');return L}
+function aprReveal(a,how){if(!a||a.revealed||a.dead||!a.h||a.h.dead)return false;const h=a.h;a.revealed=how||'near';try{const p=FP3.pos,P=h.root.position;APR.lastRevD=Math.round(Math.hypot(p.x-P.x,p.z-P.z))}catch(e){}
+  try{h.gun=makeGun('ak');h.gun.matrixAutoUpdate=true;h.root.add(h.gun);h.gunInit=false;h.gunVis=true;h.civ=false;if(h.sp)h.sp.gun='ak';
+    if(typeof SOLD_POSE!=='undefined'&&typeof rbxSetPose==='function')h.setPose=(name,snap)=>{const P=SOLD_POSE[name]||SOLD_POSE.idle;h.P=P;if(h.clipName!==P.clip||snap){h.pose=null;rbxSetPose(h,P.clip,snap);h.clipName=P.clip}h.pose=name;if(snap)h.update(0,true)}}catch(e){aprErr(e)}
+  Object.assign(a,{kind:'en',side:'en',is:1,type:'gun',nm:'잠입조',tagL:'잠입조',st:'kneel',t:.25+Math.random()*.3,tg:null,los:true,losT:.1,want:8+Math.random()*6,hp:a.E.hp,flinch:0,burst:0,shotT:0,aimP:0,goT:0,stk:0,seenT:0,apr:'slp'});
+  try{h.setPose('kneel',true)}catch(e){}try{bubSay(h,['지금이다!','쏴!','덮쳐!'][Math.floor(Math.random()*3)],2.2,'bad')}catch(e){}
+  try{outNote('<b>👁 잠입조!</b><div>민간인처럼 걸어오던 자가 총을 꺼냈다 — 가까이 있다. 바로 잡는다.</div>',3200);vib([60,40,60,40,90])}catch(e){}
+  aprSlpDrop(a);APR.n.rev++;if(how==='ads')APR.n.revAds++;if(how==='shot')APR.n.revShot++;
+  try{if(IS.on){IS.en.push(a);IS.n0++;IS.contact=1}else{const ok=isStart({k:'slp',ico:'👁',nm:'잠입조',waves:[[]],agents:[a],grace:.6,noSlp:1,intro:'<b>👁 잠입조</b><div>걸어오던 민간인이 총을 꺼냈다.</div>'});if(!ok)aprSlpGone(a)}}catch(e){aprErr(e)}
+  try{GUN.hits=[]}catch(e){}return true}
+function aprSlpStep(dt){if(!APR.slp.length)return;const p=FP3.pos;const ads=!!(typeof GUN!=='undefined'&&GUN.on&&GUN.fp&&GUN.ads&&GUN.adsK>.8);APR.adsT=(APR.adsT||0)+dt;const chk=ads&&APR.adsT>=.15;if(chk)APR.adsT=0;let tg=null;
+  if(chk)try{const cam=SV3.cam;const b=gunCast(cam.position.clone(),owcAimDir(0).clone(),80);tg=b&&b.tgt&&b.tgt.a||null}catch(e){}
+  for(const a of APR.slp.slice()){try{if(a.revealed){aprSlpDrop(a);continue}if(a.gone||a.dead||a.h.dead||a.h.root.parent!==OUT.scene){aprSlpDrop(a);continue}
+    const P=a.h.root.position;const d=Math.hypot(p.x-P.x,p.z-P.z);a.age+=dt;if(a.age>150||d>110){aprSlpGone(a);continue}
+    if(d>2.6){let q=null;try{if(IS.F&&owcFD(IS.F,P.x,P.z)<60000)q=owcFStep(IS.F,P.x,P.z,4)}catch(e){}if(!q||(Math.abs(q.x-P.x)<.02&&Math.abs(q.z-P.z)<.02))q={x:p.x,z:p.z};aprWalk(a,q.x,q.z,dt,APR.wsp)}else{isPose(a.h,'idle');owcFace(a.h,p.x,p.z,dt,4)}
+    a.lT-=dt;if(a.lT<=0){a.lT=.3;a.los=owcLos(P.x,1.5,P.z,p.x,1.4,p.z)}
+    if(chk){if(tg===a){a.adsT+=.15;if(a.adsT>=.8&&!a.adsNoted){a.adsNoted=1;try{outNote('<b>👁 수상한 사람</b><div>걸음이 곧장 나를 향한다 · 겉옷 아래가 불룩하다. 조준을 유지하면 정체가 드러난다.</div>',2400)}catch(e){}}if(a.adsT>=1.6){aprReveal(a,'ads');continue}}else a.adsT=Math.max(0,a.adsT-.15)}
+    if((d<APR.rev&&a.los)||d<7){if(aprFamNear(P.x,P.z,12)){/* 가족·아이 곁에서는 꺼내지 않는다 — 6초 넘게 그러면 그냥 지나가 사라진다 */a.waitT=(a.waitT||0)+dt;if(a.waitT>6){APR.n.fam++;aprSlpGone(a)}continue}aprReveal(a,'near')}}catch(e){aprErr(e);aprSlpDrop(a)}}}
+/* 먼저 쏘면: 정체가 드러난 뒤 맞는다(주민 사격이 아니다) */
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){try{const a=t&&t.a;if(a&&a.sleeper&&!a.revealed&&!(W&&W.nonlethal))aprReveal(a,'shot')}catch(e){aprErr(e)}return b.apply(this,arguments)}})();
+/* 매 틱: 잠입조 걸음 · 멀리서 보는 동안 '따돌림' 시계 멈춤 */
+(function(){const b=window.isTick;if(typeof b!=='function')return;window.isTick=function(dt){try{if(!OUT.on){if(APR.slp.length)APR.slp.length=0}else{if(IS.on){let ovt=false,seen=false;for(const a of IS.en){if(a.apr==='ovt'&&a.st==='ovt'&&!a.dead&&!a.gone&&a.h&&!a.h.dead){ovt=true;if(a.olos)seen=true}}if(ovt){IS.lostT=0;if(seen)IS.contact=1}}
+    if(!(OUT.enc||OUT.busy||OUT.mapOpen))aprSlpStep(dt)}}catch(e){aprErr(e)}return b.apply(this,arguments)}})();
+/* ---------- 설정 · 도움말 · 점검 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="apr"')<0){h+=s4Seg('apr','🚶 적 접근 방식','멀리서 = 총잡이는 80~110m 밖에서 쏘며 다가오고 돌격조는 60m 밖에서 뛰어오며 가끔 민간인 차림의 잠입조가 걸어온다 · 예전처럼 = 34~62m 가까운 자리에서',[[1,'멀리서'],[0,'예전처럼']],aprOn()?1:0)}}catch(e){aprErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='apr')return;try{store.set('sg.apr',+b.dataset.v===1);toast(+b.dataset.v?'🚶 적 접근 = 멀리서':'🚶 적 접근 = 예전처럼',2000)}catch(x){aprErr(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🚶 적 접근(v22.84)','길에서 붙는 적은 없던 자리에서 솟지 않는다. 총잡이·조장·저격수는 80~110m 밖 보이는 자리에서 달리다 무릎 꿇고 쏘며 다가온다(멀면 거의 빗나간다 — 예광탄 쪽을 보고 엄폐). 돌격조는 60m 밖에서 뛰어온다. 가끔 민간인 차림의 잠입조가 곧장 걸어와 14m 안에서 총을 꺼낸다 — 조준(줌)으로 1.6초 겨누면 미리 드러나고, 먼저 쏴도 범죄가 아니다. 설정에서 예전 방식으로 돌릴 수 있다.']);
+window.__aprSlp=function(n){try{return aprSlpMk(n||1)}catch(e){aprErr(e);return []}};
+
+/* ===================== 583 · v22.84 ✈ 조종 응답 — 살짝만 밀어도 기울고, 놓으면 기울기를 잠시 지킨다 =====================
+   사용자(2027-01-01 14:03): "비행기 조종이 너무 어려워요 — 살짝만 위.아래.좌.우 틀어도 반영됐음하는데 너무 길게 눌러야하는 피로도"
+   원인: 553의 조종간은 46px 원을 꽉 채워야 최대이고(8px = 17%), 기울기는 '민 만큼'(17% = 13°)이라 선회가 굼뜨며 놓는 순간 수평으로 돌아가서 — 선회 내내 조종간을 크게 밀고 있어야 했다
+   ■ 읽기: 같은 손잡이를 더 작은 원(보통 30px · 부드럽게 38 · 민감 24)으로 다시 재고, 5% 죽은 구간 뒤 지수 곡선(0.75)으로 살짝 밀어도 또렷이 반영 · 50ms 부드럽게
+   ■ 기울임 = 속도식(실기처럼): 조종간 = 기울어지는 '속도'(최대 137°/s) · 손을 떼면 기울기를 3초 지킨 뒤 0.5rad/s로 천천히 수평(6° 안쪽은 바로 수평) · 반대로 살짝 밀면 바로 풀린다 → 톡 밀고 놓으면 선회가 이어진다
+     (553/554 airFly 원문은 그대로 — inp.r을 '지금 기울기+한 틱' 목표로 넣어 원래 적분기(최대 2.4rad/s 추종)가 속도식이 되게 한다 · 566 조종 보조(쉬움: 롤 ×.78 · 데드존 .06 · 최대 기울기 54°)·565 기종 배율은 그만큼 나눠 넣어 그 한도 안에서 그대로 · 호출이 끝나면 inp는 손잡이 원값으로 되돌려 조종면 애니·사출 판정은 원값을 본다)
+   ■ 손잡이를 잡지 않은 채 들어오는 입력(자동 조종 · 지형 회피 · 점검)은 손대지 않는다 · 출격 뒤 한 번도 잡지 않았으면 원래 그대로
+   ■ 기수: 같은 곡선(작은 입력이 크게) · 원래 자동 트림(±20° 밖)·G 제한 그대로 · 지형 회피(566)·착륙 활주(568 FRO.gnd)·사출(570)·낙하산 동안은 손대지 않는다
+   ■ 설정 '✈ 조종 응답'(sg.airSens 0=예전 · 1 부드럽게 · 2 보통 · 3 민감) · '✈ 놓으면'(sg.airHold 기울기 유지/바로 수평) · 첫 출격 쪽지 1회 · 도움말 · 점검 t3/v554-airfeel.js
+   지킨 선: 새 단추·HUD 요소 없음 · 무빙샷·사출·락온 경보 그대로 · 왼엄지 구역 그대로 */
+const AFL={R0:46,sens:{1:{R:38,ex:.85},2:{R:30,ex:.75},3:{R:24,ex:.65}},dz:.05,tau:.05,rollRate:2.4,holdT:3,lvl:.5,st:{r:0,p:0,hold:0,touched:0},n:{frames:0,hold:0,lvl:0,tip:0},err:0};
+function aflErr(e){AFL.err++;if(AFL.err<6)try{console.error('[583]',e)}catch(x){}}
+function aflSens(){try{if(window.__aflOff)return 0;const v=+store.get('sg.airSens',2);return v===0?0:AFL.sens[v]?v:2}catch(e){return 2}}
+function aflOn(){return aflSens()>0}
+function aflHold(){try{return store.get('sg.airHold',true)!==false}catch(e){return true}}
+function aflRaw(v){const R=(AFL.sens[aflSens()]||AFL.sens[2]).R;return Math.max(-1,Math.min(1,v*AFL.R0/R))}
+function aflShape(x){const dz=AFL.dz;const s=Math.sign(x);let m=Math.abs(x);if(m<=dz)return 0;m=Math.min(1,(m-dz)/(1-dz));return s*Math.pow(m,(AFL.sens[aflSens()]||AFL.sens[2]).ex)}
+/* 안쪽 보조 층을 지난 뒤에도 목표가 그대로 되게: 566 조종 보조(쉬움)는 롤 입력을 ×.78(데드존 .06 · 최대 .72) · 565 기종 배율(agil)을 곱한다 → 그만큼 나눠 넣는다 */
+function aflGain(){let g=1,dz=0;try{if(typeof fzaMode==='function'&&fzaMode()){g*=.78;dz=.06}}catch(e){}try{if(typeof AFD!=='undefined'&&AFD.cur&&AFD.cur!=='jet'&&typeof AFD_KIND!=='undefined'&&AFD_KIND[AFD.cur]&&AFD_KIND[AFD.cur].agil)g*=AFD_KIND[AFD.cur].agil}catch(e){}return{g,dz}}
+function aflInj(Tf,G){if(!Tf)return 0;let v=Tf/G.g;if(Math.abs(v)<G.dz+.001)v=Math.sign(v)*(G.dz+.001);return Math.max(-1,Math.min(1,v))}
+(function(){const b=window.airFly;if(typeof b!=='function')return;window.airFly=function(dt){const A=AIR;const S=AFL.st;
+  if(!aflOn()||!A.on||A.ph!=='fly'||!(dt>0)||(typeof FRO!=='undefined'&&FRO.gnd)){S.r=S.p=0;S.hold=0;return b.apply(this,arguments)}
+  const inp=A.inp;const r0=inp.r,p0=inp.p;const touch=A.stickId!=null;if(touch)S.touched=1;
+  /* 손잡이를 잡지 않았는데 입력이 있다 = 프로그램 입력(자동 조종·점검) → 손대지 않는다 · 이번 출격에 한 번도 잡지 않았으면 원래대로 */if(!touch&&(r0!==0||p0!==0||!S.touched)){S.r=S.p=0;S.hold=0;return b.apply(this,arguments)}
+  try{const k=Math.min(1,dt/AFL.tau),kr=Math.min(1,dt/.03);
+    const tr=touch?aflShape(aflRaw(r0)):0,tp=touch?aflShape(aflRaw(p0)):0;S.r+=(tr-S.r)*(touch?k:kr);S.p+=(tp-S.p)*(touch?k:kr);
+    inp.p=S.p;const b0=airBank();
+    if(aflHold()){const G=aflGain();if(touch&&Math.abs(S.r)>1e-3){S.hold=0;inp.r=aflInj(Math.max(-1.31,Math.min(1.31,b0+S.r*AFL.rollRate*dt))/1.31,G)}
+      else{S.hold+=dt;if(Math.abs(b0)<.1){inp.r=0;if(S.hold>AFL.holdT+2)S.touched=0}else if(S.hold<AFL.holdT){inp.r=aflInj(b0/1.31,G);AFL.n.hold++}else{const lv=AFL.lvl*dt;inp.r=aflInj((b0-Math.sign(b0)*Math.min(Math.abs(b0),lv))/1.31,G);AFL.n.lvl++}}}
+    else inp.r=S.r;AFL.n.frames++}catch(e){aflErr(e);inp.r=r0;inp.p=p0}
+  try{return b.apply(this,arguments)}finally{inp.r=r0;inp.p=p0}}})();
+/* 첫 출격 쪽지 */
+(function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){const r=b.apply(this,arguments);try{AFL.st.touched=0;AFL.st.hold=0;AFL.st.r=AFL.st.p=0}catch(e){}try{if(r&&aflOn()&&store.get('sg.aflTip',false)!==true){store.set('sg.aflTip',true);AFL.n.tip++;setTimeout(()=>{try{if(AIR.on)airNote('<b>✈ 조종 응답이 바뀌었다</b><div>살짝만 밀어도 기운다 · 놓으면 기울기를 잠시 지킨다(반대로 살짝 밀면 수평). 설정 ✈ 조종 응답에서 바꿀 수 있다.</div>',5200)}catch(e){}},1800)}}catch(e){aflErr(e)}return r}})();
+/* ---------- 설정 · 도움말 ---------- */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="airSens"')<0){
+  h+=s4Seg('airSens','✈ 조종 응답','살짝 밀어도 또렷이 기우는 정도 · 예전 = 46px 원을 민 만큼(v22.83까지)',[[0,'예전'],[1,'부드럽게'],[2,'보통'],[3,'민감']],aflSens());
+  h+=s4Seg('airHold','✈ 놓으면','기울기 유지 = 톡 밀고 놓아도 3초 선회가 이어진 뒤 천천히 수평 · 바로 수평 = 놓는 즉시 날개 수평',[[1,'기울기 유지'],[0,'바로 수평']],aflHold()?1:0)}}catch(e){aflErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b)return;const k=b.dataset.k;if(k!=='airSens'&&k!=='airHold')return;try{if(k==='airSens'){store.set('sg.airSens',+b.dataset.v);toast('✈ 조종 응답 = '+(['예전','부드럽게','보통','민감'][+b.dataset.v]||''),2000)}else{store.set('sg.airHold',+b.dataset.v===1);toast(+b.dataset.v?'✈ 놓으면 기울기 유지':'✈ 놓으면 바로 수평',2000)}}catch(x){aflErr(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['✈ 조종 응답(v22.84)','조종간을 살짝만 밀어도 또렷이 기운다(30px면 최대 · 5% 죽은 구간 · 50ms 부드럽게). 기울임은 실기처럼 속도식 — 미는 동안 기울어지고(최대 137°/s), 손을 떼면 기울기를 3초 지켜 선회가 이어진 뒤 천천히 수평이 된다. 반대로 살짝 밀면 바로 풀린다. 기수는 같은 곡선, 자동 트림·G 제한·지형 회피·사출은 그대로. 설정 ✈ 조종 응답(예전/부드럽게/보통/민감) · ✈ 놓으면(유지/바로 수평).']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
