@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.92';
+const APP_VER='22.93';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -79628,6 +79628,50 @@ LMK_B.campus={id:'campus',nm:'옛 대학 캠퍼스 공학관',ico:'🎓',zone:'h
    {id:'host',ico:'📚',n:'4F 도서관 학생 구출',d:'갇힌 학생 넷을 풀어 주고 우두머리를 항복시킨다',need:5,fl:3,after:'crate',rw:{ammo:60,parts:2,tr:1,mor:3},txt:"우두머리 '복학생'이 항복했다 — 자치회가 데려간다. 학생 넷이 1층 거점으로 내려간다."},
    {id:'gen',ico:'⚡',n:'옥상 발전기 연료',d:'옥상 발전기에 연료를 넣는다(8초)',need:1,fl:4,after:'host',rw:{parts:4,tr:2,mor:2},txt:'발전기가 돌자 공학관에 불이 들어온다. 배준서: "이제 드론을 다시 띄울 수 있어요."'}]};
 if(typeof HELP84!=='undefined')HELP84.push(['🎓 옛 대학 캠퍼스 공학관(v22.92)','집 구역 동쪽 끝 캠퍼스 공학관 북쪽 문으로 들어간다 — 1F 로비(학생 식당 · 매점 · 보건실 · 기자재 창고 · 자치회 거점) · 2F 강의실 · 3F 실험실 · 드론 공방(부품 선반) · 4F 도서관(서가 사이 근접전 · 학생 인질 넷 · 우두머리 \'복학생\') · 옥상 발전기. 의뢰 넷. 모든 인물 · 세력은 가상.']);
+
+/* ===================== 591 · v22.93 🏭 재단 물류 창고(배방) — 랜드마크 엔진(586) 건물 7 · 새 자리 종류 셋(팔레트 랙 · 하역장 · 정비소) =====================
+   · 남쪽 구역 배방 공장 지대 — 496 회색늑대 '재단 물류 창고 입구' 초소 너머 큰 창고 동쪽 문(🏭)으로 들어간다 · 1F 하역장 · 팔레트 랙 · 정비소 · 의무실 · 쪽문 거점(달아난 창고 노동자들) · 2F 냉동 창고 · 문양 상자 보관실 · 관제실 · 창고장 사무실(용병 5 + 소대장) · RF 옥상 중계기 · 발전기
+   · 적: 회색늑대 용병(496 차림 그대로 · dress 'wolf') · 소대장 '컨테이너' — 두목은 항복시켜 넘긴다 · 문양 상자는 462의 문양(가상 재단 표식)을 그대로 쓴다 · 재단 이름은 '저녁등불 나눔재단'(가상)
+   · 자리 종류(LMK_KIND): rack 팔레트 랙(4.2m 선반 줄 · 팔레트 · 엄폐 · 시야 가림) · dock 하역장(셔터 문 · 트럭 뒷문 · 팔레트 더미 · 콘) · shop 정비소(작업대 · 공구 벽 · 타이어 · 드럼통 · 지게차 → 부품 표식)
+   · 모든 인물 · 세력 · 재단은 가상 · 지도 데이터 © OpenStreetMap 기여자 */
+function dpSign(K,nm,sub,fr,x0,x1,z0,z1,col){const cx=(x0+x1)/2,cz=(z0+z1)/2;const sg=mat('#ffffff',{map:galSignTex(nm,sub||'',col||'#ef8a1a'),r:.6});if(fr==='S')K.pl(3.2,.8,sg,cx,3.55,z1+.05,{});else if(fr==='N')K.pl(3.2,.8,sg,cx,3.55,z0-.05,{ry:Math.PI});else if(fr==='W')K.pl(3.2,.8,sg,x0-.05,3.55,cz,{ry:-Math.PI/2});else K.pl(3.2,.8,sg,x1+.05,3.55,cz,{ry:Math.PI/2})}
+function dpMarkMat(M){try{if(typeof v104Mark==='function')return mat('#ffffff',{map:v104Mark(),r:.9})}catch(e){}return M.pal[2]}
+/* 팔레트 랙: 앞(통로)에서 안쪽으로 뻗는 선반 줄 · 두 단 팔레트 · 선반 하나가 엄폐 · 시야 가림 */
+LMK_KIND.rack=function(W,K,M,fi,slot,nm){const {x0,x1,z0,z1,fr}=lmkSlotBox(fi,slot);const cx=(x0+x1)/2,cz=(z0+z1)/2;K.box(x1-x0-.2,.02,z1-z0-.2,M.floor2,cx,.012,cz);const up=mat('#2f6fb0',{r:.6,m:.3}),beam=mat('#ef8a1a',{r:.7}),wood=mat('#a97c50',{r:.9});const hor=fr==='S'||fr==='N';const span=hor?(x1-x0):(z1-z0);const n=Math.max(2,Math.floor((span-3)/3.4));const L=(hor?(z1-z0):(x1-x0))-4.6;const seed=fi*5+slot.charCodeAt(0);const marks=/문양/.test(nm);
+  for(let i=0;i<n;i++){const u=(i-(n-1)/2)*3.4;const x=hor?cx+u:cx+(fr==='W'?.6:-.6),z=hor?cz+(fr==='S'?-.6:.6):cz+u;K.solid(hor?x-.6:x-L/2,hor?z-L/2:z-.6,hor?x+.6:x+L/2,hor?z+L/2:z+.6,4.2);
+    const m=Math.max(2,Math.round(L/2.8));for(let j=0;j<=m;j++){const v=(j/m-.5)*L;for(const k of [-1,1])K.box(.12,4.2,.12,up,hor?x+k*.55:x+v,2.1,hor?z+v:z+k*.55)}for(const y of [.1,1.6,3.1]){K.box(hor?.12:L,.12,hor?L:.12,beam,hor?x-.55:x,y,hor?z:z-.55);K.box(hor?.12:L,.12,hor?L:.12,beam,hor?x+.55:x,y,hor?z:z+.55)}
+    for(let j=0;j<m;j++){const v=(j/m-.5)*L+L/m/2;for(const y of [.2,1.72]){if(((seed+i*3+j*5+(y>1?1:0))%7)===0)continue;K.box(hor?1.05:1.1,.12,hor?1.1:1.05,wood,hor?x:x+v,y,hor?z+v:z);const cm=marks&&y<1?dpMarkMat(M):M.pal[(seed+i+j*2+(y>1?3:0))%M.pal.length];K.box(hor?.95:1,1.0,hor?1:.95,cm,hor?x:x+v,y+.58,hor?z+v:z)}}}
+  /* 바닥 팔레트 더미 · 쓰러진 상자 */for(const [du,dv,i] of [[-1.7,1.2,1],[1.7,1.4,4]]){const x=hor?cx+du:(fr==='W'?x1-2.2:x0+2.2),z=hor?(fr==='S'?z1-2.2:z0+2.2):cz+du;K.box(1.1,.12,1.1,wood,x,.06,z);K.box(.9,.7,.9,marks?dpMarkMat(M):M.pal[i],x,.47,z,{ry:.4,solid:1})}
+  dpSign(K,nm,'PALLET RACK',fr,x0,x1,z0,z1)};
+/* 하역장: 바깥벽 쪽 셔터 문 둘(하나는 열려 트럭 뒷문) · 팔레트 더미 · 핸드 팔레트 · 콘 */
+LMK_KIND.dock=function(W,K,M,fi,slot,nm){const {x0,x1,z0,z1,fr}=lmkSlotBox(fi,slot);const cx=(x0+x1)/2,cz=(z0+z1)/2;K.box(x1-x0-.2,.02,z1-z0-.2,M.floor2,cx,.012,cz);const hor=fr==='S'||fr==='N';const wood=mat('#a97c50',{r:.9}),cone=mat('#ff7a1a',{r:.8}),truck=mat('#d9dde2',{r:.6,m:.2});const bk=hor?(fr==='S'?z0+.35:z1-.35):(fr==='W'?x1-.35:x0+.35);
+  for(const u of [-3.6,3.6]){const x=hor?cx+u:bk,z=hor?bk:cz+u;K.box(hor?4:.16,3.8,hor?.16:4,M.steelD,x,1.9,z);for(let k=0;k<9;k++)K.box(hor?3.8:.02,.05,hor?.02:3.8,M.black,hor?x:x+(fr==='W'?-.09:.09),.3+k*.4,hor?z+(fr==='S'?.09:-.09):z);K.box(hor?4.4:.3,.3,hor?.3:4.4,M.steelD,x,3.95,z);
+    /* 노란 경고 띠 */K.box(hor?4.2:.01,.01,hor?.01:4.2,M.lamp,x,.006,hor?z+(fr==='S'?1.2:-1.2):z+0)}
+  /* 열린 문(+u)에는 트럭 뒷문 · 상자 — 안쪽으로 들어와 있다 */{const u=3.6;const x=hor?cx+u:bk+(fr==='W'?-1.6:1.6),z=hor?bk+(fr==='S'?1.6:-1.6):cz+u;K.box(hor?2.5:2.6,2.6,hor?2.6:2.5,truck,x,1.7,z,{solid:1});K.box(hor?2.3:.1,2.3,hor?.1:2.3,M.black,hor?x:x+(fr==='W'?-1.3:1.3),1.6,hor?z+(fr==='S'?1.3:-1.3):z);for(const k of [-1,1])K.cyl(.45,.3,M.black,hor?x+k*1:x+(fr==='W'?.2:-.2),.45,hor?z+(fr==='S'?.2:-.2):z+k*1,{rz:Math.PI/2,ry:hor?0:Math.PI/2})}
+  /* 팔레트 더미 · 핸드 팔레트 · 콘 · 빈 상자 */for(const [du,dv,h] of [[-3.6,3.4,3],[-2.3,3.6,2],[3.2,5.6,2],[1.2,6.8,1]]){const x=hor?cx+du:(fr==='W'?x1-dv:x0+dv),z=hor?(fr==='S'?z0+dv:z1-dv):cz+du;for(let k=0;k<h;k++)K.box(1.1,.14,1.1,wood,x,.07+k*.16,z);K.solid(x-.55,z-.55,x+.55,z+.55,.6);if(h>1)K.box(.9,.8,.9,M.pal[(h*3+fi)%M.pal.length],x,.16*h+.4,z,{solid:1})}
+  {const x=hor?cx:cx,z=hor?cz:cz;K.box(.6,.12,1.2,M.red,x,.12,z+.4,{ry:hor?0:Math.PI/2});K.box(.08,1.1,.08,M.steelD,x,.6,z-.3);K.box(.5,.08,.08,M.steelD,x,1.1,z-.3)}
+  for(const [du,dv] of [[-5.5,2.4],[5.5,2.4],[0,8.2]]){const x=hor?cx+du:(fr==='W'?x1-dv:x0+dv),z=hor?(fr==='S'?z0+dv:z1-dv):cz+du;K.cone(.22,.6,cone,x,.3,z);K.box(.4,.04,.4,M.black,x,.02,z)}
+  dpSign(K,nm,'LOADING DOCK',fr,x0,x1,z0,z1)};
+/* 정비소: 작업대 · 공구 벽 · 타이어 더미 · 드럼통 · 지게차 → 부품 표식 */
+LMK_KIND.shop=function(W,K,M,fi,slot,nm){const {x0,x1,z0,z1,fr}=lmkSlotBox(fi,slot);const cx=(x0+x1)/2,cz=(z0+z1)/2;K.box(x1-x0-.2,.02,z1-z0-.2,M.floor2,cx,.012,cz);const hor=fr==='S'||fr==='N';const bk=hor?(fr==='S'?z0+.9:z1-.9):(fr==='W'?x1-.9:x0+.9);const yel=mat('#e0b020',{r:.6,m:.3}),tire=mat('#14161a',{r:.9});
+  /* 공구 벽 · 작업대(뒷벽) */K.box(hor?5:.08,1.6,hor?.08:5,M.woodD,hor?cx-2:bk+(fr==='W'?.5:-.5),1.9,hor?bk+(fr==='S'?-.5:.5):cz-2);for(let i=0;i<10;i++)K.box(hor?.08:.06,.5+(i%3)*.15,hor?.06:.08,i%2?M.red:M.steel,hor?cx-4.2+i*.48:bk+(fr==='W'?.42:-.42),1.9,hor?bk+(fr==='S'?-.42:.42):cz-4.2+i*.48);
+  K.box(hor?5:1.2,.9,hor?1.2:5,M.steelD,hor?cx-2:bk,.45,hor?bk:cz-2,{solid:1});K.box(hor?4.8:1.1,.05,hor?1.1:4.8,M.woodL,hor?cx-2:bk,.93,hor?bk:cz-2);K.box(.4,.3,.3,M.red,hor?cx-3:bk,1.1,hor?bk:cz-3);K.box(.3,.2,.5,M.steel,hor?cx-1:bk,1.05,hor?bk:cz-1);
+  /* 드럼통 · 타이어 */for(const [du,i] of [[2.2,0],[2.9,1],[3.6,2]]){const x=hor?cx+du:bk,z=hor?bk:cz+du;K.cyl(.3,.9,i%2?M.red:M.navy,x,.45,z,{solid:1})}for(let k=0;k<4;k++)K.cyl(.42,.22,tire,hor?cx+4.6:bk+(fr==='W'?-1.2:1.2),.11+k*.23,hor?bk+(fr==='S'?1.2:-1.2):cz+4.6);
+  /* 지게차(노란 몸체 · 마스트 · 포크) */{const x=hor?cx+1.2:cx,z=hor?cz+1:cz+1.2;K.box(1.2,1.1,2.2,yel,x,.75,z,{solid:1,ry:hor?0:Math.PI/2});K.box(1.1,.9,.9,M.black,x,1.6,z+(hor?.3:0),{ry:hor?0:Math.PI/2});for(const k of [-.35,.35])K.box(.08,2.6,.08,M.steelD,hor?x+k:x-1.2,1.3,hor?z-1.2:z+k);for(const k of [-.3,.3])K.box(.08,.06,1.1,M.steelD,hor?x+k:x-1.75,.06,hor?z-1.75:z+k,{ry:hor?0:Math.PI/2});for(const [dx,dz] of [[-.55,-.7],[.55,-.7],[-.55,.7],[.55,.7]])K.cyl(.28,.2,tire,hor?x+dx:x+dz,.28,hor?z+dz:z+dx,{rz:Math.PI/2,ry:hor?0:Math.PI/2})}
+  /* 부품 선반 → 표식 */{const x=hor?cx-4.5:bk,z=hor?bk+(fr==='S'?2.6:-2.6):cz+4.2;K.box(.9,1.8,.5,M.white,x,.9,z,{solid:1});for(let j=0;j<3;j++)K.box(.8,.04,.45,M.steel,x,.5+j*.5,z);for(let j=0;j<5;j++)K.box(.22,.16,.22,M.pal[(j*3+fi)%M.pal.length],x-.3+(j%3)*.3,.6+Math.floor(j/3)*.5,z+(j%2?.1:-.1));W.spots.push({id:'parts'+fi+slot,k:'parts',fl:fi,x:x+(hor?0:(fr==='W'?-1.3:1.3)),z:z+(hor?(fr==='S'?1.3:-1.3):0),r:1.6,g:'🔩',n:`${nm} — 부품 선반`,s:'부품 +3 · 3턴마다'})}
+  dpSign(K,nm,'WORKSHOP',fr,x0,x1,z0,z1)};
+LMK_B.depot={id:'depot',nm:'재단 물류 창고',ico:'🏭',zone:'south',door:{x:-783.7,z:116.1},back:{x:-779.9,z:114.7,yaw:-1.212},entry:0,hint:'배방 공장 지대 큰 창고 동쪽 문(🏭)으로 들어갈 수 있다 — 회색늑대가 지키는 재단 창고 · 2층에 문양 상자 · 쪽문에 달아난 창고 노동자들',
+  foe:{nm:'🐺 회색늑대 용병',boss:"🐺 용병 소대장 '컨테이너'",gun:'k1a',bossGun:'ak74',dress:'wolf'},guide:{nm:'창고 노동자 대표 노 씨',t:'재단 창고 노동자들',member:'창고 노동자',place:'쪽문 거점',lines:['용병들이 들어온 날 쫓겨났어요. 쪽문 뒤에 숨어 있습니다. 창고 상자만 옮겨 주면 마을로 돌아갈 수 있어요. 2층은… 용병들 구역이에요.','2층에 문양 찍힌 상자가 쌓여 있어요 — 손대면 안 된다고 했죠. 소대장이 \'컨테이너\'라고, 관제실에 버티고 있어요.','용병이 물러났어요. 옥상 발전기만 돌면 냉동 창고가 살아요.','덕분에 창고가 우리 손에 돌아왔어요. 문양 상자는… 마을에서 결정할 일이에요.'],bub:[['상자는 1층 창고 사무실 쪽에 있어요.','2층 문양 상자는 건드리지 마세요.'],['밤마다 트럭이 문양 상자를 실어 갔어요.','소대장은 관제실에 있대요.']]},
+  floors:[
+   {k:'1F',n:'1층',t:'하역장 · 팔레트 랙 · 정비소',zb:3,gun:0,nochk:1,c:[['A','하역장 1','dock'],['B','하역장 2','dock'],['C','팔레트 랙 A','rack'],['D','정비소','shop'],['E','의무실','pharm'],['F','쪽문 거점','shelter'],['G','팔레트 랙 B','rack'],['H','창고 사무실 · 비축 창고','store']]},
+   {k:'2F',n:'2층',t:'냉동 창고 · 문양 상자 · 관제실',zb:0,gun:5,boss:1,bossAt:[52,1.6,Math.PI/2],bossMv:[[44,-3],[44,3],[36,0]],clearQ:'boss',c:[['A','냉동 창고','rack'],['B','문양 상자 보관실','rack'],['C','팔레트 랙 C','rack'],['D','관제실','cs'],['E','창고장 사무실','svc'],['F','휴게실','court'],['G','비축 창고','store'],['H','포장 작업장','shop']]},
+   {k:'RF',n:'옥상',t:'옥상 중계기 · 발전기',zb:0,gun:2,top:1,clearQ:'boss',c:[]}],
+  graf:{0:['문양 상자는 손대지 마라',30,-1,0],1:['밤 트럭 — 2층 뒷문',10,1,Math.PI]},
+  quests:[{id:'crate',ico:'📦',n:'비축 창고 상자',d:'창고 사무실 · 비축 창고 상자 6(1층 · 2층)',need:6,fl:0,rw:{food:4,water:3,tr:1},txt:'상자 여섯을 쪽문 거점으로 옮겼다. 노 씨: "2층 관제실은 소대장 \'컨테이너\'가 지켜요. 항복만 시켜 주세요 — 쏘면 냉동 창고 암모니아가 터져요."'},
+   {id:'pharm',ico:'💊',n:'1F 의무실 의약품',d:'1층 의무실 상자',need:1,fl:0,rw:{meds:2,tr:1},txt:'항생제 · 붕대 상자를 챙겼다.'},
+   {id:'boss',ico:'🐺',n:'2F 관제실 소대장 항복',d:'용병 소대장을 항복시킨다(쏘지 않고 넘긴다)',need:1,fl:1,after:'crate',rw:{ammo:60,parts:2,tr:1,mor:3},txt:"용병 소대장 '컨테이너'가 항복했다 — 노동자들이 묶어 둔다. 관제실 장부가 노동자들 손에 들어왔다."},
+   {id:'gen',ico:'⚡',n:'옥상 발전기 연료',d:'옥상 발전기에 연료를 넣는다(8초)',need:1,fl:2,after:'boss',rw:{parts:4,tr:2,mor:2},txt:'발전기가 돌자 냉동 창고가 웅 하고 살아난다. 노 씨: "이 창고는 이제 마을 것이에요."'}]};
+if(typeof HELP84!=='undefined')HELP84.push(['🏭 재단 물류 창고(v22.93)','남쪽 구역 배방 공장 지대 — 회색늑대 초소 너머 큰 창고 동쪽 문으로 들어간다. 1F 하역장 · 팔레트 랙 · 정비소(부품) · 의무실 · 쪽문 거점(달아난 창고 노동자들) · 2F 냉동 창고 · 문양 상자 보관실 · 관제실(용병 5 + 소대장 \'컨테이너\') · 옥상 발전기. 의뢰 넷. 모든 인물 · 세력 · 재단은 가상.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
