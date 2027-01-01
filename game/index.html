@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.96';
+const APP_VER='22.97';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -79756,6 +79756,30 @@ function nbSpec(o){return {id:o.id,nm:o.nm,ico:'🛒',zone:o.zone,door:o.door,ba
 LMK_B.nb1=nbSpec({id:'nb1',nm:'노브랜드 천안불당점',zone:'east',door:{x:837.5,z:-1955},back:{x:841.4,z:-1954.2,yaw:-1.796},hint:'동쪽 정문(🛒)으로 들어갈 수 있다 — 정전된 작은 창고형 마트 · 2층 창고 · 옥상 · 불당 주민 자치회 마트조가 정문을 지킨다',boss:"🛒 약탈단 행동대장 '장바구니'",bossNick:"'장바구니'",guide:'마트조 조장 배 씨',guideShort:'배 씨',guideT:'불당 주민 자치회 마트조'});
 LMK_B.nb2=nbSpec({id:'nb2',nm:'노브랜드 아산배방점',zone:'south',door:{x:1836.3,z:-564.5},back:{x:1835.9,z:-568.5,yaw:.087},hint:'북쪽 정문(🛒)으로 들어갈 수 있다 — 정전된 작은 창고형 마트 · 2층 창고 · 옥상 · 배방 주민 자치회 마트조가 정문을 지킨다',boss:"🛒 약탈단 행동대장 '영수증'",bossNick:"'영수증'",guide:'마트조 조장 석 씨',guideShort:'석 씨',guideT:'배방 주민 자치회 마트조'});
 if(typeof HELP84!=='undefined')HELP84.push(['🛒 노브랜드 둘(v22.96)','동쪽 구역 불당(북쪽 끝)과 남쪽 구역 배방(동쪽)의 작은 창고형 마트 — 1F 매장(계산대 · 상비약 코너 · 물류 창고 · 마트조 초소) · 2F 사무실 · 창고(팔레트 랙 · 포장 작업장 · 약탈단 행동대장) · 옥상 발전기. 의뢰 넷. 이로써 랜드마크 12곳(갤러리아 포함 13곳) 모두 실내 근접전 · 의뢰가 있다. 모든 인물 · 세력은 가상.']);
+
+/* ===================== 595 · v22.97 🔍 전수 품질조사 개선 1차 — 터치 대상 · 시점 감도 전 구역 적용 · 작은 글자 · 조이스틱 죽은 구간 =====================
+   조사(2027-01-02 · 폰 832×384 · 열여덟 씬 자동 순회)에서 나온 S2 넷 + S3 하나:
+   ① 걸어 다닐 때의 상호작용 알약(445 압축형 · 총 든 상태는 343 압축형)이 128×28px(4mm) → 최소 높이 40px · 글자 13.5px (아래 가운데 한 줄 배치 · 부제 숨김은 그대로)
+   ② 상단 칩 단추(팀 · 드론 · 상황 · 미션 · 배낭 · 대피소로) 33px(4.7mm) → 모양은 그대로, 보이지 않는 터치 여백 ±6px(45px)
+   ③ 시점 감도 설정(느림 .7 · 보통 1 · 빠름 1.4)이 전투(13) · 총격전(49)에만 곱해지고 시내 걷기 · 갤러리아 · 랜드마크 실내에서는 고정값(0.0042rad/px) → FP3.move에 같은 배율(총격전 중엔 49가 이미 곱하므로 제외)
+   ④ 작은 글자: 비행 무기 단추 8.5px → 10.5px · 드론 고도 단추 9px → 11px · 운전 1/3인칭 9.5px → 11px
+   ⑤ 조이스틱 죽은 구간 5%(2.6px) → 12%(6px): 손가락을 얹기만 했을 때 슬금슬금 걷던 것 제거(12~16%는 예전처럼 천천히 · 16% 넘으면 달리기)
+   지킨 선: 새 단추 · 메뉴 없음 · 가운데 시야 비움 규칙 그대로 · 오른엄지 조준 영역 · 왼엄지 비행 조종간 영역 그대로 · 점검 t3/v567-touch.js */
+const V597={n:{sens:0,dead:0},err:0};
+function v597Sens(){try{if(typeof bSel==='function'){const s=+bSel().sens;if(s>0&&isFinite(s))return s}}catch(e){}return 1}
+(function(){try{if(typeof FP3==='undefined'||typeof FP3.move!=='function')return;const b=FP3.move;FP3.move=function(e){const q=this.ptr&&this.ptr[e.pointerId];const role=q&&q.role;const y0=this.yaw,p0=this.pitch;const r=b.call(this,e);
+  try{if(role==='move'){const m=Math.hypot(this.mv.x,this.mv.y);if(m>0&&m<.12){this.mv.x=0;this.mv.y=0;V597.n.dead++}}
+    else if(role&&!(typeof OWC!=='undefined'&&OWC.on)){const k=v597Sens();if(k!==1){this.yaw=y0+(this.yaw-y0)*k;this.pitch=Math.max(-1.2,Math.min(1.2,p0+(this.pitch-p0)*k));V597.n.sens++}}}catch(x){V597.err++}return r}}catch(e){V597.err++}})();
+try{const st=document.createElement('style');st.id='v597Css';st.textContent=`
+body .sv3:not(.rd-on):not(.tj-driving) .fr-acts .fr-act{padding:6px 12px 6px 7px;max-height:46px;min-height:40px;border-radius:14px}
+body .sv3:not(.rd-on):not(.tj-driving) .fr-acts .fr-act b{font-size:13.5px}
+.sv3.calm-out.gun-on .fr-acts .fr-act,.sv3.calm-out.gun-fp .fr-acts .fr-act{padding:7px 13px!important;font-size:13px!important;min-height:40px!important;max-width:200px}
+.sv3.calm-out.gun-on .fr-acts .fr-act .g,.sv3.calm-out.gun-fp .fr-acts .fr-act .g{width:26px;height:26px;font-size:15px}
+.fr-bar>.mis-btn,.fr-bar>button{position:relative}.fr-bar>.mis-btn::before,.fr-bar>button::before{content:'';position:absolute;inset:-6px;border-radius:inherit}
+#airBtns.av3 .a-b b{font-size:10.5px!important}
+.b-fpv-ov .dfr-alt small{font-size:11px!important}
+.fpd-cam small{font-size:11px!important}`;document.head.appendChild(st)}catch(e){V597.err++}
+if(typeof HELP84!=='undefined')HELP84.push(['🔍 품질조사 개선 1차(v22.97)','실내 상호작용 알약 · 상단 칩 단추의 터치 영역을 키우고, 시점 감도 설정이 시내 · 실내 걷기에도 똑같이 먹게 했다. 비행 · 드론 · 운전 단추의 작은 글자를 키우고 조이스틱 죽은 구간을 12%로 넓혀 손가락을 얹기만 해도 걷던 것을 없앴다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
