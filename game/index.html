@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='22.81';
+const APP_VER='22.82';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -78530,6 +78530,38 @@ try{loopEvery(()=>{try{if(typeof OUT!=='undefined'&&OUT.on)return;if(!G||G.phase
 (function(){const b=window.dgUI;if(typeof b!=='function')return;window.dgUI=function(){const r=b.apply(this,arguments);try{const e=document.getElementById('dgBox');if(!e)return r;let w=e.querySelector('.wk');const h=wkoLine();if(!h){if(w)w.remove();return r}if(!w){w=document.createElement('span');w.className='wk';e.appendChild(w)}if(w._h!==h){w._h=h;w.innerHTML=h}}catch(x){wkoErr(x)}return r}})();
 try{const st=document.createElement('style');st.textContent='.dg-box .wk{display:block;margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,200,100,.22);color:#ffd36a}.dg-box .wk i{font-style:normal;color:#fff}';document.head.appendChild(st)}catch(e){}
 if(typeof HELP84!=='undefined')HELP84.push(['📅 주간 작전(v22.81)','이레마다 사령부가 큰 목표 하나를 내린다(돌발 10건 · 적 25명 · 적기 6대 · 5km 걷기 · 숙적 몰아내기 …). 진행과 남은 날은 밖에서 🎯 오늘의 목표 상자 맨 아래 줄에 보인다. 완수하면 공적 +120(주차마다 +20) · 부품 +4 · 이웃 신뢰 +1 · 사기 +4 — 다음 주엔 새 작전.']);
+
+/* ===================== 579 · v22.82 🔭 자동 조준 줌 — 멀리 있는 적에게 연사를 붙이면 가끔 저절로 조준 자세(줌)로 들어가 쏜다 =====================
+   사용자(2027-01-01 08:54): "총 발사할 때 가끔 줌zoom해서 사격하는 모션도 구현해 주시고 1인칭 시점에 총이안보임" — 조준(ads)은 65의 '조준' 단추·끌기에만 있어 거의 안 쓰였다 → 쏘는 흐름 안에서 저절로 들어갔다 나온다
+   ■ 조건(모두): 1인칭 총 · 사격 단추를 0.35초 넘게 누르고 있음 · 조준선 끝의 표적이 적(gunHostile)이고 22m 밖 · 재장전 아님 · 카드·지도 아님 · 이미 조준 중 아님 · 지난 자동 줌에서 2.5초 지남
+   ■ 들어가면 GUN.ads=true(65의 adsK 보간 · gunFov가 46°까지 당김 · 1인칭 총은 가운데로) · 사격을 놓거나 표적을 잃거나 2.2초가 지나면 저절로 풀림 — 사용자가 '조준' 단추로 직접 켠 조준은 건드리지 않는다
+   ■ 설정 '🔭 자동 조준 줌' 켬/끔(sg.autoAds · 기본 켬) · 도움말 · 자동 점검에서는 __aadsTest 때만
+   지킨 선: 조준 보정 '겨누면 맞는다' 그대로(줌은 보기 좋으라고) · 새 단추 없음 · 점검 t3/v551-autoads.js */
+const AADS={on:0,held:0,t:0,cool:0,d:0,n:{in:0,out:0},err:0};
+function aadsErr(e){AADS.err++;if(AADS.err<5)try{console.error('[579]',e)}catch(x){}}
+function aadsSet(){try{return store.get('sg.autoAds',true)!==false}catch(e){return true}}
+function aadsOn(){try{return aadsSet()&&!(navigator.webdriver&&!window.__aadsTest)}catch(e){return false}}
+function aadsTarget(){try{if(window.__aadsTest&&window.__aadsFakeD!=null)return __aadsFakeD>0?{d:__aadsFakeD,t:{}}:null;const cam=SV3.cam;let d=owcAimDir(0).clone();/* 조준 보정(387)이 잡아 주는 적이 있으면 그 방향 — '조준 = 명중' 기준과 같게 */try{if(typeof hfAssist==='function'&&typeof hfOn==='function'&&hfOn()){const A=hfAssist();if(A&&A.dir)d=A.dir.clone()}}catch(e){}const b=gunCast(cam.position.clone(),d,400);if(!b||!b.tgt)return null;const t=b.tgt;if(t.kind==='team'||t.kind==='follow'||t.kind==='fam'||t.kind==='rok')return null;if(!gunHostile(t))return null;return {d:b.d,t}}catch(e){return null}}
+function aadsOut(why){if(!AADS.on)return;AADS.on=0;AADS.t=0;AADS.cool=2.5;AADS.n.out++;try{if(GUN.ads&&GUN.adsAuto){GUN.ads=false;GUN.adsAuto=0;if(typeof gunHudTick==='function')gunHudTick()}}catch(e){aadsErr(e)}}
+function aadsStep(dt){try{if(!aadsOn()||typeof GUN==='undefined'||!GUN.on||!GUN.fp){if(AADS.on)aadsOut('off');return}
+  AADS.cool=Math.max(0,AADS.cool-dt);const busy=OUT.enc||OUT.busy||OUT.mapOpen;
+  if(GUN.fire&&!busy)AADS.held+=dt;else AADS.held=0;
+  if(AADS.on){AADS.t+=dt;const tg=(AADS.t<.6)?1:aadsTarget();if(!GUN.fire||GUN.reload>0||busy||!tg||AADS.t>2.2)aadsOut('done');return}
+  if(GUN.ads||GUN.reload>0||busy||AADS.cool>0||AADS.held<.35)return;
+  const tg=aadsTarget();if(!tg||tg.d<22)return;
+  AADS.on=1;AADS.t=0;AADS.d=tg.d;AADS.n.in++;GUN.ads=true;GUN.adsAuto=1;try{if(typeof gunHudTick==='function')gunHudTick()}catch(e){}try{SFX&&SFX.mech&&SFX.mech('switch')}catch(e){}}catch(e){aadsErr(e)}}
+(function(){const b=window.outStep;if(typeof b!=='function')return;window.outStep=function(dt){const r=b.apply(this,arguments);try{if(OUT.on)aadsStep(dt||0)}catch(e){aadsErr(e)}return r}})();
+/* 사용자가 '조준' 단추를 직접 누르면 자동 표식은 지운다(그 조준은 사용자 것) */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gun=ads]');if(!b)return;if(AADS.on){AADS.on=0;AADS.t=0}GUN.adsAuto=0}catch(x){}},true);
+/* 설정 */
+(function(){const b=window.s4Html;if(typeof b!=='function')return;window.s4Html=function(){let h=b.apply(this,arguments);try{if(typeof S4!=='undefined'&&S4.view==='main'&&!S4.conf&&typeof s4Seg==='function'&&h.indexOf('data-k="autoAds"')<0){h+=s4Seg('autoAds','🔭 자동 조준 줌','켬 = 멀리 있는 적에게 연사를 붙이면 저절로 조준 자세(줌)로 쏘고 놓으면 풀림 · 끔 = 조준 단추로만',[[1,'켬'],[0,'끔']],aadsSet()?1:0)}}catch(e){aadsErr(e)}return h}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-s4=opt]');if(!b||b.dataset.k!=='autoAds')return;try{store.set('sg.autoAds',+b.dataset.v===1);toast(+b.dataset.v?'🔭 자동 조준 줌 = 켬':'🔭 자동 조준 줌 = 끔',2000);if(!+b.dataset.v)aadsOut('set')}catch(x){aadsErr(x)}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['🔭 자동 조준 줌(v22.82)','1인칭 총으로 22m 밖의 적에게 사격을 0.35초 넘게 붙이면 저절로 조준 자세(줌)로 들어가 쏜다 — 놓거나 표적을 잃거나 2.2초가 지나면 풀린다. 조준 단추로 직접 켠 조준은 그대로. 설정에서 끌 수 있다.']);
+
+/* v22.82: 자유 드론(105) 조종 중엔 1인칭 총 모형을 그리지 않는다 — 드론 시점 위에 총이 겹쳐 보이던 것(197 역 드론과 같은 규칙) */
+(function(){const b=window.dfrCam;if(typeof b!=='function')return;window.dfrCam=function(B){const r=b.apply(this,arguments);try{if(typeof GUN!=='undefined'){GUN.rf=0;GUN.fire=false}}catch(e){}return r}})();
+/* 💥 자폭 드론(125) 1인칭 영상 위에도 총 모형을 그리지 않는다 */
+(function(){const b=window.dfkCam;if(typeof b!=='function')return;window.dfkCam=function(B){const r=b.apply(this,arguments);try{if(typeof GUN!=='undefined'){GUN.rf=0;GUN.fire=false}}catch(e){}return r}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
