@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.00';
+const APP_VER='23.01';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -79807,6 +79807,9 @@ try{const st=document.createElement('style');st.id='v599Css';st.textContent=`
 .sv3.tj-on .sv3-hint.tj-hint{max-width:calc(100% - 150px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st)}catch(e){V599.err++}
 /* 로어 카드: 열릴 때 안내 한 줄 */
 (function(){const b=window.hzLore;if(typeof b!=='function')return;window.hzLore=function(open){const r=b.apply(this,arguments);try{if(open){const p=document.getElementById('hzLore');if(p&&!p.querySelector('.hz-tip')){const d=document.createElement('div');d.className='hz-tip';d.textContent='카드 바깥을 탭해도 닫힌다';p.appendChild(d);V599.n.open++}}}catch(e){V599.err++}return r}})();
+/* v23.01(3차 점검 S7): 권역 진입 5.2초 뒤 뜨는 로어 카드가 드론 조종 · 방어전 · 총격전 · 운전 중에도 떠서(350이 카드 동안 이동을 0으로) 조종이 뚝 끊기던 것 → 그런 중이면 1.5초마다 다시 보며 한가해질 때 연다(최대 40번 · 60초) */
+V599.n.wait=0;function v599Busy(){try{return !!((typeof ADR!=='undefined'&&ADR.B)||(typeof ZB!=='undefined'&&ZB.D&&ZB.D.on)||(typeof OWC!=='undefined'&&OWC.on)||(typeof OUT!=='undefined'&&OUT.drv)||(typeof AIR!=='undefined'&&AIR.on))}catch(e){return false}}
+(function(){const b=window.hzLore;if(typeof b!=='function')return;const again=n=>{V599.waitT=setTimeout(()=>{V599.waitT=null;try{if(n>40||!(typeof SV3!=='undefined'&&SV3.el))return;if(v599Busy())again(n+1);else hzLore(true)}catch(e){V599.err++}},1500)};window.hzLore=function(open){if(open&&v599Busy()){V599.n.wait++;if(!V599.waitT)again(1);return}return b.apply(this,arguments)}})();
 /* 카드 바깥 탭 → 닫기(그 탭은 게임에 넘기지 않는다) */
 document.addEventListener('click',e=>{try{const p=document.getElementById('hzLore');if(!p)return;if(e.target&&e.target.closest&&e.target.closest('#hzLore'))return;e.preventDefault();e.stopPropagation();hzLore(false);V599.n.out++}catch(x){V599.err++}},true);
 if(typeof HELP84!=='undefined')HELP84.push(['🔍 품질조사 개선 3차(v22.99)','작전 배경 카드는 화면 아래쪽에 낮게 뜨고 바깥을 탭해도 닫힌다. 시내 첫 안내문은 한 줄로 줄였다.']);
@@ -79834,6 +79837,50 @@ function v600Fit(){try{if(typeof SV3==='undefined'||!SV3.el)return;const bars=SV
   for(const bar of bars){if(bar===first&&bar.id==='oBar')continue;/* 시내 띠는 350이 맡는다 */if(bar.getBoundingClientRect().width<1)continue;if(bar.style.maxWidth!==mw){bar.style.setProperty('max-width',mw,'important');V600.n.fit++}}}catch(e){V600.err++}}
 if(typeof loopEvery==='function')loopEvery(v600Fit,300);
 if(typeof HELP84!=='undefined')HELP84.push(['🔍 2차 점검 개선(v23.00)','위쪽 칩 줄이 넘치면(밤 권역 · 운전) 칩이 둘째 줄로 내려가 단추 위로 겹치지 않는다. 랜드마크 실내에도 야시경 단추가 생기고, 비행 고도 상자가 무기판에 가리지 않는다. 작은 글자 셋과 판 닫기 단추를 키웠다.']);
+
+/* ===================== 599 · v23.01 🔍 3차 점검(조작 체감) 개선 — 두 엄지 탭: 한 손가락이 눌린 채 다른 손가락으로 단추를 두드리면 click이 오지 않는다 =====================
+   조사(2027-01-02 11:00 · CDP 터치로 두 손가락 입력 재현): 왼엄지가 조이스틱 · 조종간을 잡은 채 오른엄지로 단추를 두드리면 브라우저는 그 탭을 '여러 손가락 제스처'로 보고 click 이벤트를 만들지 않는다(pointerdown · pointerup만 온다).
+   pointerdown으로 묶인 단추(점프 · 사격 · 비행 단추)는 되지만, click으로 묶인 단추는 안 된다 — 운전 1/3인칭 · 경적(45), 드론 고도 ▲▼ · 복귀 · 투하(197), 숙이기(169), 야시경(106) 등 data-g3 단추 대부분.
+   (실측: 드론 조종 중 ▲ 탭 → 고도 26 → 26, 한 손가락 탭 → 26 → 34)
+   고침: 터치 pointerdown을 세고, 다른 손가락이 눌려 있는 동안(또는 눌린 채 시작한) 짧은 탭(≤600ms · ≤12px · 같은 요소)이 pointerup으로 끝나면 그 요소에 click을 합성한다. 혹시 브라우저 click이 뒤따르면(같은 요소 · 500ms 안) window 캡처 단계에서 막아 두 번 실행되지 않게 한다.
+   pointer로 직접 처리하는 조작(사격 단추 · 조종간 · 추력 · 점프)은 제외. 한 손가락 탭은 예전 그대로(브라우저 click).
+   점검 t3/v571-tap.js · t3/audit/c3-feel.js */
+const V601={act:new Map(),n:{syn:0,sup:0,multi:0},err:0};
+const V601_SEL='button,[data-g3],[data-a],[data-k],[data-air],[data-snk],[data-gun],[data-fpd],[data-s4],.fr-act,.mis-btn,.choice,.btn,.mis-x,.dfr-alt,.fpv-x,.a-b';
+const V601_SKIP='#gunFire,.owc-fb,[data-air=gun],#airStick,#airThr,.sv3-jump,[data-g3=jump],#sv3Joy,.trr-fire,.trr-ads';
+function v601El(t){try{if(!t||!t.closest)return null;const el=t.closest(V601_SEL);if(!el||el.closest(V601_SKIP))return null;return el}catch(e){return null}}
+document.addEventListener('pointerdown',e=>{try{if(e.pointerType!=='touch')return;const multi=V601.act.size>0;V601.act.set(e.pointerId,{t:performance.now(),x:e.clientX,y:e.clientY,el:v601El(e.target),multi});if(multi)V601.n.multi++}catch(x){V601.err++}},true);
+function v601Up(e){try{if(e.pointerType!=='touch')return;const q=V601.act.get(e.pointerId);V601.act.delete(e.pointerId);if(!q||e.type!=='pointerup'||!q.el)return;const multi=q.multi||V601.act.size>0;if(!multi)return;/* 한 손가락 탭은 브라우저 click이 온다 */
+  const el=v601El(e.target);if(el!==q.el)return;if(performance.now()-q.t>600||Math.hypot(e.clientX-q.x,e.clientY-q.y)>12)return;if(el.disabled||el.hidden)return;
+  el.__v601T=performance.now();V601.n.syn++;el.click()}catch(x){V601.err++}}
+document.addEventListener('pointerup',v601Up,true);document.addEventListener('pointercancel',v601Up,true);
+window.addEventListener('click',e=>{try{if(!e.isTrusted)return;const el=v601El(e.target);if(el&&el.__v601T&&performance.now()-el.__v601T<500){e.stopImmediatePropagation();e.preventDefault();V601.n.sup++}}catch(x){V601.err++}},true);
+if(typeof HELP84!=='undefined')HELP84.push(['👆 두 엄지 탭(v23.01)','왼엄지로 조이스틱 · 조종간을 잡은 채 오른엄지로 단추(운전 시점 · 경적 · 드론 고도 · 숙이기 · 야시경 등)를 두드려도 이제 먹는다. 전에는 손가락을 떼야 눌렸다.']);
+
+/* ===================== 600 · v23.01 💡 조명 예산 — 실내가 뿌옇던 진짜 원인: 한 화면에 조명 32개 =====================
+   사용자(2027-01-02 11:02 · 아파트 12층 손전등 장면 사진): "화질이 너무 흐르지 않니? 실내에 특히"
+   원인(측정): 아파트 실내 장면은 창밖을 보이려고 시내 장면(OUT.scene)을 통째로 자식으로 넣는다 → 시내의 가로등 · 빛 웅덩이 · 상점 램프 · 총구 섬광 풀(세기 0)까지 **점광 24 · 스폿 4 · 직사 2 · 반구 2 = 32개**가 실내 픽셀 하나하나의 조명 계산에 들어간다
+   (three.js는 장면에 '보이는' 조명을 모두 셰이더에 넣는다 — 세기 0이어도, 700m 밖이어도). 폰 GPU가 버티지 못해 fps가 20 밑으로 → 자동 화질이 '낮음'(1.6)으로 · 동적 해상도 .88까지 → 폰 화소의 절반 밑으로 그려 뿌옇다.
+   시내도 점광 22 · 스폿 3으로 같은 짐을 지고 있었다(갤러리아 · 랜드마크 실내는 반구 + 직사뿐이라 가볍다).
+   처방: 매 프레임 그리기 직전에 장면의 점광 · 스폿을 '카메라에 닿을 수 있는 순'(거리 − 조명 반경)으로 줄 세워 예산만큼만 visible — 높음 점광 8 · 스폿 3 / 중간 6 · 3 / 낮음 4 · 2.
+   · 세기 0인 조명(총구 섬광 풀)은 켜지는 프레임에 바로 들어온다(매 프레임 판단)
+   · 예산보다 후보가 적으면 꺼진 조명으로 자리를 채워 **개수를 일정하게** 둔다 — 개수가 바뀔 때마다 셰이더를 다시 짜는 멈칫거림을 막는다
+   · 직사광 · 반구광 · 카메라에 붙은 조명(손전등) · userData.lbKeep은 건드리지 않음 · 조명 목록은 1.5초마다 다시 모은다
+   기대: 실내 조명 계산 32 → 13개(점광 8 · 스폿 3 · 직사 2 · 반구 2 중 보이는 것) → fps 회복 → 자동 화질이 '높음'(2.6)을 지킨다
+   점검 t3/v572-light.js */
+const LB={on:true,n:{frames:0,collect:0,hid:0,kept:0},err:0,cache:new WeakMap(),budget:{high:[8,3],mid:[6,3],low:[4,2]},_v:null,_c:null};
+function lbBudget(){try{const t=(typeof SV3!=='undefined'&&SV3.qt)||'high';return LB.budget[t]||LB.budget.high}catch(e){return LB.budget.high}}
+function lbCollect(scene){const L={pt:[],sp:[],t:performance.now()};scene.traverse(o=>{if(!o.isLight)return;if(o.isPointLight)L.pt.push(o);else if(o.isSpotLight)L.sp.push(o)});LB.cache.set(scene,L);LB.n.collect++;return L}
+function lbOnCam(o,cam){let q=o;while(q){if(q===cam)return true;q=q.parent}return false}
+function lbRank(list,cam,N){if(list.length<=N){for(const o of list)o.visible=true;return}const cp=LB._c||(LB._c=new T.Vector3());cam.getWorldPosition(cp);const v=LB._v||(LB._v=new T.Vector3());
+  const rows=list.map(o=>{if(o.userData&&o.userData.lbKeep)return {o,s:-1e9};if(lbOnCam(o,cam))return {o,s:-1e8};o.getWorldPosition(v);const d=v.distanceTo(cp)-(o.distance>0?o.distance:60);/* 꺼진 조명은 뒤로(자리 채우기용) */return {o,s:(o.intensity>0?d:d+1e6)}});
+  rows.sort((a,b)=>a.s-b.s);for(let i=0;i<rows.length;i++){const on=i<N;const o=rows[i].o;if(o.visible!==on){o.visible=on;if(on)LB.n.kept++;else LB.n.hid++}}}
+function lbApply(scene,cam){if(!LB.on||!scene||!cam||!scene.isScene)return;let L=LB.cache.get(scene);if(!L||performance.now()-L.t>1500)L=lbCollect(scene);const [NP,NS]=lbBudget();lbRank(L.pt,cam,NP);lbRank(L.sp,cam,NS);LB.n.frames++}
+function lbHook(){try{if(typeof R3==='undefined'||!R3.r||R3.r.__lb)return !!(typeof R3!=='undefined'&&R3.r&&R3.r.__lb);const r=R3.r;const b=r.render.bind(r);r.render=function(scene,cam){try{if(typeof SV3!=='undefined'&&scene===SV3.scene)lbApply(scene,cam)}catch(e){LB.err++}return b(scene,cam)};r.__lb=1;return true}catch(e){LB.err++;return false}}
+/* 렌더러는 첫 3D 화면에서 만들어진다(R3.init) — 생길 때까지 기다렸다가 건다 */
+(function(){try{const b=R3.init;R3.init=function(){const r=b.apply(this,arguments);try{lbHook()}catch(e){}return r}}catch(e){}lbHook()})();
+if(typeof loopEvery==='function')loopEvery(()=>{if(!(typeof R3!=='undefined'&&R3.r&&R3.r.__lb))lbHook()},1000);
+if(typeof HELP84!=='undefined')HELP84.push(['💡 조명 예산(v23.01)','한 화면에 조명이 30개 넘게 들어가 실내(특히 아파트)가 느려지고 뿌옇던 것을, 카메라에 닿는 조명만 8~11개로 추려 그린다. 보이는 모습은 그대로, 폰에서 화질 배율이 내려갈 일이 줄어든다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
