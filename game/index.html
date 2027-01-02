@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.01';
+const APP_VER='23.02';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -79881,6 +79881,99 @@ function lbHook(){try{if(typeof R3==='undefined'||!R3.r||R3.r.__lb)return !!(typ
 (function(){try{const b=R3.init;R3.init=function(){const r=b.apply(this,arguments);try{lbHook()}catch(e){}return r}}catch(e){}lbHook()})();
 if(typeof loopEvery==='function')loopEvery(()=>{if(!(typeof R3!=='undefined'&&R3.r&&R3.r.__lb))lbHook()},1000);
 if(typeof HELP84!=='undefined')HELP84.push(['💡 조명 예산(v23.01)','한 화면에 조명이 30개 넘게 들어가 실내(특히 아파트)가 느려지고 뿌옇던 것을, 카메라에 닿는 조명만 8~11개로 추려 그린다. 보이는 모습은 그대로, 폰에서 화질 배율이 내려갈 일이 줄어든다.']);
+
+/* ===================== 601 · v23.02 🎵 음악 다양화 — 같은 합성 엔진(15) 위에 '변주 작곡가'를 얹는다 =====================
+   사용자(2027-01-02 10:45): "음악 좀 더 다양하게 구성해봅시다"
+   조사(15 · 546 · 580 · 329): 곡은 7가족(menu · calm · survival · battle · boss · field · tense)뿐이고, 전부 D단조 한 조성 · 한 진행(i–VI–iv–V 계열) · 4마디 고리가 끝없이 반복. 변화는 긴장도(L)와 무작위 종소리뿐.
+     화면 → 곡 표는 546(밖 = field · 실내 = calm · 갤러리아 = tense) · 329(교전 = battle/boss) · 580(큰 전투)이 쥐고 있고 MUS.theme 이름을 비교하므로 곡 이름을 새로 만들면 서로 덮어쓴다.
+   처방(이름은 그대로 두고 속을 바꾼다 — 기존 관리자들과 싸우지 않는다):
+   ① 변주(variant): 가족마다 상황별 변주를 두고 THEMES[가족]의 값(bpm · 음량 · 악기 플래그 · 패드 파형 · 필터)을 그 자리에서 바꾼다 —
+      field: 낮 · 새벽 · 해질녘 · 밤 · 운전 · 비행 · 정찰 드론 / calm: 방 · 교도소 · 공부방 · 사령부 · 역 · 캠퍼스 · 주상복합 · 마트 / battle: 시가 · 감염체 방어 · 실내 근접전 / tense: 백화점 · 창고
+   ② 작곡: 진행 풀(가족마다 3~4개 · 8마디마다 바꿈) · 판마다 다른 조성(세션 조성 + 가족별 ±) · 16슬롯 동기(motif) 선율(단음계 · 8마디마다 새로 · 2마디 반복 + 변형) — 새 악기 lead(삼각파 + 비브라토) ·
+      16마디마다 '쉬는 마디'(드럼 · 베이스 빠짐 · 패드만) · 전투 곡 프레이즈 끝 스네어 필
+   ③ 쉼표: 밖 · 실내 잔잔한 곡은 3분쯤 이어지면 45~75초 거의 멎었다가(음량 15% · 선율 · 드럼 없이) 돌아온다 — 배경음악 피로를 줄인다
+   ④ 짧은 신호: 랜드마크 · 백화점에 들어설 때 조성에 맞는 3음, 구역을 옮길 때 2음
+   지킨 선: 새 메뉴 없음 · 음원 파일 없음 · setInterval 없음(loopEvery 1초) · 음량은 예전 가족값 그대로(변주가 정한 것만 소폭) · 15의 악기 함수 재사용 · 실패하면 원래 sched로
+   점검 t3/v573-music.js */
+const MQ={on:true,err:0,base:{},hist:[],gainK:1,fam:null,vari:null,key:0,skey:null,prog:null,progI:-1,lastBar:-1,brk:-1,motif:null,motifBar:-1,playT:0,rest:{on:false,k:1,t0:0,until:0},n:{vari:0,prog:0,motif:0,lead:0,brk:0,fill:0,rest:0,sting:0,fallback:0}};
+function mvErr(e){MQ.err++;try{if(MQ.err<6)console.warn('[601]',e)}catch(x){}}
+function mvOn(){try{return MQ.on&&typeof MUS!=='undefined'&&typeof THEMES!=='undefined'&&store.get('sg.mus2',true)!==false}catch(e){return false}}
+/* 진행 풀: 조성 근음 기준 반음 오프셋(단조: i0 · bII1 · III3 · iv5 · v7 · VI8 · VII10 · vii°11 · tritone 6) */
+const MQ_PROGS={menu:[[0,8,5,7],[0,10,8,10],[0,5,8,7],[0,3,8,10]],calm:[[0,8,10,7],[0,5,8,7],[0,3,10,5],[0,8,3,10]],field:[[0,8,5,7],[0,10,8,7],[0,5,3,7],[0,8,3,7],[0,3,8,10]],
+  survival:[[0,8,5,7],[0,1,8,7],[0,5,1,7]],tense:[[0,11,8,7],[0,1,5,7],[0,8,1,7],[0,6,5,7]],battle:[[0,8,10,7],[0,5,8,7],[0,10,5,7],[0,3,5,7],[0,1,8,7]],boss:[[0,1,8,7],[0,6,5,7],[0,1,3,7],[0,8,1,6]]};
+/* 변주: 가족별 상황 → THEMES 덮어쓸 값(padW 패드 파형 · cut 패드 필터 · lead 선율 세기 0~1 · lead가 없으면 선율 없음) */
+const MQ_VARI={
+  field:{day:{bpm:58,padW:'triangle',cut:420,lead:.6,bell:1,soft:1},dawn:{bpm:54,vol:.05,padW:'triangle',cut:540,lead:.7,bell:1,soft:1},dusk:{bpm:56,vol:.05,padW:'sawtooth',cut:360,lead:.55,bell:1,soft:1},
+    night:{bpm:50,vol:.045,padW:'sawtooth',cut:230,lead:.3,bell:1,soft:1,tick:0},drive:{bpm:92,vol:.065,padW:'sawtooth',cut:620,lead:.3,bell:0,soft:0,bass:[0,-1,0,-1,0,-1,12,-1,0,-1,0,-1,7,-1,10,-1],hat:1},
+    air:{bpm:120,vol:.085,padW:'sawtooth',cut:820,lead:.55,bell:0,soft:0,arp:1,drums:1,bass:[0,0,12,0,0,0,10,0,0,0,12,0,7,0,3,0]},recon:{bpm:70,vol:.05,padW:'triangle',cut:300,lead:.2,bell:0,soft:1,tick:1}},
+  calm:{room:{bpm:60,padW:'sawtooth',cut:420,lead:.4},prison:{bpm:48,vol:.07,padW:'sawtooth',cut:220,lead:.2,bell:0},study:{bpm:66,vol:.08,padW:'triangle',cut:560,lead:.7,bell:1},hq:{bpm:80,vol:.085,padW:'sawtooth',cut:480,lead:.4,bell:0,snare:1},
+    station:{bpm:76,vol:.08,padW:'triangle',cut:500,lead:.6,bell:1,tick:1},campus:{bpm:70,vol:.08,padW:'triangle',cut:520,lead:.6,bell:1},tower:{bpm:58,vol:.075,padW:'triangle',cut:460,lead:.35,bell:1},cinema:{bpm:54,vol:.08,padW:'sawtooth',cut:300,lead:.5,bell:0},mart:{bpm:84,vol:.085,padW:'sawtooth',cut:400,lead:.4,bell:0,tick:1}},
+  battle:{urban:{bpm:112,padW:'sawtooth',cut:520,lead:.35},zombie:{bpm:124,vol:.19,padW:'sawtooth',cut:460,lead:.3,drums:2},cqb:{bpm:108,vol:.17,padW:'sawtooth',cut:560,lead:.4,drums:1}},
+  tense:{mall:{bpm:84,padW:'sawtooth',cut:420,lead:.35},depot:{bpm:80,vol:.11,padW:'sawtooth',cut:330,lead:.3}},
+  menu:{title:{padW:'sawtooth',cut:420,lead:.45}},survival:{run:{padW:'sawtooth',cut:420,lead:.25}},boss:{boss:{padW:'sawtooth',cut:520,lead:.3}}};
+const MQ_SCALE=[0,2,3,5,7,8,10];/* 자연 단음계 */
+function mvTod(){try{return (typeof OUT!=='undefined'&&OUT.on&&OUT.tod)||'day'}catch(e){return 'day'}}
+/* 지금 상황에 맞는 변주 이름 */
+function mvPick(fam){try{const s=(typeof UI!=='undefined'&&UI.screen)||'';
+  if(fam==='field'){if(typeof OUT!=='undefined'&&OUT.drv)return 'drive';if(typeof AIR!=='undefined'&&AIR.on)return 'air';if(typeof ADR!=='undefined'&&ADR.B)return 'recon';const t=mvTod();return t==='night'?'night':t==='dawn'?'dawn':t==='dusk'?'dusk':'day'}
+  if(fam==='calm'){if(s==='prz')return 'prison';if(s==='stu'||(typeof KYO!=='undefined'&&KYO.lec))return 'study';if(s==='rkb'||s==='rokb'||s==='hq')return 'hq';
+    if(typeof LMK!=='undefined'&&LMK.on&&LMK.B){const id=LMK.B.id||'';if(/^(stn|bbang|onyang)$/.test(id))return 'station';if(id==='campus')return 'campus';if(id==='tower')return 'tower';if(/^(trader|emart|nb1|nb2|penta)$/.test(id))return 'mart';if(id==='cgv')return 'cinema';if(id==='depot')return 'mart'}return 'room'}
+  if(fam==='battle'){if(typeof ZB!=='undefined'&&ZB.D&&ZB.D.on)return 'zombie';if((typeof LMK!=='undefined'&&LMK.on)||(typeof GAL!=='undefined'&&GAL.on))return 'cqb';return 'urban'}
+  if(fam==='tense'){if(typeof LMK!=='undefined'&&LMK.on&&LMK.B&&LMK.B.id==='depot')return 'depot';return 'mall'}
+  if(fam==='menu')return 'title';if(fam==='survival')return 'run';if(fam==='boss')return 'boss'}catch(e){mvErr(e)}return null}
+function mvApply(fam,vari,force){try{const V=MQ_VARI[fam]&&MQ_VARI[fam][vari];const T=THEMES[fam];if(!V||!T)return;if(!force&&MQ.fam===fam&&MQ.vari===vari)return;
+  if(!MQ.base[fam])MQ.base[fam]=JSON.parse(JSON.stringify(T));/* 원본 보관 */const B=MQ.base[fam];for(const k of Object.keys(T))if(!(k in B))delete T[k];Object.assign(T,JSON.parse(JSON.stringify(B)),V);
+  const same=MQ.fam===fam;MQ.fam=fam;MQ.vari=vari;MQ.n.vari++;
+  if(!same){/* 조성: 세션 조성 + 가족별 작은 이동 · 진행 · 선율 · 쉼표 새로 */if(MQ.skey==null)MQ.skey=[0,2,-3,-5][Math.floor(Math.random()*4)];MQ.key=MQ.skey+([0,0,-2,3][Math.floor(Math.random()*4)]);MQ.prog=null;MQ.progI=-1;MQ.motif=null;MQ.playT=0;MQ.rest.on=false;MQ.rest.k=1;MQ.gainK=1;mvProgNext(fam)}
+  else mvProgSet(fam);
+  /* 패드 파형 · 필터 · (같은 가족이면) 패드 세기 · 음량 갱신 */try{const p=MUS.pad,c=SND.ctx;if(p&&c){p.o.slice(0,3).forEach(o=>{if(o.type!==(V.padW||'sawtooth'))o.type=V.padW||'sawtooth'});p.f.frequency.setTargetAtTime(V.cut||420,c.currentTime,.6)}
+    if(same&&MUS.iv&&MUS.theme===fam&&c){p&&p.g.gain.setTargetAtTime(T.pad?(T.soft?.05:.075):0,c.currentTime,.8);MUS.out&&MUS.out.gain.setTargetAtTime(MUS.vol()*MQ.rest.k,c.currentTime,1.2)}}catch(e){}}catch(e){mvErr(e)}}
+/* 진행을 고르면 THEMES[가족].prog도 같은 조성으로 맞춘다 — 15의 padSet(첫 화음)과 원래 sched가 같은 조성을 쓰도록 */
+function mvProgSet(fam){try{if(MQ.prog&&THEMES[fam])THEMES[fam].prog=MQ.prog.map(x=>38+MQ.key+x)}catch(e){}}
+function mvProgNext(fam){const pool=MQ_PROGS[fam]||MQ_PROGS.calm;let i=Math.floor(Math.random()*pool.length);if(pool.length>1&&i===MQ.progI)i=(i+1)%pool.length;MQ.progI=i;MQ.prog=pool[i];MQ.n.prog++;mvProgSet(fam)}
+/* 16슬롯 동기: 단음계 도수(0~6 · +7 = 한 옥타브 위) 또는 null(쉼). 가족마다 밀도 · 박 위치가 다르다 */
+function mvMotif(fam,L){const dens=fam==='battle'||fam==='boss'?.42:fam==='tense'||fam==='survival'?.3:fam==='menu'?.3:.26;const m=new Array(16).fill(null);let cur=Math.floor(Math.random()*3)*2;/* 으뜸 · 3 · 5도 근처에서 시작 */
+  for(let s=0;s<16;s++){const onBeat=s%4===0,off=s%2===0;const p=onBeat?dens*1.8:off?dens:dens*.35;if(Math.random()<p*(0.6+L*.8)){const step=[-2,-1,-1,0,1,1,2,3][Math.floor(Math.random()*8)];cur=Math.max(0,Math.min(9,cur+step));m[s]=cur}}
+  if(!m.some(x=>x!=null))m[0]=0;/* 2마디째는 첫 마디의 반복 + 변형(끝 2음 바꿈) — sched에서 bar%2로 쓴다 */MQ.motifVar=m.map((x,i)=>i>=12&&x!=null&&Math.random()<.6?Math.max(0,Math.min(9,x+(Math.random()<.5?-1:2))):x);MQ.motif=m;MQ.n.motif++}
+function mvDeg(d){return MQ_SCALE[d%7]+12*Math.floor(d/7)}
+/* 새 악기: 선율(삼각파 + 5도 위 사인 살짝 · 비브라토) */
+function mvLead(t,fr,d,v){const c=SND.ctx;if(!c)return;const o=c.createOscillator();o.type='triangle';o.frequency.value=fr;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=fr*2;const lfo=c.createOscillator();lfo.frequency.value=5.2;const lg=c.createGain();lg.gain.value=fr*.004;lfo.connect(lg);lg.connect(o.frequency);
+  const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1900;const g=c.createGain();const g2=c.createGain();g2.gain.value=.22;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setTargetAtTime(v*.6,t+.05,d*.5);g.gain.setTargetAtTime(0,t+d,.06);
+  o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(MUS.out);o.start(t);o2.start(t);lfo.start(t);o.stop(t+d+.4);o2.stop(t+d+.4);lfo.stop(t+d+.4);MQ.n.lead++}
+/* 15 sched를 대신한다(실패하면 원래대로) */
+(function(){if(typeof MUS==='undefined')return;const orig=MUS.sched;MUS.sched=function(st,t){if(!mvOn())return orig.call(this,st,t);try{const fam=this.theme;const T=THEMES[fam];if(!T||!MQ_PROGS[fam])return orig.call(this,st,t);
+  if(MQ.fam!==fam)mvApply(fam,mvPick(fam)||Object.keys(MQ_VARI[fam]||{room:1})[0],true);
+  const s=st%16,bar=Math.floor(st/16),L=this.lvl;const beat=60/T.bpm/4;
+  if(bar!==MQ.lastBar){MQ.lastBar=bar;MQ.playT+=16*beat;if(!MQ.prog||bar%8===0)mvProgNext(fam);if(!MQ.motif||bar%8===0)mvMotif(fam,L);
+    /* 쉬는 마디: 8마디 프레이즈의 마지막 마디를 절반 확률로(보스 제외) */if(bar%8===7&&fam!=='boss'&&Math.random()<.5){MQ.brk=bar;MQ.n.brk++}
+    /* 쉼표: 잔잔한 가족이 3분쯤 이어지면 45~75초 거의 멎는다 */if((fam==='field'||fam==='calm')&&!MQ.rest.on&&MQ.playT>170+Math.random()*50){MQ.rest.on=true;MQ.rest.until=MQ.playT+45+Math.random()*30;MQ.rest.k=.15;MQ.n.rest++}
+    if(MQ.rest.on&&MQ.playT>MQ.rest.until){MQ.rest.on=false;MQ.rest.k=1;MQ.playT=0}
+    if(MQ.rest.k!==MQ.gainK){MQ.gainK=MQ.rest.k;try{if(this.out&&SND.ctx)this.out.gain.setTargetAtTime(this.vol()*MQ.rest.k,SND.ctx.currentTime,MQ.rest.k<1?2.5:1.2)}catch(e){}}}
+  if(!MQ.prog)mvProgNext(fam);if(!MQ.motif)mvMotif(fam,L);const root=38+MQ.key+MQ.prog[bar%4];const brk=bar===MQ.brk;const rest=MQ.rest.on;
+  if(s===0){const c=SND.ctx;setTimeout(()=>{try{this.padChord(root)}catch(e){}},Math.max(0,(t-c.currentTime)*1000));MQ.hist.push(root);if(MQ.hist.length>64)MQ.hist.shift()}
+  if(T.bell&&s%8===0&&Math.random()<(T.soft?.35:.55)&&!rest){const sc=[0,3,5,7,10,12,15];this.bell(t,mHz(root+36+sc[Math.floor(Math.random()*sc.length)]),T.soft?.035:.05)}
+  if(fam==='menu'&&s===0&&bar%2===0)this.drum(t,.22,95,40,.9);
+  if(T.heart&&(s===0||s===3||s===8||s===11)&&!brk)this.drum(t,s%8===0?.28:.18,72,38,.35);
+  if(T.tick&&s%2===0&&!rest)this.hat(t,s%4===0?.025:.014);
+  if(T.trem&&L>.5)this.trem(t,mHz(root+31),.012+L*.012);
+  if(T.bass&&!brk&&!rest){const b=T.bass[s];if(b>=0&&(L>.3||s%4===0))this.bass(t,mHz(root+b),beat*.9,.075+L*.04)}
+  if(T.hat&&!brk&&!rest&&s%2===1)this.hat(t,.012);
+  if(T.arp&&L>.55&&s%2===1&&!brk){const tri=[0,3,7,12,15,12,7,3];this.arp(t,mHz(root+36+tri[(s>>1)%8]),.018+L*.012)}
+  if(T.drums&&!brk&&!rest){const k=T.drums===2?[0,3,6,8,10,14]:[0,6,8,14];if(k.includes(s))this.drum(t,s===0?.42:.3,s===0?120:100,42,.55);if(L>.42&&(s===4||s===12))this.snare(t,.12+L*.06);if(L>.72&&s%2===0)this.hat(t,.022);if(T.drums===2&&L>.6&&s===15)this.snare(t,.09);
+    /* 프레이즈 끝 필: 7마디째 뒷박 스네어 4연타 */if(bar%8===7&&s>=12&&L>.5){this.snare(t,.06+(s-12)*.02);if(s===12)MQ.n.fill++}}
+  if(T.snare&&!brk&&!rest&&(s===4||s===12))this.snare(t,.07);
+  if(T.stab&&s===0&&!brk)this.stab(t,[root+12,root+15,root+19],.07);
+  /* 선율: 2마디 단위로 동기(짝수 마디) · 변형(홀수 마디) — 긴장도 · 쉼에 따라 드물게 */if(T.lead&&!rest&&!brk&&L>.22&&MQ.motif){const m=(bar%2?MQ.motifVar:MQ.motif)[s];if(m!=null&&Math.random()<.85){let len=1;for(let k=s+1;k<16&&(bar%2?MQ.motifVar:MQ.motif)[k]==null&&len<4;k++)len++;mvLead(t,mHz(root+24+mvDeg(m)),beat*len*.95,(.035+L*.03)*T.lead)}}
+  }catch(e){mvErr(e);MQ.n.fallback++;try{return orig.call(this,st,t)}catch(x){}}}})();
+/* 변주 감독: 1초마다 상황을 보고 같은 가족 안에서 변주를 바꾼다(낮 → 밤 · 걷다 → 운전 · 실내 종류) */
+function mvTick(){try{if(!mvOn()||!MUS.iv||!MUS.theme)return;const fam=MUS.theme;const v=mvPick(fam);if(v&&(MQ.fam!==fam||MQ.vari!==v))mvApply(fam,v,true)}catch(e){mvErr(e)}}
+if(typeof loopEvery==='function')loopEvery(mvTick,1000);
+/* 짧은 신호: 들어설 때 3음 · 구역 옮길 때 2음(조성에 맞춰) */
+function mvSting(kind){try{if(!mvOn()||!SND.on||!MUS.on)return;const c=MUS.ensure();if(!c)return;const t=c.currentTime+.03;const root=38+MQ.key;const notes=kind==='zone'?[root+24,root+31]:[root+24,root+27,root+31];notes.forEach((n,i)=>mvLead(t+i*.14,mHz(n),.5,.05));MQ.n.sting++}catch(e){mvErr(e)}}
+(function(){const b=window.lmkEnter;if(typeof b==='function')window.lmkEnter=function(){const r=b.apply(this,arguments);try{if(r!==false)setTimeout(()=>mvSting('enter'),600)}catch(e){}return r}})();
+(function(){const b=window.galEnter;if(typeof b==='function')window.galEnter=function(){const r=b.apply(this,arguments);try{if(r!==false)setTimeout(()=>mvSting('enter'),600)}catch(e){}return r}})();
+(function(){const b=window.znGo;if(typeof b==='function')window.znGo=function(to){const was=typeof ZN!=='undefined'?ZN.k:null;const r=b.apply(this,arguments);try{if(r!==false&&to!==was&&arguments[4]!=='test')setTimeout(()=>mvSting('zone'),900)}catch(e){}return r}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🎵 음악 다양화(v23.02)','같은 곡이라도 낮 · 새벽 · 해질녘 · 밤, 걷기 · 운전 · 비행 · 드론, 실내 종류(역 · 캠퍼스 · 마트 · 교도소 · 공부방 · 사령부)에 따라 빠르기 · 악기 · 선율이 달라진다. 진행과 조성이 판마다 바뀌고 선율이 8마디마다 새로 나오며, 잔잔한 곡은 3분쯤 뒤 잠깐 쉬었다 돌아온다. 랜드마크에 들어서거나 구역을 옮기면 짧은 신호음이 난다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
