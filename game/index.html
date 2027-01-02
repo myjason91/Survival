@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.04';
+const APP_VER='23.05';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -76249,7 +76249,7 @@ function airMfd(e){try{const A=AIR;const cv=e.querySelector('.a-tsd canvas');if(
     const hz=e.querySelector('.a-hz');if(hz){const b=airBank()*180/Math.PI,p=airPitchAng()*180/Math.PI;hz.style.transform=`translateY(${airCl(p*1.6,-40,40)}px) rotate(${(-b).toFixed(1)}deg)`}
     const sms=e.querySelector('.a-sms');if(sms){const h=`<div>GUN <b>${A.ammo.gun}</b></div><div>RKT <b>${A.ammo.rkt}</b></div><div>BOMB <b>${A.ammo.bmb}</b></div><div>FLR <b>${A.ammo.flr}</b></div><div>HP <b>${Math.round(A.hp)}</b></div>`;if(sms.innerHTML!==h)sms.innerHTML=h}}catch(e){}}
 function airBtns(){const host=SV3.el;if(!host)return;let col=document.getElementById('airBtns');if(!col){col=document.createElement('div');col.id='airBtns';col.innerHTML=`<button type="button" class="a-b" data-air="cam"><span>🎥</span><b>시점</b></button><button type="button" class="a-b fire" data-air="gun"><span>🔫</span><b>기관포</b></button><button type="button" class="a-b" data-air="rkt"><span>🚀</span><b>로켓</b></button><button type="button" class="a-b" data-air="bmb"><span>💣</span><b>폭탄</b></button><button type="button" class="a-b" data-air="flr"><span>✨</span><b>플레어</b></button><button type="button" class="a-b" data-air="rtb"><span>↩</span><b>복귀</b></button>`;host.appendChild(col);
-    const gun=col.querySelector('[data-air=gun]');const dn=e=>{e.preventDefault();e.stopPropagation();AIR.fire=1;gun.classList.add('on')};const up=e=>{AIR.fire=0;gun.classList.remove('on')};gun.addEventListener('pointerdown',dn);gun.addEventListener('pointerup',up);gun.addEventListener('pointercancel',up);gun.addEventListener('pointerleave',up);window.addEventListener('pointerup',up);
+    const gun=col.querySelector('[data-air=gun]');const dn=e=>{e.preventDefault();e.stopPropagation();AIR.fire=1;gun.classList.add('on')};const up=e=>{AIR.fire=0;gun.classList.remove('on')};(col.__wups=col.__wups||[]).push(up);/* v23.05: 비행마다 window 리스너가 남아 HUD(약 70노드)를 붙잡던 것 — airHudOff에서 뗀다 */gun.addEventListener('pointerdown',dn);gun.addEventListener('pointerup',up);gun.addEventListener('pointercancel',up);gun.addEventListener('pointerleave',up);window.addEventListener('pointerup',up);
     for(const t of ['pointerdown','touchstart','mousedown'])col.addEventListener(t,e=>e.stopPropagation(),{passive:false})}
   let st=document.getElementById('airStick');if(!st){st=document.createElement('div');st.id='airStick';st.innerHTML='<div class="a-base"><div class="a-knob"></div></div>';host.appendChild(st);const base=st.querySelector('.a-base'),knob=st.querySelector('.a-knob');
     /* 세로(회전) 화면에서도 맞게: 화면 좌표 → sv3 안쪽 좌표(sv3Local) · 요소 자리는 offset으로 */const loc=e=>{const q=typeof sv3Local==='function'?sv3Local(e.clientX,e.clientY):{x:e.clientX,y:e.clientY};return q};
@@ -76259,7 +76259,7 @@ function airBtns(){const host=SV3.el;if(!host)return;let col=document.getElement
     for(const t of ['touchstart','mousedown'])st.addEventListener(t,e=>e.stopPropagation(),{passive:false})}
   let th=document.getElementById('airThr');if(!th){th=document.createElement('div');th.id='airThr';th.innerHTML='<div class="a-tk"></div><small>추력</small>';host.appendChild(th);const set=(e)=>{const q=typeof sv3Local==='function'?sv3Local(e.clientX,e.clientY):{x:e.clientX,y:e.clientY};AIR.thr=airCl(1-(q.y-th.offsetTop-8)/(th.offsetHeight-16),0,1)};th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();AIR.thrId=e.pointerId;try{th.setPointerCapture(e.pointerId)}catch(x){}set(e)},{passive:false});th.addEventListener('pointermove',e=>{if(e.pointerId!==AIR.thrId)return;e.preventDefault();set(e)},{passive:false});const rel=e=>{if(e.pointerId===AIR.thrId)AIR.thrId=null};th.addEventListener('pointerup',rel);th.addEventListener('pointercancel',rel);for(const t of ['touchstart','mousedown'])th.addEventListener(t,e=>e.stopPropagation(),{passive:false})}
   const tk=th.querySelector('.a-tk');const hh=Math.round(AIR.thr*100);if(tk._h!==hh){tk._h=hh;tk.style.height=hh+'%'}}
-function airHudOff(){for(const id of ['airHud','airBtns','airStick','airThr'])try{const e=document.getElementById(id);if(e)e.remove()}catch(e){}try{if(SV3.el)SV3.el.classList.remove('air-fly')}catch(e){}}
+function airHudOff(){for(const id of ['airHud','airBtns','airStick','airThr'])try{const e=document.getElementById(id);if(e){for(const f of (e.__wups||[]))try{window.removeEventListener('pointerup',f)}catch(x){}e.__wups=null;e.remove()}}catch(e){}try{if(SV3.el)SV3.el.classList.remove('air-fly')}catch(e){}}
 function airNote(h,ms){try{outNote(h,ms)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-air]');if(!b||!AIR.on)return;e.preventDefault();e.stopPropagation();const k=b.dataset.air;try{if(k==='cam'){AIR.cam=AIR.cam==='fp'?'tp':'fp';AIR.cp=null;try{store.set('sg.airCam',AIR.cam)}catch(x){}}else if(k==='rkt')airRocket();else if(k==='bmb')airBomb();else if(k==='flr')airFlare();else if(k==='rtb')airEnd('rtb');else if(k==='resp')airRespawn()}catch(x){airErr(x)}},true);
 /* ---------- 소리 ---------- */
@@ -77862,7 +77862,7 @@ function acxHud(){const A=AIR,cv=AV.hud;if(!cv||A.ph!=='fly')return;const W=SV3.
 function acxBtns(){const col=document.getElementById('airBtns');if(!col||col.querySelector('[data-air=tgt]'))return;col.classList.add('acx');const mk=(k,ico,lbl,cls)=>{const b=document.createElement('button');b.type='button';b.className='a-b '+(cls||'');b.dataset.air=k;b.innerHTML=`<span>${ico}</span><b>${lbl}</b>`;return b};
   const tgt=mk('tgt','🎯','표적'),cam=mk('tcam','📷','표적시점'),bo=mk('boost','⏩','가속'),br=mk('brake','⏪','감속');const camB=col.querySelector('[data-air=cam]');if(camB&&camB.nextSibling){col.insertBefore(tgt,camB.nextSibling);col.insertBefore(cam,tgt.nextSibling)}else{col.appendChild(tgt);col.appendChild(cam)}col.appendChild(bo);col.appendChild(br);
   tgt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{acxCycle()}catch(x){acxErr(x)}});cam.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();ACX.camTgt=!ACX.camTgt;cam.classList.toggle('on',ACX.camTgt);try{toast(ACX.camTgt?'📷 표적 시점 — 카메라가 표적 쪽을 본다':'📷 보통 시점',1600)}catch(x){}});
-  const hold=(b,key)=>{const dn=e=>{e.preventDefault();e.stopPropagation();ACX[key]=1;b.classList.add('on')};const up=()=>{ACX[key]=0;b.classList.remove('on')};b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);window.addEventListener('pointerup',up)};hold(bo,'boost');hold(br,'brake')}
+  const hold=(b,key)=>{const dn=e=>{e.preventDefault();e.stopPropagation();ACX[key]=1;b.classList.add('on')};const up=()=>{ACX[key]=0;b.classList.remove('on')};b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);window.addEventListener('pointerup',up);try{(col.__wups=col.__wups||[]).push(up)}catch(e){}};hold(bo,'boost');hold(br,'brake')}
 (function(){const b=window.airStart;if(typeof b!=='function')return;window.airStart=function(){const r=b.apply(this,arguments);try{if(r){ACX.tgt=null;ACX.locked=false;ACX.lockT=0;ACX.boost=0;ACX.brake=0;ACX.thr0=null;ACX.camP=null;acxBtns()}}catch(e){acxErr(e)}return r}})();
 (function(){const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){const r=b.apply(this,arguments);try{ACX.boost=0;ACX.brake=0;ACX.thr0=null;ACX.tgt=null;ACX.locked=false}catch(e){acxErr(e)}return r}})();
 /* ---------- 미니맵으로 큰 지도를 열면 '지도'·'엄폐' 숨김 ---------- */
@@ -79847,7 +79847,7 @@ if(typeof HELP84!=='undefined')HELP84.push(['🔍 2차 점검 개선(v23.00)','�
    점검 t3/v571-tap.js · t3/audit/c3-feel.js */
 const V601={act:new Map(),n:{syn:0,sup:0,multi:0},err:0};
 const V601_SEL='button,[data-g3],[data-a],[data-k],[data-air],[data-snk],[data-gun],[data-fpd],[data-s4],.fr-act,.mis-btn,.choice,.btn,.mis-x,.dfr-alt,.fpv-x,.a-b';
-const V601_SKIP='#gunFire,.owc-fb,[data-air=gun],#airStick,#airThr,.sv3-jump,[data-g3=jump],#sv3Joy,.trr-fire,.trr-ads';
+const V601_SKIP='#gunFire,.owc-fb,[data-air],#airStick,#airThr,.sv3-jump,[data-g3=jump],#sv3Joy,.trr-fire,.trr-ads';/* v23.05: 비행 단추([data-air])는 571이 이미 두 손가락 탭을 합성한다 — 둘이 겹쳐 로켓이 두 발 나가던 것(v543 ①) */
 function v601El(t){try{if(!t||!t.closest)return null;const el=t.closest(V601_SEL);if(!el||el.closest(V601_SKIP))return null;return el}catch(e){return null}}
 document.addEventListener('pointerdown',e=>{try{if(e.pointerType!=='touch')return;const multi=V601.act.size>0;V601.act.set(e.pointerId,{t:performance.now(),x:e.clientX,y:e.clientY,el:v601El(e.target),multi});if(multi)V601.n.multi++}catch(x){V601.err++}},true);
 function v601Up(e){try{if(e.pointerType!=='touch')return;const q=V601.act.get(e.pointerId);V601.act.delete(e.pointerId);if(!q||e.type!=='pointerup'||!q.el)return;const multi=q.multi||V601.act.size>0;if(!multi)return;/* 한 손가락 탭은 브라우저 click이 온다 */
@@ -80038,6 +80038,40 @@ function prtTick(){try{if(!prtOn())return;PRT.n.tick++;const act=prtActive();
 if(typeof loopEvery==='function')loopEvery(prtTick,250);
 (function(){try{const st=document.createElement('style');st.id='prtCss';st.textContent=`.pr-rot{inset:auto!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100vh!important;height:100vw!important;max-width:none!important;max-height:none!important;margin:0!important;transform-origin:top left!important;transform:rotate(90deg) translateY(-100%)!important}`;document.head.appendChild(st)}catch(e){prtErr(e)}})();
 if(typeof HELP84!=='undefined')HELP84.push(['📱 세로 화면(v23.04)','폰을 세로로 든 채 3D 장면에 있으면 화면이 90° 돌아 가로로 그려진다(첫 탭 → 전체화면 · 가로 고정). 이때 뜨는 카드 · 설정 · 보고 덮개도 같은 방향으로 돌아간다.']);
+
+/* ===================== 604 · v23.05 🔄 4차 점검 B-4 새 판 안내 — 게임을 연 채로 새 판이 내려오면 한 줄 알린다 =====================
+   조사: sw.js는 새 판이 오면 install → skipWaiting · activate → clients.claim 으로 바로 주도권을 넘기고, 페이지(navigate)는 네트워크 우선이라 **다음에 열 때는 곧바로 새 판**이 뜬다(두 번 열 필요 없음).
+   빈틈: 게임을 켜 둔 채로 새 판이 내려오면(하루에 여러 판 배포) 아무 표시가 없다 — 플레이어는 예전 판을 계속 돌리고, 나중에 "고쳤다는데 그대로네"가 된다.
+   처방: 페이지가 이미 서비스워커의 통제 아래 있었는데(= 새로 설치가 아니라 교체) 통제자가 바뀌면 위쪽 토스트로 한 번만 "새 판이 준비됐다 — 다음에 열 때 적용된다". 게임 도중 자동 새로고침은 절대 하지 않는다(저장은 턴 단위).
+   아티팩트 판(서비스워커 없음)에서는 아무것도 하지 않는다. 점검 t3/v576-update.js */
+const UPD={on:true,had:false,n:{cc:0,shown:0},err:0};
+(function(){try{if(!('serviceWorker' in navigator)||!navigator.serviceWorker)return;const sw=navigator.serviceWorker;UPD.had=!!sw.controller;
+  sw.addEventListener('controllerchange',()=>{try{UPD.n.cc++;if(!UPD.had||UPD.n.shown)return;/* 첫 설치(통제자 없음 → 생김)는 조용히 */UPD.n.shown++;const msg='🔄 새 판이 준비됐다 — 다음에 열 때 적용된다';if(typeof toast==='function')toast(msg,6000);else console.info(msg)}catch(e){UPD.err++}});
+  /* 이제 통제자가 생긴 뒤의 교체도 잡는다(첫 설치 직후 같은 판에서 또 새 판이 오는 드문 경우) */if(!UPD.had)sw.addEventListener('controllerchange',()=>{setTimeout(()=>{UPD.had=true},1500)},{once:true})}catch(e){UPD.err++}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🔄 새 판 안내(v23.05)','게임을 켜 둔 채로 새 판이 내려오면 위쪽에 한 줄 알린다. 게임 도중 자동 새로고침은 하지 않고, 다음에 열 때 새 판이 적용된다(설치판은 네트워크 우선이라 곧바로 새 판).']);
+
+/* ===================== 605 · v23.05 🧹 4차 점검 B-3 장시간 안정성 — 버린 시내 장면을 잘게 끊어 메모리를 돌려받는다 =====================
+   측정(t3/audit/d3-long.js · 게임 30분 ≈ 9바퀴 · GC 뒤 힙): 시내 걷기 · 운전 · 비행 · 갤러리아 · 마트 · 권역 · 드론 · 방어전 한 바퀴(≈3.5분)마다 힙 +35MB → 9바퀴 뒤 413MB(시작 58MB).
+   가르기(활동별 6바퀴): 권역 이동(znGo 동↔집) +31MB/회 · 대피소 → 밖 +8MB/회 · 갤러리아 +4MB/회 · 걷기 · 운전 · 드론 · 방어전 ≈ 0.
+   힙 스냅샷(323MB · 보유자 추적): 버린 시내 장면(Scene)이 통째로 남는다 — 아바타(makeHumanRBX) 수백 명 · 나무 · 건물까지. 장면을 쥐는 건 한 곳이 아니라 여러 모듈 상태(가족 · 팀 · 교통 · 대기 · 작전 …)와 손잡이 클로저(setPose · raycast)다.
+   한 개라도 옛 장면의 물체를 쥐고 있으면 parent · children 사슬로 장면 전체(수만 객체)가 딸려 온다. 12f의 300프레임 정리(RBX.live)는 손잡이 집합만 비울 뿐 장면은 못 놓는다.
+   처방(일반 해법): OUT.scene이 새 장면으로 바뀐 것을 0.5초마다 보고, 2초 뒤(전환이 끝난 뒤) 옛 장면이 더는 어디에도 표시되지 않으면 잘게 끊는다 —
+     모든 물체의 children 배열 비움 · parent 끊음 · userData 비움 · SkinnedMesh.skeleton 끊음 · 아바타 손잡이를 RBX.live · PRN.live · DTH.live에서 뺌.
+     지오메트리 · 재질은 건드리지 않는다(공유 캐시 — GPU 해제는 167 znDispose · 25 재건 경로가 이미 한다). 어떤 모듈이 옛 물체 하나를 계속 쥐어도 그 물체만 남고 장면은 떨어져 나간다.
+   지킨 선: 지금 보이는 장면(SV3.scene) · 현재 OUT.scene · 갤러리아 · 랜드마크 · 권역 · 대피소 장면은 절대 건드리지 않음 · setInterval 없음(loopEvery 500ms) · 실패하면 아무 일도 없음. 점검 t3/v577-shred.js */
+const SHR={on:true,err:0,last:null,q:[],n:{shred:0,obj:0,h:0,skip:0}};
+function shrErr(e){SHR.err++;try{if(SHR.err<6)console.warn('[605]',e)}catch(x){}}
+function shrOn(){try{return SHR.on&&typeof OUT!=='undefined'&&store.get('sg.shred',true)!==false}catch(e){return false}}
+/* 아직 어딘가에 '현재 장면'으로 쓰이는가 */
+function shrBusy(sc){try{if(!sc)return true;if(sc===OUT.scene||sc===SV3.scene)return true;for(const k of ['GAL','LMK','ANX','OWC','PRZ','STU','ZB','AIR','ADR','HEL']){const M=window[k];if(M&&(M.scene===sc||(M.W&&M.W.scene===sc)||(M.B&&M.B.scene===sc)))return true}}catch(e){}return false}
+function shrScene(sc){try{if(!sc||shrBusy(sc)){SHR.n.skip++;return 0}const L=[];sc.traverse(o=>L.push(o));let hs=0;
+  for(const o of L){try{const h=o.userData&&o.userData.rbxH;if(h){hs++;try{RBX.live.delete(h)}catch(e){}try{if(typeof PRN!=='undefined'&&PRN.live)PRN.live.delete(h)}catch(e){}try{if(typeof DTH!=='undefined'&&DTH.live)DTH.live.delete(h)}catch(e){}}
+    if(o.isSkinnedMesh){o.skeleton=null}if(o.isLight&&o.shadow&&o.shadow.map){try{o.shadow.map.dispose()}catch(e){}}o.userData={};if(o.children&&o.children.length)o.children.length=0;o.parent=null}catch(e){}}
+  SHR.n.shred++;SHR.n.obj+=L.length;SHR.n.h+=hs;return L.length}catch(e){shrErr(e);return 0}}
+function shrTick(){try{if(!shrOn())return;const cur=OUT.scene;if(cur!==SHR.last){if(SHR.last&&SHR.last!==cur)SHR.q.push({sc:SHR.last,t:performance.now()});SHR.last=cur}
+  if(!SHR.q.length)return;const now=performance.now();const keep=[];for(const it of SHR.q){if(now-it.t<2000){keep.push(it);continue}if(shrBusy(it.sc)){if(now-it.t<30000)keep.push(it);continue}shrScene(it.sc)}SHR.q=keep}catch(e){shrErr(e)}}
+if(typeof loopEvery==='function')loopEvery(shrTick,500);
+if(typeof HELP84!=='undefined')HELP84.push(['🧹 메모리 정리(v23.05)','새 턴 · 권역 이동으로 시내 장면을 새로 지으면 버린 옛 장면을 잘게 끊어 메모리를 돌려받는다(권역 왕복 한 번에 31MB가 남던 것). 오래 켜 둬도 느려지지 않게.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
