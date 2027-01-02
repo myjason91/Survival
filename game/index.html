@@ -7994,7 +7994,9 @@ function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 /* 공용 주기 실행(v21.38 성능): 화면 정리 · 감시 같은 배경 루프 스무 개를 타이머 하나(50ms)로 돌린다.
    loopEvery(fn, ms) → 번호 · 평균 주기는 ms 그대로(밀림 보정) · 한 루프의 오류가 다른 루프를 막지 않고 창 오류로 보고 */
 const LOOPS={L:[],n:0,h:0,runs:0};
-function loopRun(){const now=performance.now();LOOPS.runs++;const A=LOOPS.L;for(let i=0;i<A.length;i++){const o=A[i];if(now<o.next-8)continue;o.next+=o.ms;if(o.next<now)o.next=now+o.ms;try{o.fn()}catch(e){try{if(typeof reportError==='function')reportError(e);else console.error(e)}catch(_){}}}}
+/* v23.21: 한 차례에 몫(LOOPS.lim ms)을 넘기면 남은 일은 다음 차례(50ms 뒤)로 — 여러 일이 한 프레임에 몰려 끊기던 것. 0.4초 넘게 밀린 일은 몫과 상관없이 한다 · LOOPS.acc = 쓴 시간(기기 점검이 읽는다) */
+function loopRun(){const now=performance.now();LOOPS.runs++;const A=LOOPS.L,lim=LOOPS.lim||0;let t0=now,over=false;for(let i=0;i<A.length;i++){const o=A[i];if(now<o.next-8||over&&now-o.next<400)continue;o.next+=o.ms;if(o.next<now)o.next=now+o.ms;try{o.fn()}catch(e){try{if(typeof reportError==='function')reportError(e);else console.error(e)}catch(_){}}
+  const t=performance.now(),d=t-t0;t0=t;LOOPS.acc=(LOOPS.acc||0)+d;if(d>(LOOPS.mx||0)){LOOPS.mx=d;LOOPS.mxi=o.id}if(lim&&t-now>lim)over=true}}
 function loopEvery(fn,ms){const m=Math.max(50,+ms||50);const id=++LOOPS.n;/* v21.83: 같은 주기 작업이 같은 순간에 몰리지 않게 첫 차례를 조금씩 엇갈림 */const o={fn,ms:m,next:performance.now()+m+(id*29)%Math.min(m,400),id};LOOPS.L.push(o);if(!LOOPS.h)LOOPS.h=setInterval(loopRun,50);return o.id}
 /* 한국어 조사: 받침 여부로 이/가, 을/를, 은/는, 과/와 선택 */
 function josa(w,pair){const c=w.charCodeAt(w.length-1);const has=c>=0xAC00&&c<=0xD7A3&&((c-0xAC00)%28)!==0;
@@ -10377,7 +10379,7 @@ const T=window.T3;
 const HAS3D=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
 const R3={r:null,ok:false,fail:false,
   init(){if(this.r||this.fail)return this.r;if(!HAS3D){this.fail=true;return null}
-    try{const r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap||1/* v12.0: 묶음에 상수가 없어 기본(계단 그림자)으로 돌던 것 — PCF=1 */;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputColorSpace=T.SRGBColorSpace;r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.domElement.className='b3d';this.r=r;this.ok=true}catch(e){this.fail=true}return this.r},
+    try{const r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});r.__raw=r.render;/* 감싸지 않은 그리기(633이 후처리 네모에 쓴다) */r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap||1/* v12.0: 묶음에 상수가 없어 기본(계단 그림자)으로 돌던 것 — PCF=1 */;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.outputColorSpace=T.SRGBColorSpace;r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.domElement.className='b3d';this.r=r;this.ok=true}catch(e){this.fail=true}return this.r},
   /* 장면을 그림 파일(dataURL)로 — 허브 초상·도감·전장 미리보기 · 대화창 얼굴 사진
      v20.2.1: 게임 화면과 같은 렌더러(같은 캔버스)를 빌려 찍으므로, 찍은 뒤 크기·배율·화면 영역·가위·그릴 대상·자동 지우기를 찍기 전 그대로 돌려놓는다.
      전에는 배율만 기기 기본값으로 되돌려, 3D 화면을 보는 중에 찍으면(황혼회 첫 대화 · 집회 얼굴) 그리기 버퍼가 사진 크기(132×168)로 줄어든 채 화면 전체로 늘어나 뿌옇게 보였다 */
@@ -10876,7 +10878,7 @@ const RBX_LOOK={me:'m_10',sp:'f_5',kid:'mc_1',kid2:'fc_1',eldF:'f_14',eldM:'m_3'
 const rbxGender=k=>/^f|^fc/.test(k)?'f':'m';
 /* ---------- 인물 인스턴스: makeHuman 호환 인터페이스 ---------- */
 function makeHumanRBX(k,o){o=o||{};const I=RBX.make(k,o.variant,o.tint);if(!I)return null;const root=new T.Group();root.add(I.mesh);const h={rbx:true,key:k,g:rbxGender(k),root,mesh:I.mesh,bone:I.byName,rootQ0:I.root.userData.q0,b:{},pose:null,poseOpt:{},t:0,deadT:0,seed:o.seed||(RBX.inst++),anim:{cur:null,prev:null,bt:0,t:0,pt:0,speed:1,offset:Math.random()*5},lie:0,lieT:0,hits:[],scaleH:o.scale||1,look:null,blinkT:1+Math.random()*3,blink:0,
-    dist:0,vis:true,skip:0,autoSpeed:true,spd:0,lastP:null,face:{jaw:0,brow:0,sad:0,wide:0},faceT:{jaw:0,brow:0,sad:0,wide:0},talkT:0};RBX.live.add(h);root.userData.rbxH=h;
+    dist:0,vis:true,skip:(RBX.phase=(RBX.phase|0)+1)%8,autoSpeed:true,spd:0,lastP:null,face:{jaw:0,brow:0,sad:0,wide:0},faceT:{jaw:0,brow:0,sad:0,wide:0},talkT:0};RBX.live.add(h);root.userData.rbxH=h;
   for(const n in RBX_BONE)h.b[n]=I.byName[RBX_BONE[n]];
   if(o.scale&&o.scale!==1)I.mesh.scale.setScalar(o.scale);
   /* 피격 부위(전투): 머리·몸통·다리 */
@@ -10902,7 +10904,7 @@ function rbxUpdate(h,dt,snap){const A=h.anim;h.t+=dt;h.ufid=RBX.fid;h.skipped=fa
   if(!h.root.parent){/* 아직 장면에 안 붙음 */}
   h.root.getWorldPosition(_wp);if(h.autoSpeed&&!snap){if(h.lastP){const d=Math.hypot(_wp.x-h.lastP.x,_wp.z-h.lastP.z);const v=dt>1e-4?d/dt:0;if(v<9)h.spd+=(v-h.spd)*Math.min(1,dt*8)}else h.lastP=new T.Vector3();h.lastP.copy(_wp)}
   if(RBX.camPos&&!snap){h.dist=_wp.distanceTo(RBX.camPos);_sph.center.copy(_wp);_sph.center.y+=.95;_sph.radius=1.8;h.vis=!RBX.frus||RBX.frus.intersectsSphere(_sph);h.mesh.castShadow=h.vis&&h.dist<RBX.shadowD;
-    if(RBX.throttle){const every=!h.vis?4:h.dist>34?3:h.dist>16?2:1;h.skip=(h.skip+1)%every;if(h.skip!==0&&A.bt>=1&&!A.once){/* 시간만 진행 */if(A.cur&&!h.still){A.t+=dt*A.speed}h.skipped=true;return}}}
+    if(RBX.throttle){const every=typeof rbxEvery==='function'?rbxEvery(h):!h.vis?4:h.dist>34?3:h.dist>16?2:1;h.skip=(h.skip+1)%every;if(h.skip!==0&&A.bt>=1&&!A.once){/* 시간만 진행 */if(A.cur&&!h.still){A.t+=dt*A.speed}h.skipped=true;return}}}
   /* 이동 속도 ↔ 클립 속도 맞추기(발 미끄러짐 완화): 이동 클립이면 실제 속도/클립 속도 */
   if(A.cur&&h.poseOpt.loop&&A.cur.vel>0&&h.autoSpeed&&h.rootY0){const cv=A.cur.vel*h.rootY0*h.scaleH;const want=clamp(h.spd/Math.max(.2,cv),.55,1.7);A.speed+=(want-A.speed)*Math.min(1,dt*6)}else if(h.autoSpeed&&A.speed!==1&&!h.poseOpt.loop)A.speed=1;
   if(A.cur&&!h.still||(A.cur&&h.deadT<.1)){if(!(h.still&&A.t>0)){A.t+=dt*A.speed;if(A.once&&A.t>=A.cur.dur-.01){A.t=A.cur.dur-.01;if(A.then){const nx=A.then;A.once=false;A.then=null;rbxSetPose(h,nx,false);}}}}
@@ -15387,14 +15389,14 @@ function perfStartup(){try{const m=performance.getEntriesByName('sot-title')[0];
 function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRender)return 0;if(navigator.webdriver&&!window.__warmTest)return 0;/* 자동 테스트(소프트웨어 GPU)에선 건너뛴다 */const t0=performance.now();let n=0;
   try{if(o.fx!==false&&typeof FX3!=='undefined'&&FX3.scene===sc){const far=new T.Vector3((o.cx||0)+1400,30,(o.cz||0)+1400);try{FX3.explode(far,{r:3,kind:'far',ground:0})}catch(e){}try{FX3.fire&&FX3.fire(far,{r:2})}catch(e){}try{if(typeof raidPuff==='function'&&typeof RAID!=='undefined'&&RAID.pool)raidPuff(far,{life:.1})}catch(e){}}}catch(e){}
   try{const R=o.R||1300;const oc=new T.OrthographicCamera(-R,R,R,-R,1,4000);oc.position.set(o.cx||0,2500,o.cz||0);oc.up.set(0,0,-1);oc.lookAt(o.cx||0,0,o.cz||0);oc.updateMatrixWorld(true);oc.updateProjectionMatrix();
-    const rt=new T.WebGLRenderTarget(32,32);const prev=r.getRenderTarget();const sm=r.shadowMap.enabled;r.setRenderTarget(rt);r.render(sc,oc);r.setRenderTarget(prev);r.shadowMap.enabled=sm;rt.dispose();n++}catch(e){try{r.compile(sc,cam)}catch(x){}}
+    /* v23.21: 화면에 바로 그리는 장면(후처리 없는 전투)을 작은 표적에 그려 예열하면 종류가 다른 셰이더가 되어 버려졌다 → 그런 장면은 화면의 1×1 칸에 */const bt=typeof BS!=='undefined'&&BS&&BS.W&&BS.W.scene===sc;const scr=bt&&!BS.comp;const prev=r.getRenderTarget();const sm=r.shadowMap.enabled;if(scr){const vp=r.getViewport(new T.Vector4()),sx=r.getScissor(new T.Vector4()),st=r.getScissorTest();r.setRenderTarget(null);r.setViewport(0,0,1,1);r.setScissor(0,0,1,1);r.setScissorTest(true);try{r.render(sc,oc)}finally{r.setViewport(vp);r.setScissor(sx);r.setScissorTest(st);r.setRenderTarget(prev)}}else{const rt=new T.WebGLRenderTarget(32,32);r.setRenderTarget(rt);r.render(sc,oc);r.setRenderTarget(prev);rt.dispose()}r.shadowMap.enabled=sm;n++}catch(e){try{r.compile(sc,cam)}catch(x){}}
   try{const seen=new Set();const Q=[];if(typeof RBX!=='undefined'&&RBX.tex)for(const k in RBX.tex){const t=RBX.tex[k];if(t&&t.image&&t.image.complete&&!seen.has(t)){seen.add(t);Q.push(t)}}
     const step=()=>{let c=0;while(Q.length&&c<4){const t=Q.shift();try{r.initTexture(t);c++;n++}catch(e){}}if(Q.length)setTimeout(step,16)};if(Q.length)setTimeout(step,0)}catch(e){}
   PERF84.warm={ms:Math.round(performance.now()-t0),n};return n}
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.20';
+const APP_VER='23.21';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -53798,7 +53800,7 @@ function mtnMeasure(now){const dt=Math.min(.1,Math.max(.001,(now-MTN.last)/1000)
     const sp=Math.abs(S.vf);const tl=skip?0:Math.max(-.16,Math.min(.2,S.af*.03+(sp>3?.05:0)));const tt=skip?0:Math.max(-.3,Math.min(.3,S.w*.09));const tb=skip?0:Math.max(-.14,Math.min(.14,-S.w*sp*.018));
     const k=Math.min(1,dt*7);S.lean+=(tl-S.lean)*k;S.twist+=(tt-S.twist)*k;S.bank+=(tb-S.bank)*k;if(S.on)n++}catch(e){mtnErr(e)}}MTN.n.ppl=n}
 function mtnApply(){const now=MTN.clock?MTN.clock():performance.now();if(now-MTN.last>6)mtnMeasure(now);MTN.saved.length=0;if(typeof RBX==='undefined'||!RBX.live)return;const up=_mtn[2];
-  for(const h of RBX.live){try{const S=MTN.st.get(h);if(!S||!S.on)continue;if(Math.abs(S.lean)<.006&&Math.abs(S.twist)<.006&&Math.abs(S.bank)<.006)continue;const B=h.b;const sp=B.spine||B.chest;if(!sp)continue;
+  for(const h of RBX.live){try{const S=MTN.st.get(h);if(!S||!S.on)continue;/* v23.21: 자세를 새로 잡지 않은 사람은 앞 자세(기울기 포함)를 그대로 들고 있다 */if(h.skipped&&typeof cpdOn==='function'&&cpdOn())continue;if(Math.abs(S.lean)<.006&&Math.abs(S.twist)<.006&&Math.abs(S.bank)<.006)continue;const B=h.b;const sp=B.spine||B.chest;if(!sp)continue;
     const bones=[B.spine,B.chest,B.head].filter(Boolean);for(const b of bones)MTN.saved.push([b,b.quaternion.clone()]);h.root.updateMatrixWorld(true);
     const ry=h.root.rotation.y;const fwd=_mtn[0].set(Math.sin(ry),0,Math.cos(ry));const side=_mtn[1].crossVectors(up,fwd).normalize();
     /* 앞뒤 기울기: 허리 60% · 가슴 40% */mtnRot(sp,side,S.lean*.6);if(B.chest&&B.chest!==sp){B.chest.updateMatrixWorld(true);mtnRot(B.chest,side,S.lean*.4)}
@@ -80149,8 +80151,8 @@ function rivBuildMesh(root,hf){const {gw,gh,cell,R,hb,comps,lab,br,wat}=hf;const
   for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const k=j*gw+i;if(!want[k])continue;idx[k]=nv++;const h=hAt(k);pos.push(-R+(i+.5)*cell,h,-R+(j+.5)*cell);const kd=kindAt(k);const Dd=kd?RIV_K[kd].D:1.6;let f=Math.min(1,-h/Dd);let c;if(f<.35){const t=f/.35;c=[C0[0]+(C1[0]-C0[0])*t,C0[1]+(C1[1]-C0[1])*t,C0[2]+(C1[2]-C0[2])*t]}else{const t=(f-.35)/.65;c=[C1[0]+(C2[0]-C1[0])*t,C1[1]+(C2[1]-C1[1])*t,C1[2]+(C2[2]-C1[2])*t]}/* 꼭짓점 색은 선형 값이어야 한다(그대로 넣으면 둑이 하얗게 뜬다) */const L=v=>Math.pow(v/255,2.2);col.push(L(c[0]),L(c[1]),L(c[2]))}
   const ind=[];for(let j=0;j<gh-1;j++)for(let i=0;i<gw-1;i++){const k=j*gw+i;const a=idx[k],b=idx[k+1],c=idx[k+gw],d=idx[k+gw+1];if(a<0||b<0||c<0||d<0)continue;const ha=hAt(k),hb2=hAt(k+1),hc=hAt(k+gw),hd=hAt(k+gw+1);if(!(ha<0||hb2<0||hc<0||hd<0))continue;
     /* 바닥이 평평한 속은 바닥판에 맡긴다 */const kd=kindAt(k)||kindAt(k+1)||kindAt(k+gw)||kindAt(k+gw+1);const Dd=kd?RIV_K[kd].D:1.6;const flat=-Dd+.06;if(ha<=flat&&hb2<=flat&&hc<=flat&&hd<=flat)continue;ind.push(a,c,b,b,c,d)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ind);g.computeVertexNormals();/* v23.20: 7만 삼각형을 늘 통째로 그리던 것 → 꼭짓점은 함께 쓰고 구역(약 150m)마다 나눠 보이는 곳만 */
-  const CH=new Map(),CS=Math.max(24,Math.round(150/cell));for(let q=0;q<ind.length;q+=3){const v=ind[q];const ci=Math.floor((pos[v*3]+R)/cell/CS),cj=Math.floor((pos[v*3+2]+R)/cell/CS);const key=cj*4096+ci;let L=CH.get(key);if(!L)CH.set(key,L=[]);L.push(ind[q],ind[q+1],ind[q+2])}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ind);g.computeVertexNormals();/* v23.20: 7만 삼각형을 늘 통째로 그리던 것 → 꼭짓점은 함께 쓰고 구역(약 320m)마다 나눠 보이는 곳만 */
+  const CH=new Map(),CS=Math.max(24,Math.round(320/cell));for(let q=0;q<ind.length;q+=3){const v=ind[q];const ci=Math.floor((pos[v*3]+R)/cell/CS),cj=Math.floor((pos[v*3+2]+R)/cell/CS);const key=cj*4096+ci;let L=CH.get(key);if(!L)CH.set(key,L=[]);L.push(ind[q],ind[q+1],ind[q+2])}
   RIV.n.bank=0;for(const L of CH.values()){const cg=new T.BufferGeometry();cg.setAttribute('position',g.attributes.position);cg.setAttribute('color',g.attributes.color);cg.setAttribute('normal',g.attributes.normal);cg.setIndex(L);
     const bx=new T.Box3(),pv=new T.Vector3();for(const v of L)bx.expandByPoint(pv.set(pos[v*3],pos[v*3+1],pos[v*3+2]));cg.boundingBox=bx;cg.boundingSphere=bx.getBoundingSphere(new T.Sphere());const bank=new T.Mesh(cg,M.bank);bank.receiveShadow=true;bank.castShadow=false;bank.name='rivBank';bank.userData.keep=1;bank.userData.lbKeep=1;root.add(bank);RIV.n.bank++}RIV.n.tris=ind.length/3;
   /* 수면 · 바닥판 */let np=0;for(const C of comps){if(C.n<6)continue;const K=RIV_K[C.kind];const x0=Math.max(-R,-R+C.i0*cell-cell),x1=Math.min(R,-R+(C.i1+2)*cell),z0=Math.max(-R,-R+C.j0*cell-cell),z1=Math.min(R,-R+(C.j1+2)*cell);const w=x1-x0,h=z1-z0;if(w<=0||h<=0)continue;
@@ -82126,18 +82128,20 @@ function pfOn(){try{if(navigator.webdriver&&!window.__pfTest)return false;return
 /* ---------- ② 셰이더를 쓰일 곳에 맞춰 ---------- */
 function pfRT(){if(!PF.rt)PF.rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:true});return PF.rt}
 function pfScreen(sc){try{if(typeof GUN!=='undefined'&&GUN.vm&&sc===GUN.vm.S)return true;if(PF.scr&&PF.scr.has(sc))return true}catch(e){}return false}
-function pfHook(r){if(!r||r.__pf)return;r.__pf=1;PF.scr=new WeakSet();const rd=r.render;r.render=function(sc,cam){try{if(sc&&sc.isScene&&this.getRenderTarget()===null&&sc!==SV3.scene)PF.scr.add(sc)}catch(e){}return rd.apply(this,arguments)};
-  const cp=r.compile;r.compile=function(sc,cam,tg){let rt0=null,re=false;try{if(pfOn()&&this.getRenderTarget()===null&&SV3.comp&&!pfScreen(tg||sc)){rt0=this.getRenderTarget();this.setRenderTarget(pfRT());re=true;PF.n.redir++}else PF.n.screen++}catch(e){pfErr(e)}try{const S0=tg||sc;if(pfOn()&&S0===SV3.scene&&S0.isScene){plxHook(S0);if(typeof stabEnforce==='function')stabEnforce(S0);plxApply(S0,SV3.cam)}}catch(e){pfErr(e)}const p0=this.info.programs?this.info.programs.length:0;try{return cp.apply(this,arguments)}finally{try{PF.compProg+=Math.max(0,(this.info.programs?this.info.programs.length:0)-p0)}catch(e){}if(re)try{this.setRenderTarget(rt0)}catch(e){pfErr(e)}}}}
+function pfHook(r){if(!r||r.__pf)return;r.__pf=1;/* 셰이더마다 오류 기록을 물어보면 GPU가 다 만들 때까지 멈춰 선다 → 점검 때만 묻는다 */try{if(!navigator.webdriver)r.debug.checkShaderErrors=false}catch(e){}PF.scr=new WeakSet();const rd=r.render;r.render=function(sc,cam){try{if(sc&&sc.isScene&&this.getRenderTarget()===null&&sc!==SV3.scene)PF.scr.add(sc);if(sc&&sc.isScene&&plxBt(sc)&&pfOn())plxHook(sc)}catch(e){}return rd.apply(this,arguments)};
+  const cp=r.compile;r.compile=function(sc,cam,tg){if(tg&&sc&&!sc.isScene&&typeof cpdOn==='function'&&cpdOn()&&cpdReady(this,sc)){CPD.n.comp++;return new Set()}let rt0=null,re=false;try{if(pfOn()&&this.getRenderTarget()===null&&SV3.comp&&!pfScreen(tg||sc)){rt0=this.getRenderTarget();this.setRenderTarget(pfRT());re=true;PF.n.redir++}else PF.n.screen++}catch(e){pfErr(e)}try{const S0=tg||sc;if(pfOn()&&S0===SV3.scene&&S0.isScene){plxHook(S0);if(typeof stabEnforce==='function')stabEnforce(S0);plxApply(S0,SV3.cam)}}catch(e){pfErr(e)}const p0=this.info.programs?this.info.programs.length:0;/* 사람 하나를 준비할 때마다 조명을 찾으러 장면 전체를 훑던 것 → 아는 조명만 */let lt=null;if(tg&&tg!==sc&&pfOn()&&tg===SV3.scene){const L=PLX.cache.get(tg),pd=tg.userData.pfPads;if(L&&pd){lt=tg;tg.traverseVisible=function(f){for(const A of [L.P,L.S,L.O,pd.P,pd.S])for(const l of A)if(plxUp(l,tg))f(l)}}}try{return cp.apply(this,arguments)}finally{if(lt)delete lt.traverseVisible;try{PF.compProg+=Math.max(0,(this.info.programs?this.info.programs.length:0)-p0)}catch(e){}if(re)try{this.setRenderTarget(rt0)}catch(e){pfErr(e)}}}}
 (function(){const b=R3.init;if(typeof b!=='function')return;R3.init=function(){const r=b.apply(this,arguments);try{pfHook(R3.r)}catch(e){pfErr(e)}return r};if(R3.r)pfHook(R3.r)})();
 /* ---------- ②-b 조명 수를 한 가지로 ---------- */
 /* 셰이더는 조명 수마다 따로 만들어진다. 98(레이어로 자리 맞춤)과 600(보임으로 여덟 개 추림)이 서로 모르고 겹쳐 밖에서는 점광이 4 · 7 · 8 · 10개로 오갔다 → 바뀔 때마다 모든 재질이 새 셰이더
    → 그리기 직전 마지막에 한 번: 실제로 켜진 것만 카메라에 닿는 순으로 세워 정한 수만큼, 모자라면 세기 0 조명으로 채운다 → 늘 같은 수. 낮의 밖은 가로등이 꺼져 있으니 더 적게 */
 const PLX={cache:new WeakMap(),off:[],dirty:0,cur:null,want:null,wantT:0,sc:null,n:{col:0,sw:0,cut:0,pad:0},P:0,S:0};
-const PF_LN={high:[8,3],mid:[6,3],low:[4,2]},PF_LD={high:[5,2],mid:[4,2],low:[3,1]};
+const PF_LN={high:[8,3],mid:[6,3],low:[4,2]},PF_LD={high:[5,2],mid:[4,2],low:[3,1]},PF_LB={high:[6,1],mid:[5,1],low:[4,1]};
 /* 실내처럼 켜진 불이 적은 장면은 그 수(짝수로 올림 · 둘 이상)만큼만 — 장면마다 늘기만 하고 줄지 않는다 */
-function plxWant(sc,L){const q=SV3.qt==='low'||SV3.qt==='mid'?SV3.qt:'high';if(typeof OUT!=='undefined'&&OUT.on&&sc===OUT.scene)return (OUT.tod==='day'?PF_LD:PF_LN)[q];const B=PF_LN[q];const U=sc.userData;const k=q+'n';let w=U[k];if(!L||L.w===w&&w)return w||B;
+/* 전투: 총알이 튈 때마다 점광 하나가 생겼다 사라져 모든 재질을 새로 만들었다(기기에서 601ms 멈춤) → 늘 같은 수 */
+function plxBt(sc){return typeof BS!=='undefined'&&!!BS&&!!BS.W&&BS.W.scene===sc}
+function plxWant(sc,L){if(plxBt(sc))return PF_LB[R3.r&&typeof BS.qt==='string'?BS.qt:'high']||PF_LB.high;const q=SV3.qt==='low'||SV3.qt==='mid'?SV3.qt:'high';if(typeof OUT!=='undefined'&&OUT.on&&sc===OUT.scene)return (OUT.tod==='day'?PF_LD:PF_LN)[q];const B=PF_LN[q];const U=sc.userData;const k=q+'n';let w=U[k];if(!L||L.w===w&&w)return w||B;
   let np=0,ns=0;const cp=SV3.cam?SV3.cam.position:null;const far=l=>{if(!cp||!(l.distance>0))return false;const e=l.matrixWorld.elements;return Math.hypot(e[12]-cp.x,e[13]-cp.y,e[14]-cp.z)>l.distance+25};for(const l of L.P)if(l.intensity>0&&plxUp(l,sc)&&l.layers.mask&1&&!far(l))np++;for(const l of L.S)if(l.intensity>0&&plxUp(l,sc)&&l.layers.mask&1)ns++;np=Math.min(B[0],Math.max(2,np+(np&1)));ns=Math.min(B[1],Math.max(1,ns));if(!w||np>w[0]||ns>w[1])w=U[k]=w?[Math.max(w[0],np),Math.max(w[1],ns)]:[np,ns];L.w=w;return w}
-function plxCollect(sc){const L={P:[],S:[],t:performance.now()};sc.traverse(o=>{if(!o.isLight)return;if(o.userData.pfPad){/* 품은 장면(창밖 시내)의 채움 조명은 여기서 세지 않는다 */if(!sc.userData.pfPads||(!sc.userData.pfPads.P.includes(o)&&!sc.userData.pfPads.S.includes(o)))o.layers.mask=4;return}if(o.isPointLight)L.P.push(o);else if(o.isSpotLight)L.S.push(o)});if(!sc.userData.pfPads){const P=[],S=[];for(let i=0;i<8;i++){const l=new T.PointLight('#000000',0,1,2);l.position.set(0,-400,0);l.userData.pfPad=1;l.layers.mask=4;sc.add(l);P.push(l)}for(let i=0;i<3;i++){const l=new T.SpotLight('#000000',0,1,.3,0,2);l.position.set(0,-400,0);l.target.position.set(0,-401,0);l.userData.pfPad=1;l.layers.mask=4;sc.add(l);sc.add(l.target);S.push(l)}sc.userData.pfPads={P,S}}
+function plxCollect(sc){const L={P:[],S:[],O:[],t:performance.now()};sc.traverse(o=>{if(!o.isLight)return;if(o.userData.pfPad){/* 품은 장면(창밖 시내)의 채움 조명은 여기서 세지 않는다 */if(!sc.userData.pfPads||(!sc.userData.pfPads.P.includes(o)&&!sc.userData.pfPads.S.includes(o)))o.layers.mask=4;return}if(o.isPointLight)L.P.push(o);else if(o.isSpotLight)L.S.push(o);else L.O.push(o)});if(!sc.userData.pfPads){const P=[],S=[];for(let i=0;i<8;i++){const l=new T.PointLight('#000000',0,1,2);l.position.set(0,-400,0);l.userData.pfPad=1;l.layers.mask=4;sc.add(l);P.push(l)}for(let i=0;i<3;i++){const l=new T.SpotLight('#000000',0,1,.3,0,2);l.position.set(0,-400,0);l.target.position.set(0,-401,0);l.userData.pfPad=1;l.layers.mask=4;sc.add(l);sc.add(l.target);S.push(l)}sc.userData.pfPads={P,S}}
   PLX.cache.set(sc,L);PLX.dirty=0;PLX.n.col++;return L}
 (function(){const P=T.Object3D.prototype;const b=P.add;P.add=function(o){const r=b.apply(this,arguments);if(!PLX.dirty&&o&&o!==this){if(o.isLight)PLX.dirty=1;else if(o.children&&o.children.length)o.traverse(x=>{if(x.isLight)PLX.dirty=1})}return r}})();
 function plxUp(l,sc){for(let x=l;x;x=x.parent){if(!x.visible)return false;if(x===sc)return true}return false}
@@ -82152,7 +82156,7 @@ function plxApply(sc,cam){if(!sc||!cam||!sc.isScene)return;if(PLX.off.length){fo
 /* 낮↔밤 · 화질이 바뀌어 수가 달라질 때: 새 수의 셰이더를 뒤에서 만들어 두고 나서 바꾼다 */
 function plxSwitch(sc,cam,W,L){if(PLX.want===W)return;PLX.want=W;const R=R3.r;if(!R||typeof R.compileAsync!=='function'){PLX.cur=W;PLX.want=null;return}PLX.n.sw++;const go=()=>{if(PLX.want===W&&PLX.sc===sc){PLX.cur=W;PLX.want=null}};
   setTimeout(()=>{if(PLX.sc!==sc||SV3.scene!==sc||PLX.want!==W)return;const old=PLX.cur;try{PLX.cur=W;const pr=R.compileAsync(sc,SV3.cam);PLX.cur=old;let d=0;const fin=()=>{if(!d){d=1;go()}};pr.then(fin,fin);setTimeout(fin,4000)}catch(e){PLX.cur=W;PLX.want=null;pfErr(e)}},0)}
-function plxHook(sc){if(!sc||!sc.isScene||sc.userData.pfOB)return;sc.userData.pfOB=1;const ob=sc.onBeforeRender;sc.onBeforeRender=function(r,s,c){const q=ob.apply(this,arguments);try{if(pfOn()&&this===SV3.scene&&!PF.inC)plxApply(this,c||SV3.cam)}catch(e){pfErr(e)}return q}}
+function plxHook(sc){if(!sc||!sc.isScene||sc.userData.pfOB)return;sc.userData.pfOB=1;const ob=sc.onBeforeRender;sc.onBeforeRender=function(r,s,c){const q=ob.apply(this,arguments);try{if(pfOn()&&(this===SV3.scene||plxBt(this))&&!PF.inC)plxApply(this,c||SV3.cam)}catch(e){pfErr(e)}return q}}
 (function(){const b=window.lbApply;if(typeof b==='function')window.lbApply=function(sc,cam){if(pfOn()){plxHook(sc);return}return b.apply(this,arguments)}})();
 /* ---------- ① 30 고정 풀기 ---------- */
 (function(){const b=window.paceTick;if(typeof b!=='function')return;window.paceTick=function(now){if(!pfOn()||paceMode()!=='auto')return b.apply(this,arguments);
@@ -82171,10 +82175,11 @@ function plxHook(sc){if(!sc||!sc.isScene||sc.userData.pfOB)return;sc.userData.pf
 const PF_SH=12;
 loopEvery(()=>{try{if(!pfOn()||typeof RBX==='undefined'||!SV3.cam||typeof OUT==='undefined'||!OUT.on||SV3.scene!==OUT.scene)return;const c=SV3.cam.position;const L=[];for(const h of RBX.live){const r=h.root;if(!r||r.parent!==SV3.scene||!h.mesh)continue;if(h.__c50ns&&!h.__pfs)continue;L.push([(r.position.x-c.x)**2+(r.position.z-c.z)**2,h])}L.sort((a,b)=>a[0]-b[0]);for(let i=0;i<L.length;i++){const h=L[i][1];const off=i>=PF_SH+(h.__pfs?0:3);if(off&&!h.__pfs){const S=[];h.root.traverse(m=>{if(m.isMesh&&m.castShadow&&!m.userData.hit){m.castShadow=false;S.push(m)}});h.__pfs=S}else if(!off&&h.__pfs){for(const m of h.__pfs)m.castShadow=true;h.__pfs=null}}}catch(e){pfErr(e)}},400);
 /* ---------- ⑤ 기기 점검: 켠 값을 먼저 · 고정 없이 · 원인까지 ---------- */
-(function(){const b=window.bnMeasure;if(typeof b!=='function')return;window.bnMeasure=async function(n,ms,spin){const r=R3.r;const p0=r&&r.info.programs?r.info.programs.length:0,t0=r?r.info.memory.textures:0,c0=PF.compProg;const cpu=[];let lg=[],last=0;const sl=window.sv3Loop;let st=0;
-  const sb=SV3.step;const o=await b.call(this,n,ms,()=>{const now=performance.now();if(last){const d=now-last;if(d>50)lg.push([Math.round(d),(r.info.programs?r.info.programs.length:0)-st])}last=now;st=r.info.programs?r.info.programs.length:0;if(typeof PF.cpu==='number')cpu.push(PF.cpu);if(spin)spin()});
-  try{if(o&&!o.skip){o.prog=(r.info.programs?r.info.programs.length:0)-p0;o.sync=Math.max(0,o.prog-(PF.compProg-c0));o.tex=r.info.memory.textures-t0;const s=cpu.slice().sort((a,b)=>a-b);o.cpu=s.length?+s[s.length>>1].toFixed(1):null;o.cpu95=s.length?+s[Math.floor(s.length*.95)].toFixed(1):null;o.lgs=lg.filter(x=>x[1]>0).length;o.worst=lg.length?Math.max(...lg.map(x=>x[0])):0;o.cap=PACE.cap?1:0}}catch(e){pfErr(e)}return o}})();
+(function(){const b=window.bnMeasure;if(typeof b!=='function')return;window.bnMeasure=async function(n,ms,spin){const r=R3.r;if(typeof LOOPS!=='undefined'){LOOPS.mx=0;LOOPS.acc=0}const p0=r&&r.info.programs?r.info.programs.length:0,t0=r?r.info.memory.textures:0,c0=PF.compProg;const cpu=[];let lg=[],last=0;const sl=window.sv3Loop;let st=0;
+  const sb=SV3.step;const o=await b.call(this,n,ms,()=>{const now=performance.now();if(last){const d=now-last;if(d>50){const c=PF.cpu||0,m=typeof LOOPS!=='undefined'?LOOPS.acc||0:0;lg.push([Math.round(d),(r.info.programs?r.info.programs.length:0)-st,c>=d*.5?'c':m>=d*.5?'t':c+m>=d*.5?'c':'g'])}}last=now;if(typeof LOOPS!=='undefined')LOOPS.acc=0;st=r.info.programs?r.info.programs.length:0;if(typeof PF.cpu==='number')cpu.push(PF.cpu);if(spin)spin()});
+  try{if(o&&!o.skip){o.prog=(r.info.programs?r.info.programs.length:0)-p0;o.sync=Math.max(0,o.prog-(PF.compProg-c0));o.tex=r.info.memory.textures-t0;const s=cpu.slice().sort((a,b)=>a-b);o.cpu=s.length?+s[s.length>>1].toFixed(1):null;o.cpu95=s.length?+s[Math.floor(s.length*.95)].toFixed(1):null;o.lgs=lg.filter(x=>x[1]>0).length;o.worst=lg.length?Math.max(...lg.map(x=>x[0])):0;o.cap=PACE.cap?1:0;o.why=['c','t','g'].map(k=>lg.filter(x=>x[2]===k).length);o.tmax=typeof LOOPS!=='undefined'?Math.round(LOOPS.mx||0):0}}catch(e){pfErr(e)}return o}})();
 /* 한 프레임의 CPU 몫(계산 + 그리기 명령) */
+(function(){const b=window.bLoop;if(typeof b!=='function')return;window.bLoop=function(){const t=performance.now();const r=b.apply(this,arguments);PF.cpu=performance.now()-t;return r}})();
 (function(){const b=window.sv3Loop;if(typeof b!=='function')return;window.sv3Loop=function(now){const d0=SV3.drawn|0;const t=performance.now();const r=b.apply(this,arguments);if((SV3.drawn|0)!==d0)PF.cpu=performance.now()-t;return r}})();
 (function(){const b=window.benchRun;if(typeof b!=='function')return;window.benchRun=async function(){const m=store.get('sg.pace','auto');PF.bench=1;try{PACE.cap=false}catch(e){}try{return await b.apply(this,arguments)}finally{PF.bench=0}}})();
 (function(){const b=window.paceMode;if(typeof b!=='function')return;window.paceMode=function(){if(PF.bench)return '60';return b.apply(this,arguments)}})();
@@ -82183,8 +82188,74 @@ loopEvery(()=>{try{if(!pfOn()||typeof RBX==='undefined'||!SV3.cam||typeof OUT===
   try{OUT.npcs.filter(a=>a.kind==='loot').forEach(a=>{a.cd=999});OUT.sirenT=1e9}catch(e){}const spin=()=>{FP3.yaw+=.006};
   const a=await bnMeasure('밖 · 나간 직후 8초',8000,spin);if(a){a.ab=1}await bnSleep(600);if(BENCH.cancel)return;out.scenes.push(await bnMeasure('밖(실제 지도)',9000,spin));if(a)out.scenes.push(a);
   PX.off=1;let off=null;try{off=await bnMeasure('밖 · 최적화 끔(비교)',4000,spin)}finally{PX.off=0}if(off){off.ab=1;out.scenes.push(off)}};w.__px=b.__px;window.bnOutside=w})();
-(function(){const b=window.benchText;if(typeof b!=='function')return;window.benchText=function(r){let t=b.apply(this,arguments);try{const L=(r.scenes||[]).filter(s=>!s.skip&&s.cpu!=null).map(s=>`  └ ${s.n}: CPU ${s.cpu}ms(상위5% ${s.cpu95}ms) · 가장 긴 프레임 ${s.worst}ms · 새 셰이더 ${s.prog}(그리는 중 ${s.sync}) · 새 질감 ${s.tex} · 셰이더로 멈칫 ${s.lgs}회${s.cap?' · 30 고정':''}`);if(L.length)t+='\n[원인 v23.20]\n'+L.join('\n')}catch(e){pfErr(e)}return t}})();
+(function(){const b=window.benchText;if(typeof b!=='function')return;window.benchText=function(r){let t=b.apply(this,arguments);try{const L=(r.scenes||[]).filter(s=>!s.skip&&s.cpu!=null).map(s=>`  └ ${s.n}: CPU ${s.cpu}ms(상위5% ${s.cpu95}ms) · 가장 긴 프레임 ${s.worst}ms · 새 셰이더 ${s.prog}(그리는 중 ${s.sync}) · 새 질감 ${s.tex} · 셰이더로 멈칫 ${s.lgs}회${s.why?` · 긴 프레임 까닭: 계산 ${s.why[0]} · 뒷일 ${s.why[1]}(최대 ${s.tmax}ms) · 그래픽/정리 ${s.why[2]}`:''}${s.cap?' · 30 고정':''}`);if(L.length)t+='\n[원인 v23.21]\n'+L.join('\n')}catch(e){pfErr(e)}return t}})();
 if(typeof HELP84!=='undefined')HELP84.push(['🏎 밖에서 끊기던 것(v23.20)','기기 점검 결과로 찾아 고쳤다. 밖에 나간 직후 버벅이면 그 외출 내내 30fps로 묶이던 것을 10초마다 다시 풀어 보고, 미리 만드는 셰이더를 실제 화면에 쓰는 종류로 바꿔 걷는 중에 멈칫하지 않게 했다. 기기 점검은 나간 직후와 그 뒤를 따로 재고 원인까지 적는다.']);
+
+/* ===================== 633 · v23.21 🧠 밖의 병목은 그래픽이 아니라 계산 — 사람 뼈와 겹겹의 그리기 준비를 덜기 ===================== */
+/* 사용자 기기 점검(2027-01-03 00:53 · v23.20 · 높음): 셰이더로 멈칫 0회가 됐는데도 밖 32.4fps — 한 프레임 계산이 26.4ms(60fps에 쓸 수 있는 몫은 16.6ms)
+   작업실에서 함수마다 쟀다(t3/audit/p7-cpu.js): 행렬을 한 프레임에 15,460번 새로 쟀고 그중 10,153번이 사람 뼈(보이는 사람 133명 × 90마디)였다
+   ■ ① 후처리의 네모 한 장을 그릴 때마다(프레임에 18번) 장면용 준비(몸 기울기 · 조명 · 가림)를 통째로 되풀이 → 네모 그리기는 준비를 건너뛴다
+   ■ ② 사람 뼈: 재귀 대신 한 줄로 펴서 계산 · 먼 사람은 자세를 덜 자주(10m 2 · 24m 3 · 45m 5 · 80m 8프레임에 한 번) — 몸의 위치는 매 프레임 움직여 끊겨 보이지 않는다 · 자세가 그대로면 뼈 그림도 GPU로 다시 보내지 않는다
+   ■ ③ 그릴 것을 고를 때 뼈마디(사람마다 90)를 하나하나 훑지 않는다 — 그릴 것이 달린 마디만
+   ■ ④ 동작 뽑기: 이름으로 뼈를 찾던 것을 한 번만 · 손가락은 가까이에서만 · 구면 보간 → 정규화 보간(이웃한 두 장면 사이라 눈에 같다)
+   ■ ⑤ 이미 준비된 사람은 셰이더 준비를 다시 부르지 않는다
+   끄기: localStorage sg.cpud=false · 점검 t3/v600-cpudiet.js · 자동 점검은 window.__cpTest 일 때만 */
+const CPD={err:0,n:{quad:0,full:0,rig:0,flat:0,sk:0,skS:0,comp:0,prune:0},on:null,onT:-1e9,sw:[]};
+function cpdErr(e){if(CPD.err++<5)try{console.error('[633]',e)}catch(x){}}
+function cpdOn(){const n=performance.now();if(n-CPD.onT>500||CPD.on===null){CPD.onT=n;try{CPD.on=!(navigator.webdriver&&!window.__cpTest)&&store.get('sg.cpud',true)!==false}catch(e){CPD.on=false}}return CPD.on}
+/* ---------- ② 한 줄로 편 뼈 ---------- */
+const CPD_PU=T.Object3D.prototype.updateMatrixWorld,CPD_SU=T.SkinnedMesh.prototype.updateMatrixWorld;
+function cpdList(h){const N=[],I=[],X=[];/* N 마디 · I 부모 자리 · X 따로 계산할 것 */const go=(o,pi)=>{if(o.updateMatrixWorld!==CPD_PU&&o.updateMatrixWorld!==CPD_SU&&o!==h.root){X.push(o);return}if(o.pivot){X.push(o);return}const i=N.length;N.push(o);I.push(pi);for(const c of o.children)go(c,i)};go(h.root,-1);
+  const acc=[];/* 뼈가 아닌 것(총 · 모자 · 군장)의 자리 */for(let i=1;i<N.length;i++)if(!N[i].isBone&&N[i]!==h.mesh)acc.push(i);
+  /* 그릴 것: 뼈마디를 거치지 않고 바로 닿게 */const dr=[];const gd=(o)=>{if(!o.visible)return;if(!o.isBone){if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.visible===false&&!o.children.length)return;dr.push(o);return}for(const c of o.children)gd(c)};if(h.mesh)for(const c of h.mesh.children)gd(c);
+  const L={N,I,X,acc,dr,t:performance.now(),st:0};h.__cp=L;return L}
+function cpdDirty(o){let x=o,k=0;while(x&&k++<40){const h=x.userData&&x.userData.rbxH;if(h){h.__cp=null;h.__cpF=1;return}x=x.parent}}
+(function(){const P=T.Object3D.prototype;for(const k of ['add','remove']){const b=P[k];P[k]=function(o){const r=b.apply(this,arguments);if(o&&o!==this&&(this.isBone||this.isSkinnedMesh||this.userData.rbxH||(this.parent&&this.parent.isBone)))cpdDirty(this);return r}}})();
+function cpdFull(h,root){const L=h.__cp||cpdList(h),N=L.N,I=L.I;const rp=root.parent;
+  for(let i=0,n=N.length;i<n;i++){const o=N[i],m=o.matrix.elements;if(o.matrixAutoUpdate){const q=o.quaternion,x=q._x,y=q._y,z=q._z,w=q._w,p=o.position,s=o.scale,x2=x+x,y2=y+y,z2=z+z,xx=x*x2,xy=x*y2,xz=x*z2,yy=y*y2,yz=y*z2,zz=z*z2,wx=w*x2,wy=w*y2,wz=w*z2,sx=s.x,sy=s.y,sz=s.z;
+      m[0]=(1-(yy+zz))*sx;m[1]=(xy+wz)*sx;m[2]=(xz-wy)*sx;m[3]=0;m[4]=(xy-wz)*sy;m[5]=(1-(xx+zz))*sy;m[6]=(yz+wx)*sy;m[7]=0;m[8]=(xz+wy)*sz;m[9]=(yz-wx)*sz;m[10]=(1-(xx+yy))*sz;m[11]=0;m[12]=p.x;m[13]=p.y;m[14]=p.z;m[15]=1}
+    const W=o.matrixWorld.elements;const P=i?N[I[i]].matrixWorld.elements:rp?rp.matrixWorld.elements:null;if(!P)o.matrixWorld.copy(o.matrix);else{
+      const a0=P[0],a1=P[1],a2=P[2],a4=P[4],a5=P[5],a6=P[6],a8=P[8],a9=P[9],a10=P[10];let b0=m[0],b1=m[1],b2=m[2];W[0]=a0*b0+a4*b1+a8*b2;W[1]=a1*b0+a5*b1+a9*b2;W[2]=a2*b0+a6*b1+a10*b2;W[3]=0;b0=m[4];b1=m[5];b2=m[6];W[4]=a0*b0+a4*b1+a8*b2;W[5]=a1*b0+a5*b1+a9*b2;W[6]=a2*b0+a6*b1+a10*b2;W[7]=0;b0=m[8];b1=m[9];b2=m[10];W[8]=a0*b0+a4*b1+a8*b2;W[9]=a1*b0+a5*b1+a9*b2;W[10]=a2*b0+a6*b1+a10*b2;W[11]=0;b0=m[12];b1=m[13];b2=m[14];W[12]=a0*b0+a4*b1+a8*b2+P[12];W[13]=a1*b0+a5*b1+a9*b2+P[13];W[14]=a2*b0+a6*b1+a10*b2+P[14];W[15]=1}
+    o.matrixWorldNeedsUpdate=false;if(o.isSkinnedMesh){if(o.bindMode==='attached')o.bindMatrixInverse.copy(o.matrixWorld).invert();else o.bindMatrixInverse.copy(o.bindMatrix).invert()}}
+  for(const o of L.X)o.updateMatrixWorld(true);h.__cpS=(h.__cpS|0)+1;h.__cpB=0;CPD.n.full++}
+/* 자세는 그대로 두고 몸만 옮긴다: 뿌리 · 몸통의 자리만 새로, 달린 물건은 같은 만큼 옮긴다. 뼈는 옛 자리 그대로지만 bindMatrixInverse도 옛것이라 몸 전체가 함께 옮겨 그려진다 */
+const _cpA=new T.Matrix4(),_cpD=new T.Matrix4();
+function cpdRigid(h,root){const L=h.__cp;if(!L)return cpdFull(h,root);const e=root.matrixWorld.elements,p0=root.matrixWorld;_cpA.copy(p0);root.updateMatrix();if(root.parent)root.matrixWorld.multiplyMatrices(root.parent.matrixWorld,root.matrix);else root.matrixWorld.copy(root.matrix);root.matrixWorldNeedsUpdate=false;const a=_cpA.elements;let same=true;for(let i=0;i<16;i++)if(Math.abs(a[i]-e[i])>1e-6){same=false;break}if(same)return;
+  _cpD.copy(_cpA).invert().premultiply(root.matrixWorld);const m=h.mesh;if(m)m.matrixWorld.premultiply(_cpD);for(const i of L.acc){const o=L.N[i];o.matrixWorld.premultiply(_cpD)}for(const o of L.X)o.traverse(x=>x.matrixWorld.premultiply(_cpD));h.__cpB=1;CPD.n.rig++}
+(function(){const b=window.smoUmw;if(typeof b!=='function')return;window.smoUmw=function(force){const h=this.userData.rbxH;if(!h||!cpdOn()||h.root!==this)return b.call(this,force);if(!this.visible&&!force)return;
+  try{if((force&&!CPD.rd)||h.__cpF||!h.__cp||!h.skipped||h.fam&&h.dist<12||h.lodKeep){h.__cpF=0;return cpdFull(h,this)}return cpdRigid(h,this)}catch(e){cpdErr(e);return CPD_PU.call(this,true)}}})();
+function cpdInst(){for(const h of RBX.live){const r=h&&h.root;if(!r||r.userData.rbxH!==h)continue;if(r.updateMatrixWorld!==smoUmw)r.updateMatrixWorld=smoUmw;const sk=h.mesh&&h.mesh.skeleton;if(sk&&!sk.__cp){sk.__cp=h;sk.update=cpdSkel}if(h.__cp&&performance.now()-h.__cp.t>2500+(h.seed|0)%700)h.__cp=null}}
+/* 뼈 그림: 자세가 바뀐 때만 다시 만들고 보낸다 */
+const CPD_SK=T.Skeleton.prototype.update;
+function cpdSkel(){const h=this.__cp;if(!h||!cpdOn())return CPD_SK.call(this);if(this.__cs===h.__cpS&&h.root.updateMatrixWorld===window.smoUmw&&h.__cpS){CPD.n.skS++;return}this.__cs=h.__cpS;CPD.n.sk++;const B=this.bones,V=this.boneInverses,M=this.boneMatrices;
+  for(let r=0,n=B.length;r<n;r++){const o=r*16;if(!B[r]){V[r].toArray(M,o);continue}const a=B[r].matrixWorld.elements,b=V[r].elements;const a0=a[0],a1=a[1],a2=a[2],a4=a[4],a5=a[5],a6=a[6],a8=a[8],a9=a[9],a10=a[10];for(let c=0;c<4;c++){const k=c*4,b0=b[k],b1=b[k+1],b2=b[k+2],w=c===3?1:0;M[o+k]=a0*b0+a4*b1+a8*b2+(w?a[12]:0);M[o+k+1]=a1*b0+a5*b1+a9*b2+(w?a[13]:0);M[o+k+2]=a2*b0+a6*b1+a10*b2+(w?a[14]:0);M[o+k+3]=w}}
+  if(this.boneTexture!==null)this.boneTexture.needsUpdate=true}
+/* ---------- ① 네모 그리기 · ③ 마디 훑기 ---------- */
+function cpdPrune(){const S=CPD.sw;S.length=0;if(typeof RBX==='undefined'||!RBX.live)return;for(const h of RBX.live){const m=h.mesh,L=h.__cp;if(!m||!L||!h.root.visible||m.parent!==h.root)continue;S.push(m,m.children);m.children=L.dr}CPD.n.prune=S.length>>1}
+function cpdUnprune(){const S=CPD.sw;for(let i=0;i<S.length;i+=2)S[i].children=S[i+1];S.length=0}
+function cpdHook(){const r=R3.r;if(!r||!r.__raw)return;CPD.raw=r.__raw;if(!r.render.__cpd){const b=r.render;CPD.fn=function(sc,cam){if(!sc||!sc.isScene){if(cpdOn()&&sc&&sc.isMesh&&!sc.parent){CPD.n.quad++;return CPD.raw.call(r,sc,cam)}return b.apply(this,arguments)}
+    if(!cpdOn()||CPD.sw.length)return b.apply(this,arguments);cpdSc(sc);CPD.rd=1;try{return b.apply(this,arguments)}finally{CPD.rd=0;cpdUnprune()}};CPD.fn.__cpd=1;r.render=CPD.fn}}
+/* 장면의 onBeforeRender = 행렬을 다 잰 뒤 · 그릴 것을 고르기 직전 */
+function cpdSc(sc){if(sc.userData.cpOB)return;sc.userData.cpOB=1;const ob=sc.onBeforeRender;sc.onBeforeRender=function(){const q=ob.apply(this,arguments);try{if(cpdOn()&&!CPD.sw.length)cpdPrune()}catch(e){cpdErr(e)}return q}}
+(function(){const b=window.sv3Loop;if(typeof b!=='function')return;window.sv3Loop=function(){if(cpdOn())try{cpdHook();if(typeof RBX!=='undefined'&&RBX.live)cpdInst()}catch(e){cpdErr(e)}return b.apply(this,arguments)}})();
+/* ---------- ② 얼마나 자주 ---------- */
+window.rbxEvery=function(h){if(!cpdOn())return !h.vis?4:h.dist>34?3:h.dist>16?2:1;const d=h.dist;if(!h.vis)return 6;if(h.fam&&d<30||h.lodKeep)return d>16?2:1;return d>80?8:d>45?5:d>24?3:d>10?2:1};
+/* ---------- ④ 동작 뽑기 ---------- */
+(function(){const b=window.rbxSample;if(typeof b!=='function')return;window.rbxSample=function(h,c,t,w,first){if(!cpdOn())return b.apply(this,arguments);
+  const n=c.n;if(!(t>=0)&&!h.poseOpt.loop)t=0;if(t!==t)t=0;const fr=t*c.fps,fl=Math.floor(fr),F=c.frames;let f0=fl,f1=f0+1;if(h.poseOpt.loop&&F>1){f0=((f0%(F-1))+(F-1))%(F-1);f1=f0+1}else{f0=Math.max(0,Math.min(F-1,f0));f1=Math.max(0,Math.min(F-1,f1))}const u=fr-fl,v=1-u;
+  let M=h.__bm;if(!M)M=h.__bm=new Map();let L=M.get(c);if(!L){L=[];for(let i=0;i<n;i++){const nm=c.j.bones[i],bn=h.bone[nm];if(bn)L.push([bn,i,/Finger|Toe/i.test(nm)?1:0])}M.set(c,L)}
+  const R=c.rot,far=h.dist>14&&h.__fg===c;if(!far)h.__fg=c;const all=first||w>=1;
+  for(let k=0;k<L.length;k++){const E=L[k];if(far&&E[2])continue;const i=E[1],q=E[0].quaternion,a=(f0*n+i)*4,d=(f1*n+i)*4;const ax=R[a],ay=R[a+1],az=R[a+2],aw=R[a+3];let bx=R[d],by=R[d+1],bz=R[d+2],bw=R[d+3];const s=ax*bx+ay*by+az*bz+aw*bw<0?-u:u;let x=ax*v+bx*s,y=ay*v+by*s,z=az*v+bz*s,o=aw*v+bw*s;const g=1/(Math.sqrt(x*x+y*y+z*z+o*o)||1);x*=g;y*=g;z*=g;o*=g;
+    if(i===c.bip){_qA.set(x,y,z,o);_qB.set(R[i*4]/32767,R[i*4+1]/32767,R[i*4+2]/32767,R[i*4+3]/32767).invert();_qA.multiply(_qB).multiply(h.rootQ0);if(all)q.copy(_qA);else q.slerp(_qA,w);continue}
+    if(all)q.set(x,y,z,o);else q.slerp(_qA.set(x,y,z,o),w)}
+  const hy=(c.hp[f0*3+1]*v+c.hp[f1*3+1]*u)/c.hipY0,ry=h.rootY0*hy;if(all)h.rootYT=ry;else h.rootYT+=(ry-h.rootYT)*w}})();
+/* ---------- ⑤ 준비가 끝난 사람은 다시 부르지 않는다 ---------- */
+function cpdReady(r,o){let ok=true;o.traverse(m=>{if(!ok||!m.isMesh||!m.material)return;for(const x of Array.isArray(m.material)?m.material:[m.material]){const p=r.properties.get(x);if(!p.currentProgram||p.__version!==x.version){ok=false;return}}});return ok}
+/* 사람마다 그릴 조각을 찾으러 0.3초마다 90마디를 훑던 것 → 목록이 그대로면 앞 결과 */
+(function(){const b=window.stabMeshes;if(typeof b!=='function')return;window.stabMeshes=function(h){if(!cpdOn()||!h.__cp)return b.apply(this,arguments);if(h.__smC!==h.__cp){h.__smC=h.__cp;h.__sm=b.apply(this,arguments)}return h.__sm}})();
+/* 뒷일(되풀이 점검 100여 가지)은 한 차례 6ms까지 */
+try{if(typeof LOOPS!=='undefined'&&!(navigator.webdriver&&!window.__cpTest))LOOPS.lim=6}catch(e){}
+if(typeof HELP84!=='undefined')HELP84.push(['🧠 밖이 더 매끄럽게(v23.21)','기기 점검에서 밖의 병목이 그래픽이 아니라 계산으로 나와, 사람 뼈 계산을 크게 덜었다. 먼 사람은 자세를 덜 자주 새로 잡지만 걷는 위치는 매 프레임 움직인다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
