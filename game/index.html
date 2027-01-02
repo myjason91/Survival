@@ -12142,7 +12142,7 @@ const SFX={rev:null,revG:null,master:null,
     if(kind==='magout'){click(1400,0,.12,.05);click(700,.04,.08,.08)}else if(kind==='magin'){click(1800,0,.14,.04);click(900,.05,.12,.07)}else if(kind==='bolt'){click(2600,0,.12,.03);click(1200,.07,.16,.06)}else if(kind==='switch'){click(1500,0,.1,.04);click(2200,.08,.08,.03)}
     else if(kind==='hit'){click(3200,0,.3,.045)}else if(kind==='head'){click(4200,0,.36,.055);click(2600,.03,.22,.08)}/* v23.03: 전투 음악 밑에서 안 들리던 명중 알림 +8dB */else if(kind==='empty'){click(2400,0,.1,.03)}},
   step(surface,sprint){if(!SND.on)return;const c=SND.ac();if(!c)return;const bus=this.bus();const s=c.createBufferSource();s.buffer=SND.noise();const f=c.createBiquadFilter();const g=c.createGain();const t=c.currentTime;
-    const P={grass:[600,'bandpass',.07,.09],sand:[900,'bandpass',.06,.12],dirt:[500,'bandpass',.08,.08],concrete:[2200,'highpass',.05,.05],asphalt:[2000,'highpass',.05,.05],roof:[1800,'highpass',.05,.05],rock:[1500,'bandpass',.06,.06],dark:[500,'bandpass',.07,.08],metal:[3000,'highpass',.07,.08]}[surface]||[800,'bandpass',.06,.08];
+    const P={grass:[600,'bandpass',.07,.09],sand:[900,'bandpass',.06,.12],dirt:[500,'bandpass',.08,.08],concrete:[2200,'highpass',.05,.05],asphalt:[2000,'highpass',.05,.05],roof:[1800,'highpass',.05,.05],rock:[1500,'bandpass',.06,.06],dark:[500,'bandpass',.07,.08],metal:[3000,'highpass',.07,.08],water:[1200,'bandpass',.1,.18]/* v23.06 물 */}[surface]||[800,'bandpass',.06,.08];
     f.type=P[1];f.frequency.value=P[0];f.Q.value=.9;g.gain.setValueAtTime(P[2]*(sprint?1.5:1),t);g.gain.exponentialRampToValueAtTime(.001,t+P[3]);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*1.5);s.stop(t+P[3]+.02);
     if(surface==='concrete'||surface==='asphalt'||surface==='roof')SND.tone(160+Math.random()*40,.04,'sine',.05)},
   /* 지도별 환경음: 풀벌레·파도·바람·도시 웅성·땅굴 물방울·새 */
@@ -12610,7 +12610,7 @@ const FP3={pos:new T.Vector3(),yaw:0,pitch:0,eye:1.55,mv:{x:0,y:0},ptr:{},moving
     if(q.role==='move'){this.mv.x=0;this.mv.y=0;const j=$('#sv3Joy');if(j)j.hidden=true}
     else if(q.moved<9&&performance.now()-q.t0<300&&this.onTap){const nx=(q.x/SV3.vw)*2-1,ny=-(q.y/SV3.vh)*2+1;this.onTap(nx,ny)}},
   blocked(x,z,r,feet){r=r||.28;feet=feet||0;for(const b of this.boxes){if(x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z){if(feet>.01&&feet>=b.max.y-.06&&b.max.y<.9)continue;return true}}
-    /* 실제 지도: 1m 점유 격자(건물·담장·물) — 둘레 8점 + 가운데 */if(this.occ){const O=this.occ,n=O.n;for(let k=0;k<9;k++){const a=k*.7854,ox=k?Math.cos(a)*r:0,oz=k?Math.sin(a)*r:0;const i=Math.floor((x+ox-O.x0)/O.cs),j=Math.floor((z+oz-O.z0)/O.cs);if(i<0||j<0||i>=n||j>=n||O.b[j*n+i])return true}}
+    /* 실제 지도: 1m 점유 격자(건물·담장·물) — 둘레 8점 + 가운데 */if(this.occ){const O=this.occ,n=O.n;for(let k=0;k<9;k++){const a=k*.7854,ox=k?Math.cos(a)*r:0,oz=k?Math.sin(a)*r:0;const i=Math.floor((x+ox-O.x0)/O.cs),j=Math.floor((z+oz-O.z0)/O.cs);if(i<0||j<0||i>=n||j>=n)return true;const q=O.b[j*n+i];if(q&&!(q===2&&O===TJ.occ&&typeof rivPass==='function'&&rivPass(x,z)))return true}}
     if(this.bounds){const B=this.bounds;if(x<B[0]||x>B[2]||z<B[1]||z>B[3])return true}return false},
   step(dt){let vx=0,vz=0;let len=0;
     if(this.nav){const t=this.nav.pts[this.nav.i];const dx=t.x-this.pos.x,dz=t.z-this.pos.z;const d=Math.hypot(dx,dz);
@@ -14414,7 +14414,7 @@ function tjProps(root){const D=TJ_DATA,P=D.POI,U=D.U,V=D.V;const yawOf=(dx,dz)=>
 function tjOccBuild(){const D=TJ_DATA,R=D.R,N=2*R;const c=cvs(N,N),x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,N,N);x.fillStyle='#000';x.strokeStyle='#000';x.lineJoin='round';
   for(const b of D.B){const p=b[4];let near=false;for(let i=0;i<p.length;i+=2)if(Math.abs(p[i])<R+30&&Math.abs(p[i+1])<R+30){near=true;break}if(!near)continue;x.beginPath();for(let i=0;i<p.length;i+=2){i?x.lineTo(p[i]+R,p[i+1]+R):x.moveTo(p[i]+R,p[i+1]+R)}x.closePath();x.fill();x.lineWidth=1.0;x.stroke()}
   x.lineWidth=1.2;for(const [a,b] of D.FENCE){x.beginPath();x.moveTo(a[0]+R,a[1]+R);x.lineTo(b[0]+R,b[1]+R);x.stroke()}
-  const d=x.getImageData(0,0,N,N).data;const lc=tjRas('lc');const occ=new Uint8Array(N*N);for(let i=0;i<N*N;i++)occ[i]=(d[i*4]<128||lc.a[i]===5)?1:0;return TJ.occ={x0:-R,z0:-R,cs:1,n:N,b:occ}}
+  const d=x.getImageData(0,0,N,N).data;const lc=tjRas('lc');const occ=new Uint8Array(N*N);/* v23.06: 물(5)은 더 이상 벽이 아니다 — 606 수로(둑 → 헤엄)가 맡는다 *//* v23.06: 물 = 2(배치·적·차에게는 여전히 벽 — 기지나 적이 강 위에 놓이지 않게. 걸어 들어가는 나만 통과, 다리는 606이 0으로 연다) */for(let i=0;i<N*N;i++)occ[i]=d[i*4]<128?1:lc.a[i]===5?2:0;return TJ.occ={x0:-R,z0:-R,cs:1,n:N,b:occ}}
 /* ---------- 장면 ---------- */
 function tjWorld(){if(TJ.world)return TJ.world;const root=new T.Group();root.name='tjWorld';tjTerrain(root);tjMarks(root);root.children.forEach(m=>{m.userData.keep=1});tjBuildings(root);tjTrees(root);tjLamps(root);tjProps(root);
   /* 소품(표지·정류장·신호등·현관·담장)을 같은 재질·120m 칸끼리 합쳐 드로우콜을 줄인다 */try{TJ.mstat=mergeStatic(root,{cell:400})}catch(e){}root.traverse(m=>{if(m.isMesh)m.userData.keep=1});
@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.05';
+const APP_VER='23.06';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -76177,8 +76177,8 @@ function airNoseWorld(){return AIR.pos.clone().addScaledVector(airF(),8.5)}
 function airGun(dt){const A=AIR;A.heat=Math.max(0,A.heat-dt*.35);if(!A.fire||A.ph!=='fly'){return}if(A.heat>=1||A.ammo.gun<=0)return;A.gunT-=dt;if(A.gunT>0)return;A.gunT=1/13;A.ammo.gun--;A.heat+=.028;A.n.shot++;
   const o=airNoseWorld();const d=airF().clone();d.x+=(Math.random()-.5)*.012;d.y+=(Math.random()-.5)*.012;d.z+=(Math.random()-.5)*.012;d.normalize();
   /* 시설 */let hit=null,hd=1e9;for(const t of A.tg){if(t.dead||!t.box)continue;const tt=airRayBox(o,d,t.box);if(tt!=null&&tt<hd&&tt<1400){hd=tt;hit={t,p:o.clone().addScaledVector(d,tt)}}}
-  if(hit){airTgHit(hit.t,1.2,hit.p)}else{/* 땅 */const steps=28;for(let i=1;i<=steps;i++){const q=o.clone().addScaledVector(d,i*50);const sf=airSurf(q.x,q.z);if(q.y<=sf+.5){try{if(Math.random()<.5)owcImpact(new T.Vector3(q.x,sf+.3,q.z),'#9a8a6a',null)}catch(e){}break}}}
-  try{if(A.n.shot%3===0)SND.tone(170+Math.random()*40,.05,'square',.03)}catch(e){}try{const fl=A.g.userData.mz;if(fl){fl.visible=true;setTimeout(()=>{fl.visible=false},40)}}catch(e){}}
+  if(hit){airTgHit(hit.t,1.2,hit.p)}else{/* 땅 */const steps=28;for(let i=1;i<=steps;i++){const q=o.clone().addScaledVector(d,i*50);const sf=airSurf(q.x,q.z);if(q.y<=sf+.5){try{if(Math.random()<.5&&!(typeof ACN!=='undefined'&&ACN.on))owcImpact(new T.Vector3(q.x,sf+.3,q.z),'#9a8a6a',null)}catch(e){}break}}}
+  try{if(A.n.shot%3===0&&!(typeof ACN!=='undefined'&&ACN.on))SND.tone(170+Math.random()*40,.05,'square',.03)}catch(e){}/* v23.06: 607이 켜져 있으면 소리·흙먼지는 607 몫 */try{const fl=A.g.userData.mz;if(fl){fl.visible=true;setTimeout(()=>{fl.visible=false},40)}}catch(e){}}
 function airRocket(){const A=AIR;if(A.ph!=='fly'||A.ammo.rkt<=0)return false;A.ammo.rkt--;A.n.rkt++;const F=airF().clone();const sg=A.ammo.rkt%2?1:-1;const o=A.pos.clone().addScaledVector(airRt(),sg*4).addScaledVector(airUp(),-.4);
   const m=new T.Mesh(new T.CylinderGeometry(.14,.14,1.6,6),airMats().steel);m.rotation.x=Math.PI/2;const g=new T.Group();g.add(m);const fl=airSprite('fire',1.6,true);fl.position.z=-1.1;g.add(fl);g.position.copy(o);g.quaternion.copy(A.q);OUT.scene.add(g);
   A.rk.push({g,p:o,v:F.multiplyScalar(A.v+210),t:0});try{SND.tone(520,.12,'sawtooth',.05,0,180)}catch(e){}return true}
@@ -76661,7 +76661,7 @@ function avFxClear(){for(const f of AV.fx){try{if(f.s)f.s.removeFromParent();if(
 (function(){const b=window.airRocket;if(typeof b!=='function')return;window.airRocket=function(){const r=b.apply(this,arguments);try{if(r){const k=AIR.rk[AIR.rk.length-1];if(k&&k.g){while(k.g.children.length)k.g.remove(k.g.children[0]);const M=avMats();k.g.add(MM(new T.CylinderGeometry(.09,.09,1.4,8),M.conc,0,0,0,{rx:Math.PI/2}));k.g.add(MM(new T.ConeGeometry(.09,.3,8),M.dark,0,0,.85,{rx:Math.PI/2}));for(let i=0;i<4;i++){const a=i/4*6.283;k.g.add(MM(GG.box(.015,.22,.3),M.conc,Math.cos(a)*.12,Math.sin(a)*.12,-.6,{rz:a}))}const fl=avSpr('fire2',1.8,true);fl.position.z=-1;k.g.add(fl);k.g.traverse(o=>{if(o.isMesh)o.castShadow=false});const f2=avSpr('fire2',3,true);f2.position.copy(k.p);OUT.scene.add(f2);AV.fx.push({kind:'flash',s:f2,t:0,life:.12,grow:14,op0:.9})}}}catch(e){avErr(e)}return r}})();
 (function(){const b=window.airBomb;if(typeof b!=='function')return;window.airBomb=function(){const r=b.apply(this,arguments);try{if(r){const U=AIR.g&&AIR.g.userData;const dropped=6-AIR.ammo.bmb;if(U&&U.bombs){const bm=U.bombs[dropped-1];if(bm)bm.visible=false}const k=AIR.bm[AIR.bm.length-1];if(k&&k.g){while(k.g.children.length)k.g.remove(k.g.children[0]);const M=avMats();k.g.add(MM(new T.CylinderGeometry(.16,.17,1.7,10),M.olive2,0,0,0,{rx:Math.PI/2}));k.g.add(MM(new T.ConeGeometry(.16,.55,10),M.olive2,0,0,1.1,{rx:Math.PI/2}));for(let i=0;i<4;i++){const a=i/4*6.283+.785;k.g.add(MM(GG.box(.02,.3,.34),M.olive2,Math.cos(a)*.2,Math.sin(a)*.2,-.8,{rz:a}))}k.g.traverse(o=>{if(o.isMesh)o.castShadow=false})}try{SND.tone(120,.09,'triangle',.06)}catch(e){}}}catch(e){avErr(e)}return r}})();
 (function(){const b=window.airFlare;if(typeof b!=='function')return;window.airFlare=function(){const r=b.apply(this,arguments);try{if(r){for(const f of AIR.fl.slice(-3)){if(f.kind==='flr'){f.s.scale.set(4.5,4.5,1)}}try{FX3.light(AIR.pos.clone(),'#ffd090',600,40,.5)}catch(e){}}}catch(e){avErr(e)}return r}})();
-(function(){const b=window.airGun;if(typeof b!=='function')return;window.airGun=function(dt){const n0=AIR.n.shot;const r=b.apply(this,arguments);try{const n=AIR.n.shot-n0;if(n>0){const U=AIR.g&&AIR.g.userData;if(U&&U.mz){U.mz.position.set(.74,.36,5.5);U.mz.scale.setScalar(1.6+Math.random()*.8)}try{SND.tone(70+Math.random()*10,.05,'square',.075,0,44)}catch(e){}if(AIR.n.shot%5===0){const s=avSpr('smoke',.9,false,.5);s.position.copy(AIR.pos).addScaledVector(airF(),5.4).addScaledVector(airRt(),-.74).addScaledVector(airUp(),.36);OUT.scene.add(s);AV.fx.push({kind:'puff',s,t:0,life:.5,grow:3,op0:.45,v:{x:0,y:0,z:0}})}try{sv3Shake(.02)}catch(e){}}}catch(e){avErr(e)}return r}})();
+(function(){const b=window.airGun;if(typeof b!=='function')return;window.airGun=function(dt){const n0=AIR.n.shot;const r=b.apply(this,arguments);try{const n=AIR.n.shot-n0;if(n>0){const U=AIR.g&&AIR.g.userData;if(U&&U.mz){U.mz.position.set(.74,.36,5.5);U.mz.scale.setScalar(1.6+Math.random()*.8)}try{if(!(typeof ACN!=='undefined'&&ACN.on))SND.tone(70+Math.random()*10,.05,'square',.075,0,44)}catch(e){}if(AIR.n.shot%5===0){const s=avSpr('smoke',.9,false,.5);s.position.copy(AIR.pos).addScaledVector(airF(),5.4).addScaledVector(airRt(),-.74).addScaledVector(airUp(),.36);OUT.scene.add(s);AV.fx.push({kind:'puff',s,t:0,life:.5,grow:3,op0:.45,v:{x:0,y:0,z:0}})}try{sv3Shake(.02)}catch(e){}}}catch(e){avErr(e)}return r}})();
 /* ---------- 소리(553 airSnd 대체): 엔진 굉음 · 터빈 · 바람 · 후기연소 · RWR · PULL UP ---------- */
 function airSnd(on,vol){try{if(!on){const S=AV.snd;AV.snd=null;if(S){const t=S.c.currentTime;S.gM.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{try{S.src.forEach(x=>x.stop())}catch(e){}},1500)}return}
     if(!AV.snd){if(!SND.on||typeof SND.ac!=='function')return;const c=SND.ac();if(!c||typeof SND.noise!=='function')return;const src=[];const mk=(type,f,q)=>{const n=c.createBufferSource();n.buffer=SND.noise();n.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=c.createGain();g.gain.value=0;n.connect(fl);fl.connect(g);n.start();src.push(n);return{g,f:fl}};
@@ -80072,6 +80072,168 @@ function shrTick(){try{if(!shrOn())return;const cur=OUT.scene;if(cur!==SHR.last)
   if(!SHR.q.length)return;const now=performance.now();const keep=[];for(const it of SHR.q){if(now-it.t<2000){keep.push(it);continue}if(shrBusy(it.sc)){if(now-it.t<30000)keep.push(it);continue}shrScene(it.sc)}SHR.q=keep}catch(e){shrErr(e)}}
 if(typeof loopEvery==='function')loopEvery(shrTick,500);
 if(typeof HELP84!=='undefined')HELP84.push(['🧹 메모리 정리(v23.05)','새 턴 · 권역 이동으로 시내 장면을 새로 지으면 버린 옛 장면을 잘게 끊어 메모리를 돌려받는다(권역 왕복 한 번에 31MB가 남던 것). 오래 켜 둬도 느려지지 않게.']);
+
+/* ===================== 606 · v23.06 🌊 강 · 시냇가를 진짜 수로로 — 땅을 파서 둑 · 수면 · 강바닥, 다리, 헤엄 =====================
+   사용자(2027-01-02 14:39 · 사진): "강 · 시냇가? 이걸 좀 더 리얼리티하게 화면 아래에 진짜 만들어 줄 수 있나? 지금 저 정도 수준은 점프하면 넘어갈 수 있어서 현실성이 많이 떨어짐"
+   지금: 물은 땅 그림(지표 분류 5 · 1m 격자)에 파란 칠로만 있고 땅은 평면(y=0) — 걸어서 · 뛰어서 그냥 건넌다.
+   처방:
+     ① 수로 높이판(HF): 지표 분류 5(물)를 2m 격자로 내려 받아 성분을 나누고(강 = 반폭 11m 넘거나 2.5ha 넘는 물 · 나머지 개천), 물가에서 안쪽으로 거리를 재서 둑 경사를 만든다 —
+        강: 둑 8m 경사 → 바닥 −3.0m · 수면 −0.9m(물 깊이 2.1m → 헤엄) / 개천: 둑 4m → 바닥 −1.6m · 수면 −0.6m(허리 → 걸어서 건넘 · 느림). 셀 1바이트 = 128 | 강 64 | 깊이(dm)
+     ② 다리: 도로(1 · 2 · 3종)가 물 위를 지나는 셀은 땅 높이 0 그대로(원래 길 그림이 상판) + 난간(InstancedMesh) · 둑 망이 교대 벽이 된다 — 차는 다리로만 건넌다
+     ③ 보이기: 땅 평면(먼 지형 · 지면 · 가운데 지면) 셰이더에 수로 마스크를 넣어 물 자리를 뚫고, 그 아래에 둑 · 바닥 망(꼭짓점 색: 풀 → 흙 → 젖은 진흙) · 수면(반투명 · 잔물결 노멀맵 흐름) · 어두운 바닥판을 놓는다
+     ④ 물리: FP3.groundAt이 수로 높이를 따른다(둑을 걸어 내려가고 · 깊으면 수면 아래 1.25m에 떠서 헤엄) · 헤엄 중 속도 42% · 점프 · 사격 불가 · 허리 물(개천)은 속도 65% · 발소리 '물'
+        NPC(아바타)는 수로 위에서 바닥 높이(최대 −1.1m · 가슴까지)로 내려간다 · 운전 중 물에 들어가면 마지막 안전 자리로 되돌리고 멈춘다("다리로 건너야 한다")
+   지킨 선: 지오메트리 · 재질 공유 캐시 안 건드림 · 새 메뉴 없음 · setInterval 없음 · 자동화(webdriver)에서도 켜짐(장면 점검용) · 실패하면 예전 그대로(평면). 점검 t3/v578-river.js */
+const RIV={on:true,err:0,hf:null,tex:null,n:{build:0,comps:0,cells:0,tris:0,bridge:0,rail:0,ms:0},swim:false,wade:false,lastSurf:null,toastT:0,gunT:0,mats:{},nmap:null,anim:[],spd0:null};
+function rivErr(e){RIV.err++;try{if(RIV.err<6)console.warn('[606]',e)}catch(x){}}
+function rivOn(){try{return RIV.on&&typeof TJ!=='undefined'&&typeof OUT!=='undefined'&&store.get('sg.river',true)!==false}catch(e){return false}}
+const RIV_K={river:{D:3.0,WL:-.9,bank:4},stream:{D:1.6,WL:-.6,bank:2}};
+/* ---------- ① 높이판 ---------- */
+function rivBuildHF(){const D=TJ_DATA,R=D.R;const ras=tjRas('lc');const W=ras.w,H=ras.h,A=ras.a;const cs=2;const gw=Math.floor(W/cs),gh=Math.floor(H/cs);const mpp=2*R/W;const cell=cs*mpp;/* m per cell */
+  const wat=new Uint8Array(gw*gh);for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){let c=0;for(let b=0;b<cs;b++){const row=(j*cs+b)*W+i*cs;for(let a=0;a<cs;a++)if(A[row+a]===5)c++}if(c*2>=cs*cs)wat[j*gw+i]=1}
+  /* 성분 */const lab=new Int32Array(gw*gh).fill(-1);const comps=[];const st=new Int32Array(gw*gh);
+  for(let s=0;s<wat.length;s++){if(!wat[s]||lab[s]>=0)continue;const id=comps.length;const C={n:0,md:0,i0:1e9,i1:-1,j0:1e9,j1:-1,kind:'stream'};comps.push(C);let sp=0;st[sp++]=s;lab[s]=id;
+    while(sp){const q=st[--sp];C.n++;const qi=q%gw,qj=(q/gw)|0;if(qi<C.i0)C.i0=qi;if(qi>C.i1)C.i1=qi;if(qj<C.j0)C.j0=qj;if(qj>C.j1)C.j1=qj;
+      if(qi>0&&wat[q-1]&&lab[q-1]<0){lab[q-1]=id;st[sp++]=q-1}if(qi<gw-1&&wat[q+1]&&lab[q+1]<0){lab[q+1]=id;st[sp++]=q+1}if(qj>0&&wat[q-gw]&&lab[q-gw]<0){lab[q-gw]=id;st[sp++]=q-gw}if(qj<gh-1&&wat[q+gw]&&lab[q+gw]<0){lab[q+gw]=id;st[sp++]=q+gw}}}
+  /* 물가까지 거리(체임퍼 3-4 · ×3) */const dist=new Uint16Array(gw*gh);const INF=60000;for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const k=j*gw+i;if(!wat[k]){dist[k]=0;continue}let m=INF;if(i>0)m=Math.min(m,dist[k-1]+3);if(j>0){m=Math.min(m,dist[k-gw]+3);if(i>0)m=Math.min(m,dist[k-gw-1]+4);if(i<gw-1)m=Math.min(m,dist[k-gw+1]+4)}dist[k]=m}
+  for(let j=gh-1;j>=0;j--)for(let i=gw-1;i>=0;i--){const k=j*gw+i;if(!wat[k])continue;let m=dist[k];if(i<gw-1)m=Math.min(m,dist[k+1]+3);if(j<gh-1){m=Math.min(m,dist[k+gw]+3);if(i<gw-1)m=Math.min(m,dist[k+gw+1]+4);if(i>0)m=Math.min(m,dist[k+gw-1]+4)}dist[k]=m;const C=comps[lab[k]];if(m>C.md)C.md=m}
+  for(const C of comps){const half=C.md/3*cell;C.kind=(half>=11||C.n*cell*cell>=25000)?'river':'stream'}
+  /* 다리: 도로가 지나는 물 셀 */const br=new Uint8Array(gw*gh);let nb=0;const toI=x=>(x+R)/cell-.5,toJ=z=>(z+R)/cell-.5;
+  for(const [t,w,p] of (D.roads||[])){const hw=Math.max(t===3?1.4:w/2,1.2)+.9;for(let s=0;s+3<p.length;s+=2){const x0=p[s],z0=p[s+1],x1=p[s+2],z1=p[s+3];const i0=Math.max(0,Math.floor(toI(Math.min(x0,x1)-hw))),i1=Math.min(gw-1,Math.ceil(toI(Math.max(x0,x1)+hw))),j0=Math.max(0,Math.floor(toJ(Math.min(z0,z1)-hw))),j1=Math.min(gh-1,Math.ceil(toJ(Math.max(z0,z1)+hw)));
+      const dx=x1-x0,dz=z1-z0,L2=dx*dx+dz*dz||1e-6;for(let j=j0;j<=j1;j++){const cz=-R+(j+.5)*cell;for(let i=i0;i<=i1;i++){const k=j*gw+i;if(!wat[k]||br[k])continue;const cx=-R+(i+.5)*cell;let u=((cx-x0)*dx+(cz-z0)*dz)/L2;u=u<0?0:u>1?1:u;const px=x0+dx*u-cx,pz=z0+dz*u-cz;if(px*px+pz*pz<=hw*hw){br[k]=1;nb++}}}}}
+  /* 높이 바이트 */const hb=new Uint8Array(gw*gh);const ss=t=>t*t*(3-2*t);let nc=0;
+  for(let k=0;k<hb.length;k++){if(!wat[k]||br[k])continue;const C=comps[lab[k]];const K=RIV_K[C.kind];const d=dist[k]/3;let f=(d-.5)/K.bank;f=f<0?0:f>1?1:f;const dm=Math.min(63,Math.round(K.D*10*ss(f)));if(dm<=0)continue;hb[k]=128|(C.kind==='river'?64:0)|dm;nc++}
+  for(let i=0;i<gw;i++){hb[i]=0;hb[(gh-1)*gw+i]=0}for(let j=0;j<gh;j++){hb[j*gw]=0;hb[j*gw+gw-1]=0}
+  RIV.n.comps=comps.length;RIV.n.cells=nc;RIV.n.bridge=nb;
+  return {gw,gh,cell,R,hb,lab,comps,br,wat}}
+/* 높이 · 종류 조회(쌍선형) */
+function rivDm(hf,i,j){if(i<0||j<0||i>=hf.gw||j>=hf.gh)return 0;const v=hf.hb[j*hf.gw+i];return v?(v&63):0}
+function rivH(x,z){const hf=RIV.hf;if(!hf)return 0;const fx=(x+hf.R)/hf.cell-.5,fz=(z+hf.R)/hf.cell-.5;const i=Math.floor(fx),j=Math.floor(fz);const tx=fx-i,tz=fz-j;const a=rivDm(hf,i,j),b=rivDm(hf,i+1,j),c=rivDm(hf,i,j+1),d=rivDm(hf,i+1,j+1);const dm=(a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+d*tx)*tz;return -dm/10}
+function rivKindAt(x,z){const hf=RIV.hf;if(!hf)return null;const i=Math.round((x+hf.R)/hf.cell-.5),j=Math.round((z+hf.R)/hf.cell-.5);if(i<0||j<0||i>=hf.gw||j>=hf.gh)return null;const v=hf.hb[j*hf.gw+i];if(!v)return null;return (v&64)?'river':'stream'}
+function rivWL(x,z){const k=rivKindAt(x,z);return k?RIV_K[k].WL:0}
+/* ---------- ③ 보이기 ---------- */
+function rivNormalMap(){if(RIV.nmap)return RIV.nmap;const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const hgt=new Float32Array(S*S);const r=(i)=>{let h=Math.imul(i^0x2c1b3c6d,0x297a2d39);h^=h>>>15;return (h>>>0)/4294967296};
+  /* 잔물결: 방향 다른 사인 3겹 + 잡음 */for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S*Math.PI*2,v=j/S*Math.PI*2;hgt[j*S+i]=Math.sin(u*3+v*1.2)*.5+Math.sin(u*1.1-v*2.6+1.3)*.35+Math.sin((u+v)*5.2)*.18+(r(j*S+i)-.5)*.16}
+  const id=x.createImageData(S,S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const L=hgt[j*S+((i+S-1)%S)],Rr=hgt[j*S+((i+1)%S)],U=hgt[((j+S-1)%S)*S+i],Dn=hgt[((j+1)%S)*S+i];const nx=(L-Rr)*1.6,ny=(U-Dn)*1.6;const len=Math.hypot(nx,ny,1);const k=(j*S+i)*4;id.data[k]=128+nx/len*127;id.data[k+1]=128+ny/len*127;id.data[k+2]=128+127/len;id.data[k+3]=255}
+  x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return RIV.nmap=t}
+/* 수면 명암: 잔물결 그늘 + 드문드문 반짝이는 물마루(빛 계산이 약한 폰에서도 물로 읽히게) */
+function rivWaveMap(){const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const id=x.createImageData(S,S);const P=Math.PI*2;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S*P,v=j/S*P;const wx=Math.sin(v*2+Math.sin(u)*1.3)*.9,wy=Math.sin(u*3+v)*.7;const a=Math.sin(v*9+wx*2.2+u*2),b=Math.sin(v*17+wy*2.6-u*3),d=Math.sin(u*5+v*4+wx);let h=a*.5+b*.3+d*.2;let L=.74+h*.13;const cr=Math.max(0,h-.62)/.38;L=Math.min(1,L+cr*cr*.34);const k=(j*S+i)*4;const q=Math.round(L*255);id.data[k]=Math.min(255,q+cr*20);id.data[k+1]=Math.min(255,q+cr*12);id.data[k+2]=q;id.data[k+3]=255}x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
+function rivMats(){if(RIV.mats.river)return RIV.mats;const nm=rivNormalMap();const nm2=nm.clone();nm2.needsUpdate=true;const wa=rivWaveMap();wa.repeat.set(1.9,1.9);const wa2=wa.clone();wa2.repeat.set(2.3,2.3);wa2.needsUpdate=true;
+  RIV.mats.river=new T.MeshStandardMaterial({color:'#4a7f8c',transparent:true,opacity:.84,roughness:.22,metalness:.06,map:wa,normalMap:nm,normalScale:new T.Vector2(.5,.5),depthWrite:true});
+  RIV.mats.stream=new T.MeshStandardMaterial({color:'#54868a',transparent:true,opacity:.8,roughness:.28,metalness:.04,map:wa2,normalMap:nm2,normalScale:new T.Vector2(.4,.4),depthWrite:true});
+  RIV.mats.bed=new T.MeshStandardMaterial({color:'#464038',roughness:.92,metalness:0});
+  RIV.mats.bank=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0});
+  RIV.mats.rail=new T.MeshStandardMaterial({color:'#8d9094',roughness:.5,metalness:.35});
+  RIV.anim=[{t:nm,vx:.018,vz:.011},{t:nm2,vx:-.014,vz:.02},{t:wa,vx:.024,vz:.009},{t:wa2,vx:-.01,vz:.03}];return RIV.mats}
+function rivBuildMesh(root,hf){const {gw,gh,cell,R,hb,comps,lab,br,wat}=hf;const M=rivMats();const idx=new Int32Array(gw*gh).fill(-1);const pos=[],col=[];let nv=0;
+  const hAt=k=>{const v=hb[k];return v?-(v&63)/10:0};const kindAt=k=>{const v=hb[k];return v?((v&64)?'river':'stream'):null};
+  const want=new Uint8Array(gw*gh);for(let j=1;j<gh-1;j++)for(let i=1;i<gw-1;i++){const k=j*gw+i;if(!hb[k])continue;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)want[k+b*gw+a]=1}
+  const C0=[128,124,104],C1=[116,100,78],C2=[70,64,56];
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const k=j*gw+i;if(!want[k])continue;idx[k]=nv++;const h=hAt(k);pos.push(-R+(i+.5)*cell,h,-R+(j+.5)*cell);const kd=kindAt(k);const Dd=kd?RIV_K[kd].D:1.6;let f=Math.min(1,-h/Dd);let c;if(f<.35){const t=f/.35;c=[C0[0]+(C1[0]-C0[0])*t,C0[1]+(C1[1]-C0[1])*t,C0[2]+(C1[2]-C0[2])*t]}else{const t=(f-.35)/.65;c=[C1[0]+(C2[0]-C1[0])*t,C1[1]+(C2[1]-C1[1])*t,C1[2]+(C2[2]-C1[2])*t]}/* 꼭짓점 색은 선형 값이어야 한다(그대로 넣으면 둑이 하얗게 뜬다) */const L=v=>Math.pow(v/255,2.2);col.push(L(c[0]),L(c[1]),L(c[2]))}
+  const ind=[];for(let j=0;j<gh-1;j++)for(let i=0;i<gw-1;i++){const k=j*gw+i;const a=idx[k],b=idx[k+1],c=idx[k+gw],d=idx[k+gw+1];if(a<0||b<0||c<0||d<0)continue;const ha=hAt(k),hb2=hAt(k+1),hc=hAt(k+gw),hd=hAt(k+gw+1);if(!(ha<0||hb2<0||hc<0||hd<0))continue;
+    /* 바닥이 평평한 속은 바닥판에 맡긴다 */const kd=kindAt(k)||kindAt(k+1)||kindAt(k+gw)||kindAt(k+gw+1);const Dd=kd?RIV_K[kd].D:1.6;const flat=-Dd+.06;if(ha<=flat&&hb2<=flat&&hc<=flat&&hd<=flat)continue;ind.push(a,c,b,b,c,d)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ind);g.computeVertexNormals();const bank=new T.Mesh(g,M.bank);bank.receiveShadow=true;bank.castShadow=false;bank.name='rivBank';bank.userData.keep=1;bank.userData.lbKeep=1;root.add(bank);RIV.n.tris=ind.length/3;
+  /* 수면 · 바닥판 */let np=0;for(const C of comps){if(C.n<6)continue;const K=RIV_K[C.kind];const x0=Math.max(-R,-R+C.i0*cell-cell),x1=Math.min(R,-R+(C.i1+2)*cell),z0=Math.max(-R,-R+C.j0*cell-cell),z1=Math.min(R,-R+(C.j1+2)*cell);const w=x1-x0,h=z1-z0;if(w<=0||h<=0)continue;
+    const pg=new T.PlaneGeometry(w,h);pg.rotateX(-Math.PI/2);const uv=pg.attributes.uv;for(let q=0;q<uv.count;q++)uv.setXY(q,uv.getX(q)*w/14,uv.getY(q)*h/14);pg.translate((x0+x1)/2,K.WL,(z0+z1)/2);const wm=new T.Mesh(pg,M[C.kind]);wm.receiveShadow=false;wm.castShadow=false;wm.renderOrder=2;wm.name='rivWater';wm.userData.keep=1;wm.frustumCulled=true;root.add(wm);
+    const bg=new T.PlaneGeometry(w,h);bg.rotateX(-Math.PI/2);bg.translate((x0+x1)/2,-K.D-.03,(z0+z1)/2);const bm=new T.Mesh(bg,M.bed);bm.receiveShadow=true;bm.castShadow=false;bm.name='rivBed';bm.userData.keep=1;root.add(bm);np++}
+  /* 난간 */const rails=[];for(let j=1;j<gh-1;j++)for(let i=1;i<gw-1;i++){const k=j*gw+i;if(!br[k])continue;const x=-R+(i+.5)*cell,z=-R+(j+.5)*cell;const wN=(kk)=>wat[kk]&&!br[kk];if(wN(k-gw))rails.push([x,z-cell/2,0]);if(wN(k+gw))rails.push([x,z+cell/2,0]);if(wN(k-1))rails.push([x-cell/2,z,1]);if(wN(k+1))rails.push([x+cell/2,z,1])}
+  if(rails.length){const rg=new T.BoxGeometry(cell+.04,1.05,.1);const im=new T.InstancedMesh(rg,M.rail,rails.length);const m4=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(1,1,1),p=new T.Vector3();const qz=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);for(let r=0;r<rails.length;r++){const [x,z,rot]=rails[r];p.set(x,.525,z);m4.compose(p,rot?qz:q,s);im.setMatrixAt(r,m4)}im.instanceMatrix.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;im.name='rivRail';im.userData.keep=1;root.add(im);RIV.n.rail=rails.length}
+  return np}
+/* 땅 평면 셰이더에 구멍 */
+function rivMaskTex(hf){const fmt=T.RedFormat||T.LuminanceFormat;const t=new T.DataTexture(hf.hb,hf.gw,hf.gh,fmt,T.UnsignedByteType);t.minFilter=T.LinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=false;t.flipY=false;t.unpackAlignment=1;t.needsUpdate=true;return t}
+function rivPatchGround(root,tex,R){let n=0;root.traverse(o=>{if(!o.isMesh||!o.userData||o.userData.ground!==1)return;const m=o.material;if(!m||m.userData.riv)return;m.userData.riv=1;const prev=m.onBeforeCompile;
+    m.onBeforeCompile=function(s,r){try{if(prev)prev.call(this,s,r)}catch(e){}s.uniforms.tWat={value:tex};s.uniforms.uWatR={value:R};
+      if(s.vertexShader.indexOf('vWxz')<0){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWxz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWxz=(modelMatrix*vec4(transformed,1.0)).xz;')}
+      if(s.fragmentShader.indexOf('vWxz')<0)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vWxz;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tWat;uniform float uWatR;').replace('#include <map_fragment>','#include <map_fragment>\n{vec2 wuv=(vWxz+vec2(uWatR))/(2.0*uWatR);if(texture2D(tWat,wuv).r>0.03)discard;}')};
+    m.customProgramCacheKey=function(){return 'riv1'+(prev?'d':'')};m.needsUpdate=true;n++});return n}
+function rivBuild(root){const t0=performance.now();const hf=rivBuildHF();RIV.hf=hf;if(RIV.tex){try{RIV.tex.dispose()}catch(e){}}RIV.tex=rivMaskTex(hf);const np=rivBuildMesh(root,hf);const ng=rivPatchGround(root,RIV.tex,hf.R);RIV.n.build++;RIV.n.ms=Math.round(performance.now()-t0);RIV.n.planes=np;RIV.n.ground=ng;rivOpenBridges(hf)}
+/* 다리 칸은 점유 격자에서 연다(물 2 → 0) — 사람·차 모두 건넌다 */
+function rivOpenBridges(hf){try{const O=TJ.occ;if(!O)return;let n=0;const c=Math.round(hf.cell/O.cs);for(let k=0;k<hf.br.length;k++){if(!hf.br[k])continue;const i0=(k%hf.gw)*c,j0=((k/hf.gw)|0)*c;for(let b=0;b<c;b++)for(let a=0;a<c;a++){const q=(j0+b)*O.n+i0+a;if(O.b[q]===2){O.b[q]=0;n++}}}RIV.n.open=n}catch(e){rivErr(e)}}
+function rivWalk(f){RIV.walk=1;try{return f()}finally{RIV.walk=0}}
+/* 동행(가족·팀원): 내가 물에 들어간 동안과 나온 뒤 25초, 또는 본인이 이미 물속일 때만 따라 헤엄친다 — 내가 다리로 건너면 그들도 다리로 */
+(function(){const b=window.tmMove;if(typeof b!=='function')return;window.tmMove=function(m,dt){let go=false;try{if(rivActive()&&!OUT.drv){const now=performance.now();if(RIV.swim||RIV.wade)RIV.wetT=now;const r=m&&m.h&&m.h.root;go=(RIV.wetT&&now-RIV.wetT<25000)||(r&&rivH(r.position.x,r.position.z)<-.02)}}catch(e){}const A=arguments;return go?rivWalk(()=>b.apply(this,A)):b.apply(this,A)}})();
+/* 물 칸을 지나도 되는가: 내가 걷는 계산 중이거나, 이미 물가·물속인 내 둘레 7m(끼임 검사 · 뒤따르는 카메라)일 때만 */
+function rivPass(x,z){if(!rivActive()||OUT.drv)return false;if(RIV.walk)return true;return (RIV.swim||RIV.wade)&&Math.abs(x-FP3.pos.x)<7&&Math.abs(z-FP3.pos.z)<7}
+(function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&rivOn())rivBuild(r)}catch(e){rivErr(e)}return r}})();
+/* ---------- ④ 물리 ---------- */
+function rivActive(){try{if(!rivOn()||!RIV.hf||!OUT.on||!TJ.world||SV3.scene!==OUT.scene)return false;if(typeof ANX!=='undefined'&&ANX.on)return false;return true}catch(e){return false}}
+(function(){if(typeof FP3==='undefined')return;const g0=FP3.groundAt;FP3.groundAt=function(x,z){const g=g0.apply(this,arguments);try{if(g>0||!rivActive())return g;const h=rivH(x,z);if(h>=-.02)return g;const WL=rivWL(x,z);const depth=WL-h;if(depth>1.3)return Math.max(h,WL-1.25);return h}catch(e){return g}};
+  const j0=FP3.jump;FP3.jump=function(){if(RIV.swim)return false;return j0.apply(this,arguments)};
+  const s0=FP3.step;FP3.step=function(dt){let sp=null;try{if(rivActive()&&!OUT.drv){const h=rivH(this.pos.x,this.pos.z);const WL=rivWL(this.pos.x,this.pos.z);const depth=h<-.02?WL-h:0;const swim=depth>1.3,wade=!swim&&depth>.25;
+        if(swim!==RIV.swim){RIV.swim=swim;if(swim){rivSplash(1);rivToast('🌊 물이 깊다 — 헤엄친다(느림 · 사격 불가)')}}
+        if(wade!==RIV.wade){RIV.wade=wade;if(wade&&!swim)rivSplash(.6)}
+        const inW=swim||wade;if(inW){if(RIV.lastSurf==null)RIV.lastSurf=this.surface||'concrete';this.surface='water'}else if(RIV.lastSurf!=null){if(this.surface==='water')this.surface=RIV.lastSurf;RIV.lastSurf=null}
+        if(inW){sp=this.speed;this.speed=sp*(swim?.42:.65)}}else if(RIV.swim||RIV.wade){RIV.swim=RIV.wade=false;if(RIV.lastSurf!=null){if(this.surface==='water')this.surface=RIV.lastSurf;RIV.lastSurf=null}}}catch(e){rivErr(e)}
+    try{return rivWalk(()=>s0.apply(this,arguments))}finally{if(sp!=null)this.speed=sp}}})();
+function rivToast(m){try{const now=performance.now();if(now-RIV.toastT<6000)return;RIV.toastT=now;toast(m,2600)}catch(e){}}
+function rivSplash(v){try{if(!SND.on)return;const c=SND.ac();if(!c)return;const t=c.currentTime;const s=c.createBufferSource();s.buffer=SND.noise();const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=.8;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16*v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random()*1.5);s.stop(t+.5);
+    const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(90,t+.18);const og=c.createGain();og.gain.setValueAtTime(.08*v,t);og.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(og);og.connect(c.destination);o.start(t);o.stop(t+.25)}catch(e){}}
+(function(){if(typeof window.gunShoot!=='function')return;const b=window.gunShoot;window.gunShoot=function(){if(RIV.swim){try{const now=performance.now();if(now-RIV.gunT>2500){RIV.gunT=now;toast('🏊 헤엄치는 중 — 사격할 수 없다',1600)}}catch(e){}return false}return b.apply(this,arguments)}})();
+/* 운전: 물에 들어가면 되돌린다 */
+(function(){if(typeof window.tjDrivePre!=='function')return;const b=window.tjDrivePre;window.tjDrivePre=function(dt){const r=b.apply(this,arguments);try{const D=OUT.drv;if(!D||!rivActive())return r;const car=D.car;const h=rivH(car.position.x,car.position.z);if(h<-.35){if(D.__rivSafe){car.position.x=D.__rivSafe.x;car.position.z=D.__rivSafe.z}D.v=0;rivToast('🌊 강이다 — 다리로 건너야 한다')}else if(h>-.05)D.__rivSafe={x:car.position.x,z:car.position.z}}catch(e){rivErr(e)}return r}})();
+/* 걸음마다: 물결 흐름 · NPC 높이 */
+(function(){if(typeof window.tjStep!=='function')return;const b=window.tjStep;window.tjStep=function(dt){const r=b.apply(this,arguments);try{if(!RIV.hf||!rivOn()||!TJ.world)return r;const d=Math.min(.1,dt||0);for(const a of RIV.anim){a.t.offset.x+=a.vx*d;a.t.offset.y+=a.vz*d}
+    rivNpc()}catch(e){rivErr(e)}return r}})();
+/* 얼마나 잠기나: 어른 1.2m(가슴) · 아이 0.75m */function rivSink(h){try{if(typeof FAM!=='undefined')for(const a of FAM.list)if(a.h===h&&/^kid/.test(a.fk||''))return .75}catch(e){}return 1.2}
+function rivNpc(){try{if(!RIV.hf||typeof RBX==='undefined'||!RBX.live||!OUT.scene||!OUT.on)return;for(const h of RBX.live){const rt=h&&h.root;if(!rt||(rt.parent!==OUT.scene&&rt.parent!==TJ.world))continue;if(OUT.me&&h===OUT.me)continue;const y=rt.position.y;if(y>.02&&!rt.userData.rivY)continue;const th=rivH(rt.position.x,rt.position.z);if(th<-.02){rt.position.y=Math.max(th,rivWL(rt.position.x,rt.position.z)-rivSink(h));rt.userData.rivY=1}else if(rt.userData.rivY){rt.position.y=0;rt.userData.rivY=0}}}catch(e){rivErr(e)}}
+/* 그리기 직전에도 한 번(걸음 뒤에 자리를 옮기는 관리자가 있어도 물 위에 서 있지 않게) */
+(function(){try{if(typeof RBX==='undefined'||typeof RBX.frame!=='function')return;const b=RBX.frame;RBX.frame=function(){try{if(rivOn()&&SV3.scene===OUT.scene)rivNpc()}catch(e){}return b.apply(this,arguments)}}catch(e){rivErr(e)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['🌊 강 · 시냇가(v23.06)','강과 개천이 땅보다 아래로 파여 둑 · 수면 · 바닥이 생겼다. 강(깊이 2m)은 헤엄쳐 건넌다 — 느리고 사격이 안 된다. 개천은 허리까지 잠긴 채 걸어 건넌다. 도로가 지나는 곳은 다리 — 차는 다리로만 건넌다.']);
+
+/* ===== 607 · 전투기 기관포 — 보이고 들리게(v23.06) =====
+   "전투기 기관총 발사 시 소리도 실감안나고 제대로 보이지도 않음" (2027-01-02)
+   ■ 소리: 매 발 균열(고역 잡음) + 몸통(중역) + 쿵(저역 사인) 3겹, 13발/초 → 톱날 같은 연사음.
+          쏘는 동안 기체 진동 겹(저역 잡음에 13Hz 떨림) + 회전 기구 웅웅(톱니파) — 마지막 발 0.16초 뒤 꺼진다.
+          553·554의 옛 삑 소리는 이 모듈이 켜져 있으면 쉰다(제자리 guard). 602 믹스에 짧은 dip.
+   ■ 보이기: 매 발 짧은 탄환 줄기(가늘고 밝은 막대 + 옅은 빛) — 기수 포구에서 시속 2,500km쯤으로 날아가
+          땅·시설에 닿는 자리에서 꺼지며 흙먼지(땅) · 물기둥(강) · 불꽃(시설) 튐. 탄환 줄기는 전투기 기관포에만(보병 예광탄은 없는 그대로).
+          포구 화염은 554 자리 그대로 조금 더 크고 매 발 돌려서 번쩍임.
+   ■ 풀 32개(수명 ≤ 1.8초 · 13발/초 = 24개 정도 동시) — 만들고 숨겼다 켠다. 비행 끝(airEnd)에 모두 숨김. */
+const ACN={on:true,err:0,pool:[],live:[],fx:[],dust:null,hum:null,lastT:0,n:{shot:0,trace:0,impact:0,splash:0,hum:0,humOff:0},geo:null,mat:null,matG:null};
+function acnErr(e){ACN.err++;if(ACN.err<=3)console.error('[607]',e)}
+function acnOn(){return !!ACN.on&&typeof AIR!=='undefined'&&AIR.on}
+/* 탄환 줄기 = 카메라를 보는 띠(뒤로 갈수록 옅은 꼬리) + 둥근 불빛 머리. 굵기는 화면 기준이라 멀어도 사라지지 않는다 */
+function acnTex(tail){const W=32,H=tail?128:32,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const id=x.createImageData(W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=Math.abs((i+.5)/W*2-1);let e,hot;if(tail){const v=1-(j+.5)/H;/* v 1 = 머리 */const a=Math.pow(v,1.3)*Math.min(1,(1-v)*14);e=Math.pow(Math.max(0,1-u),1.5)*a;hot=Math.max(0,1-u*3.4)*v}else{const q=Math.min(1,Math.hypot(u,(j+.5)/H*2-1));e=Math.pow(1-q,1.25);hot=Math.max(0,1-q*2.1)}hot=Math.min(1,hot*1.7);const k=(j*W+i)*4;id.data[k]=255;id.data[k+1]=Math.round(112+hot*134);id.data[k+2]=Math.round(24+hot*186);id.data[k+3]=Math.round(255*Math.min(1,e*1.25+hot*.9*(tail?e>0?1:0:1)))}x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function acnMats(){if(ACN.mat)return;ACN.geo=new T.PlaneGeometry(1,1);ACN.geo.rotateX(Math.PI/2);ACN.geo.translate(0,0,-.5);const o={transparent:true,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide};ACN.mat=new T.MeshBasicMaterial({...o,map:acnTex(true)});ACN.matG=new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false,toneMapped:false,map:acnTex(false)})}
+function acnGet(){let q=ACN.pool.find(t=>!t.on);if(!q){if(ACN.pool.length>=32)return null;acnMats();const g=new T.Group();const m=new T.Mesh(ACN.geo,ACN.mat);m.renderOrder=6;const gl=new T.Sprite(ACN.matG);gl.renderOrder=7;g.add(m);g.add(gl);gl.frustumCulled=m.frustumCulled=false;g.visible=false;q={g,m,gl,on:false,p:new T.Vector3(),v:new T.Vector3(),t:0,dmax:0,d:0,kind:''};ACN.pool.push(q)}return q}
+const _acX=new T.Vector3(),_acY=new T.Vector3(),_acZ=new T.Vector3(),_acM=new T.Matrix4();
+/* 화면 1px이 그 거리에서 몇 m인가 */
+function acnPx(p){const cam=SV3.cam;if(!cam)return .2;const D=Math.max(3,cam.position.distanceTo(p));const h=(SV3.el&&SV3.el.clientHeight)||384;return 2*D*Math.tan((cam.fov||60)*Math.PI/360)/h}
+function acnSize(q){const w=acnPx(q.p);const L=Math.min(Math.max(1,q.d),30+q.d*.16);_acZ.copy(q.v).normalize();_acY.copy(SV3.cam.position).sub(q.p);_acX.crossVectors(_acY,_acZ);if(_acX.lengthSq()<1e-6)_acX.set(1,0,0);_acX.normalize();_acY.crossVectors(_acZ,_acX);q.g.quaternion.setFromRotationMatrix(_acM.makeBasis(_acX,_acY,_acZ));q.px=7;q.m.scale.set(Math.max(.5,w*7),1,L);q.gl.scale.setScalar(Math.max(.6,w*7.5))}
+/* 한 발의 끝자리: 시설(상자) 또는 땅 — 553 airGun과 같은 자(28×50m 행진) */
+function acnRange(o,d){let dm=1400,kind='air',pt=null;try{for(const t of AIR.tg){if(t.dead||!t.box)continue;const tt=airRayBox(o,d,t.box);if(tt!=null&&tt<dm){dm=tt;kind='box'}}}catch(e){}
+  try{for(let i=1;i<=28;i++){const L=i*50;if(L>=dm)break;const q=o.clone().addScaledVector(d,L);const sf=airSurf(q.x,q.z);if(q.y<=sf+.5){/* 50m 사이를 2등분해 조금 더 정확히 */let lo=L-50,hi=L;for(let k=0;k<4;k++){const mid=(lo+hi)/2;const qq=o.clone().addScaledVector(d,mid);if(qq.y<=airSurf(qq.x,qq.z)+.5)hi=mid;else lo=mid}dm=hi;kind='ground';break}}}catch(e){}
+  return {dm,kind}}
+function acnSpawn(){const A=AIR;if(!A.g||!A.scene)return;const q=acnGet();if(!q)return;const o=A.g.localToWorld(new T.Vector3(.74,.36,6.6));const d=airF().clone();d.x+=(Math.random()-.5)*.014;d.y+=(Math.random()-.5)*.014;d.z+=(Math.random()-.5)*.014;d.normalize();
+  const R=acnRange(o,d);q.p.copy(o);q.v.copy(d).multiplyScalar(A.v+700);q.t=0;q.d=0;q.dmax=R.dm;q.kind=R.kind;q.on=true;q.g.visible=true;q.g.position.copy(o);acnSize(q);
+  if(!q.g.parent||q.g.parent!==A.scene){try{if(q.g.parent)q.g.parent.remove(q.g)}catch(e){}A.scene.add(q.g)}ACN.live.push(q);ACN.n.trace++}
+/* 닿은 자리: 번쩍 → 위로 솟는 먼지(땅) · 흰 물기둥(물) · 불꽃(시설). 크기는 거리에 맞춰 — 멀리서도 점으로 사라지지 않게. 동시 40개까지 */
+function acnPuff(pt,kind,px){if(ACN.fx.length>=48)return;const A=AIR;const fire=kind==='fire';const s=airSprite(fire?'fire':'smoke',1,false);s.material.fog=false;if(!fire)s.material.color.set(kind==='water'?'#ffffff':'#f3ead6');if(!fire)s.material.map=acnDust();s.position.copy(pt);s.renderOrder=5;A.scene.add(s);const s0=fire?Math.max(2.5,px*9):Math.max(2,px*6),s1=fire?s0*1.3:Math.min(45,Math.max(9,px*30));ACN.fx.push({s,t:0,life:fire?.18:1.3,s0,s1,vy:fire?0:kind==='water'?9:6,op:fire?1:.95})}
+function acnDust(){if(ACN.dust)return ACN.dust;const S=64,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');for(let i=0;i<14;i++){const a=i*2.4,r=i*1.25,cx=S/2+Math.cos(a)*r,cy=S/2+Math.sin(a)*r,R=11+(i%4)*2;const g=x.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,S,S)}ACN.dust=new T.CanvasTexture(c);ACN.dust.colorSpace=T.SRGBColorSpace;return ACN.dust}
+function acnImpact(q){ACN.n.impact++;const p=q.p;try{const px=acnPx(p);if(q.kind==='ground'){const pt=new T.Vector3(p.x,airSurf(p.x,p.z)+1,p.z);let wet=false;try{wet=typeof rivH==='function'&&rivH(p.x,p.z)<-.5}catch(e){}if(wet){acnPuff(pt,'water',px);ACN.n.splash++}else{acnPuff(pt,'dust',px);acnPuff(pt,'fire',px)}}else if(q.kind==='box'){acnPuff(p.clone(),'fire',px*1.3);acnPuff(p.clone(),'dust',px)}}catch(e){acnErr(e)}}
+function acnFx(dt){for(let i=ACN.fx.length-1;i>=0;i--){const f=ACN.fx[i];f.t+=dt;const k=f.t/f.life;if(k>=1){acnFxDel(f);ACN.fx.splice(i,1);continue}f.s.position.y+=f.vy*(1-k)*dt;f.s.scale.setScalar(f.s0+(f.s1-f.s0)*Math.sqrt(k));f.s.material.opacity=f.op*(1-k)}}
+function acnFxDel(f){try{f.s.removeFromParent();f.s.material.dispose()}catch(e){}}
+function acnStep(dt){const L=ACN.live;if(!L.length)return;for(let i=L.length-1;i>=0;i--){const q=L[i];q.t+=dt;const step=q.v.length()*dt;q.d+=step;if(q.d>=q.dmax||q.t>1.8){if(q.d>=q.dmax&&q.kind!=='air'){q.p.addScaledVector(q.v,(q.dmax-(q.d-step))/Math.max(1e-6,q.v.length()));acnImpact(q)}q.on=false;q.g.visible=false;L.splice(i,1);continue}q.p.addScaledVector(q.v,dt);q.g.position.copy(q.p);acnSize(q)}}
+/* ---------- 소리 ---------- */
+function acnCtx(){try{if(typeof sn3Ctx==='function'){const c=sn3Ctx();if(c)return c}if(typeof SND!=='undefined'&&SND.on){const c=SND.ac();if(c&&c.state!=='closed')return c}}catch(e){}return null}
+function acnBus(c){try{if(typeof sn3Bus==='function')return sn3Bus(c)}catch(e){}return c.destination}
+function acnShotSnd(){try{const c=acnCtx();if(!c||typeof sn3N!=='function')return;if(typeof sn3Slot==='function'&&!sn3Slot('acn',6,.1,c))return;const to=c.createGain();to.gain.value=1;to.connect(acnBus(c));const t=c.currentTime;
+  sn3N(c,to,{ft:'highpass',fq:2600,q:.7,v:.3,d:.045,a:.001,t});sn3N(c,to,{ft:'bandpass',fq:780,q:.9,v:.36,d:.06,a:.002,t:t+.002});sn3N(c,to,{ft:'bandpass',fq:1700,q:1.1,v:.26,d:.05,a:.001,t:t+.001});sn3T(c,to,{type:'sine',f:130,f2:62,v:.15,d:.075,a:.002,t:t+.003});if(Math.random()<.35)sn3N(c,to,{ft:'bandpass',fq:1500,q:2,v:.08,d:.12,a:.003,t:t+.01});
+  if(typeof mxDip==='function'&&ACN.n.shot%4===1)mxDip(.55,220)}catch(e){acnErr(e)}}
+function acnHumOn(){try{if(ACN.hum)return;const c=acnCtx();if(!c)return;const out=c.createGain();out.gain.setValueAtTime(0,c.currentTime);out.gain.linearRampToValueAtTime(1,c.currentTime+.06);out.connect(acnBus(c));
+  /* 기체 진동: 저역 잡음 + 13Hz 떨림 */const s=c.createBufferSource();s.buffer=SND.noise();s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=150;lp.Q.value=.8;const g=c.createGain();g.gain.value=.05;const lfo=c.createOscillator();lfo.type='square';lfo.frequency.value=13;const lg=c.createGain();lg.gain.value=.03;lfo.connect(lg);lg.connect(g.gain);s.connect(lp);lp.connect(g);g.connect(out);
+  /* 회전 기구 웅웅 */const o=c.createOscillator();o.type='sawtooth';o.frequency.value=52;const lp2=c.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=260;const g2=c.createGain();g2.gain.value=.03;o.connect(lp2);lp2.connect(g2);g2.connect(out);
+  s.start();lfo.start();o.start();ACN.hum={c,out,src:[s,lfo,o]};ACN.n.hum++}catch(e){acnErr(e)}}
+function acnHumOff(){const H=ACN.hum;if(!H)return;ACN.hum=null;ACN.n.humOff++;try{const t=H.c.currentTime;H.out.gain.cancelScheduledValues(t);H.out.gain.setValueAtTime(H.out.gain.value,t);H.out.gain.linearRampToValueAtTime(0,t+.12);H.src.forEach(x=>{try{x.stop(t+.3)}catch(e){}})}catch(e){}}
+/* ---------- 걸기 ---------- */
+(function(){try{const b=window.airGun;if(typeof b!=='function')return;window.airGun=function(dt){const n0=AIR.n.shot;const r=b.apply(this,arguments);try{if(acnOn()){const n=AIR.n.shot-n0;if(n>0){ACN.n.shot+=n;ACN.lastT=performance.now();for(let k=0;k<n&&k<3;k++)acnSpawn();acnShotSnd();acnHumOn();
+      /* 포구 화염: 조금 더 크게 · 매 발 돌림 */try{const U=AIR.g&&AIR.g.userData;if(U&&U.mz){U.mz.scale.setScalar(3.4+Math.random()*1.6);U.mz.material.rotation=Math.random()*6.28}}catch(e){}}
+      if(ACN.hum&&performance.now()-ACN.lastT>160)acnHumOff()}}catch(e){acnErr(e)}return r}}catch(e){acnErr(e)}})();
+(function(){try{const b=window.airPost;if(typeof b!=='function')return;window.airPost=function(dt){const r=b.apply(this,arguments);try{if(ACN.live.length)acnStep(dt||0);if(ACN.fx.length)acnFx(dt||0)}catch(e){acnErr(e)}return r}}catch(e){acnErr(e)}})();
+(function(){try{const b=window.airEnd;if(typeof b!=='function')return;window.airEnd=function(){try{acnHumOff();for(const q of ACN.pool){q.on=false;q.g.visible=false;try{if(q.g.parent)q.g.parent.remove(q.g)}catch(e){}}ACN.live.length=0;ACN.fx.forEach(acnFxDel);ACN.fx.length=0}catch(e){acnErr(e)}return b.apply(this,arguments)}}catch(e){acnErr(e)}})();
+/* 비행 밖에서도 진동 소리가 남지 않게 */loopEvery(()=>{try{if(ACN.hum&&(!acnOn()||performance.now()-ACN.lastT>400))acnHumOff()}catch(e){}},250);
+if(typeof HELP84!=='undefined')HELP84.push(['✈ 기관포(v23.06)','전투기 기관포는 매 발 짧은 탄환 줄기가 보이고, 땅이나 시설에 닿는 자리에서 흙먼지·불꽃이 튄다. 쏘는 동안 기체가 떨리는 소리가 겹친다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
