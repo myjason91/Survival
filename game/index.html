@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.03';
+const APP_VER='23.04';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -80017,6 +80017,27 @@ function mxTtsStart(){try{if(!mxOn())return;SMX.n.tts++;clearTimeout(SMX.ttsTo);
 function mxTick(){try{if(!mxOn())return;let hp=100;try{hp=typeof immHp==='function'?immHp():100}catch(e){}const low=hp<=20&&!!MUS.iv&&MUS.theme&&MUS.theme!=='menu';if(low&&!SMX.duck.has('lowhp'))SMX.n.lowhp++;mxDuck('lowhp',!!low)}catch(e){mxErr(e)}}
 if(typeof loopEvery==='function')loopEvery(mxTick,500);
 if(typeof HELP84!=='undefined')HELP84.push(['🎚 소리 믹스(v23.03)','적의 총성 · 포효 · 피격 · 락온 경보 · 음성 방송 · 체력 위급 때 음악이 잠깐 물러난다. 먼 총성 · 감염체 목소리 · 명중음 · 숨소리는 폰 스피커에서 들리도록 키우고, 까마귀 · 엔진 · 전투 음악은 조금 낮췄다.']);
+
+/* ===================== 603 · v23.04 📱 4차 점검 B-2 세로 화면(폰 412×880) — 돌아간 3D 위에 '똑바로 선' 전체화면 덮개도 함께 돌린다 =====================
+   점검(t3/audit/d2-port.js · 세로 412×880 · 시내 · 운전 · 비행 · 갤러리아 · 마트 · 권역 · 로어 카드 · 드론 · 방어전 · 대피소 · 설정 · 첫 화면):
+     · 3D 장면은 16 sv3Resize가 #sv3를 90° 돌려 880×412로 그린다 — HUD · 단추 · 조이스틱 · 시점 끌기 모두 돌아간 좌표에서 그대로 먹는다(조이스틱 오른쪽 끌기 → mv.x 1.0 · 시점 끌기 → yaw −0.38) · 안내 '아무 버튼이나 클릭해 주세요' 뜸 · 일반 화면(첫 화면 · 설정)은 넘침 0 · 화면 밖 단추 0
+     · 빈틈: body에 바로 붙는 전체화면 덮개(설정 #set84 · 조직 카드 #orgOv · 사령부 · 정찰 · 생존 메모 · 연출 페이드 … 65개 모듈)는 돌리지 않는다 — 큰 지도(v181) · 장면 전환 덮개(212 smo) · 불러오기 그림(251 lda)만 스스로 돈다.
+       세로로 든 채 3D에 들어가면 게임은 옆으로 누워 있는데 카드 · 설정만 똑바로 서서(= 플레이어 눈에는 옆으로) 읽기 어렵다. 전체화면이 되면(첫 탭 → 가로 고정) 사라지는 상태지만, 전체화면이 막힌 환경(틀 안 실행 · iOS)에서는 계속 남는다
+   처방: 0.25초마다 — #sv3가 돌아가 있는 동안 body 바로 아래의 고정 배치 · 화면의 55% 넘는 덮개에 .pr-rot(같은 90° 회전 · 880×412)을 붙이고, 돌아감이 풀리면(가로 · 전체화면) 뗀다. 큰 지도 · 전환 덮개 · 불러오기 그림 · 3D 판 자체는 건드리지 않는다(스스로 돈다)
+   남긴 것: 작은 알림(토스트 · 방송 띠)은 돌리지 않는다 — 위치(6시 방향 · 아래)가 뒤집히므로. 점검 t3/v575-portrot.js */
+const PRT={on:true,err:0,n:{rot:0,un:0,tick:0},set:new Set()};
+function prtErr(e){PRT.err++;try{if(PRT.err<6)console.warn('[603]',e)}catch(x){}}
+function prtOn(){try{return PRT.on&&typeof SV3!=='undefined'&&store.get('sg.prot',true)!==false}catch(e){return false}}
+function prtActive(){try{const sv=document.getElementById('sv3');return !!(SV3.rot&&sv&&sv.classList.contains('rot')&&getComputedStyle(sv).display!=='none')}catch(e){return false}}
+const PRT_SKIP='#sv3,.b-fps,.v181-wrap,.smo-cover,.hq-fade,script,style,canvas,link';
+function prtTick(){try{if(!prtOn())return;PRT.n.tick++;const act=prtActive();
+  if(!act){if(PRT.set.size){for(const el of PRT.set)el.classList.remove('pr-rot');PRT.set.clear();PRT.n.un++}return}
+  for(const el of [...PRT.set])if(!el.isConnected)PRT.set.delete(el);
+  const A=innerWidth*innerHeight;for(const el of document.body.children){if(el.nodeType!==1||PRT.set.has(el)||el.matches(PRT_SKIP))continue;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')continue;if(cs.position!=='fixed'&&cs.position!=='absolute')continue;
+    const b=el.getBoundingClientRect();if(b.width*b.height<A*.55)continue;el.classList.add('pr-rot');PRT.set.add(el);PRT.n.rot++}}catch(e){prtErr(e)}}
+if(typeof loopEvery==='function')loopEvery(prtTick,250);
+(function(){try{const st=document.createElement('style');st.id='prtCss';st.textContent=`.pr-rot{inset:auto!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100vh!important;height:100vw!important;max-width:none!important;max-height:none!important;margin:0!important;transform-origin:top left!important;transform:rotate(90deg) translateY(-100%)!important}`;document.head.appendChild(st)}catch(e){prtErr(e)}})();
+if(typeof HELP84!=='undefined')HELP84.push(['📱 세로 화면(v23.04)','폰을 세로로 든 채 3D 장면에 있으면 화면이 90° 돌아 가로로 그려진다(첫 탭 → 전체화면 · 가로 고정). 이때 뜨는 카드 · 설정 · 보고 덮개도 같은 방향으로 돌아간다.']);
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
