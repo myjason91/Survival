@@ -15394,7 +15394,7 @@ function perfWarm(sc,cam,o){o=o||{};const r=R3.r;if(!r||!sc||!cam||window.__noRe
 
 /* ===================== 36 · 설정·정보: 접근성(글자 크기·번쩍임 줄이기·진동) · 교육용 모드 · 오류 기록 · 저장 정보 관리 · 정보·라이선스 · 조작법 ===================== */
 /* 모든 설정과 기록은 이 기기의 저장소(localStorage)에만 둔다. 서버로 보내는 것은 없다 */
-const APP_VER='23.11';
+const APP_VER='23.12';
 const A11Y={c:null,get(){if(!this.c)this.c=Object.assign({fs:'n',calm:false,vib:true},store.get('sg.a11y',{}));return this.c},
   set(p){this.c=Object.assign({},this.get(),p);store.set('sg.a11y',this.c);a11yApply();return this.c}};
 function eduOn(){return store.get('sg.edu',false)===true}
@@ -80514,7 +80514,7 @@ function citWipe(){if(CIT.fam){CIT.fam=false;try{hzFam(false)}catch(e){}}CIT.cur
 function citPlace(root){const D=citHere();citWipe();if(!D||!root)return false;const s=citSite(D);if(!s)return false;CIT.site=s;CIT.cur=D;const own=citF(D.id).st>=3;const g=citBuild(D,own);CIT.g=g;root.add(g);citMark(true);citClear(root);citLabel();return true}
 (function(){const b=window.tjWorld;if(typeof b!=='function')return;window.tjWorld=function(){const had=!!TJ.world;const r=b.apply(this,arguments);try{if(!had&&r&&citOn())citPlace(r)}catch(e){citErr(e)}return r}})();
 /* 점령 뒤 다시 짓기(푸른 빛 · 우리 깃발) */
-function citRebuild(){const D=CIT.cur;if(!D||!CIT.g||!CIT.g.parent)return;const par=CIT.g.parent,s=CIT.site;const old=CIT.g;citMark(false);par.remove(old);old.traverse(o=>{if(o.isMesh){try{o.geometry.dispose()}catch(e){}}});CIT.g=citBuild(D,citF(D.id).st>=3);CIT.site=s;par.add(CIT.g);citMark(true);citLabel()}
+function citRebuild(){const D=CIT.cur;if(!D||!CIT.g||!CIT.g.parent)return;const par=CIT.g.parent,s=CIT.site;const old=CIT.g;citMark(false);par.remove(old);const mt=new Set();old.traverse(o=>{if(o.geometry){try{o.geometry.dispose()}catch(e){}}if(o.material&&!Array.isArray(o.material))mt.add(o.material)});/* 이 성만의 재질은 함께 버린다(그림은 TEX에 남아 다시 쓴다) */for(const m of mt)try{m.dispose()}catch(e){}CIT.g=citBuild(D,citF(D.id).st>=3);CIT.site=s;par.add(CIT.g);citMark(true);citLabel()}
 function citLabel(){try{const D=CIT.cur,L=TJ_DATA.LBL;if(!D||!Array.isArray(L))return;for(let i=L.length-1;i>=0;i--)if(L[i]&&L[i].cit)L.splice(i,1);const st=citF(D.id).st;const q=[`${D.ico} ${st>=1||citOpen(D)?D.n:'???'}${st>=3?' ✔':''}`,+CIT.site.x.toFixed(1),+CIT.site.z.toFixed(1),1,'poi'];q.cit=1;L.push(q);if(typeof tjBigDirty==='function')tjBigDirty()}catch(e){}}
 /* ---------- 적 차림 ---------- */
 function citDress(h,D,rank){try{const A=folkAnc(h);if(!A)return;lkTint(h,rank==='boss'?'#4a4650':'#5d5a62');const FG=typeof lkFG==='function'?lkFG():null;const gl=CIT.gm&&CIT.gm.c===D.col?CIT.gm.m:(CIT.gm={c:D.col,m:new T.MeshBasicMaterial({color:D.col,toneMapped:false})}).m;const dk=mat('#1f1d26',{r:.6,m:.3}),pl=mat('#494452',{r:.42,m:.35}),G0=v137Geo();
@@ -80539,7 +80539,7 @@ function citSt4(ch){/* ④ 요새장 */const D=CIT.cur;const w=citW(0,CIT.dim.kz
 /* 요새장: 방패 · 부하 · 항복 */
 function citBossStep(dt){const a=CIT.boss,D=CIT.cur;if(!a||!D)return;if(!IS.on||a.gone){CIT.boss=null;citBar(false);return}if(a.surr)return;if(a.dead&&!a.h.dead)a.dead=0;/* 폭발 · 팀원 사격이 '죽음'으로 적었어도 되돌린다 */
   if(a.sh>0){a.sh-=dt;a.hp=Math.max(a.hp,a.shHp);if(a.shM){a.shM.visible=true;a.shM.rotation.y+=dt*2;a.shM.material.opacity=.2+.1*Math.sin(CIT.t*9)}const live=(a.add||[]).some(q=>!q.dead&&!q.gone&&!q.surr&&!q.h.dead);if(a.sh<=0||!live&&a.sh<11.3){a.sh=0;if(a.shM)a.shM.visible=false;try{outNote('<b>🛡 방패가 꺼졌다 — 지금이다!</b>',1800)}catch(e){}}}
-  const th=a.ph===0?a.max*.66:a.ph===1?a.max*.33:0;if(a.ph<2&&a.hp<=th){a.ph++;a.hp=Math.max(a.hp,th);a.shHp=a.hp;a.sh=12;CIT.n.shield++;if(!a.shM){a.shM=new T.Mesh(new T.IcosahedronGeometry(1.35,1),new T.MeshBasicMaterial({color:D.col,transparent:true,opacity:.25,wireframe:true,depthWrite:false,toneMapped:false}));a.shM.position.y=1.05;a.shM.userData.keepGlow=1;a.h.root.add(a.shM)}a.add=citAdd(D,a.ph===1?['rush','gun']:['gun','lead','rush']);try{bubSay(a.h,D.say[1],3,'vic')}catch(e){}try{outNote(`<b>🛡 '${D.boss}'가 방패를 켰다</b><div>"${D.say[1]}" — 부하부터 쓰러뜨리면 방패가 꺼진다.</div>`,3400);SND.tone(180,.4,'sawtooth',.08,0,420)}catch(e){}}
+  const th=a.ph===0?a.max*.66:a.ph===1?a.max*.33:0;if(a.ph<2&&a.hp<=th){a.ph++;a.hp=Math.max(a.hp,th);a.shHp=a.hp;a.sh=12;CIT.n.shield++;if(!a.shM){a.shM=new T.Mesh(CIT.gI||(CIT.gI=new T.IcosahedronGeometry(1.35,1)),new T.MeshBasicMaterial({color:D.col,transparent:true,opacity:.25,wireframe:true,depthWrite:false,toneMapped:false}));a.shM.position.y=1.05;a.shM.userData.keepGlow=1;a.h.root.add(a.shM)}a.add=citAdd(D,a.ph===1?['rush','gun']:['gun','lead','rush']);try{bubSay(a.h,D.say[1],3,'vic')}catch(e){}try{outNote(`<b>🛡 '${D.boss}'가 방패를 켰다</b><div>"${D.say[1]}" — 부하부터 쓰러뜨리면 방패가 꺼진다.</div>`,3400);SND.tone(180,.4,'sawtooth',.08,0,420)}catch(e){}}
   if(a.hp<=2.6&&a.ph>=2&&!(a.sh>0))citYield(a);citBarUp()}
 function citAdd(D,L){const out=[];const w=citW(0,CIT.dim.kz+21);L.forEach((ty,i)=>{const q=isSpotAt({x:w.x,z:w.z},9);if(!q)return;const a=isMk(ty,q.x,q.z,90+i*5+CIT.n.shield*11,IS.o);if(a){a.t=.5+i*.3;out.push(a);IS.n0++}});return out}
 function citYield(a){const D=CIT.cur;a.hp=Math.max(1,a.hp);a.sh=0;if(a.shM)a.shM.visible=false;isSurr(a);if(a.surr){a.nm=a.tagL=`'${D.boss}' · 투항`;try{bubSay(a.h,D.say[2],5,'vic')}catch(e){}/* 남은 부하도 총을 내린다 */for(const q of isLive())if(Math.random()<.7)isSurr(q)}citBarUp()}
@@ -80708,7 +80708,7 @@ const BXF_DO={
  snare(a){const p=FP3.pos,V=BXF.v||{x:0,z:0};for(let i=0;i<4;i++){const ang=Math.random()*6.283,d=i?4+Math.random()*4:0;bxfZone(p.x+V.x*.8+Math.cos(ang)*d,p.z+V.z*.8+Math.sin(ang)*d,2.3,1,7,'snare','#ff7d9a')}BXF.n.snare++;return 5},
  blink(a){const P=a.h.root.position,p=FP3.pos;const C=(CIT.cov||[]).map(([u,v])=>{const s=Math.random()<.5?-1:1;return [u+s*2.3,v-1.6]}).concat([[0,CIT.dim.kz+19],[-10,4],[10,4]]);let best=null;for(const [u,v] of C.sort(()=>Math.random()-.5)){const w=citW(u,v);const dp=Math.hypot(w.x-p.x,w.z-p.z),db=Math.hypot(w.x-P.x,w.z-P.z);if(dp<7||db<7||!bxfInYard(w.x,w.z)||!bxfFreeAt(w.x,w.z))continue;best=w;break}if(!best)return 2;bxfPuff(P.x,P.z,CIT.cur.col);a.bxfHid=1.25;a.bxfTo=best;a.h.root.visible=false;a.nm0=a.tagL;a.nm=a.tagL='';
    const L=Math.hypot(best.x-P.x,best.z-P.z);const m=new T.Mesh(new T.PlaneGeometry(.5,L).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:CIT.cur.col,transparent:true,opacity:.75,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set((best.x+P.x)/2,.2,(best.z+P.z)/2);m.rotation.y=Math.atan2(best.x-P.x,best.z-P.z);m.userData.keepGlow=1;m.userData.noMerge=1;SV3.scene.add(m);BXF.trail={m,t:1.25};const q=bxfZone(best.x,best.z,1.3,1.25,.3,'mark',CIT.cur.col);BXF.n.blink++;try{SND.tone(300,.5,'sine',.07,0,80)}catch(e){}return 6.4},
- hot(a){a.bxfHot=4;a.st='kneel';a.t=4;BXF.n.hot++;try{SND.tone(880,.6,'sawtooth',.04,0,220);bubSay(a.h,'큭… 너무 달았다!',1.8,'vic')}catch(e){}if(!a.hotM){a.hotM=new T.Mesh(new T.SphereGeometry(.62,14,10),new T.MeshBasicMaterial({color:'#ff5a14',transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));a.hotM.position.y=1.25;a.hotM.scale.set(1,1.35,1);a.hotM.userData.keepGlow=1;a.h.root.add(a.hotM)}a.hotM.visible=true;return 6.5}};
+ hot(a){a.bxfHot=4;a.st='kneel';a.t=4;BXF.n.hot++;try{SND.tone(880,.6,'sawtooth',.04,0,220);bubSay(a.h,'큭… 너무 달았다!',1.8,'vic')}catch(e){}if(!a.hotM){a.hotM=new T.Mesh(BXF.gH||(BXF.gH=new T.SphereGeometry(.62,14,10)),new T.MeshBasicMaterial({color:'#ff5a14',transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));a.hotM.position.y=1.25;a.hotM.scale.set(1,1.35,1);a.hotM.userData.keepGlow=1;a.h.root.add(a.hotM)}a.hotM.visible=true;return 6.5}};
 function bxfPuff(x,z,col){try{FX3.explode(new T.Vector3(x,1,z),{r:1.6,kind:'small'})}catch(e){}}
 function bxfDecoyDrop(){for(const q of BXF.dec||[])if(!q.gone&&!q.dead){bxfPuff(q.h.root.position.x,q.h.root.position.z);isGone(q);IS.st.fled=Math.max(0,(IS.st.fled||0)-1)}if(BXF.dec&&IS.en)IS.en=IS.en.filter(a=>!a.bxfDec||!a.gone);BXF.dec=null}
 /* ---------- 눈보라 ---------- */
@@ -80890,6 +80890,104 @@ function devN(a){return (a&&a.devN)|0}
 /* ---------- 요새장이 손을 드는 순간: 188의 느린 순간을 그대로 쓴다(설정 '느린 화면'을 따른다) ---------- */
 (function(){const b=window.citYield;if(typeof b!=='function')return;window.citYield=function(a){const was=a&&a.surr;const r=b.apply(this,arguments);try{if(!was&&a&&a.surr&&typeof imSlow==='function'){DEV.n.slow++;imSlow(.7)}}catch(e){}return r}})();
 try{if(typeof HELP84!=='undefined')HELP84.push(['🏰 안뜰의 장치(v23.11)','안뜰을 비우면 요새마다 다른 장치 셋이 빛난다 — 🔥 풀무 · ❄ 냉각기 · 📡 증폭기 · 🕸 실패 · 🌑 등잔 · 👑 명령함. 하나 끌 때마다 요새장의 기술이 약해지고 체력이 7% 준다. 끄지 않고 주탑 계단으로 다가가면 바로 맞선다.'])}catch(e){}
+
+/* ===== 617 · 두 대의 전화 — 새벽별반도체(정보부)와 국군 사령부의 힘겨루기 열 회(v23.12) =====
+   사용자(2027-01-02 18:00): "새벽별반도체 Vs 국군사령부 컨셉은 … 드라마 같은 곳에서 영감좀 받아서 세계관 및 스토리 구성해 주세요"
+   가져온 것은 결(두 권력 기관이 한 사람을 사이에 두고 겨룬다 · 전화 한 통의 무게 · 공식 문서와 뒷방의 말)뿐 — 인물 · 사건 · 대사 · 이름은 모두 새로 지었다. 실존 기관 · 인물 · 정치 사건은 쓰지 않는다(모두 가상)
+   ■ 배경: 도시의 비상책임관이 사라졌다. 자리가 비자 두 곳이 저마다 '임시'를 붙여 그 자리에 앉으려 한다 — 겉은 공장이고 속은 정보부인 새벽별반도체(⚫ 검은 전화 · 기획실장 남궁도) 와 국군 사령부 특무단(🔴 붉은 전화 · 단장 탁무진). 둘 다 나를 부른다. 두 전화는 한 교환대(교환원 문소백)를 지난다
+   ■ 한 회: 두 대가 함께 울린다 → 어느 쪽을 받을지 고른다 → 그쪽이 준 일을 한다 → 저울이 기운다(−5 사령부 … +5 새벽별) → 끝은 셋(붉은 전화 · 검은 전화 · 선을 뽑는다)
+   ■ 저울의 효과: 새벽별 쪽(+2부터) 공적 +3%씩 · 사령부 쪽(−2부터) 교전에 특무단 한 명(−4부터 둘) · 가운데(±1) 미행조가 오지 않고 회마다 부품 +2
+   ■ 미행조: 세 회에서 상대 쪽이 보낸 긴 외투 넷이 따라붙는다(교전 — 물러나거나 손을 든다 · 이야기 전체에 세 번뿐)
+   대화 · 선택 · 진행 칸은 611의 것을 같이 쓴다(아래쪽 한 줄 · 가운데를 가리지 않는다) · 611의 장이 기다리면 그쪽이 먼저 · 저장 G.pho · 설정은 '📖 이어지는 이야기'를 따른다 · 자동 점검은 __phoTest일 때만
+   지킨 선: 가족은 이 이야기에 나오지 않는다 · 고문 · 처형 없음 · 어느 쪽도 악당으로 못 박지 않는다 */
+const PHO={err:0,calm:0,tail:0,tt:0,n:{ring:0,ep:0,tail:0}};
+function phoErr(e){PHO.err++;if(PHO.err<5)console.error('[617]',e)}
+function phoOn(){try{if(navigator.webdriver&&!window.__phoTest)return false;return sagaOn()}catch(e){return false}}
+function phoS(){if(!G)return null;let S=G.pho;if(!S||typeof S!=='object'||S.v!==1)S=G.pho={v:1,c:0,st:0,n:0,b:0,p:[],end:''};return S}
+try{Object.assign(SAGA_W,{k:['남궁도','새벽별 기획실장','⚫'],r:['탁무진','사령부 특무단장','🔴'],o:['문소백','교환원','☎'],q:['？','긴 외투','🕴']})}catch(e){}
+/* 한 회: a 벨이 울리기 전 · k 고르기 · R/B [대사, 할 일, 글, 끝 대사] · g 할 일(win/cap/tail n) */
+const PHO_C=[
+ {lv:12,t:'빈자리',a:[['o','교환대입니다. 비상책임관실 전화가 사흘째 안 받아요. 사라지셨대요.'],['o','그런데 지금, 두 군데서 동시에 {R}님을 찾습니다. 한 대는 붉은 전화, 한 대는 검은 전화예요.']],q:'먼저 어느 전화를 받을까?',
+  R:[[['r','특무단장 탁무진이오. 자리가 비면 질서가 먼저 죽소. 길을 지키는 쪽에 서시오.']],['win',2],'사령부: 거리의 무장 무리를 두 번 물리친다',[['r','깔끔하군. 보고서에 당신 이름을 적겠소. 좋은 뜻으로든, 아니든.']]],
+  B:[[['k','남궁도입니다. 반도체 만드는 회사의 기획실장이 왜 이런 전화를 하나 싶으시죠.'],['k','저희는 칩만 만들지 않습니다. 사람이 무슨 생각을 하는지도 만들어요. 한 명만 데려와 주시겠습니까.']],['cap',1],'새벽별: 항복한 적을 한 명 생포한다',[['k','살아 있는 입은 총알 백 발보다 값집니다. 잊지 않겠습니다.']]]},
+ {lv:16,t:'임시라는 글자',a:[['o','두 쪽이 같은 날 같은 시각에 공문을 냈어요. "임시 비상책임관 대행". 이름만 다르고요.'],['o','글자 하나 안 틀리고 똑같은 문장이에요. 누가 누구 걸 베낀 걸까요?']],q:'어느 쪽 공문을 들고 갈까?',
+  R:[[['r','도장은 먼저 찍는 쪽이 임자요. 검문소 두 곳에 이 종이를 붙이시오. 막는 자가 있으면 치우고.']],['win',2],'사령부: 공문을 붙이며 교전에서 두 번 이긴다',[['r','저쪽 실장이 전화를 했더군. 축하한다고. 그 사람이 웃으면 조심하시오.']]],
+  B:[[['k','종이는 바람에 날아가지만 명단은 남습니다. 붙이지 말고, 누가 떼러 오는지만 봐 주세요.']],['win',2],'새벽별: 공문을 떼러 오는 자들을 두 번 막는다',[['k','떼러 온 사람이 군복이더군요. 단장님도 참, 급하셨나 봅니다.']]]},
+ {lv:21,t:'긴 외투',a:[['o','{R}님, 뒤를 보지 말고 들으세요. 긴 외투 넷이 아침부터 따라다녀요.'],['o','누가 보냈는지는… 제 입으로는 말 못 해요. 교환원은 듣기만 하는 사람이라서.']],q:'이 일을 누구에게 알릴까?',
+  R:[[['r','내 부하가 아니오. 내 부하라면 들키지 않았을 거요. 처리하시오, 조용히.']],['tail',1],'사령부: 따라붙은 미행조를 떼어 낸다',[['q','우, 우린 회사 사람이에요! 그냥 보고만 하라고 했어요!'],['r','들었소? 회사 사람이라는군.']]],
+  B:[[['k','저희 쪽은 아닙니다. 저희라면 외투를 안 입힙니다. 너무 티가 나잖아요.']],['tail',1],'새벽별: 따라붙은 미행조를 떼어 낸다',[['q','특무단 소속이다! 명령이었다. 쏘지 마라!'],['k','보셨죠. 그쪽은 명령을 따르고, 저희는 이유를 묻습니다.']]]},
+ {lv:27,t:'장부 영호',a:[['o','사라진 비상책임관 책상에서 장부가 나왔어요. 표지에 "영호"라고만 적혀 있대요.'],['o','양쪽이 서로 자기 거래요. 한쪽은 증거라 하고, 한쪽은 영업 비밀이라 하고요.']],q:'장부를 누구에게 넘길까?',
+  R:[[['r','그 안에 회사가 누구에게 돈을 줬는지 다 적혀 있소. 가지러 오는 놈들을 막으시오.']],['win',3],'사령부: 장부를 노리는 자들을 세 번 막는다',[['r','읽어 봤소. …우리 쪽 이름도 있더군. 이 얘기는 여기까지 합시다.']]],
+  B:[[['k','장부가 세상에 나오면 회사보다 도시가 먼저 무너집니다. 가져다주시면 값을 치르죠.']],['win',3],'새벽별: 장부를 옮기며 교전에서 세 번 이긴다',[['k','감사합니다. 한 장이 찢겨 있군요. …혹시 읽으셨습니까?']]]},
+ {lv:36,t:'축하 화환',a:[['o','사령부 정문에 화환이 왔어요. 보낸 사람은 새벽별. 리본에는 "삼가"라고만 적혔고요.'],['o','한 시간 뒤에 새벽별 공장에는 전투화 한 켤레가 배달됐어요. 진흙이 묻은 채로요.']],q:'누구의 자리를 지킬까?',
+  R:[[['r','장난으로 시작해서 장난으로 끝난 전쟁은 없소. 오늘 밤 정문을 맡아 주시오.']],['win',3],'사령부: 오늘 밤 교전에서 세 번 이긴다',[['r','당신은 군인이 아닌데 군인보다 낫소. 그게 저쪽이 당신을 탐내는 까닭이겠지.']]],
+  B:[[['k','화환은 제가 보낸 게 아닙니다. 저라면 꽃을 골랐을 거예요. 누가 둘을 싸움 붙이는지 알아봐 주세요.']],['cap',2],'새벽별: 항복한 적을 두 명 생포해 묻는다',[['k','꽃집 주문이 교환대를 거쳤더군요. 재미있네요. 아주 재미있어요.']]]},
+ {lv:45,t:'같은 목소리',a:[['o','이상해요. 어제 두 분이 통화한 기록이 있는데, 두 분 다 안 했다고 하세요.'],['o','녹음을 들어 보니… 맞아요. 두 분 목소리가 맞아요. 그런데 숨소리가 없어요.']],q:'녹음을 누구에게 들려줄까?',
+  R:[[['r','내가 저 작자에게 "함께 가자"고 했다고? 당장 그 녹음을 만든 놈을 찾으시오.']],['tail',1],'사령부: 녹음을 되찾으러 온 미행조를 막는다',[['r','미행조 주머니에서 교환대 출입증이 나왔소. 번호는 지워졌고.']]],
+  B:[[['k','제 목소리를 이렇게 잘 흉내 내다니. 저희 회사에 오면 좋을 인재네요. 잡아 주세요.']],['tail',1],'새벽별: 녹음을 되찾으러 온 미행조를 막는다',[['k','출입증이라. 교환대는 공장도 사령부도 아닌데… 누구 밑에 있는 곳이었죠?']]]},
+ {lv:52,t:'저녁 식사',a:[['o','두 분이 처음으로 마주 앉으신대요. 역 앞 국숫집, 저녁 일곱 시. 호위는 {R}님 한 분만.'],['o','두 분 다 {R}님을 자기 사람이라고 소개하실 거예요.']],q:'누구의 옆에 앉을까?',
+  R:[[['r','국수가 식기 전에 끝냅시다. 저 사람이 젓가락을 내려놓으면, 밖에서 일이 벌어질 거요.']],['win',3],'사령부: 식당 밖의 무장 무리를 세 번 막는다',[['r','저쪽이 계산을 했소. 내가 빚을 졌단 뜻이지. 기분이 더럽군.']]],
+  B:[[['k','단장님은 국물부터 드시는 분이에요. 급하다는 뜻이죠. 밖을 부탁드립니다.']],['win',3],'새벽별: 식당 밖의 무장 무리를 세 번 막는다',[['k','단장님이 젓가락을 내려놓지 않으셨어요. 오늘은 전쟁이 아니라는 뜻입니다.']]]},
+ {lv:60,t:'찢긴 한 장',a:[['o','장부에서 찢긴 장이 나타났어요. 봉투에 담겨서, 교환대 제 책상 위에요.'],['o','거기 적힌 건 돈이 아니었어요. 전화번호 두 개. 붉은 전화와 검은 전화요.'],['o','비상책임관님은 사라지기 전날, 두 분 모두에게 전화를 하셨던 거예요.']],q:'찢긴 장을 누구에게 먼저 보일까?',
+  R:[[['r','…받았소. 그날 밤 전화를 받았소. "자리를 비울 테니 탐내지 말라"고 하시더군.'],['r','나는 저쪽이 그분을 어떻게 한 줄 알았소.']],['win',4],'사령부: 봉투를 노리는 자들을 네 번 막는다',[['r','저쪽도 나를 의심했겠지. 석 달을 허깨비와 싸웠군.']]],
+  B:[[['k','그분이 제게 하신 말씀은 이겁니다. "자네들이 어떻게 하는지 보고 싶네."'],['k','저는 단장님이 그분을 가뒀다고 믿었습니다. 그래서 화가 났고요.']],['win',4],'새벽별: 봉투를 노리는 자들을 네 번 막는다',[['k','시험이었군요. 저희 둘 다 낙제고요.']]]},
+ {lv:75,t:'세 번째 전화',a:[['o','{R}님. 이제 말씀드릴게요. 교환대에는 전화가 세 대예요.'],['o','비상책임관님은 사라진 적이 없어요. 교환대 뒷방에서 석 달 동안 다 듣고 계셨어요.'],['o','화환도, 녹음도, 미행도 제가 연결했어요. 두 분이 어디까지 가는지 보라고 하셔서요.'],['o','…그런데 어제부터 그 방에서 대답이 없으세요. 이번엔 진짜로요.']],q:'누구와 함께 뒷방 문을 열까?',
+  R:[[['r','문은 내가 부수겠소. 당신은 뒤를 맡으시오. 이번엔 보고서도 없소.']],['tail',1],'사령부: 뒷방을 지키는 긴 외투들을 물리친다',[['n','방은 비어 있다. 아직 따뜻한 찻잔 하나와, 수화기가 내려진 세 번째 전화.'],['r','살아서 나가셨군. 우리를 두고.']]],
+  B:[[['k','열쇠는 제가 갖고 있습니다. 늘 갖고 있었어요. 열 용기가 없었을 뿐이죠.']],['tail',1],'새벽별: 뒷방을 지키는 긴 외투들을 물리친다',[['n','방은 비어 있다. 아직 따뜻한 찻잔 하나와, 수화기가 내려진 세 번째 전화.'],['k','저희가 문을 열 때까지 기다리신 거예요. 그리고 가셨네요.']]]},
+ {lv:85,t:'두 대의 전화',a:[['o','세 번째 전화 옆에 쪽지가 있었어요. "이제 전화를 거는 사람이 아니라 받는 사람이 정하게."'],['o','받는 사람. {R}님 얘기예요. 두 대가 또 울리네요. 아마 마지막일 거예요.']],q:'마지막 전화 — 어떻게 할까?',k3:'둘 다 선을 뽑는다',
+  R:[[['r','자리는 당신이 앉으시오. 나는 문을 지키겠소. 그게 내가 잘하는 일이오.']],['win',5],'마지막: 교전에서 다섯 번 이긴다',[['r','경례는 생략하지. 우린 이제 같은 전화를 쓰는 사이니까.'],['n','붉은 전화가 책상 한가운데 놓인다. 벨이 울리기 전에 받는 법을 배운 사람의 책상이다.']]],
+  B:[[['k','의자는 비워 두시죠. 빈 의자를 지키는 사람이 가장 셉니다. 그게 저희가 배운 전부예요.']],['win',5],'마지막: 교전에서 다섯 번 이긴다',[['k','공장은 내일도 칩을 만듭니다. 그리고 {R}님 이름은 어느 장부에도 없을 거예요. 최고의 대우죠.'],['n','검은 전화가 서랍 속에 들어간다. 벨 소리는 이제 한 사람에게만 들린다.']]],
+  C:[[['o','…선을요? 둘 다요? 그러면 저는 뭘 연결하죠?'],['o','아. 사람을 연결하면 되는구나.']],['win',5],'마지막: 교전에서 다섯 번 이긴다',[['n','두 대의 전화가 조용해진다. 다음 날, 남궁도와 탁무진이 같은 국숫집에 걸어서 왔다.'],['o','교환대는 오늘부터 시민 상담 전화예요. 첫 전화는 길 잃은 아이였어요. 잘 연결했습니다.']]]}];
+function phoC(){const S=phoS();return S&&S.c<PHO_C.length?PHO_C[S.c]:null}
+function phoSide(){const S=phoS(),C=phoC();const p=S&&S.p[S.c];return C?(p===2?C.C:p===1?C.B:C.R):null}
+function phoAdd(k,n){if(!phoOn())return;const S=phoS(),D=S&&S.st===1?phoSide():null;if(!D||D[1][0]!==k||S.n>=D[1][1])return;S.n=Math.min(D[1][1],S.n+(n||1));if(S.n<D[1][1])setTimeout(()=>{try{toast(`☎ ${phoC().t} ${S.n}/${D[1][1]}`,1700)}catch(e){}},2100)}
+(function(){const b=window.sagaAdd;if(typeof b!=='function')return;window.sagaAdd=function(k,n){const r=b.apply(this,arguments);try{if(k==='win'&&IS.o&&IS.o.k==='pho')return r;phoAdd(k,n)}catch(e){phoErr(e)}return r}})();
+function phoRing(){PHO.n.ring++;try{for(let i=0;i<2;i++)for(let j=0;j<7;j++){SND.tone(i?1180:940,.045,'triangle',.045,i*.62+j*.055);SND.tone(i?1480:1240,.045,'triangle',.03,i*.62+j*.055+.02)}vib([120,70,120,300,120,70,120])}catch(e){}}
+/* ---------- 미행조 ---------- */
+function phoDress(h){try{const A=folkAnc(h);if(!A)return;lkTint(h,'#5a564f');const G0=v137Geo(),ct=mat('#5d574c',{r:.95,side:T.DoubleSide}),hb=mat('#26252a',{r:.9});lkPut(h,A.iH,G0.dome,hb,A.cx,A.top-.05,A.cz,A.rx*1.06,.12,A.rz*1.08);lkPut(h,A.iH,G0.sph,hb,A.cx,A.top-.055,A.cz+.01,A.rx*1.75,.012,A.rz*1.8);const cy=(A.ty0+A.ty1)/2;lkPut(h,A.iS2,G0.sph,ct,A.cx,cy,A.cz,A.tw*.56,(A.ty1-A.ty0)*.56,.185);const sk=PHO.sk||(PHO.sk=new T.CylinderGeometry(.62,1,1,12,1,true));lkPut(h,A.iP,sk,ct,A.cx,A.py1-.27,A.cz-.01,A.tw*.62,.62,.2)}catch(e){phoErr(e)}}
+function phoTail(){const S=phoS(),p=S.p[S.c];const ok=isStart({k:'pho',ico:'🕴',nm:'긴 외투 넷',waves:[['lead','gun','gun','rush']],arms:{gun:['k1a'],lead:['k1a'],rush:['k1a']},dmin:26,dmax:44,stat:{gun:{n:'긴 외투',hp:2.6+rkS().lv*.02,dmg:9+rkS().lv*.05},lead:{n:'긴 외투 조장',hp:3.6+rkS().lv*.025,dmg:10+rkS().lv*.05},rush:{n:'긴 외투',hp:2.4+rkS().lv*.02,dmg:9+rkS().lv*.05}},dress:h=>phoDress(h),say:'아까부터 따라오던 사람들이에요!',intro:`<b>🕴 미행조</b><div>골목 끝의 긴 외투 넷이 걸음을 멈췄다. ${p===1?'사령부':'회사'} 쪽 냄새가 난다.</div>`,onEnd:r=>{if(r.win){phoAdd('tail');return '<b>🕴 미행이 끊겼다</b><div>외투 안주머니에서 접힌 종이 한 장이 나왔다.</div>'}PHO.tail=-40;return ''}});if(ok)PHO.n.tail++;return ok}
+/* ---------- 흐름 ---------- */
+function phoTick(){try{if(!phoOn()||!G||G.over)return;if(typeof SAGA==='undefined'||SAGA.q)return;const S=phoS(),C=phoC();if(!C)return;if(!OUT.on||SAGA.gap>0){PHO.calm=0;return}/* 611의 장이 시작하거나 끝날 차례면 양보 */const sS=sagaS(),sC=sagaCh();if(sC&&(sS.st===0&&rkS().lv>=sC.lv||sS.st===1&&sagaProg()>=sagaNeed(sC)))return;if(!sagaCalm()){PHO.calm=0;return}PHO.calm++;
+  if(S.st===0){if(rkS().lv<C.lv||PHO.calm<12)return;PHO.calm=0;phoRing();const key='pho'+S.c;sagaPlay([['n',`☎ 두 대의 전화 ${S.c+1}회 「${C.t}」`],...C.a],[key,C.q,C.k3?['🔴 붉은 전화','⚫ 검은 전화',C.k3]:['🔴 붉은 전화','⚫ 검은 전화']],()=>{const v=sagaS().k[key]|0;S.p[S.c]=v;const D=phoSide();sagaPlay(D[0],null,()=>{S.st=1;S.n=0;PHO.tail=0;try{outNote(`<b>☎ ${S.c+1}회 「${C.t}」</b><div>${D[2]}</div>`,4200);save()}catch(e){}})});return}
+  const D=phoSide();if(!D)return;if(S.n>=D[1][1]){if(PHO.calm<8)return;PHO.calm=0;sagaPlay(D[3],null,()=>phoDone(C));return}
+  if(D[1][0]==='tail'&&PHO.calm>=6){PHO.tail++;if(PHO.tail>=16&&isAvail()&&!OUT.ride){PHO.tail=-30;phoTail()}}}catch(e){phoErr(e)}}
+function phoDone(C){const S=phoS(),p=S.p[S.c]|0,no=S.c+1;S.b=clamp((S.b|0)+(p===1?1:p===0?-1:0),-5,5);if(no===PHO_C.length)S.end=p===2?'cut':p===1?'black':'red';S.c++;S.st=0;S.n=0;PHO.n.ep++;SAGA.gap=30;const xp=26+C.lv*4,mid=Math.abs(S.b)<=1;const pt=2+(mid?2:0);try{rkGain(xp,`두 대의 전화 ${no}회`);ajtPartsAdd(pt);trust(1);if(typeof rvlAdd==='function')rvlAdd(p===0?4:p===1?-3:1,'두 대의 전화')}catch(e){}try{v98Big('pho',`두 대의 전화 ${no}회 「${C.t}」 — ${p===2?'둘 다 선을 뽑았다':p===1?'검은 전화를 받았다':'붉은 전화를 받았다'}`)}catch(e){}const N=phoC();try{outNote(`<b>☎ ${no}회 「${C.t}」 끝</b><div>공적 +${xp} · 부품 +${pt} · 저울 ${phoTxt(S.b)}${N?` — 다음 회는 Lv.${N.lv}`:' — 이야기가 끝났다'}</div>`,4600);save()}catch(e){}}
+function phoTxt(b){return b>=4?'새벽별 깊숙이':b>=2?'새벽별 쪽':b<=-4?'사령부 깊숙이':b<=-2?'사령부 쪽':'한가운데'}
+try{loopEvery(phoTick,500)}catch(e){}
+/* ---------- 저울의 효과 ---------- */
+(function(){const b=window.rkGain;if(typeof b!=='function')return;window.rkGain=function(n,why){try{const S=G&&G.pho;if(S&&S.b>=2&&n>0&&phoOn())n=Math.max(1,Math.round(n*(1+.03*Math.min(5,S.b))))}catch(e){}return b.call(this,n,why)}})();
+(function(){const b=window.isStart;if(typeof b!=='function')return;window.isStart=function(o){const r=b.apply(this,arguments);try{const S=G&&G.pho;if(r&&phoOn()&&S&&S.b<=-2&&IS.on&&IS.alQ&&!/^(law|pho|prz)/.test(String(IS.k||'')))for(let i=0;i<(S.b<=-4?2:1);i++)IS.alQ.push({A:{n:'특무단 요원',r:'붉은 전화의 답례',acc:.42,rok:true,id:'phoal'+i,gun:'k1a'},t:5+i*.8})}catch(e){phoErr(e)}return r}})();
+/* ---------- 진행 칸 ---------- */
+function phoCard(){const S=phoS();if(!S)return '';const C=phoC(),lv=rkS().lv;const x=50+S.b*9;let t;if(!C)t=`<b>두 대의 전화 — 끝</b><small>${S.end==='cut'?'두 선을 모두 뽑았다':S.end==='black'?'검은 전화가 서랍에 있다':'붉은 전화가 책상에 있다'}</small>`;else if(S.st===0)t=`<b>${S.c+1}회 「${lv>=C.lv?C.t:'？'}」</b><small>${lv>=C.lv?'밖에서 잠시 조용해지면 전화가 울린다':`Lv.${C.lv}에 울린다 — 지금 Lv.${lv}`}</small>`;else{const D=phoSide();t=`<b>${S.c+1}회 「${C.t}」</b><small>${D[2]} — <em>${S.n}/${D[1][1]}</em></small>`}
+  return `<div class="as-card pho-card"><i>☎</i><div>${t}<div class="pho-b"><u>🔴 사령부</u><p><s style="left:${x}%"></s></p><u>새벽별 ⚫</u></div><small>${phoTxt(S.b)}${S.b>=2?` · 공적 +${3*S.b}%`:S.b<=-2?` · 교전에 특무단 ${S.b<=-4?2:1}명`:' · 회마다 부품 +2'}</small></div></div>`}
+for(const nm of ['rkPanel','mxPanel'])(function(){const b=window[nm];if(typeof b!=='function')return;window[nm]=function(open){const r=b.apply(this,arguments);try{if(open&&phoOn()&&rkS().lv>=8){const p=document.getElementById(nm);const q=p&&p.querySelector('.as-card');if(q&&!p.querySelector('.pho-card'))q.insertAdjacentHTML('afterend',phoCard())}}catch(e){phoErr(e)}return r}})();
+/* 말하는 쪽의 색: 붉은 전화 · 검은 전화 */
+(function(){const b=window.sagaShow;if(typeof b!=='function')return;window.sagaShow=function(){const r=b.apply(this,arguments);try{const e=document.getElementById('asTalk');if(e){const w=SAGA.q&&SAGA.i<SAGA.q.length?SAGA.q[SAGA.i][0]:'';e.classList.toggle('pr',w==='r');e.classList.toggle('pk',w==='k');e.classList.toggle('po',w==='o')}}catch(x){}return r}})();
+try{if(typeof HELP84!=='undefined')HELP84.push(['☎ 두 대의 전화 — 새벽별반도체와 국군 사령부(v23.12)','도시의 비상책임관이 사라지고 자리가 비었다. 겉은 공장이고 속은 정보부인 <b>새벽별반도체</b>(⚫ 검은 전화 · 기획실장 남궁도)와 <b>국군 사령부 특무단</b>(🔴 붉은 전화 · 단장 탁무진)이 저마다 나를 부른다. Lv.12부터 열 회 — 두 대가 함께 울리면 어느 쪽을 받을지 고르고, 그쪽 일을 한다. 저울이 새벽별로 기울면 공적이 늘고, 사령부로 기울면 교전에 특무단이 온다. 한가운데를 지키면 부품을 더 받는다. 끝은 셋이다. 모두 지어낸 이야기다.'])}catch(e){}
+try{const st=document.createElement('style');st.textContent='.as-talk.pr{border-color:rgba(255,84,72,.85);box-shadow:inset 3px 0 0 #ff5448}.as-talk.pk{border-color:rgba(190,200,220,.7);box-shadow:inset 3px 0 0 #aeb8cc;background:rgba(4,5,9,.93)}.as-talk.po{border-color:rgba(120,210,190,.65)}.as-talk.pr b{color:#ff9d92}.as-talk.pk b{color:#d5dcec}.as-talk.po b{color:#9fe6d3}.pho-card{background:rgba(130,160,210,.08);border-color:rgba(150,180,230,.3)}.pho-card b{color:#d3e0f6}.as-card .pho-b{display:flex;align-items:center;gap:6px;margin:5px 0 2px}.pho-b u{text-decoration:none;font-size:11.5px;color:#c9d4e2;white-space:nowrap}.pho-b p{flex:1;position:relative;height:6px;margin:0;border-radius:3px;background:linear-gradient(90deg,#c9413a,#4a4f5a 50%,#aab4c6)}.as-card .pho-b s{position:absolute;flex:none;top:-4px;width:6px;height:14px;margin-left:-3px;border-radius:3px;background:#ffe08a}';document.head.appendChild(st)}catch(e){}
+
+/* ===== 618 · 요새장 여섯의 곡 · 미행조의 곡(v23.12) — 601의 변주표에 얹는다(새 곡 이름 · 음원 파일 없음) =====
+   🔥 묵직한 망치 박자 · ❄ 느리고 높은 삼각파 · 📡 메아리처럼 겹치는 분산화음 · 🕸 잘게 도는 베이스 · 🌑 낮고 빈 소리 · 👑 가장 빠르고 두꺼운 곡 · 🕴 미행조는 느린 걸음 베이스
+   지금까지 제자리 교전(116)은 두목이 있어도 보통 전투곡이었다 — 요새장이 서 있으면 보스 곡으로 바꾼다 */
+try{Object.assign(MQ_VARI.boss,{
+ forge:{bpm:116,vol:.17,padW:'sawtooth',cut:420,lead:.2,drums:2,stab:1,arp:0,snare:1,bass:[0,-1,0,0,-1,-1,0,-1,0,-1,0,0,-1,-1,1,0]},
+ frost:{bpm:96,vol:.15,padW:'triangle',cut:900,lead:.65,drums:1,stab:0,arp:1,bell:1,bass:[0,-1,-1,-1,7,-1,-1,-1,0,-1,-1,-1,8,-1,7,-1]},
+ echo:{bpm:122,vol:.155,padW:'triangle',cut:640,lead:.5,drums:1,stab:0,arp:1,bass:[0,-1,12,-1,0,-1,12,-1,10,-1,0,-1,10,-1,0,-1]},
+ web:{bpm:134,vol:.155,padW:'sawtooth',cut:500,lead:.3,drums:1,stab:1,arp:1,bass:[0,1,0,3,0,1,0,6,0,1,0,3,7,6,3,1]},
+ shade:{bpm:104,vol:.15,padW:'sawtooth',cut:240,lead:.25,drums:1,stab:1,arp:0,bass:[0,-1,-1,0,-1,-1,1,-1,0,-1,-1,0,-1,-1,-1,-1]},
+ throne:{bpm:140,vol:.18,padW:'sawtooth',cut:620,lead:.5,drums:2,stab:1,arp:1,bass:[0,0,12,0,0,0,10,0,0,0,12,0,7,8,10,12]}});
+ MQ_VARI.battle.noir={bpm:92,vol:.13,padW:'sawtooth',cut:300,lead:.45,drums:1,stab:0,arp:0,bass:[0,-1,-1,7,-1,-1,10,-1,0,-1,-1,7,-1,6,5,3]}}catch(e){console.error('[618]',e)}
+(function(){const b=window.sn3Threat;if(typeof b!=='function')return;window.sn3Threat=function(){const r=b.apply(this,arguments);try{if(IS.on&&CIT.boss&&!CIT.boss.surr){r.boss++;r.t=Math.max(r.t,.6+.12*(CIT.boss.ph|0))}}catch(e){}return r}})();
+(function(){const b=window.mvPick;if(typeof b!=='function')return;window.mvPick=function(fam){try{if(fam==='boss'&&IS.on&&CIT.boss&&CIT.cur&&MQ_VARI.boss[CIT.cur.id])return CIT.cur.id;if(fam==='battle'&&IS.on&&IS.k==='pho')return 'noir'}catch(e){}return b.apply(this,arguments)}})();
+/* ===== 요새장의 갑옷 — 아무리 센 총이라도 한꺼번에 무너지지 않는다 =====
+   재어 보니(t3/audit/d6-ttk.js) 권장 레벨의 K2 연사로 3~8초 만에 항복했다 — 기술을 한 번도 못 보고 끝난다. 체력을 부풀리는 대신 1초에 깎이는 양에 한도를 둔다:
+   한도 = 최대 체력의 1/36(초당) · 처음 · 쉬었다 쏘면 9%까지 한 번에 · 틈(달아오름 · 막 나타남)에는 2.6배 · 한도를 넘은 피해는 12%만. 약한 총은 손해가 없다 */
+function bxfArmor(dt){const a=CIT.boss;if(!a||a.surr)return;if(a.bk==null)a.bk=a.max*.09;const gap=(a.bxfHot>.2||a.bxfGap>0);a.bk=Math.min(a.max*(gap?.16:.09),a.bk+a.max/36*(gap?2.6:1)*dt)}
+(function(){const b=window.citBossStep;if(typeof b!=='function')return;window.citBossStep=function(dt){try{bxfArmor(dt||0)}catch(e){}return b.apply(this,arguments)}})();
+(function(){const b=window.gunHitPerson;if(typeof b!=='function')return;window.gunHitPerson=function(t,pt,d,W,first){const a=t&&t.a;if(!a||!a.fort||a.surr||!a.max||!W)return b.apply(this,arguments);const h0=a.hp,BIG=1e5;a.hp=h0+BIG;try{return b.apply(this,arguments)}finally{const q=Math.max(0,h0+BIG-a.hp);if(a.bk==null)a.bk=a.max*.09;const ok=Math.min(q,a.bk);a.bk-=ok;a.hp=Math.max(.5,h0-ok-(q-ok)*.12)}}})();
+/* 요새장이 서 있는 동안에는 사기가 무너져 모두 달아나는 일이 없다(부하가 쓰러지면 요새장까지 도망가 싸움이 흐지부지 끝나던 것) */
+(function(){const b=window.isMorale;if(typeof b!=='function')return;window.isMorale=function(){if(IS.on&&IS.en.some(a=>a.fort&&!a.surr&&!a.gone&&!a.h.dead))return;return b.apply(this,arguments)}})();
+(function(){const b=window.isEnStep;if(typeof b!=='function')return;window.isEnStep=function(a,dt){if(a&&a.fort&&a.st==='flee'&&!a.surr){a.st='adv';a.t=1;a.goT=0}return b.apply(this,arguments)}})();
 
 /* ===================== 08 · 시작 · 설치판(PWA) ===================== */
 (function boot(){
